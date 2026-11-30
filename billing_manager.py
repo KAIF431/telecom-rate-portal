@@ -8,6 +8,7 @@ from collections import Counter
 
 # Core file paths
 APP_DIR = os.path.dirname(__file__)
+CC_RATES_EXCEL_PATH = os.path.join(APP_DIR, "templates", "CC_Rates_Sheet_2026_02_01.xlsx")
 MASTER_EXCEL_PATH = os.path.join(APP_DIR, "billing_master.xlsx")
 TEMPLATE_EXCEL_PATH = os.path.join(APP_DIR, "templates", "Country Billing.xlsx")
 VENDOR_RATES_EXCEL_PATH = r"C:\vendor Rates\Country Billing.xlsx"
@@ -30,13 +31,14 @@ def clean_dial_code_str(code):
 def load_master_billing(force_reload=False):
     """
     Loads master billing rules from fast JSON cache or Excel file with automatic caching.
-    Supports both 4-column (Dial Code, Summary, Minimum, Increment) and 3-column legacy formats.
+    Authoritative reference: CC Customer Ratesheet (templates/CC_Rates_Sheet_2026_02_01.xlsx).
+    Supplementary references: Country Billing.xlsx, billing_master.xlsx.
     """
     global _MASTER_CACHE
     if _MASTER_CACHE is not None and not force_reload:
         return _MASTER_CACHE
 
-    # 1. Try fast JSON cache first
+    # 1. Try fast JSON cache first (< 0.02s)
     if not force_reload and os.path.exists(MASTER_JSON_PATH):
         try:
             with open(MASTER_JSON_PATH, "r", encoding="utf-8") as f:
@@ -51,22 +53,49 @@ def load_master_billing(force_reload=False):
         except Exception:
             pass
 
-    # 2. Load from Excel (check vendor rates, master excel, or template excel)
-    excel_source = None
-    for p in [MASTER_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH, TEMPLATE_EXCEL_PATH]:
-        if os.path.exists(p):
-            excel_source = p
-            break
-
+    # 2. Rebuild from Excel: CC Ratesheet is primary authoritative (Priority 1)
     code_rules = {}
     dest_rules = {}
     country_counts = {}
     raw_list = []
 
-    if excel_source and os.path.exists(excel_source):
+    # Priority 1: CC Customer Ratesheet (19,170 authoritative dial codes)
+    if os.path.exists(CC_RATES_EXCEL_PATH):
         try:
-            df = pd.read_excel(excel_source)
-            has_dial_code = False
+            df_cc = pd.read_excel(CC_RATES_EXCEL_PATH)
+            for _, r in df_cc.iterrows():
+                c_clean = clean_dial_code_str(r.get('Dial Code'))
+                d_orig = str(r.get('Summary', '')).strip()
+                if not c_clean or not d_orig or d_orig.lower() in ['nan', 'none', 'null', '']:
+                    continue
+                try:
+                    m = int(float(r.get('Minimum', 1)))
+                    inc = int(float(r.get('Increment', 1)))
+                except Exception:
+                    m, inc = 1, 1
+
+                code_rules[c_clean] = (m, inc, d_orig)
+                norm_k = normalize_dest_key(d_orig)
+                if norm_k:
+                    dest_rules[norm_k] = (m, inc)
+                raw_list.append({
+                    "dial_code": c_clean,
+                    "destination": d_orig,
+                    "minimum": m,
+                    "increment": inc
+                })
+                first_w = norm_k.split()[0] if norm_k.split() else ""
+                if first_w:
+                    country_counts.setdefault(first_w, []).append((m, inc))
+        except Exception as e:
+            print("Error loading CC Rates Sheet in billing_manager:", e)
+
+    # Priority 2: Supplementary Country Billing / Master Excel
+    for excel_path in [TEMPLATE_EXCEL_PATH, MASTER_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH]:
+        if not os.path.exists(excel_path):
+            continue
+        try:
+            df = pd.read_excel(excel_path)
             code_col = None
             dest_col = None
             min_col = None
@@ -76,7 +105,6 @@ def load_master_billing(force_reload=False):
             for idx, c in enumerate(cols_lower):
                 if any(k in c for k in ['dial code', 'code', 'dialcode', 'prefix']):
                     code_col = df.columns[idx]
-                    has_dial_code = True
                 elif any(k in c for k in ['destination', 'summary', 'country', 'region']):
                     dest_col = df.columns[idx]
                 elif any(k in c for k in ['minimum', 'min', 'initial']):
@@ -84,37 +112,34 @@ def load_master_billing(force_reload=False):
                 elif any(k in c for k in ['increment', 'inc', 'step', 'subsequent']):
                     inc_col = df.columns[idx]
 
-            # Fallbacks if columns weren't matched by name
-            if dest_col is None:
-                dest_col = df.columns[1] if has_dial_code and len(df.columns) > 1 else df.columns[0]
-            if min_col is None:
-                min_col = df.columns[2] if has_dial_code and len(df.columns) > 2 else (df.columns[1] if len(df.columns) > 1 else None)
-            if inc_col is None:
-                inc_col = df.columns[3] if has_dial_code and len(df.columns) > 3 else (df.columns[2] if len(df.columns) > 2 else None)
+            if dest_col is None and len(df.columns) > 1:
+                dest_col = df.columns[1]
+            if min_col is None and len(df.columns) > 2:
+                min_col = df.columns[2]
+            if inc_col is None and len(df.columns) > 3:
+                inc_col = df.columns[3]
 
             for _, r in df.iterrows():
                 d_orig = str(r[dest_col]).strip() if dest_col and pd.notna(r[dest_col]) else ""
                 if not d_orig or d_orig.lower() in ['nan', 'none', 'null', '']:
                     continue
-
                 try:
                     m = int(float(r[min_col])) if min_col and pd.notna(r[min_col]) else 1
                     inc = int(float(r[inc_col])) if inc_col and pd.notna(r[inc_col]) else 1
-                    c_clean = clean_dial_code_str(r[code_col]) if has_dial_code and code_col else ""
+                    c_clean = clean_dial_code_str(r[code_col]) if code_col else ""
 
                     norm_k = normalize_dest_key(d_orig)
-                    if norm_k:
+                    if norm_k and norm_k not in dest_rules:
                         dest_rules[norm_k] = (m, inc)
 
-                    if c_clean:
+                    if c_clean and c_clean not in code_rules:
                         code_rules[c_clean] = (m, inc, d_orig)
-
-                    raw_list.append({
-                        "dial_code": c_clean,
-                        "destination": d_orig,
-                        "minimum": m,
-                        "increment": inc
-                    })
+                        raw_list.append({
+                            "dial_code": c_clean,
+                            "destination": d_orig,
+                            "minimum": m,
+                            "increment": inc
+                        })
 
                     first_w = norm_k.split()[0] if norm_k.split() else ""
                     if first_w:
@@ -122,7 +147,7 @@ def load_master_billing(force_reload=False):
                 except Exception:
                     pass
         except Exception as e:
-            print("Error loading master billing Excel:", e)
+            print("Error loading supplementary billing Excel:", e)
 
     country_fallbacks = {}
     for c_w, p_list in country_counts.items():
@@ -157,12 +182,12 @@ def invalidate_cache():
 
 def resolve_standard_billing(dial_code=None, dest_str=""):
     """
-    Intelligently resolves standard (minimum, increment) for any rate sheet row:
-    1. Exact Dial Code Match (e.g. '852' -> (1, 1, 'Hong Kong'))
-    2. Longest Prefix Match (LPM) on Dial Code (e.g. '8529123' -> matches '852' (1, 1))
-    3. Exact normalized destination match (e.g. 'indonesia fixed' -> (60, 1))
-    4. Longest master destination prefix/subset key match (e.g. 'brazil mobile claro' -> matches 'brazil mobile' (30, 6))
-    5. Country fallback (e.g. 'indonesia bandung' -> matches top indonesia billing (60, 1))
+    Intelligently resolves standard (minimum, increment, canonical_dest) for any rate sheet row:
+    1. Exact Dial Code Match (e.g. '821' -> (60, 1, 'South Korea Mobile'))
+    2. Longest Prefix Match (LPM) on Dial Code (e.g. '8210' -> matches '821' (60, 1, 'South Korea Mobile'))
+    3. Exact normalized destination match (e.g. 'indonesia fixed' -> (60, 1, 'Indonesia Fixed'))
+    4. Safe master destination prefix match (len >= 4 to avoid short abbreviations like 'sk' mis-matching)
+    5. Safe country fallback (len >= 4)
     """
     data = load_master_billing()
     code_rules = data["code_rules"]
@@ -171,43 +196,51 @@ def resolve_standard_billing(dial_code=None, dest_str=""):
 
     c_clean = clean_dial_code_str(dial_code)
 
-    # 1. Exact Dial Code Match
+    # 1. Exact Dial Code Match (Authoritative Priority #1)
     if c_clean and c_clean in code_rules:
         r = code_rules[c_clean]
-        return (r[0], r[1]), f"code_exact({c_clean})"
+        canonical_dest = r[2] if len(r) > 2 else ""
+        return (r[0], r[1]), f"code_exact({c_clean})", canonical_dest
 
-    # 2. Longest Prefix Match (LPM) on Dial Code
+    # 2. Longest Prefix Match (LPM) on Dial Code (Authoritative Priority #2)
     if c_clean:
         for l in range(len(c_clean) - 1, 0, -1):
             pref = c_clean[:l]
             if pref in code_rules:
                 r = code_rules[pref]
-                return (r[0], r[1]), f"code_lpm({pref})"
+                canonical_dest = r[2] if len(r) > 2 else ""
+                return (r[0], r[1]), f"code_lpm({pref})", canonical_dest
+
+    # STRICT CODE-FIRST: If dial code was provided but not found, only then try destination
+    norm = normalize_dest_key(dest_str)
 
     # 3. Exact Destination Match
-    norm = normalize_dest_key(dest_str)
     if norm and norm in dest_rules:
-        return dest_rules[norm], "dest_exact"
+        r = dest_rules[norm]
+        return (r[0], r[1]), "dest_exact", dest_str
 
     # 4. Longest master key matching prefix or contained in destination
-    if norm:
+    # GUARDED: Require len >= 4 to prevent 2-3 letter abbreviations like 'sk' from matching 'slovakia' or 'minsk'
+    if norm and len(norm) >= 4:
         best_k = None
         best_len = 0
         for k in dest_rules.keys():
-            if k in norm or norm.startswith(k):
+            if len(k) >= 4 and (k in norm or norm.startswith(k)):
                 if len(k) > best_len:
                     best_len = len(k)
                     best_k = k
 
         if best_k:
-            return dest_rules[best_k], f"dest_prefix({best_k})"
+            r = dest_rules[best_k]
+            return (r[0], r[1]), f"dest_prefix({best_k})", best_k.title()
 
-        # 5. Country fallback
+        # 5. Country fallback (GUARDED: len >= 4)
         first_w = norm.split()[0] if norm.split() else ""
-        if first_w in countries:
-            return countries[first_w], f"country({first_w})"
+        if len(first_w) >= 4 and first_w in countries:
+            r = countries[first_w]
+            return (r[0], r[1]), f"country({first_w})", first_w.title()
 
-    return None, "none"
+    return None, "none", ""
 
 def learn_new_dial_codes(new_entries):
     """
@@ -328,17 +361,6 @@ def audit_dataframe_billing(df_clean):
         v_m_val = int(v_m) if pd.notna(v_m) and str(v_m).isdigit() else (None if pd.isna(v_m) else v_m)
         v_i_val = int(v_inc) if pd.notna(v_inc) and str(v_inc).isdigit() else (None if pd.isna(v_inc) else v_inc)
 
-        # Check if dial code is completely unknown in master
-        if c_clean and c_clean not in code_rules:
-            # If not in master, queue for auto-learning if vendor provided valid pulse
-            if v_m_val is not None and v_i_val is not None and v_m_val > 0 and v_i_val > 0 and d_name:
-                new_candidates_to_learn.append({
-                    "dial_code": c_clean,
-                    "destination": str(d_name),
-                    "minimum": v_m_val,
-                    "increment": v_i_val
-                })
-
         # Telecommunication custom deal exemption: Colombia, Philippines, Indonesia, Russia, China
         # "inn destinations ki billing agar jis file me jaise hi waise hi rehne dena hai in me changes nahi karna hai kyuki mostly inko hi 1/1 dete hai"
         d_lower = str(d_name).lower()
@@ -354,8 +376,25 @@ def audit_dataframe_billing(df_clean):
         if is_protected:
             continue
 
-        # Resolve expected standard billing (by Code LPM, then Destination)
-        std_pulse, match_method = resolve_standard_billing(c_code, d_name)
+        # Resolve expected standard billing (Strict Code-First LPM, then safe Destination)
+        res_std = resolve_standard_billing(c_code, d_name)
+        if len(res_std) == 3:
+            std_pulse, match_method, canonical_dest = res_std
+        else:
+            std_pulse, match_method = res_std[0], res_std[1]
+            canonical_dest = ""
+
+        # Check if dial code is completely unknown in master (NO exact match AND NO prefix match)
+        if c_clean and std_pulse is None:
+            # If not in master, queue for auto-learning if vendor provided valid pulse
+            if v_m_val is not None and v_i_val is not None and v_m_val > 0 and v_i_val > 0 and d_name:
+                new_candidates_to_learn.append({
+                    "dial_code": c_clean,
+                    "destination": str(d_name),
+                    "minimum": v_m_val,
+                    "increment": v_i_val
+                })
+
         if std_pulse is not None:
             std_m, std_inc = std_pulse
             if (v_m_val != std_m) or (v_i_val != std_inc):
@@ -364,6 +403,7 @@ def audit_dataframe_billing(df_clean):
                 mismatches.append({
                     "row_idx": i,
                     "destination": str(d_name),
+                    "canonical_destination": str(canonical_dest) if canonical_dest else str(d_name),
                     "dial_code": str(c_code),
                     "vendor_min": v_m_val,
                     "vendor_inc": v_i_val,

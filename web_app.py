@@ -3255,12 +3255,15 @@ def render_customer_standardizer_view():
                 with c_mm:
                     with st.popover(f"⚠️ {len(mismatches)} Mismatch ▾", use_container_width=True, key="cust_popover_mm"):
                         st.markdown(f"**⚠️ {len(mismatches)} Billing Mismatches Found:**")
-                        st.caption("Customer pulse differs from standard master (Country Billing.xlsx)")
+                        st.caption("Customer pulse differs from CC Ratesheet / Country Billing")
                         mm_table = []
                         for mm in mismatches[:100]:
                             if isinstance(mm, dict):
+                                raw_dest = str(mm.get("destination", "")).strip()
+                                canon_dest = str(mm.get("canonical_destination", "")).strip()
+                                display_dest = f"{raw_dest} ({canon_dest})" if (canon_dest and raw_dest.lower() != canon_dest.lower()) else raw_dest
                                 mm_table.append({
-                                    "Destination": mm.get("destination", ""),
+                                    "Destination": display_dest,
                                     "Dial Code": mm.get("dial_code", ""),
                                     "Sheet Pulse": mm.get("vendor_pulse", ""),
                                     "Standard Master": mm.get("standard_pulse", "")
@@ -4356,12 +4359,15 @@ def render_executive_deck_card(idx, item, is_single=False):
             with c_mm:
                 with st.popover(f"⚠️ {len(mismatches)} Mismatch ▾", use_container_width=True, key=f"popover_mm_{idx}_{is_single}"):
                     st.markdown(f"**⚠️ {len(mismatches)} Billing Mismatches Found:**")
-                    st.caption("Vendor pulse differs from standard master (Country Billing.xlsx)")
+                    st.caption("Vendor pulse differs from CC Ratesheet / Country Billing")
                     mm_table = []
                     for mm in mismatches[:100]:
                         if isinstance(mm, dict):
+                            raw_dest = str(mm.get("destination", "")).strip()
+                            canon_dest = str(mm.get("canonical_destination", "")).strip()
+                            display_dest = f"{raw_dest} ({canon_dest})" if (canon_dest and raw_dest.lower() != canon_dest.lower()) else raw_dest
                             mm_table.append({
-                                "Destination": mm.get("destination", ""),
+                                "Destination": display_dest,
                                 "Dial Code": mm.get("dial_code", ""),
                                 "Vendor": mm.get("vendor_pulse", ""),
                                 "Standard": mm.get("standard_pulse", "")
