@@ -92,6 +92,285 @@ def load_qc_exception_codes():
     _CACHED_QC_CODES = codes
     return codes
 
+_DF_NUMLIKE = r"[\d\s.,;:/+\-$€£%]*\d[\d\s.,;:/+\-$€£%]*"
+_DF_INT = r"\+?[1-9]\d{0,14}"
+_DF_CODE_LIST = rf"{_DF_INT}(?:\s*[,;]\s*{_DF_INT})*"
+_DF_BLOCK = r"(?:block\w*|clos\w*|delet\w*|del|free|n/?a|nil|none|null|inactive|suspend\w*|unavail\w*|no\s*service|terminat\w*|remov\w*|cancel\w*|-+|x+|—|–|\?+)"
+_DF_DATE = (r"(?:\d{1,4}[./\-]\d{1,2}[./\-]\d{1,4}(?:[ T]+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?"
+            r"|\d{1,2}[\s\-/.]+[A-Za-z]{3,9}[\s\-/.,]+\d{2,4}"
+            r"|[A-Za-z]{3,9}[\s\-/.]+\d{1,2},?[\s\-/.]+\d{2,4})")
+_DF_PULSE_RE = r"^\s*(\d{1,3})\s*[/+\-]\s*(\d{1,3})(?:\s*[/+\-]\s*(\d{1,3}))?\s*$"
+_DF_PULSE_STEPS = frozenset({0, 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 600})
+_DF_CC1 = {1, 7}
+_DF_CC2 = {20, 27, 30, 31, 32, 33, 34, 36, 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 51, 52, 53, 54, 55,
+           56, 57, 58, 60, 61, 62, 63, 64, 65, 66, 81, 82, 84, 86, 90, 91, 92, 93, 94, 95, 98}
+_DF_CC3_FIRST2 = {21, 22, 23, 24, 25, 26, 29, 35, 37, 38, 42, 50, 59, 67, 68, 69, 80, 85, 87, 88, 96, 97, 99}
+_DF_STOP = {"date", "effective", "eff", "start", "valid", "from", "new", "old", "the", "of", "in", "and"}
+_DF_HINTS = {k: re.compile(v) for k, v in {
+    "dial": r"\b(code|codes|prefix|prefixes|dial\w*|e ?164|ndc|cc|digits)\b",
+    "tech": r"\b(tech|technical|route|routing|trunk|gateway|tp)\b",
+    "dest": r"\b(dest\w*|countr\w*|operator|network|carrier|zone|region|summary|name|desc\w*|city|location)\b",
+    "rate": r"\b(rates?|price|prices|tariff|cost|charge|usd|eur|gbp|amount|fee)\b",
+    "delta": r"\b(change|diff\w*|delta|increase|decrease|inc dec|dec|variation|pct|percent\w*)\b",
+    "new": r"\b(new|proposed|revised|updated|latest|future)\b",
+    "old": r"\b(old|previous|prior|existing|current|former|last|past)\b",
+    "delete": r"\b(delete\w*|del|remove\w*|terminat\w*|cancel\w*)\b",
+    "date": r"\b(date|effective|eff|valid\w*|start|from|wef|activation)\b",
+    "date_bad": r"\b(issue\w*|expir\w*|end|until|stop|termination)\b",
+    "date_code": r"\b(code|codes|dial\w*|prefix\w*)\b",
+    "pulse": r"\b(bill\w*|pulse|increment\w*|incr|inc|unit|interval|step|duration|dur|min|minimum|mc|ci|initial|first|sub\w*|recurring|period|next|rounding)\b",
+    "pmin": r"\b(min|minimum|mc|initial|first)\b",
+    "pinc": r"\b(inc|incr|increment\w*|ci|step|sub\w*|recurring|next|interval)\b",
+    "status": r"\b(comment\w*|status|remark\w*|note\w*|action|type|change|flag|state|increase|decrease)\b",
+    "country": r"\b(country|cc|area|city|ndc|region|zone)\b",
+}.items()}
+
+def _df_has(hn, key):
+    return bool(_DF_HINTS[key].search(hn))
+
+def _df_to_float(s):
+    t = s.astype(str).str.lower().str.replace(r"usd|eur|gbp|inr|aed|[$€£]|/min|\s+", "", regex=True)
+    has_c, has_d = t.str.contains(",", regex=False), t.str.contains(".", regex=False)
+    both = has_c & has_d
+    eu = both & (t.str.rfind(",") > t.str.rfind("."))
+    t = t.mask(eu, t.str.replace(".", "", regex=False).str.replace(",", ".", regex=False))
+    t = t.mask(both & ~eu, t.str.replace(",", "", regex=False))
+    t = t.mask(has_c & ~has_d, t.str.replace(",", ".", regex=False))
+    return pd.to_numeric(t, errors="coerce")
+
+def _datadriven_detect_header_and_columns(df_raw):
+    """
+    Two-stage Data-First fallback detector for unknown/unusual/headerless vendor sheets:
+    1) Finds dense tabular block boundaries (ignoring top letterheads & footers).
+    2) Fingerprints each column by its actual cell distribution across 500 sampled rows.
+    Returns (header_row_idx, col_map) compatible with core_engine.fast_process_dataframe.
+    """
+    if df_raw is None or df_raw.shape[0] == 0 or df_raw.shape[1] < 2:
+        return 0, {}
+
+    cols = {}
+    for i in range(df_raw.shape[1]):
+        s = df_raw.iloc[:, i]
+        mask = s.isna().to_numpy()
+        t = pd.Series(s.astype(object).to_numpy(), dtype=object).where(~mask, "").astype(str)
+        t = t.str.replace("\u00a0", " ", regex=False).str.strip()
+        t = t.str.replace(r"^(-?\d+)\.0+$", r"\1", regex=True)
+        cols[i] = t.mask(t.str.lower().isin(["nan", "none", "nat", "null", "<na>"]), "").astype(object)
+    S = pd.DataFrame(cols)
+    S.columns = range(S.shape[1])
+
+    ne = S.ne("")
+    numlike = S.apply(lambda c: c.str.fullmatch(_DF_NUMLIKE)).astype(bool) & ne
+    n_ne, n_num = ne.sum(axis=1).to_numpy(), numlike.sum(axis=1).to_numpy()
+    data_like = ((n_num >= 1) & (n_ne >= 3)) | (n_num >= 2)
+    idx = np.flatnonzero(data_like)
+    if idx.size == 0:
+        return 0, {}
+
+    runs, rs, rp = [], idx[0], idx[0]
+    for i in idx[1:]:
+        if i - rp - 1 <= 2:
+            rp = i
+        else:
+            runs.append((rs, rp))
+            rs = rp = i
+    runs.append((rs, rp))
+    early = [r for r in runs if r[0] <= 60]
+    pick = next((r for r in early if r[1] - r[0] + 1 >= 5), None) or max(early or runs, key=lambda r: r[1] - r[0])
+    rs, re_idx = pick
+    start = rs
+    for i in range(rs, re_idx + 1):
+        if data_like[i:min(i + 3, re_idx + 1)].all():
+            start = i
+            break
+    end = int(idx[(idx >= start) & (idx <= re_idx)].max())
+    width = int(np.median(n_ne[start:end + 1]))
+
+    header_row = None
+    for r in range(start - 1, max(start - 3, -1), -1):
+        if n_ne[r] == 0:
+            continue
+        if n_ne[r] >= max(2, int(0.5 * width)) and n_num[r] <= 0.25 * n_ne[r]:
+            header_row = r
+        break
+
+    block = S.iloc[start:end + 1]
+    sample = block if len(block) <= 500 else block.iloc[np.linspace(0, len(block) - 1, 500).astype(int)]
+    hdr = S.iloc[header_row].tolist() if header_row is not None else [""] * S.shape[1]
+
+    profiles = []
+    for i in range(S.shape[1]):
+        col_ne = sample[i][sample[i] != ""]
+        n = len(col_ne)
+        hnorm = re.sub(r"[^a-z0-9]+", " ", str(hdr[i]).lower()).strip()
+        p = {"idx": i, "header": hdr[i], "hnorm": hnorm, "n": n, "fill": n / max(len(sample), 1)}
+        if n == 0:
+            p.update(uniq=0, uniq_ratio=0.0, top_freq=0.0, avg_len=0.0, max_len=0, int_ratio=0.0,
+                     code_ratio=0.0, cc_ratio=0.0, rate_ratio=0.0, rate_frac=0.0, date_ratio=0.0,
+                     serial_ratio=0.0, pulse_ratio=0.0, step_ratio=0.0, step_uniq=0, step_median=0.0,
+                     alpha_ratio=0.0, is_rowidx=False, status_like=False)
+            profiles.append(p)
+            continue
+        vc = col_ne.value_counts()
+        lens = col_ne.str.len()
+        m_int = col_ne.str.fullmatch(_DF_INT)
+        is_rowidx, cc_ratio, serial_ratio = False, 0.0, 0.0
+        if m_int.any():
+            v = pd.to_numeric(col_ne[m_int].str.lstrip("+"), errors="coerce")
+            cc_ratio = float((v.isin(_DF_CC1) | v.isin(_DF_CC2) | ((v >= 100) & (v < 1000) & (v // 10).isin(_DF_CC3_FIRST2))).sum()) / n
+            if float(m_int.mean()) >= 0.95 and n >= 5:
+                d = np.diff(v.to_numpy(dtype="float64"))
+                is_rowidx = bool((d == 1).mean() >= 0.9 and v.iloc[0] <= 1)
+            serial_ratio = float(((v > 30000) & (v < 70000) & (col_ne[m_int].str.len() == 5)).sum()) / n
+        nv = pd.to_numeric(col_ne, errors="coerce")
+        is_step = col_ne.str.fullmatch(r"\d{1,3}") & nv.isin(_DF_PULSE_STEPS)
+        f = _df_to_float(col_ne)
+        ok_f = (f > 0) & (f <= 50)
+        blk = col_ne.str.fullmatch(_DF_BLOCK, flags=re.I)
+        px = col_ne.str.extract(_DF_PULSE_RE).apply(pd.to_numeric, errors="coerce")
+        pvalid = px[0].isin(_DF_PULSE_STEPS) & px[1].isin(_DF_PULSE_STEPS) & (px[2].isna() | (px[2].isin(_DF_PULSE_STEPS) & (px.min(axis=1) <= 1)))
+        letters = col_ne.str.count(r"[^\W\d_]")
+        alpha_ratio = float(((letters >= 3) & (letters >= 0.5 * lens)).mean())
+        avg_len = float(lens.mean())
+        uniq = len(vc)
+        uniq_ratio = uniq / n
+        p.update(
+            uniq=uniq, uniq_ratio=uniq_ratio, top_freq=float(vc.iloc[0]) / n, avg_len=avg_len, max_len=int(lens.max()),
+            int_ratio=float(m_int.mean()), code_ratio=float(col_ne.str.fullmatch(_DF_CODE_LIST).mean()),
+            cc_ratio=cc_ratio, serial_ratio=serial_ratio, is_rowidx=is_rowidx,
+            step_ratio=float(is_step.mean()), step_uniq=int(col_ne[is_step].nunique()) if is_step.any() else 0,
+            step_median=float(nv[is_step].median()) if is_step.any() else 0.0,
+            rate_ratio=float((ok_f | blk).mean()),
+            rate_frac=float((ok_f & col_ne.str.contains(r"[.,]\d", regex=True)).sum()) / max(int(ok_f.sum()), 1),
+            pulse_ratio=float(pvalid.mean()),
+            date_ratio=float((col_ne.str.fullmatch(_DF_DATE, flags=re.I) & ~pvalid).mean()),
+            alpha_ratio=alpha_ratio,
+            status_like=bool(alpha_ratio >= 0.9 and avg_len <= 14 and uniq <= 10 and uniq_ratio <= (0.3 if n >= 10 else 0.5))
+        )
+        profiles.append(p)
+
+    by_idx = {p["idx"]: p for p in profiles}
+    used, cm = set(), {}
+
+    # 1. Split Country+Area OR single Dial Code
+    split_pair = None
+    for a in profiles:
+        if a["n"] < 3 or a["int_ratio"] < 0.95 or a["max_len"] > 3 or a["cc_ratio"] < 0.95 or (a["n"] >= 20 and a["uniq_ratio"] > 0.5) or a["uniq_ratio"] >= 1.0:
+            continue
+        if a["step_ratio"] >= 0.95 and a["step_uniq"] <= 8 and not _df_has(a["hnorm"], "country"):
+            continue
+        for b in sorted(profiles, key=lambda q: (abs(q["idx"] - a["idx"]), q["idx"])):
+            if b["idx"] == a["idx"] or b["n"] < 3 or b["code_ratio"] < 0.9 or b["max_len"] > 12 or b["top_freq"] >= 0.95 or b["is_rowidx"]:
+                continue
+            if b["step_ratio"] >= 0.95 and b["step_uniq"] <= 8 and not _df_has(b["hnorm"], "country"):
+                continue
+            av = sample[a["idx"]].astype(str)
+            bv = sample[b["idx"]].astype(str).str.split(r"[,;]").str[0].str.strip()
+            both = (av != "") & (bv != "")
+            if both.sum() > 0 and float(np.mean([y.startswith(x) and len(y) > len(x) for x, y in zip(av[both], bv[both])])) < 0.6:
+                split_pair = (a, b)
+                break
+        if split_pair:
+            break
+
+    if split_pair:
+        cm["country_code"], cm["area_code"], cm["dial_code_split"] = split_pair[0]["idx"], split_pair[1]["idx"], True
+        used.update([split_pair[0]["idx"], split_pair[1]["idx"]])
+    else:
+        def _ds(p):
+            h = p["hnorm"]
+            if p["n"] == 0 or p["code_ratio"] < 0.8 or p["is_rowidx"] or p["fill"] < 0.15 or _df_has(h, "delete"):
+                return 0.0
+            if p["n"] >= 3 and p["top_freq"] >= 0.95:
+                return 0.0
+            if p["step_ratio"] >= 0.95 and p["step_uniq"] <= 8 and p["max_len"] <= 3 and not _df_has(h, "dial"):
+                return 0.0
+            if p["serial_ratio"] >= 0.9 and _df_has(h, "date"):
+                return 0.0
+            u = 1.0 if p["uniq_ratio"] >= 0.5 else 0.8 if p["uniq_ratio"] >= 0.2 else 0.4
+            return p["code_ratio"] * u + 0.12 * _df_has(h, "dial") - 0.35 * _df_has(h, "tech") + 0.08 * _df_has(h, "new") - 0.08 * _df_has(h, "old")
+        cands = sorted(((_ds(p), -p["idx"], p) for p in profiles), key=lambda x: (x[0], x[1]), reverse=True)
+        if cands and cands[0][0] >= 0.55:
+            cm["dial_code"] = cands[0][2]["idx"]
+            used.add(cm["dial_code"])
+
+    # 2. Rate
+    def _rs(p):
+        h = p["hnorm"]
+        if p["n"] == 0 or p["rate_ratio"] < 0.6 or p["pulse_ratio"] > 0.5 or p["date_ratio"] > 0.5:
+            return 0.0
+        s = p["rate_ratio"] * (0.3 + 0.7 * p["rate_frac"])
+        if p["code_ratio"] >= 0.9 and p["rate_frac"] == 0:
+            s *= 0.5
+        return s + 0.15 * _df_has(h, "rate") - 0.5 * _df_has(h, "delta") + 0.08 * _df_has(h, "new") - 0.2 * _df_has(h, "old")
+    rc = [(p, _rs(p)) for p in profiles if p["idx"] not in used and _rs(p) > 0]
+    if rc:
+        top_fill = max(p["fill"] for p, _ in rc)
+        s, p = max(((s + 0.03 * p["idx"] / max(S.shape[1], 1) - (0.15 if p["fill"] < 0.5 * top_fill else 0.0), p) for p, s in rc), key=lambda x: x[0])
+        if s >= 0.5:
+            cm["rate"] = p["idx"]
+            used.add(p["idx"])
+
+    # 3. Pulse (combined or min/inc pair)
+    comb = [(p["pulse_ratio"] + 0.08 * _df_has(p["hnorm"], "pulse"), p) for p in profiles if p["idx"] not in used and p["pulse_ratio"] >= 0.8]
+    if comb:
+        _, p = max(comb, key=lambda x: x[0])
+        cm["pulse"] = p["idx"]
+        used.add(p["idx"])
+    else:
+        ints = [p for p in profiles if p["idx"] not in used and p["n"] >= 3 and p["step_ratio"] >= 0.95 and p["step_uniq"] <= 8]
+        hinted = [p for p in ints if _df_has(p["hnorm"], "pulse") and not _df_has(p["hnorm"], "country")]
+        unh = [p for p in ints if p not in hinted]
+        pair = hinted[:2] if len(hinted) >= 2 else (hinted + unh if hinted and len(hinted) + len(unh) == 2 else (unh if len(unh) == 2 else []))
+        if len(pair) == 2:
+            x, y = pair
+            xs = int(_df_has(x["hnorm"], "pmin")) - int(_df_has(x["hnorm"], "pinc"))
+            ys = int(_df_has(y["hnorm"], "pmin")) - int(_df_has(y["hnorm"], "pinc"))
+            mn_p, in_p = (x, y) if (xs > ys or (xs == ys and x["step_median"] >= y["step_median"])) else (y, x)
+            cm["min"], cm["inc"] = mn_p["idx"], in_p["idx"]
+            used.update([mn_p["idx"], in_p["idx"]])
+        elif len(hinted) == 1:
+            cm["pulse"] = hinted[0]["idx"]
+            used.add(hinted[0]["idx"])
+
+    # 4. Effective Date
+    def _tok(hn):
+        return {t.rstrip("s") for t in hn.split() if t not in _DF_STOP and len(t) > 1}
+    rtok = _tok(by_idx[cm["rate"]]["hnorm"]) if "rate" in cm else set()
+    dtok = set()
+    for k in ("dial_code", "area_code"):
+        if k in cm:
+            dtok |= _tok(by_idx[cm[k]]["hnorm"])
+    dc = []
+    for p in profiles:
+        if p["idx"] in used:
+            continue
+        base = max(p["date_ratio"], p["serial_ratio"] if _df_has(p["hnorm"], "date") else 0.0)
+        if base >= 0.6:
+            s = base + 0.1 * _df_has(p["hnorm"], "date") - 0.7 * _df_has(p["hnorm"], "date_bad") - 0.3 * _df_has(p["hnorm"], "date_code")
+            pt = _tok(p["hnorm"])
+            s += 0.2 * bool(pt & rtok) - 0.2 * bool(pt & dtok)
+            dc.append((s, -p["idx"], p))
+    if dc:
+        s, _, p = max(dc, key=lambda x: (x[0], x[1]))
+        if s >= 0.5:
+            cm["effective_date"] = p["idx"]
+            used.add(p["idx"])
+
+    # 5. Summary / Destination
+    dd = sorted((((p["alpha_ratio"] * (0.5 + 0.5 * min(1.0, p["avg_len"] / 10)) * (1.0 if (p["uniq_ratio"] >= 0.1 or p["uniq"] >= 9) else 0.7) + 0.12 * _df_has(p["hnorm"], "dest")) if p["n"] > 0 and p["alpha_ratio"] >= 0.6 else 0.0, -p["idx"], p) for p in profiles if p["idx"] not in used), key=lambda x: (x[0], x[1]), reverse=True)
+    if dd and dd[0][0] >= 0.45:
+        cm["destination"] = dd[0][2]["idx"]
+        used.add(cm["destination"])
+
+    # 6. Status / Comment
+    st = sorted((((p["alpha_ratio"] + 0.15 * _df_has(p["hnorm"], "status")) if p["status_like"] else 0.0, -p["idx"], p) for p in profiles if p["idx"] not in used), key=lambda x: (x[0], x[1]), reverse=True)
+    if st and st[0][0] >= 0.6:
+        cm["status"] = st[0][2]["idx"]
+
+    ret_row = header_row if header_row is not None else (start - 1)
+    return ret_row, cm
+
 def detect_header_row_and_columns(df_raw):
     """
     Universal, fault-tolerant table header detection:
@@ -343,85 +622,30 @@ def detect_header_row_and_columns(df_raw):
             best_total_score = total_score
             best_row_idx = row_idx
             best_mapping = {k: v for k, v in mapping.items() if type(v) is int}
+            if mapping.get('dial_code_split', False):
+                best_mapping['dial_code_split'] = True
 
-    # Zero-Maintenance Data Pattern Recognition Fallback:
-    # If no standard header keywords matched, scan sample data directly for telecom signatures
-    if not best_mapping or 'dial_code' not in best_mapping:
-        sample_slice = df_raw.iloc[:40].copy()
-        if len(sample_slice) >= 1 and sample_slice.shape[1] >= 2:
-            cand_code = None
-            cand_dest = None
-            cand_rate = None
-            cand_date = None
-            cand_min = None
-            cand_inc = None
+    # Zero-Maintenance Data-First Fingerprinting Fallback:
+    # Triggers when keyword matching missed Dial Code / Rate, found a constant prefix column,
+    # or hit a headerless / deep-letterhead (>40 row) unknown vendor layout.
+    has_kw_code = ('dial_code' in best_mapping) or ('country_code' in best_mapping and 'area_code' in best_mapping)
+    has_kw_rate = 'rate' in best_mapping
+    kw_code_is_constant = False
+    if has_kw_code and 'dial_code' in best_mapping and len(df_raw) > best_row_idx + 10:
+        dc_col = best_mapping['dial_code']
+        sample_dc = df_raw.iloc[best_row_idx + 1 : min(best_row_idx + 50, len(df_raw)), dc_col].dropna().astype(str).str.strip()
+        sample_dc = sample_dc[sample_dc != '']
+        if len(sample_dc) >= 5 and sample_dc.nunique() <= 1:
+            kw_code_is_constant = True
 
-            for c in range(sample_slice.shape[1]):
-                vals = sample_slice.iloc[:, c].dropna().astype(str).str.strip().tolist()
-                if not vals:
-                    continue
-                # 1. Check for pure numeric dial codes (e.g. 55999, 44123) — strip only trailing .0, never dates like 26.11.26
-                digit_matches = sum(1 for v in vals if re.match(r'^\+?\d{2,12}$', re.sub(r'\.0+$', '', v)))
-                if digit_matches / len(vals) >= 0.6 and cand_code is None:
-                    cand_code = c
-                    continue
-
-                # 2. Check for text destination names (contains 3+ letters and not pure numbers)
-                text_matches = sum(1 for v in vals if re.search(r'[a-zA-Z]{3,}', v) and not re.match(r'^\d{4}[-/]', v))
-                if text_matches / len(vals) >= 0.6 and cand_dest is None:
-                    cand_dest = c
-                    continue
-
-                # 3. Check for rates (decimal floats like 0.034 or 0,034)
-                rate_matches = 0
-                for v in vals:
-                    v_clean = re.sub(r'[\$€£\s]', '', v).replace(',', '.')
-                    try:
-                        f_v = float(v_clean)
-                        if 0 <= f_v <= 50.0:
-                            rate_matches += 1
-                    except Exception:
-                        pass
-                if rate_matches / len(vals) >= 0.6 and cand_rate is None:
-                    cand_rate = c
-                    continue
-
-                # 4. Check for dates
-                date_matches = sum(1 for v in vals if re.search(r'\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}', v))
-                if date_matches / len(vals) >= 0.5 and cand_date is None:
-                    cand_date = c
-                    continue
-
-                # 5. Check for pulse / increments (e.g. 30, 60, 1, 6)
-                pulse_matches = 0
-                for v in vals:
-                    try:
-                        iv = int(float(v))
-                        if iv in [0, 1, 6, 30, 60]:
-                            pulse_matches += 1
-                    except Exception:
-                        pass
-                if pulse_matches / len(vals) >= 0.6:
-                    if cand_min is None:
-                        cand_min = c
-                    elif cand_inc is None and c != cand_min:
-                        cand_inc = c
-
-            if cand_code is not None:
-                pat_map = {'dial_code': cand_code}
-                if cand_dest is not None:
-                    pat_map['destination'] = cand_dest
-                if cand_rate is not None:
-                    pat_map['rate'] = cand_rate
-                if cand_date is not None:
-                    pat_map['effective_date'] = cand_date
-                if cand_min is not None and cand_inc is not None:
-                    pat_map['min'] = cand_min
-                    pat_map['inc'] = cand_inc
-                first_code_val = str(df_raw.iloc[0, cand_code]).strip().split('.')[0]
-                if re.match(r'^\+?\d{1,12}$', first_code_val):
-                    return -1, pat_map
-                return 0, pat_map
+    if (not has_kw_code) or (not has_kw_rate) or kw_code_is_constant or best_total_score < 20:
+        try:
+            dd_row, dd_map = _datadriven_detect_header_and_columns(df_raw)
+            dd_has_code = ('dial_code' in dd_map) or ('country_code' in dd_map and 'area_code' in dd_map)
+            if dd_has_code and ('rate' in dd_map or 'destination' in dd_map):
+                return dd_row, dd_map
+        except Exception:
+            pass
 
     return best_row_idx, best_mapping
 
@@ -696,7 +920,7 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
                 break
 
     # 1. Expand dial codes (split columns or comma/semicolon delimited)
-    if col_map.get('dial_code_split', False):
+    if col_map.get('dial_code_split', False) or ('country_code' in col_map and 'area_code' in col_map and 'dial_code' not in col_map):
         c_col = col_map['country_code']
         a_col = col_map['area_code']
         raw_c = df_data.iloc[:, c_col].fillna('').astype(str).str.split('.').str[0].str.strip()
@@ -815,8 +1039,20 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
     df_valid = df_data[valid_mask].copy().reset_index(drop=True)
     valid_codes = code_series[valid_mask].reset_index(drop=True)
 
-    # 4. Comments / Status analysis
+    # 4. Comments / Status analysis (fallback to other low-cardinality status column if chosen Comment column had no change tags)
     has_comments, comments_tag = analyze_vendor_comments(df_data, status_idx)
+    if not has_comments and len(df_data) > 0:
+        skip_cols = {code_idx, dest_idx, rate_idx, date_idx, pulse_idx, min_col_idx, inc_col_idx, col_map.get('country_code'), col_map.get('area_code')}
+        for c_i in range(df_data.shape[1]):
+            if c_i in skip_cols or c_i == status_idx:
+                continue
+            vals_s = df_data.iloc[:200, c_i].fillna('').astype(str).str.strip().str.lower()
+            vals_ne = vals_s[~vals_s.isin(['', 'nan', 'none', 'null'])]
+            if len(vals_ne) >= max(2, int(0.05 * min(200, len(df_data)))) and vals_ne.nunique() <= 12:
+                if vals_ne.str.contains(r'\b(?:inc\w*|dec\w*|same|new|del\w*|unchang\w*|block\w*|clos\w*|remov\w*)\b|^[idsbn]$', regex=True).mean() >= 0.5:
+                    status_idx = c_i
+                    has_comments, comments_tag = analyze_vendor_comments(df_data, status_idx)
+                    break
 
     # 5. Vectorized Rate Logic (>= 1.00 -> -1, <= 0.0 -> -1, empty/block/delete -> -1)
     raw_rates_str = df_valid.iloc[:, rate_idx].fillna('').astype(str).str.lower().str.strip()

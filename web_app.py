@@ -2595,7 +2595,7 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
         # 1. Try core_engine.detect_header_row_and_columns first!
         try:
             h_row, h_map = core_engine.detect_header_row_and_columns(df)
-            if h_row is not None and ('dial_code' in h_map or 'destination' in h_map or 'rate' in h_map):
+            if h_row is not None and h_row >= 0 and ('dial_code' in h_map or 'destination' in h_map or 'rate' in h_map):
                 df.columns = [str(c).strip() for c in df.iloc[h_row].values]
                 df = df.iloc[h_row + 1:].copy().reset_index(drop=True)
         except Exception:
@@ -3612,7 +3612,7 @@ def render_customer_standardizer_view():
                         if all(isinstance(c, int) for c in parsed_df.columns) or any(str(c).isdigit() for c in parsed_df.columns):
                             try:
                                 h_row, h_map = core_engine.detect_header_row_and_columns(parsed_df)
-                                if h_row is not None and ('dial_code' in h_map or 'destination' in h_map or 'rate' in h_map):
+                                if h_row is not None and h_row >= 0 and ('dial_code' in h_map or 'destination' in h_map or 'rate' in h_map):
                                     parsed_df.columns = [str(c).strip() for c in parsed_df.iloc[h_row].values]
                                     parsed_df = parsed_df.iloc[h_row + 1:].copy().reset_index(drop=True)
                             except Exception:
