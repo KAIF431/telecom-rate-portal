@@ -2,19 +2,192 @@ import os
 import io
 import json
 import re
+import hashlib
+import tempfile
 import threading
+from datetime import datetime, timezone
 import pandas as pd
 from collections import Counter
 
 # Core file paths
-APP_DIR = os.path.dirname(__file__)
-CC_RATES_EXCEL_PATH = os.path.join(APP_DIR, "templates", "CC_Rates_Sheet_2026_02_01.xlsx")
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+TEMPLATES_DIR = os.path.join(APP_DIR, "templates")
+CC_RATES_EXCEL_PATH = os.path.join(TEMPLATES_DIR, "CC_Rates_Sheet_2026_02_01.xlsx")
+CLI_RATES_EXCEL_PATH = os.path.join(TEMPLATES_DIR, "CLI_Rate_sheet_2026_02_01.xlsx")
 MASTER_EXCEL_PATH = os.path.join(APP_DIR, "billing_master.xlsx")
-TEMPLATE_EXCEL_PATH = os.path.join(APP_DIR, "templates", "Country Billing.xlsx")
+TEMPLATE_EXCEL_PATH = os.path.join(TEMPLATES_DIR, "Country Billing.xlsx")
+COUNTRY_BILLING_PATH = TEMPLATE_EXCEL_PATH
 VENDOR_RATES_EXCEL_PATH = r"C:\vendor Rates\Country Billing.xlsx"
 MASTER_JSON_PATH = os.path.join(APP_DIR, "billing_master.json")
+BILLING_MASTER_JSON = MASTER_JSON_PATH
+MASTER_DEST_JSON = os.path.join(TEMPLATES_DIR, "master_destinations.json")
+MANIFEST_PATH = os.path.join(TEMPLATES_DIR, "templates_manifest.json")
 
+# Official 6-sheet registry: key -> {file, label, group}
+SHEET_REGISTRY = {
+    "country_billing": {"file": "Country Billing.xlsx", "label": "Country Billing", "group": "vendor"},
+    "qc_exception": {"file": "QC exception Vlookup.xlsx", "label": "QC Exception Vlookup", "group": "vendor"},
+    "vendor_sample": {"file": "Vendor Sample sheet.xlsx", "label": "Vendor Sample", "group": "vendor"},
+    "separate_codes": {"file": "Separate_codes_sample_ratesheet.xls", "label": "Separate Codes", "group": "vendor"},
+    "cc_rates": {"file": "CC_Rates_Sheet_2026_02_01.xlsx", "label": "CC Rates", "group": "customer"},
+    "cli_rates": {"file": "CLI_Rate_sheet_2026_02_01.xlsx", "label": "CLI Rates", "group": "customer"},
+}
+
+_LOCK = threading.RLock()
+_SHA_CACHE = {}           # (path, mtime_ns, size) -> sha256
+_MASTER_CACHE_SIG = None  # sha256 token of Country Billing.xlsx matching _MASTER_CACHE
 _MASTER_CACHE = None
+_BYTES_CACHE = {}         # path -> (sha256, bytes)
+_EXTRA_CLEARERS = []      # external module cache clear callbacks
+
+
+class BillingParseError(ValueError):
+    """Raised when an uploaded Country Billing workbook fails strict rule parsing."""
+
+
+def path_for(key):
+    return os.path.join(TEMPLATES_DIR, SHEET_REGISTRY[key]["file"])
+
+
+def file_signature(path):
+    """Returns {mtime, size, sha256} for path; sha256 cached per (mtime_ns, size)."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return {"mtime": 0, "size": 0, "sha256": ""}
+    ck = (path, st.st_mtime_ns, st.st_size)
+    with _LOCK:
+        sha = _SHA_CACHE.get(ck)
+        if sha is None:
+            h = hashlib.sha256()
+            with open(path, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    h.update(chunk)
+            sha = h.hexdigest()
+            for k in [k for k in _SHA_CACHE if k[0] == path]:
+                _SHA_CACHE.pop(k, None)
+            _SHA_CACHE[ck] = sha
+    return {"mtime": st.st_mtime_ns, "size": st.st_size, "sha256": sha}
+
+
+def sig_token(sig, n=12):
+    return (sig.get("sha256") or "missing")[:n]
+
+
+def live_fingerprints():
+    return {k: file_signature(path_for(k)) for k in SHEET_REGISTRY}
+
+
+def global_token():
+    """Short token that changes whenever any official sheet or derived JSON changes."""
+    parts = {k: v["sha256"] for k, v in live_fingerprints().items()}
+    parts["_billing_json"] = file_signature(MASTER_JSON_PATH)["sha256"]
+    parts["_dest_json"] = file_signature(MASTER_DEST_JSON)["sha256"]
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def _atomic_write_bytes(path, data: bytes):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".tmp_")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            try:
+                os.fsync(f.fileno())
+            except OSError:
+                pass
+        os.replace(tmp, path)
+    except Exception:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+        raise
+
+
+def _atomic_write_json(path, obj):
+    _atomic_write_bytes(path, json.dumps(obj, indent=2, ensure_ascii=False).encode("utf-8"))
+
+
+def _read_json(path, default=None):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def _now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def register_cache_clearer(fn):
+    if fn not in _EXTRA_CLEARERS:
+        _EXTRA_CLEARERS.append(fn)
+
+
+def clear_all_module_caches():
+    """Clears all in-memory billing, file-bytes, SHA, and registered external caches."""
+    global _MASTER_CACHE, _MASTER_CACHE_SIG, _cached_master_excel_bytes
+    with _LOCK:
+        _MASTER_CACHE = None
+        _MASTER_CACHE_SIG = None
+        _cached_master_excel_bytes = None
+        _BYTES_CACHE.clear()
+        _SHA_CACHE.clear()
+    for fn in list(_EXTRA_CLEARERS):
+        try:
+            fn()
+        except Exception:
+            pass
+
+
+def invalidate_cache():
+    clear_all_module_caches()
+
+
+def _open_excel_safe(data: bytes, ext: str):
+    """Opens .xlsx/.xls bytes cleanly using calamine/openpyxl/xlrd fallbacks."""
+    buf = io.BytesIO(data)
+    engines = ["calamine", "xlrd"] if ext == ".xls" else ["calamine", "openpyxl"]
+    last_err = None
+    for eng in engines:
+        buf.seek(0)
+        try:
+            return pd.ExcelFile(buf, engine=eng)
+        except Exception as e:
+            last_err = e
+    buf.seek(0)
+    try:
+        return pd.ExcelFile(buf)
+    except Exception as e:
+        raise ValueError(f"Workbook could not be opened: {e or last_err}")
+
+
+def validate_sheet_bytes(data: bytes, filename: str, expected_filename: str):
+    """Validates non-empty bytes, matching extension (.xlsx/.xls), magic bytes, and readable sheets."""
+    if not data or len(data) < 64:
+        raise ValueError("Uploaded file is empty or corrupted.")
+    ext = os.path.splitext(filename or "")[1].lower()
+    exp_ext = os.path.splitext(expected_filename)[1].lower()
+    if ext not in (".xlsx", ".xls"):
+        raise ValueError("Only .xlsx and .xls files are accepted.")
+    if ext != exp_ext:
+        raise ValueError(
+            f"This slot requires a {exp_ext} file (got {ext}). "
+            f"Please convert it so the format matches '{expected_filename}'."
+        )
+    is_zip = data[:4] == b"PK\x03\x04"
+    is_ole = data[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+    if (ext == ".xlsx" and not is_zip) or (ext == ".xls" and not is_ole):
+        raise ValueError(f"File content is not a valid {ext} workbook (extension/content mismatch).")
+    xl = _open_excel_safe(data, ext)
+    if not xl.sheet_names:
+        raise ValueError("Workbook has no readable sheets.")
+    return xl
+
 
 def normalize_dest_key(text):
     if not text:
@@ -22,76 +195,256 @@ def normalize_dest_key(text):
     s = re.sub(r'[^a-z0-9]+', ' ', str(text).lower()).strip()
     return re.sub(r'\s+', ' ', s)
 
+
 def clean_dial_code_str(code):
     if code is None or pd.isna(code):
         return ""
     s = str(code).split('.')[0].strip()
     return re.sub(r'[^\d]', '', s)
 
-def _read_code_rules_from_excel(excel_path):
-    """Helper to parse Dial Code, Summary, Minimum, Increment from any billing/rates Excel sheet."""
-    rules = {}
-    d_rules = {}
-    c_counts = {}
-    r_list = []
-    if not excel_path or not os.path.exists(excel_path):
-        return rules, d_rules, c_counts, r_list
+
+def _norm_hdr(cell):
+    if cell is None or (isinstance(cell, float) and pd.isna(cell)):
+        return ""
+    return re.sub(r"\s+", " ", re.sub(r"[_\-/\.]+", " ", str(cell))).strip().lower()
+
+
+_HDR_PAT = {
+    "dial": re.compile(r"\b(dial ?codes?|dialing ?codes?|dial|country ?codes?|prefix(?:es)?|codes?)\b"),
+    "dest": re.compile(r"\b(summary|destinations?|country|region|zone)\b"),
+    "min": re.compile(r"\b(min|minimum|mc|initial)\b"),
+    "inc": re.compile(r"\b(inc|incr|increment|ci|step|subsequent)\b"),
+}
+
+
+def _match_header_row(values):
+    """Matches a header row with word boundaries so 'admin'/'since' never false-match."""
+    found = {}
+    for idx, v in enumerate(values):
+        t = _norm_hdr(v)
+        if not t:
+            continue
+        for field in ("dial", "dest", "min", "inc"):
+            if field not in found and _HDR_PAT[field].search(t):
+                if field == "dial" and _HDR_PAT["dest"].search(t):
+                    continue
+                found[field] = idx
+                break
+    return found if ("min" in found and "inc" in found and ("dial" in found or "dest" in found)) else {}
+
+
+def _to_int_pulse(v):
     try:
-        df = pd.read_excel(excel_path)
+        if v is None or pd.isna(v):
+            return None
+        x = float(str(v).strip())
+        if x != x or x <= 0:
+            return None
+        return int(round(x)) if abs(x - round(x)) < 1e-6 else int(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_billing_bytes(data: bytes, ext: str = ".xlsx"):
+    """
+    Scans every sheet and the top 25 rows with word-boundary header detection.
+    Returns {sheet, header_row, code_rules, dest_rules, country_fallbacks, raw_list}.
+    Raises BillingParseError if no valid rule is found.
+    """
+    xl = _open_excel_safe(data, ext)
+    best = None
+    for sheet in xl.sheet_names:
+        try:
+            df = xl.parse(sheet, header=None, dtype=object)
+        except Exception:
+            continue
         if df is None or len(df) == 0:
-            return rules, d_rules, c_counts, r_list
-        cols_lower = [str(c).lower().strip() for c in df.columns]
-        code_col = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['dial code', 'dialcode', 'prefix', 'code'])), None)
-        dest_col = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['summary', 'destination', 'country', 'region'])), None)
-        min_col = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['minimum', 'min', 'initial'])), None)
-        inc_col = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['increment', 'inc', 'step', 'subsequent'])), None)
-
-        has_dial_code = code_col is not None
-        if dest_col is None:
-            dest_col = df.columns[1] if has_dial_code and len(df.columns) > 1 else df.columns[0]
-        if min_col is None:
-            min_col = df.columns[2] if has_dial_code and len(df.columns) > 2 else (df.columns[1] if len(df.columns) > 1 else None)
-        if inc_col is None:
-            inc_col = df.columns[3] if has_dial_code and len(df.columns) > 3 else (df.columns[2] if len(df.columns) > 2 else None)
-
-        for _, r in df.iterrows():
-            d_orig = str(r[dest_col]).strip() if dest_col is not None and pd.notna(r[dest_col]) else ""
-            if not d_orig or d_orig.lower() in ['nan', 'none', 'null', '']:
+            continue
+        for r in range(min(25, len(df))):
+            cols = _match_header_row(list(df.iloc[r].values))
+            if not cols:
                 continue
-            try:
-                m = int(float(r[min_col])) if min_col is not None and pd.notna(r[min_col]) else 1
-                inc = int(float(r[inc_col])) if inc_col is not None and pd.notna(r[inc_col]) else 1
-                c_clean = clean_dial_code_str(r[code_col]) if code_col is not None else ""
+            code_rules = {}
+            dest_rules = {}
+            c_counts = {}
+            raw_list = []
+            has_dial = "dial" in cols
+            has_dest = "dest" in cols
+            for i in range(r + 1, len(df)):
+                row = df.iloc[i].values
+                m = _to_int_pulse(row[cols["min"]])
+                inc = _to_int_pulse(row[cols["inc"]])
+                if m is None or inc is None:
+                    continue
+                c_clean = clean_dial_code_str(row[cols["dial"]]) if has_dial else ""
+                d_val = row[cols["dest"]] if has_dest else None
+                d_orig = "" if (d_val is None or pd.isna(d_val)) else str(d_val).strip()
+                if d_orig.lower() in ("nan", "none", "null"):
+                    d_orig = ""
+                if not c_clean and not d_orig:
+                    continue
                 norm_k = normalize_dest_key(d_orig)
                 if norm_k:
-                    d_rules[norm_k] = (m, inc)
+                    dest_rules[norm_k] = (m, inc)
+                    first_w = norm_k.split()[0] if norm_k.split() else ""
+                    if first_w:
+                        c_counts.setdefault(first_w, []).append((m, inc))
                 if c_clean:
-                    rules[c_clean] = (m, inc, d_orig)
-                r_list.append({"dial_code": c_clean, "destination": d_orig, "minimum": m, "increment": inc})
-                first_w = norm_k.split()[0] if norm_k.split() else ""
-                if first_w:
-                    c_counts.setdefault(first_w, []).append((m, inc))
-            except Exception:
-                pass
-    except Exception as e:
-        print(f"Error loading billing Excel ({excel_path}):", e)
-    return rules, d_rules, c_counts, r_list
+                    code_rules[c_clean] = (m, inc, d_orig)
+                raw_list.append({
+                    "dial_code": c_clean,
+                    "destination": d_orig,
+                    "minimum": m,
+                    "increment": inc,
+                })
+            if len(raw_list) > 0:
+                cand = {
+                    "sheet": sheet,
+                    "header_row": r,
+                    "code_rules": code_rules,
+                    "dest_rules": dest_rules,
+                    "country_fallbacks": {
+                        c_w: Counter(p_list).most_common(1)[0][0]
+                        for c_w, p_list in c_counts.items() if p_list
+                    },
+                    "raw_list": raw_list,
+                }
+                if best is None or len(raw_list) > len(best["raw_list"]):
+                    best = cand
+            break  # first matching header row in this sheet
+    try:
+        xl.close()
+    except Exception:
+        pass
+    if best is None or (not best["code_rules"] and not best["dest_rules"]):
+        raise BillingParseError(
+            "No valid billing rules found. Need a header row (within top 25 rows) containing "
+            "Dial Code / Summary and Minimum / Increment columns with at least 1 valid row (> 0)."
+        )
+    return best
+
+
+def _build_master_payload(data: bytes, sig: dict, ext: str = ".xlsx"):
+    parsed = parse_billing_bytes(data, ext=ext)
+    code_rules = parsed["code_rules"]
+    dest_rules = parsed["dest_rules"]
+    countries = parsed["country_fallbacks"]
+    raw_list = parsed["raw_list"]
+    mem_obj = {
+        "source_file": SHEET_REGISTRY["country_billing"]["file"],
+        "source_sig": sig,
+        "built_at": _now_iso(),
+        "sheet": parsed["sheet"],
+        "header_row": parsed["header_row"],
+        "code_rules": code_rules,
+        "primary_rules": code_rules,
+        "secondary_rules": {},
+        "primary_source": "country_billing",
+        "dest_rules": dest_rules,
+        "countries": countries,
+        "raw_list": raw_list,
+    }
+    json_obj = {
+        "source_file": SHEET_REGISTRY["country_billing"]["file"],
+        "source_sig": sig,
+        "built_at": mem_obj["built_at"],
+        "sheet": parsed["sheet"],
+        "header_row": parsed["header_row"],
+        "primary_source": "country_billing",
+        "code_rules": {k: [v[0], v[1], v[2]] for k, v in code_rules.items()},
+        "dest_rules": {k: [v[0], v[1]] for k, v in dest_rules.items()},
+        "countries": {k: [v[0], v[1]] for k, v in countries.items()},
+        "raw_list": raw_list,
+    }
+    return mem_obj, json_obj, parsed
+
+
+def rebuild_master_from_disk():
+    """Force-rebuilds billing_master.json strictly from templates/Country Billing.xlsx."""
+    global _MASTER_CACHE, _MASTER_CACHE_SIG
+    cb_path = COUNTRY_BILLING_PATH if os.path.exists(COUNTRY_BILLING_PATH) else (
+        MASTER_EXCEL_PATH if os.path.exists(MASTER_EXCEL_PATH) else VENDOR_RATES_EXCEL_PATH
+    )
+    if not cb_path or not os.path.exists(cb_path):
+        return {
+            "code_rules": {}, "primary_rules": {}, "secondary_rules": {},
+            "primary_source": "country_billing", "dest_rules": {}, "countries": {}, "raw_list": []
+        }
+    with _LOCK:
+        with open(cb_path, "rb") as f:
+            data = f.read()
+        sig = file_signature(cb_path)
+        mem_obj, json_obj, _ = _build_master_payload(data, sig, ext=os.path.splitext(cb_path)[1].lower() or ".xlsx")
+        _atomic_write_json(MASTER_JSON_PATH, json_obj)
+        _MASTER_CACHE = mem_obj
+        _MASTER_CACHE_SIG = sig["sha256"]
+        return mem_obj
+
+
+def rebuild_master_destinations_json():
+    """Rebuilds templates/master_destinations.json in {destinations, details, cc_sig, cli_sig} format."""
+    cc_path = path_for("cc_rates")
+    cli_path = path_for("cli_rates")
+    cc_sig = file_signature(cc_path)["sha256"]
+    cli_sig = file_signature(cli_path)["sha256"]
+    dests_set = set()
+    details_map = {}
+    for p_ref in (cc_path, cli_path):
+        if not os.path.exists(p_ref):
+            continue
+        try:
+            df_ref = pd.read_excel(
+                p_ref,
+                usecols=lambda c: str(c).strip().lower() in ["summary", "destination", "dial code", "dialcode", "code"],
+                dtype=str,
+            )
+            sum_col = next((c for c in df_ref.columns if str(c).strip().lower() in ["summary", "destination"]), None)
+            code_col = next((c for c in df_ref.columns if str(c).strip().lower() in ["dial code", "dialcode", "code"]), None)
+            if sum_col is not None:
+                for _, rr in df_ref.iterrows():
+                    d_v = str(rr[sum_col]).strip()
+                    if d_v and d_v.lower() not in ("nan", "none", ""):
+                        dests_set.add(d_v)
+                        if code_col is not None and pd.notna(rr[code_col]):
+                            details_map.setdefault(d_v, []).append(str(rr[code_col]).split(".")[0].strip())
+        except Exception:
+            pass
+    payload = {
+        "cc_sig": cc_sig,
+        "cli_sig": cli_sig,
+        "built_at": _now_iso(),
+        "destinations": sorted(dests_set),
+        "details": details_map,
+    }
+    _atomic_write_json(MASTER_DEST_JSON, payload)
+    return payload
+
 
 def load_master_billing(force_reload=False, primary_source=None):
     """
-    Loads master billing rules STRICTLY from templates/Country Billing.xlsx
-    (Dial Code, Summary, Minimum, Increment), cached into billing_master.json for speed.
+    Loads master billing rules STRICTLY from templates/Country Billing.xlsx,
+    verifying sha256 against billing_master.json so stale JSON is rebuilt automatically.
     """
-    global _MASTER_CACHE
-    if _MASTER_CACHE is not None and not force_reload:
-        return _MASTER_CACHE
+    global _MASTER_CACHE, _MASTER_CACHE_SIG
+    cb_path = COUNTRY_BILLING_PATH if os.path.exists(COUNTRY_BILLING_PATH) else (
+        MASTER_EXCEL_PATH if os.path.exists(MASTER_EXCEL_PATH) else VENDOR_RATES_EXCEL_PATH
+    )
+    sig = file_signature(cb_path) if (cb_path and os.path.exists(cb_path)) else {"sha256": ""}
+    token = sig["sha256"]
 
-    # 1. Try fast JSON cache first (< 0.02s)
-    if not force_reload and os.path.exists(MASTER_JSON_PATH):
-        try:
-            with open(MASTER_JSON_PATH, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                code_rules = {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("code_rules", {}).items()}
+    with _LOCK:
+        if not force_reload and _MASTER_CACHE is not None and _MASTER_CACHE_SIG == token:
+            return _MASTER_CACHE
+
+        if not force_reload and os.path.exists(MASTER_JSON_PATH):
+            data = _read_json(MASTER_JSON_PATH)
+            json_sha = (data or {}).get("source_sig", {}).get("sha256") if isinstance(data, dict) else None
+            # Accept JSON only when disk file sha256 matches (or when no xlsx exists on disk)
+            if data and ((not token and data.get("code_rules")) or (token and json_sha == token)):
+                code_rules = {
+                    str(k): (v[0], v[1], v[2] if len(v) > 2 else "")
+                    for k, v in data.get("code_rules", {}).items()
+                }
                 _MASTER_CACHE = {
                     "code_rules": code_rules,
                     "primary_rules": code_rules,
@@ -99,50 +452,21 @@ def load_master_billing(force_reload=False, primary_source=None):
                     "primary_source": "country_billing",
                     "dest_rules": {k: (v[0], v[1]) for k, v in data.get("dest_rules", {}).items()},
                     "countries": {k: (v[0], v[1]) for k, v in data.get("countries", {}).items()},
-                    "raw_list": data.get("raw_list", [])
+                    "raw_list": data.get("raw_list", []),
+                    "source_sig": data.get("source_sig", sig),
                 }
+                _MASTER_CACHE_SIG = token
                 return _MASTER_CACHE
-        except Exception:
-            pass
 
-    # 2. Load strictly from templates/Country Billing.xlsx
-    cb_path = next((p for p in [TEMPLATE_EXCEL_PATH, MASTER_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH] if os.path.exists(p)), None)
-    code_rules, dest_rules, country_counts, raw_list = _read_code_rules_from_excel(cb_path)
+        try:
+            return rebuild_master_from_disk()
+        except Exception as e:
+            return {
+                "code_rules": {}, "primary_rules": {}, "secondary_rules": {},
+                "primary_source": "country_billing", "dest_rules": {}, "countries": {},
+                "raw_list": [], "error": str(e), "source_sig": sig,
+            }
 
-    country_fallbacks = {}
-    for c_w, p_list in country_counts.items():
-        if p_list:
-            country_fallbacks[c_w] = Counter(p_list).most_common(1)[0][0]
-
-    _MASTER_CACHE = {
-        "code_rules": code_rules,
-        "primary_rules": code_rules,
-        "secondary_rules": {},
-        "primary_source": "country_billing",
-        "dest_rules": dest_rules,
-        "countries": country_fallbacks,
-        "raw_list": raw_list
-    }
-
-    # Save fast JSON cache
-    try:
-        with open(MASTER_JSON_PATH, "w", encoding="utf-8") as f:
-            json.dump({
-                "primary_source": "country_billing",
-                "code_rules": {k: [v[0], v[1], v[2]] for k, v in code_rules.items()},
-                "dest_rules": {k: [v[0], v[1]] for k, v in dest_rules.items()},
-                "countries": {k: [v[0], v[1]] for k, v in country_fallbacks.items()},
-                "raw_list": raw_list
-            }, f, indent=2)
-    except Exception:
-        pass
-
-    return _MASTER_CACHE
-
-def invalidate_cache():
-    global _MASTER_CACHE, _cached_master_excel_bytes
-    _MASTER_CACHE = None
-    _cached_master_excel_bytes = None
 
 def resolve_standard_billing(dial_code=None, dest_str=""):
     """
@@ -213,74 +537,12 @@ def resolve_standard_billing(dial_code=None, dest_str=""):
 
     return None, "none", ""
 
-def learn_new_dial_codes(new_entries):
+def learn_new_dial_codes(*args, **kwargs):
     """
-    Auto-learning engine:
-    Permanently learns and registers newly discovered dial codes into the Master Billing Database.
-    Syncs across memory cache, JSON cache, and Excel files.
+    DISABLED: Vendor/customer audits must NEVER mutate billing_master.json or Country Billing.xlsx.
+    Kept as a zero-return no-op for caller compatibility.
     """
-    if not new_entries:
-        return 0
-
-    data = load_master_billing()
-    code_rules = data["code_rules"]
-    dest_rules = data["dest_rules"]
-    raw_list = data["raw_list"]
-
-    new_added = 0
-    new_rows_for_df = []
-
-    for item in new_entries:
-        c_code = clean_dial_code_str(item.get("dial_code"))
-        d_name = str(item.get("destination", "")).strip()
-        v_m = item.get("minimum")
-        v_i = item.get("increment")
-
-        if not c_code or not d_name or v_m is None or v_i is None:
-            continue
-        try:
-            m = int(v_m)
-            inc = int(v_i)
-            if m <= 0 or inc <= 0:
-                continue
-        except Exception:
-            continue
-
-        if c_code not in code_rules:
-            code_rules[c_code] = (m, inc, d_name)
-            norm_k = normalize_dest_key(d_name)
-            if norm_k and norm_k not in dest_rules:
-                dest_rules[norm_k] = (m, inc)
-
-            raw_list.append({
-                "dial_code": c_code,
-                "destination": d_name,
-                "minimum": m,
-                "increment": inc
-            })
-            new_rows_for_df.append({
-                "Dial Code": int(c_code) if c_code.isdigit() else c_code,
-                "Summary": d_name,
-                "Minimum": m,
-                "Increment": inc
-            })
-            new_added += 1
-
-    if new_added > 0:
-        # Update JSON cache only (keep uploaded Country Billing.xlsx clean and untouched)
-        try:
-            with open(MASTER_JSON_PATH, "w", encoding="utf-8") as f:
-                json.dump({
-                    "primary_source": "country_billing",
-                    "code_rules": {k: [v[0], v[1], v[2]] for k, v in code_rules.items()},
-                    "dest_rules": {k: [v[0], v[1]] for k, v in dest_rules.items()},
-                    "countries": {k: [v[0], v[1]] for k, v in data["countries"].items()},
-                    "raw_list": raw_list
-                }, f, indent=2)
-        except Exception as e:
-            print("Error writing updated master JSON:", e)
-
-    return new_added
+    return 0
 
 def audit_dataframe_billing(df_clean):
     """
@@ -452,44 +714,59 @@ def apply_standard_billing_to_dataframe(df_clean, mismatch_list=None, new_effect
 
 _cached_master_excel_bytes = None
 
+
 def get_master_excel_bytes():
     """
-    Returns live binary content of the Master Country Billing Excel sheet.
-    Can be downloaded by any user or administrator.
-    If on-disk files are not found, dynamically generates the Excel sheet from master rules in memory.
-    Caches the binary in memory for instant (<0.01s) download on subsequent clicks.
+    Returns exact binary content of templates/Country Billing.xlsx keyed by live disk sha256.
+    Automatically reloads if the file changed on disk (no stale cache).
     """
     global _cached_master_excel_bytes
-    if _cached_master_excel_bytes and len(_cached_master_excel_bytes) > 1000:
-        return _cached_master_excel_bytes
-
-    for p in [TEMPLATE_EXCEL_PATH, MASTER_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH]:
+    for p in (COUNTRY_BILLING_PATH, MASTER_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH):
         if os.path.exists(p):
-            try:
-                with open(p, "rb") as f:
-                    content = f.read()
-                    if content and len(content) > 1000:
+            sig = file_signature(p)
+            token = sig["sha256"]
+            with _LOCK:
+                hit = _BYTES_CACHE.get(p)
+                if hit and hit[0] == token:
+                    return hit[1]
+                try:
+                    with open(p, "rb") as f:
+                        content = f.read()
+                    if content and len(content) > 64:
+                        _BYTES_CACHE[p] = (token, content)
                         _cached_master_excel_bytes = content
                         return content
-            except Exception:
-                pass
+                except Exception:
+                    pass
 
-    # Fallback: generate in memory from JSON rules if Excel missing
     try:
         data = load_master_billing()
         raw_list = data.get("raw_list", [])
         if raw_list:
-            df = pd.DataFrame(raw_list)
-            df = df.rename(columns={"dial_code": "Dial Code", "destination": "Summary", "minimum": "Minimum", "increment": "Increment"})
-            cols = ["Dial Code", "Summary", "Minimum", "Increment"]
-            df = df[[c for c in cols if c in df.columns]]
+            df = pd.DataFrame(raw_list).rename(
+                columns={"dial_code": "Dial Code", "destination": "Summary", "minimum": "Minimum", "increment": "Increment"}
+            )
+            cols = [c for c in ["Dial Code", "Summary", "Minimum", "Increment"] if c in df.columns]
+            df = df[cols]
             buf = io.BytesIO()
             df.to_excel(buf, index=False, engine="openpyxl")
-            _cached_master_excel_bytes = buf.getvalue()
-            return _cached_master_excel_bytes
+            return buf.getvalue()
     except Exception:
         pass
     return b""
+
+
+def _write_exact_rules_sheet_and_rebuild(raw_list):
+    """Shared atomic writer for manual single-rule add/edit/delete operations."""
+    df_new = pd.DataFrame(raw_list)[["dial_code", "destination", "minimum", "increment"]]
+    df_new.columns = ["Dial Code", "Summary", "Minimum", "Increment"]
+    buf = io.BytesIO()
+    df_new.to_excel(buf, index=False, engine="openpyxl")
+    _atomic_write_bytes(COUNTRY_BILLING_PATH, buf.getvalue())
+    rebuild_master_from_disk()
+    bump_manifest("country_billing", "admin")
+    clear_all_module_caches()
+
 
 def update_or_add_master_rule(dial_code, destination, minimum, increment):
     """Updates or adds a single rule by Dial Code or Destination."""
@@ -505,10 +782,7 @@ def update_or_add_master_rule(dial_code, destination, minimum, increment):
         return False, "Dial Code or Destination cannot be empty."
 
     data = load_master_billing()
-    raw_list = data["raw_list"]
-    code_rules = data["code_rules"]
-    dest_rules = data["dest_rules"]
-
+    raw_list = list(data["raw_list"])
     found = False
     for r in raw_list:
         if c_clean and clean_dial_code_str(r.get("dial_code")) == c_clean:
@@ -525,33 +799,11 @@ def update_or_add_master_rule(dial_code, destination, minimum, increment):
             break
 
     if not found:
-        raw_list.append({
-            "dial_code": c_clean,
-            "destination": d_clean,
-            "minimum": m,
-            "increment": inc
-        })
+        raw_list.append({"dial_code": c_clean, "destination": d_clean, "minimum": m, "increment": inc})
 
-    # Update in memory
-    if c_clean:
-        code_rules[c_clean] = (m, inc, d_clean)
-    if d_clean:
-        dest_rules[normalize_dest_key(d_clean)] = (m, inc)
-
-    # Save to Excel & JSON
-    df_new = pd.DataFrame(raw_list)
-    cols = ["Dial Code", "Summary", "Minimum", "Increment"]
-    df_new = df_new[["dial_code", "destination", "minimum", "increment"]]
-    df_new.columns = cols
-    for p in [MASTER_EXCEL_PATH, TEMPLATE_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH]:
-        try:
-            df_new.to_excel(p, index=False)
-        except Exception:
-            pass
-
-    invalidate_cache()
-    load_master_billing(force_reload=True)
+    _write_exact_rules_sheet_and_rebuild(raw_list)
     return True, f"Rule for '{c_clean or d_clean}' updated to {m}/{inc} successfully."
+
 
 def delete_master_rule(dial_code_or_dest):
     """Deletes a rule from master billing by dial code or destination."""
@@ -562,56 +814,176 @@ def delete_master_rule(dial_code_or_dest):
     data = load_master_billing()
     raw_list = [
         r for r in data["raw_list"]
-        if (q_digits and clean_dial_code_str(r.get("dial_code")) != q_digits) and
-           (not q_digits and normalize_dest_key(r.get("destination")) != q_norm)
+        if (q_digits and clean_dial_code_str(r.get("dial_code")) != q_digits)
+        or (not q_digits and normalize_dest_key(r.get("destination")) != q_norm)
     ]
-
-    df_new = pd.DataFrame(raw_list)
-    cols = ["Dial Code", "Summary", "Minimum", "Increment"]
-    df_new = df_new[["dial_code", "destination", "minimum", "increment"]]
-    df_new.columns = cols
-    for p in [MASTER_EXCEL_PATH, TEMPLATE_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH]:
-        try:
-            df_new.to_excel(p, index=False)
-        except Exception:
-            pass
-
-    invalidate_cache()
-    load_master_billing(force_reload=True)
+    _write_exact_rules_sheet_and_rebuild(raw_list)
     return True, f"Rule for '{dial_code_or_dest}' deleted."
 
-def save_new_master_excel(file_content):
-    """Replaces master billing with an uploaded Excel file (supports 3, 4, or multi-column sheets)."""
-    try:
-        df = pd.read_excel(file_content)
-        if df is None or len(df) == 0 or len(df.columns) < 3:
-            return False, "Excel file must have at least 3 columns (Dial Code optional, Summary/Destination, Minimum, Increment) and at least 1 row."
 
-        cols_lower = [str(c).lower().strip() for c in df.columns]
-        c_code = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['dial code', 'dialcode', 'prefix', 'code'])), None)
-        c_dest = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['summary', 'destination', 'country', 'region'])), None)
-        c_min = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['minimum', 'min', 'initial'])), None)
-        c_inc = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['increment', 'inc', 'step', 'subsequent'])), None)
+def _coerce_bytes(data_or_file):
+    if isinstance(data_or_file, (bytes, bytearray)):
+        return bytes(data_or_file)
+    if hasattr(data_or_file, "getvalue"):
+        return data_or_file.getvalue()
+    if hasattr(data_or_file, "read"):
+        if hasattr(data_or_file, "seek"):
+            data_or_file.seek(0)
+        return data_or_file.read()
+    raise ValueError("Unsupported file input type.")
 
-        if c_dest is not None and c_min is not None and c_inc is not None:
-            if c_code is not None:
-                df_clean = df[[c_code, c_dest, c_min, c_inc]].copy()
-                df_clean.columns = ["Dial Code", "Summary", "Minimum", "Increment"]
+
+def save_new_master_excel(file_content, filename: str = "Country Billing.xlsx", updated_by: str = "system"):
+    """
+    Validates uploaded Country Billing workbook, scans top 25 rows of every sheet for
+    valid billing rules, writes EXACT uploaded bytes atomically, rebuilds billing_master.json,
+    and bumps templates_manifest.json (rolling back cleanly on error).
+    Returns info dict {rules_count, sheet, header_row}.
+    """
+    uploaded_bytes = _coerce_bytes(file_content)
+    expected = SHEET_REGISTRY["country_billing"]["file"]
+    validate_sheet_bytes(uploaded_bytes, filename, expected)
+    ext = os.path.splitext(filename or expected)[1].lower() or ".xlsx"
+    parsed = parse_billing_bytes(uploaded_bytes, ext=ext)
+
+    with _LOCK:
+        prev = None
+        if os.path.exists(COUNTRY_BILLING_PATH):
+            with open(COUNTRY_BILLING_PATH, "rb") as f:
+                prev = f.read()
+        try:
+            _atomic_write_bytes(COUNTRY_BILLING_PATH, uploaded_bytes)
+            rebuild_master_from_disk()
+            bump_manifest("country_billing", updated_by)
+        except Exception:
+            if prev is not None:
+                _atomic_write_bytes(COUNTRY_BILLING_PATH, prev)
+                try:
+                    rebuild_master_from_disk()
+                except Exception:
+                    pass
+            raise
+        clear_all_module_caches()
+
+    return {
+        "rules_count": len(parsed["raw_list"]),
+        "sheet": parsed["sheet"],
+        "header_row": parsed["header_row"] + 1,
+    }
+
+
+def read_manifest():
+    return _read_json(MANIFEST_PATH, {}) or {}
+
+
+def bump_manifest(changed_key, updated_by):
+    with _LOCK:
+        old = read_manifest()
+        events = (old.get("events") or [])[-19:]
+        ev = {
+            "key": changed_key,
+            "label": SHEET_REGISTRY.get(changed_key, {}).get("label", changed_key),
+            "by": updated_by,
+            "at": _now_iso(),
+        }
+        events.append(ev)
+        manifest = {
+            "version": int(old.get("version", 0)) + 1,
+            "updated_at": ev["at"],
+            "updated_by": updated_by,
+            "last_changed": changed_key,
+            "last_changed_label": ev["label"],
+            "files": live_fingerprints(),
+            "events": events,
+        }
+        _atomic_write_json(MANIFEST_PATH, manifest)
+        return manifest
+
+
+def reconcile_if_needed():
+    """
+    Lightweight per-rerun check: if any template file changed on disk outside the app
+    (e.g., GitHub deploy or manual edit), rebuilds derived JSONs and bumps manifest.
+    """
+    with _LOCK:
+        live = live_fingerprints()
+        changed = False
+        changed_key = None
+
+        master = _read_json(MASTER_JSON_PATH)
+        cb_sha = live["country_billing"]["sha256"]
+        if cb_sha and ((not master) or (master.get("source_sig") or {}).get("sha256") != cb_sha):
+            try:
+                rebuild_master_from_disk()
+                changed = True
+                changed_key = "country_billing"
+            except Exception:
+                pass
+
+        dest_data = _read_json(MASTER_DEST_JSON)
+        cc_sha = live["cc_rates"]["sha256"]
+        cli_sha = live["cli_rates"]["sha256"]
+        if (cc_sha or cli_sha) and (
+            not isinstance(dest_data, dict)
+            or dest_data.get("cc_sig") != cc_sha
+            or dest_data.get("cli_sig") != cli_sha
+            or "destinations" not in dest_data
+        ):
+            try:
+                rebuild_master_destinations_json()
+                changed = True
+                changed_key = changed_key or "cc_rates"
+            except Exception:
+                pass
+
+        man = read_manifest()
+        recorded = {k: (v or {}).get("sha256") for k, v in (man.get("files") or {}).items()}
+        diff = [k for k, v in live.items() if recorded.get(k) != v["sha256"]]
+        if diff:
+            bump_manifest(diff[0], "system (disk sync)")
+            changed = True
+        elif changed and changed_key:
+            bump_manifest(changed_key, "system (derived rebuild)")
+
+        if changed:
+            clear_all_module_caches()
+        return changed
+
+
+def install_official_sheet(key, data: bytes, filename: str, updated_by: str):
+    """
+    Strict backend sheet replacement for ANY of the 6 official sheets.
+    Preserves exact uploaded bytes, rebuilds derived JSONs atomically, bumps manifest,
+    and returns {info, paths}.
+    """
+    if key not in SHEET_REGISTRY:
+        raise ValueError(f"Unknown sheet key: {key}")
+
+    if key == "country_billing":
+        info = save_new_master_excel(data, filename=filename, updated_by=updated_by)
+        paths = [COUNTRY_BILLING_PATH, MASTER_JSON_PATH, MANIFEST_PATH]
+        return {"info": info, "paths": paths}
+
+    expected = SHEET_REGISTRY[key]["file"]
+    validate_sheet_bytes(data, filename, expected)
+    target_path = path_for(key)
+    changed_paths = [target_path, MANIFEST_PATH]
+
+    with _LOCK:
+        prev = open(target_path, "rb").read() if os.path.exists(target_path) else None
+        try:
+            _atomic_write_bytes(target_path, data)
+            if key in ("cc_rates", "cli_rates"):
+                dest_payload = rebuild_master_destinations_json()
+                changed_paths.append(MASTER_DEST_JSON)
+                info = {"destinations_count": len(dest_payload.get("destinations", []))}
             else:
-                df_clean = df[[c_dest, c_min, c_inc]].copy()
-                df_clean.columns = ["Summary", "Minimum", "Increment"]
-        elif len(df.columns) >= 4:
-            df_clean = df.iloc[:, :4].copy()
-            df_clean.columns = ["Dial Code", "Summary", "Minimum", "Increment"]
-        else:
-            df_clean = df.iloc[:, :3].copy()
-            df_clean.columns = ["Summary", "Minimum", "Increment"]
+                info = {}
+            bump_manifest(key, updated_by)
+        except Exception:
+            if prev is not None:
+                _atomic_write_bytes(target_path, prev)
+            raise
+        clear_all_module_caches()
 
-        os.makedirs(os.path.dirname(TEMPLATE_EXCEL_PATH), exist_ok=True)
-        df_clean.to_excel(TEMPLATE_EXCEL_PATH, index=False)
-
-        invalidate_cache()
-        load_master_billing(force_reload=True)
-        return True, f"✅ Country Billing updated & synced live with {len(df_clean):,} rows!"
-    except Exception as e:
-        return False, str(e)
+    return {"info": info, "paths": changed_paths}

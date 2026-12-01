@@ -1,4 +1,13 @@
 {
+  "source_file": "Country Billing.xlsx",
+  "source_sig": {
+    "mtime": 1796132522585421000,
+    "size": 584276,
+    "sha256": "025e64e8e093d96c91b06da8a4604c60f47ab1da2b474b7ce7349783bdc2a4bb"
+  },
+  "built_at": "2026-12-01T13:42:04+00:00",
+  "sheet": "Sheet1",
+  "header_row": 0,
   "primary_source": "country_billing",
   "code_rules": {
     "7840": [

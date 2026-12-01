@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "updated_at": "2026-12-01T13:42:05+00:00",
+  "updated_by": "kaif",
+  "last_changed": "country_billing",
+  "last_changed_label": "Country Billing",
+  "files": {
+    "country_billing": {
+      "mtime": 1796132522585421000,
+      "size": 584276,
+      "sha256": "025e64e8e093d96c91b06da8a4604c60f47ab1da2b474b7ce7349783bdc2a4bb"
+    },
+    "qc_exception": {
+      "mtime": 1796125632830813200,
+      "size": 8136,
+      "sha256": "3afd4e622e878a3f3e2f9bc5b1123995b11894b9ef8b2ac70913a016f524b27d"
+    },
+    "vendor_sample": {
+      "mtime": 1793685288660202900,
+      "size": 9000,
+      "sha256": "0b441f5944f7896b81941eef984c3aee2baf8a5b55e286f137e93aee03ef0049"
+    },
+    "separate_codes": {
+      "mtime": 1793622176347000000,
+      "size": 2462720,
+      "sha256": "7188bdd028a3c7e64fb77b2f8da7f811d54ede461c4fc24f79605ea875b9b805"
+    },
+    "cc_rates": {
+      "mtime": 1791607682277573600,
+      "size": 1163024,
+      "sha256": "0152ecaa19d8d2846c742e401e2900f9174a1b3c2847adde68e694219b0956c4"
+    },
+    "cli_rates": {
+      "mtime": 1792233940249875800,
+      "size": 1875266,
+      "sha256": "6644f3026a5538a0813d109d4a708261aa3bbac32c3b62bb5ef6e31a91c8ea13"
+    }
+  },
+  "events": [
+    {
+      "key": "country_billing",
+      "label": "Country Billing",
+      "by": "system (disk sync)",
+      "at": "2026-12-01T13:42:02+00:00"
+    },
+    {
+      "key": "country_billing",
+      "label": "Country Billing",
+      "by": "kaif",
+      "at": "2026-12-01T13:42:02+00:00"
+    },
+    {
+      "key": "country_billing",
+      "label": "Country Billing",
+      "by": "kaif",
+      "at": "2026-12-01T13:42:05+00:00"
+    }
+  ]
+}

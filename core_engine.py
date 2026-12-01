@@ -3,12 +3,15 @@ import re
 import io
 import csv
 import gc
+import json
 import datetime
+import threading
 import numpy as np
 import pandas as pd
 import openpyxl
 from openpyxl.styles import PatternFill, Font, Alignment
 from openpyxl.styles.colors import Color
+import billing_manager
 
 TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "templates")
 DEFAULT_QC_FILE = os.path.join(TEMPLATE_DIR, "QC exception Vlookup.xlsx")
@@ -69,15 +72,16 @@ DEFAULT_QC_CODES = [
     "4118809579492"
 ]
 
-_CACHED_QC_CODES = None
+_CE_LOCK = threading.RLock()
+_QC_CACHE = {"token": None, "codes": None}
+_DEST_CACHE = {"token": None, "data": None}
 
-def load_qc_exception_codes():
-    global _CACHED_QC_CODES
-    if _CACHED_QC_CODES is not None:
-        return _CACHED_QC_CODES
+
+def _load_qc_exception_codes_uncached(path=None):
     codes = set(DEFAULT_QC_CODES)
-    for p in [DEFAULT_QC_FILE, FALLBACK_QC_FILE]:
-        if os.path.exists(p):
+    targets = [path] if path else [DEFAULT_QC_FILE, FALLBACK_QC_FILE]
+    for p in targets:
+        if p and os.path.exists(p):
             try:
                 df = pd.read_excel(p)
                 for col in df.columns:
@@ -89,12 +93,60 @@ def load_qc_exception_codes():
                 break
             except Exception:
                 pass
-    _CACHED_QC_CODES = codes
     return codes
 
+
+def load_qc_exception_codes(path=None):
+    """Disk-signature-aware loader: auto-reloads whenever QC exception Vlookup.xlsx changes."""
+    target = path or DEFAULT_QC_FILE
+    token = billing_manager.file_signature(target)["sha256"]
+    with _CE_LOCK:
+        if _QC_CACHE["token"] == token and _QC_CACHE["codes"] is not None:
+            return _QC_CACHE["codes"]
+        codes = _load_qc_exception_codes_uncached(target)
+        _QC_CACHE["token"] = token
+        _QC_CACHE["codes"] = codes
+        return codes
+
+
+def load_master_destinations():
+    """Signature-aware loader for templates/master_destinations.json."""
+    token = billing_manager.file_signature(billing_manager.MASTER_DEST_JSON)["sha256"]
+    with _CE_LOCK:
+        if _DEST_CACHE["token"] == token and _DEST_CACHE["data"] is not None:
+            return _DEST_CACHE["data"]
+        data = None
+        try:
+            if os.path.exists(billing_manager.MASTER_DEST_JSON):
+                with open(billing_manager.MASTER_DEST_JSON, "r", encoding="utf-8") as f:
+                    parsed = json.load(f)
+                if isinstance(parsed, dict) and "destinations" in parsed:
+                    data = parsed
+        except Exception:
+            data = None
+        if not data:
+            try:
+                data = billing_manager.rebuild_master_destinations_json()
+            except Exception:
+                data = {"destinations": [], "details": {}}
+        _DEST_CACHE["token"] = token
+        _DEST_CACHE["data"] = data
+        return data
+
+
+def invalidate_core_caches():
+    with _CE_LOCK:
+        _QC_CACHE["token"] = None
+        _QC_CACHE["codes"] = None
+        _DEST_CACHE["token"] = None
+        _DEST_CACHE["data"] = None
+
+
 def invalidate_qc_cache():
-    global _CACHED_QC_CODES
-    _CACHED_QC_CODES = None
+    invalidate_core_caches()
+
+
+billing_manager.register_cache_clearer(invalidate_core_caches)
 
 _DF_NUMLIKE = r"[\d\s.,;:/+\-$€£%]*\d[\d\s.,;:/+\-$€£%]*"
 _DF_INT = r"\+?[1-9]\d{0,14}"

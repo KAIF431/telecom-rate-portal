@@ -994,16 +994,167 @@ if st.session_state.user is None:
         st.markdown("</div>", unsafe_allow_html=True)
     st.stop()
 
-# User is authenticated
-current_user = st.session_state.user or {}
+# User is authenticated — refresh role, name, avatar & active status live from users_db.json
+def _load_users_db_safe():
+    db_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users_db.json")
+    try:
+        with open(db_p, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def _lookup_user_record(db, username):
+    if db is None or not username:
+        return None
+    uname_low = str(username).strip().lower()
+    if isinstance(db, dict):
+        users = db.get("users", db)
+        if isinstance(users, dict):
+            return users.get(uname_low) or users.get(username)
+        db = users
+    if isinstance(db, list):
+        for u in db:
+            if isinstance(u, dict) and str(u.get("username", "")).strip().lower() == uname_low:
+                return u
+    return None
+
+
+def get_fresh_user_record(username):
+    u = _lookup_user_record(_load_users_db_safe(), username)
+    if not u:
+        return None
+    if u.get("status", "active") != "active" or u.get("active", True) is False or u.get("disabled", False):
+        return None
+    return u
+
+
+def get_fresh_role(username):
+    u = get_fresh_user_record(username)
+    if not u:
+        return None
+    uname_low = str(username or "").strip().lower()
+    r = str(u.get("role") or "user").strip().lower()
+    return "super_admin" if uname_low == "kaif" else r
+
+
+def role_flags(cu):
+    uname_low = str((cu or {}).get("username") or "").strip().lower()
+    user_role = str((cu or {}).get("role") or "user").strip().lower()
+    s_admin = (uname_low == "kaif" or user_role == "super_admin")
+    adm = s_admin or (user_role == "admin")
+    return s_admin, adm
+
+
+def can_replace_sheet(role, key):
+    r = str(role or "user").strip().lower()
+    if r == "super_admin":
+        return key in bm.SHEET_REGISTRY
+    if r == "admin":
+        return key in ADMIN_ALLOWED_SHEET_KEYS
+    return False
+
+
+ADMIN_ALLOWED_SHEET_KEYS = set(bm.SHEET_REGISTRY.keys())
+STALE_SESSION_RESULT_KEYS = (
+    "billing_portal_results",
+    "processed_results",
+    "elapsed_time",
+    "cust_tab2_results",
+    "unprocessed_results",
+    "vendor_audit_results",
+)
+
+
+def refresh_current_user_role():
+    """Live-syncs current user's role/name/avatar from users_db.json on every rerun."""
+    cu = st.session_state.get("user")
+    if not cu or not isinstance(cu, dict):
+        return cu or {}
+    uname = (cu.get("username") or "").strip().lower()
+    rec = get_fresh_user_record(uname)
+    if rec is None:
+        if uname != "kaif":
+            clear_current_session()
+            st.warning("Your account is no longer active. Please log in again.")
+            st.stop()
+        return cu
+    fresh_role = "super_admin" if uname == "kaif" else str(rec.get("role") or "user").strip().lower()
+    cu["role"] = fresh_role
+    if rec.get("name"):
+        cu["name"] = rec["name"]
+    if rec.get("avatar"):
+        cu["avatar"] = rec["avatar"]
+    st.session_state["user"] = cu
+    return cu
+
+
+def clear_all_caches():
+    if hasattr(bm, "clear_all_module_caches"):
+        bm.clear_all_module_caches()
+    elif hasattr(bm, "invalidate_cache"):
+        bm.invalidate_cache()
+    if hasattr(core_engine, "invalidate_core_caches"):
+        core_engine.invalidate_core_caches()
+    elif hasattr(core_engine, "invalidate_qc_cache"):
+        core_engine.invalidate_qc_cache()
+    try:
+        st.cache_data.clear()
+    except Exception:
+        pass
+    g = globals()
+    if isinstance(g.get("_MASTER_SHEETS_CACHE"), dict):
+        g["_MASTER_SHEETS_CACHE"].clear()
+    if "_master_dest_cache" in g:
+        g["_master_dest_cache"] = None
+
+
+def purge_stale_session_results():
+    # Clean any temporary disk outputs from Billing Portal before dropping results
+    for res_item in (st.session_state.get("billing_portal_results") or []):
+        for p_k in ("xl_disk_p", "csv_disk_p"):
+            dp = res_item.get(p_k) if isinstance(res_item, dict) else None
+            if dp and os.path.exists(dp):
+                try:
+                    os.remove(dp)
+                except OSError:
+                    pass
+    for k in list(st.session_state.keys()):
+        if any(k == p or str(k).startswith(p) for p in STALE_SESSION_RESULT_KEYS):
+            del st.session_state[k]
+
+
+def global_sync_guard():
+    """Runs on every rerun for all users & admins; keeps every session synced to disk/manifest."""
+    if hasattr(bm, "reconcile_if_needed"):
+        bm.reconcile_if_needed()
+    token = bm.global_token() if hasattr(bm, "global_token") else ""
+    seen = st.session_state.get("_seen_sheet_token")
+    if seen is None:
+        st.session_state["_seen_sheet_token"] = token
+    elif seen != token:
+        clear_all_caches()
+        purge_stale_session_results()
+        man = bm.read_manifest() if hasattr(bm, "read_manifest") else {}
+        st.session_state["_seen_sheet_token"] = token
+        st.session_state["_sync_notice"] = (
+            f"Updated **{man.get('last_changed_label', 'a master sheet')}** "
+            f"(by `{man.get('updated_by', 'admin')}`) is now live across all portals & formats!"
+        )
+    notice = st.session_state.pop("_sync_notice", None)
+    if notice:
+        st.info(f"🔄 {notice}")
+
+
+current_user = refresh_current_user_role() or {}
 u_name = (current_user.get("username") or "kaif").strip().lower()
 user_role = (current_user.get("role") or "user").strip().lower()
 
 # 3-Role Hierarchy: Super Admin (Kaif), Admin, User
-is_super_admin = (u_name == "kaif" or user_role == "super_admin")
-is_admin = is_super_admin or (user_role == "admin")
+is_super_admin, is_admin = role_flags(current_user)
 is_user = True
 active_member = current_user.get("name", "Kaif")
+global_sync_guard()
 
 # Ensure persistent session cookie is saved in browser for F5 reload persistence (run ONCE per login)
 active_tok = st.session_state.get("active_token")
@@ -1039,59 +1190,58 @@ def get_avatar_base64(filename):
     return ""
 
 
-@st.cache_data(show_spinner=False)
-def get_cached_template_file(filename):
-    p = os.path.join(TEMPLATE_DIR, filename)
-    if os.path.exists(p):
+@st.cache_data(show_spinner=False, max_entries=24)
+def _read_template_cached(path, mtime_ns, size, sha):
+    if path and os.path.exists(path):
         try:
-            with open(p, "rb") as f:
+            with open(path, "rb") as f:
                 return f.read()
         except Exception:
             pass
     return b""
 
+
+def _resolve_template_path(filename_or_key):
+    if filename_or_key in bm.SHEET_REGISTRY:
+        return bm.path_for(filename_or_key), bm.SHEET_REGISTRY[filename_or_key]["file"]
+    return os.path.join(TEMPLATE_DIR, filename_or_key), filename_or_key
+
+
+def get_signed_template_file(filename_or_key):
+    """Returns (bytes, sig_dict, canonical_filename) keyed by live disk sha256."""
+    p, canonical_fn = _resolve_template_path(filename_or_key)
+    sig = bm.file_signature(p)
+    data = _read_template_cached(p, sig["mtime"], sig["size"], sig["sha256"]) if sig["sha256"] else b""
+    return data, sig, canonical_fn
+
+
+def get_cached_template_file(filename_or_key):
+    data, _, _ = get_signed_template_file(filename_or_key)
+    return data
+
+
 def safe_get_master_excel_bytes():
+    data, sig, _ = get_signed_template_file("country_billing")
+    if data and len(data) > 64:
+        return data, sig
     try:
         if hasattr(bm, "get_master_excel_bytes"):
             b = bm.get_master_excel_bytes()
-            if b and len(b) > 500:
-                return b
+            if b and len(b) > 64:
+                return b, {"sha256": bm.hashlib.sha256(b).hexdigest()}
     except Exception:
         pass
-    p_cb = os.path.join(os.path.dirname(__file__), "templates", "Country Billing.xlsx")
-    if os.path.exists(p_cb):
-        try:
-            with open(p_cb, "rb") as f:
-                return f.read()
-        except Exception:
-            pass
-    return b""
+    return b"", {"sha256": "missing"}
+
 
 def safe_get_cc_master_bytes():
-    fn = "CC_Rates_Sheet_2026_02_01.xlsx"
-    p = os.path.join(os.path.dirname(__file__), "templates", fn)
-    if os.path.exists(p):
-        try:
-            with open(p, "rb") as f:
-                c = f.read()
-                if c and len(c) > 500:
-                    return c, fn
-        except Exception:
-            pass
-    return None, fn
+    data, sig, fn = get_signed_template_file("cc_rates")
+    return (data if data and len(data) > 64 else None), fn, sig
+
 
 def safe_get_cli_master_bytes():
-    fn = "CLI_Rate_sheet_2026_02_01.xlsx"
-    p = os.path.join(os.path.dirname(__file__), "templates", fn)
-    if os.path.exists(p):
-        try:
-            with open(p, "rb") as f:
-                c = f.read()
-                if c and len(c) > 500:
-                    return c, fn
-        except Exception:
-            pass
-    return None, fn
+    data, sig, fn = get_signed_template_file("cli_rates")
+    return (data if data and len(data) > 64 else None), fn, sig
 
 # ----------------- SIDEBAR NAVIGATION (MOUNTED FIRST) -----------------
 with st.sidebar:
@@ -1125,13 +1275,14 @@ with st.sidebar:
     st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
     # Single unified Standard Formats & Templates menu containing ONLY the 6 official sheets
+    # Each download button is keyed by the live file SHA256 so browsers ALWAYS receive the newest file.
     with st.expander("📁 Standard Formats & Templates ▾", expanded=False):
-        sample_live = get_cached_template_file("Vendor Sample sheet.xlsx")
-        sep_live = get_cached_template_file("Separate_codes_sample_ratesheet.xls")
-        qc_live = get_cached_template_file("QC exception Vlookup.xlsx")
-        cc_b, cc_fn = safe_get_cc_master_bytes()
-        cli_b, cli_fn = safe_get_cli_master_bytes()
-        cb_live = safe_get_master_excel_bytes()
+        sample_live, sample_sig, _ = get_signed_template_file("vendor_sample")
+        sep_live, sep_sig, _ = get_signed_template_file("separate_codes")
+        qc_live, qc_sig, _ = get_signed_template_file("qc_exception")
+        cc_b, cc_fn, cc_sig = safe_get_cc_master_bytes()
+        cli_b, cli_fn, cli_sig = safe_get_cli_master_bytes()
+        cb_live, cb_sig = safe_get_master_excel_bytes()
 
         if sample_live:
             st.download_button(
@@ -1139,7 +1290,7 @@ with st.sidebar:
                 data=sample_live,
                 file_name="Vendor Sample sheet.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="sb_dl_vendor_sample",
+                key=f"sb_dl_vendor_sample_{bm.sig_token(sample_sig)}",
                 use_container_width=True
             )
         if sep_live:
@@ -1148,7 +1299,7 @@ with st.sidebar:
                 data=sep_live,
                 file_name="Separate_codes_sample_ratesheet.xls",
                 mime="application/vnd.ms-excel",
-                key="sb_dl_sep_codes",
+                key=f"sb_dl_sep_codes_{bm.sig_token(sep_sig)}",
                 use_container_width=True
             )
         if qc_live:
@@ -1157,7 +1308,7 @@ with st.sidebar:
                 data=qc_live,
                 file_name="QC exception Vlookup.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="sb_dl_qc_blocked",
+                key=f"sb_dl_qc_blocked_{bm.sig_token(qc_sig)}",
                 use_container_width=True
             )
         if cc_b:
@@ -1166,7 +1317,7 @@ with st.sidebar:
                 data=cc_b,
                 file_name=cc_fn,
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="sb_dl_cc_master",
+                key=f"sb_dl_cc_master_{bm.sig_token(cc_sig)}",
                 use_container_width=True
             )
         if cli_b:
@@ -1175,7 +1326,7 @@ with st.sidebar:
                 data=cli_b,
                 file_name=cli_fn,
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="sb_dl_cli_master",
+                key=f"sb_dl_cli_master_{bm.sig_token(cli_sig)}",
                 use_container_width=True
             )
         if cb_live:
@@ -1184,9 +1335,12 @@ with st.sidebar:
                 data=cb_live,
                 file_name="Country Billing.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="sb_dl_country_billing",
+                key=f"sb_dl_country_billing_{bm.sig_token(cb_sig)}",
                 use_container_width=True
             )
+        man_sb = bm.read_manifest() if hasattr(bm, "read_manifest") else {}
+        if man_sb.get("last_changed_label"):
+            st.caption(f"Live sync: **{man_sb['last_changed_label']}** (by `{man_sb.get('updated_by', 'admin')}`)")
     
     st.markdown("---")
     
@@ -1225,6 +1379,14 @@ with st.sidebar:
             <div style="font-family: sans-serif; color: #0E7490; padding: 10px; text-align: center;">Logging out...</div>
             """, height=50)
             st.stop()
+
+    if hasattr(st, "fragment"):
+        @st.fragment(run_every="10s")
+        def _live_sync_watcher():
+            if hasattr(bm, "global_token") and bm.global_token() != st.session_state.get("_seen_sheet_token"):
+                st.rerun()
+
+        _live_sync_watcher()
 
 # ----------------- MAIN PORTAL HEADER (Clean, Full-Width, No Badges) -----------------
 if active_portal == "👑 Super Admin (Accounts)":
@@ -1616,140 +1778,130 @@ def render_activity_history_tab(prefix="vend"):
             key=f"{prefix}_btn_download_audit_csv"
         )
 
-def _sync_template_to_github(repo_rel_path, raw_bytes, commit_msg):
-    """
-    If GITHUB_TOKEN is configured in Streamlit Secrets or environment, commits and pushes
-    replaced template sheets directly to GitHub so Streamlit Cloud never loses them on restart.
-    """
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if not token:
+def _get_secret(name, default=None):
+    val = os.environ.get(name, "").strip()
+    if not val:
         try:
-            token = str(st.secrets.get("GITHUB_TOKEN", "")).strip()
+            val = str(st.secrets.get(name, "")).strip()
         except Exception:
-            token = ""
-    if not token:
-        return False, "Saved locally (add GITHUB_TOKEN in Streamlit Secrets for permanent cloud auto-sync)."
+            val = ""
+    return val if val else default
 
-    import urllib.request, urllib.error, base64, json as _json
-    repo = "KAIF431/telecom-rate-portal"
-    api_url = f"https://api.github.com/repos/{repo}/contents/{urllib.request.quote(repo_rel_path)}"
+
+def github_configured():
+    return bool(_get_secret("GITHUB_TOKEN"))
+
+
+def _gh_api(method, url, token, json_body=None):
+    import urllib.request, urllib.error, json as _json
+    data = _json.dumps(json_body).encode("utf-8") if json_body is not None else None
     headers = {
-        "Authorization": f"token {token}",
-        "Accept": "application/vnd.github.v3+json",
-        "User-Agent": "Kaif-Telecom-Portal"
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "Kaif-Telecom-Portal",
     }
-    sha = None
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        req_get = urllib.request.Request(api_url + "?ref=main", headers=headers, method="GET")
-        with urllib.request.urlopen(req_get, timeout=15) as resp:
-            sha = _json.loads(resp.read().decode("utf-8")).get("sha")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read().decode("utf-8")
+            return _json.loads(raw) if raw else {}
     except urllib.error.HTTPError as he:
-        if he.code != 404:
-            return False, f"Saved live, GitHub lookup error ({he.code})."
-    except Exception as ex:
-        return False, f"Saved live, GitHub unreachable ({ex})."
-
-    payload = {
-        "message": commit_msg,
-        "content": base64.b64encode(raw_bytes).decode("ascii"),
-        "branch": "main"
-    }
-    if sha:
-        payload["sha"] = sha
-    try:
-        req_put = urllib.request.Request(
-            api_url,
-            data=_json.dumps(payload).encode("utf-8"),
-            headers={**headers, "Content-Type": "application/json"},
-            method="PUT"
-        )
-        with urllib.request.urlopen(req_put, timeout=30) as resp:
-            if resp.status in (200, 201):
-                return True, "Synced permanently to GitHub!"
-    except Exception as ex:
-        return False, f"Saved live, GitHub push failed ({ex})."
-    return False, "Saved live."
-
-def _replace_official_sheet(uploaded_file, sheet_cfg):
-    """Validates, writes, invalidates all caches, and optionally syncs any of the 6 official sheets."""
-    global _master_dest_cache
-    raw_bytes = uploaded_file.getvalue()
-    if not raw_bytes or len(raw_bytes) < 200:
-        return False, "Uploaded file is empty or too small."
-
-    try:
-        df_check = pd.read_excel(io.BytesIO(raw_bytes))
-        if df_check is None or len(df_check) == 0:
-            return False, "Uploaded Excel sheet has 0 rows."
-    except Exception as e:
-        return False, f"Invalid Excel file: {e}"
-
-    target_name = sheet_cfg["filename"]
-    kind = sheet_cfg["id"]
-    tpl_dir = os.path.join(os.path.dirname(__file__), "templates")
-    os.makedirs(tpl_dir, exist_ok=True)
-    target_p = os.path.join(tpl_dir, target_name)
-
-    if kind == "country_billing":
-        ok_cb, msg_cb = bm.save_new_master_excel(io.BytesIO(raw_bytes))
-        if not ok_cb:
-            return False, msg_cb
-    else:
-        with open(target_p, "wb") as f:
-            f.write(raw_bytes)
-
-    # Clear Streamlit template cache + module caches immediately
-    try:
-        get_cached_template_file.clear()
-    except Exception:
-        pass
-
-    if kind in ("cc_rates", "cli_rates"):
-        _MASTER_SHEETS_CACHE.pop("CC" if kind == "cc_rates" else "CLI", None)
-        _master_dest_cache = None
-        # Refresh master_destinations.json dynamically so new destinations appear immediately in Customer Portal
+        err_txt = ""
         try:
-            dests_set = set()
-            details_map = {}
-            for s_tag, fn_ref in [("CC", "CC_Rates_Sheet_2026_02_01.xlsx"), ("CLI", "CLI_Rate_sheet_2026_02_01.xlsx")]:
-                p_ref = os.path.join(tpl_dir, fn_ref)
-                if os.path.exists(p_ref):
-                    df_ref = pd.read_excel(p_ref, usecols=lambda c: str(c).strip().lower() in ["summary", "destination", "dial code", "dialcode", "code"], dtype=str)
-                    sum_col = next((c for c in df_ref.columns if str(c).strip().lower() in ["summary", "destination"]), None)
-                    code_col = next((c for c in df_ref.columns if str(c).strip().lower() in ["dial code", "dialcode", "code"]), None)
-                    if sum_col is not None:
-                        for _, rr in df_ref.iterrows():
-                            d_v = str(rr[sum_col]).strip()
-                            if d_v and d_v.lower() not in ["nan", "none", ""]:
-                                dests_set.add(d_v)
-                                if code_col is not None and pd.notna(rr[code_col]):
-                                    details_map.setdefault(d_v, []).append(str(rr[code_col]).split('.')[0].strip())
-            if dests_set:
-                dest_json_p = os.path.join(tpl_dir, "master_destinations.json")
-                with open(dest_json_p, "w", encoding="utf-8") as jf:
-                    json.dump({"destinations": sorted(dests_set), "details": details_map}, jf)
+            err_txt = he.read().decode("utf-8", errors="replace")[:300]
         except Exception:
             pass
-    elif kind == "qc_vlookup":
-        if hasattr(core_engine, "invalidate_qc_cache"):
-            core_engine.invalidate_qc_cache()
+        raise RuntimeError(f"GitHub HTTP {he.code} on {method} {url.split('/repos/')[-1]}: {err_txt}")
+
+
+def sync_to_github(paths, message):
+    """Pushes all changed template & derived files in ONE atomic GitHub commit."""
+    token = _get_secret("GITHUB_TOKEN")
+    if not token:
+        return {"status": "missing_token", "detail": "GITHUB_TOKEN not found in st.secrets or environment."}
+    repo = _get_secret("GITHUB_REPO", "KAIF431/telecom-rate-portal")
+    branch = _get_secret("GITHUB_BRANCH", "main")
+    base = f"https://api.github.com/repos/{repo}"
+    root = os.path.dirname(os.path.abspath(__file__))
+    try:
+        for attempt in (1, 2):
+            ref = _gh_api("GET", f"{base}/git/ref/heads/{branch}", token)
+            head = ref["object"]["sha"]
+            tree_sha = _gh_api("GET", f"{base}/git/commits/{head}", token)["tree"]["sha"]
+            entries = []
+            for p in paths:
+                if not p or not os.path.exists(p):
+                    continue
+                with open(p, "rb") as f:
+                    b64 = base64.b64encode(f.read()).decode("ascii")
+                blob = _gh_api("POST", f"{base}/git/blobs", token, {"content": b64, "encoding": "base64"})
+                rel = os.path.relpath(p, root).replace(os.sep, "/")
+                entries.append({"path": rel, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+            if not entries:
+                return {"status": "failed", "detail": "No valid files found to push."}
+            tree = _gh_api("POST", f"{base}/git/trees", token, {"base_tree": tree_sha, "tree": entries})
+            commit = _gh_api("POST", f"{base}/git/commits", token, {
+                "message": message,
+                "tree": tree["sha"],
+                "parents": [head],
+            })
+            try:
+                _gh_api("PATCH", f"{base}/git/refs/heads/{branch}", token, {"sha": commit["sha"]})
+                return {"status": "ok", "detail": f"Committed {len(entries)} file(s) to {repo}@{branch} ({commit['sha'][:7]})."}
+            except RuntimeError:
+                if attempt == 2:
+                    raise
+    except Exception as ex:
+        return {"status": "failed", "detail": str(ex).replace(token, "***")}
+    return {"status": "failed", "detail": "Unknown GitHub sync error."}
+
+
+def show_persistence_status(gh):
+    if not isinstance(gh, dict):
+        return
+    s = gh.get("status")
+    if s == "ok":
+        st.success(f"☁️ Saved permanently to GitHub. {gh.get('detail', '')} Streamlit Cloud will stay updated across restarts.")
+    elif s == "missing_token":
+        st.warning(
+            "⚠️ Sheet is LIVE now for all active users on this server, but NOT saved to GitHub: "
+            "`GITHUB_TOKEN` is missing in Streamlit Secrets. Add `GITHUB_TOKEN` (repo / Contents read & write) so changes survive app restarts."
+        )
+    else:
+        st.warning(f"⚠️ Sheet is LIVE now on this server, but GitHub push FAILED: {gh.get('detail', '')}")
+
+
+def render_persistence_health():
+    if not github_configured():
+        st.warning("⚠️ Cloud Persistence Warning: `GITHUB_TOKEN` is not configured in Streamlit Secrets. Live replacements work across all users immediately, but won't persist across container restarts.")
+
+
+def replace_official_sheet(key, data: bytes, filename: str, username: str):
+    """
+    Authorized global replacement: re-checks role live from users_db.json, installs exact bytes,
+    rebuilds derived JSONs, invalidates all caches & stale results, and pushes atomic GitHub commit.
+    """
+    role = get_fresh_role(username)
+    if role is None or not can_replace_sheet(role, key):
+        return {"ok": False, "error": "You do not have Admin/Super Admin permission to replace this sheet."}
+    try:
+        res = bm.install_official_sheet(key, data, filename, updated_by=username)
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+    clear_all_caches()
+    purge_stale_session_results()
+    if key == "qc_exception":
         core_engine.load_qc_exception_codes()
 
-    # Optional GitHub permanent sync (also push billing_master.json if Country Billing updated)
-    gh_ok, gh_msg = _sync_template_to_github(
-        f"templates/{target_name}",
-        raw_bytes,
-        f"Admin replaced templates/{target_name} ({uploaded_file.name})"
-    )
-    if gh_ok and kind == "country_billing" and os.path.exists(bm.MASTER_JSON_PATH):
-        try:
-            with open(bm.MASTER_JSON_PATH, "rb") as jf:
-                _sync_template_to_github("billing_master.json", jf.read(), "Auto-sync billing_master.json after Country Billing upload")
-        except Exception:
-            pass
+    label = bm.SHEET_REGISTRY[key]["label"]
+    gh = sync_to_github(res["paths"], f"Admin replaced {label} ({filename}) by {username}")
+    st.session_state["_seen_sheet_token"] = bm.global_token()
+    return {"ok": True, "info": res.get("info") or {}, "github": gh, "label": label}
 
-    note_suffix = f" ({gh_msg})" if gh_ok else ""
-    return True, f"✅ **{sheet_cfg['title']}** replaced & synced live! (`{uploaded_file.name}` — {len(df_check):,} rows, {len(raw_bytes)/1024:.1f} KB){note_suffix}"
 
 def render_all_templates_manager(section_key="main", allowed_ids=None, title_text=None, caption_text=None):
     """Unified Admin Sheet Manager: Download & Live-Replace official system sheets cleanly."""
@@ -1757,11 +1909,14 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
     st.caption(
         caption_text or
         "Billing across ALL portals (Vendor, Customer & Billing Portal) reads strictly from **Country Billing.xlsx**. "
-        "Upload any replacement file below to update live immediately."
+        "Any replacement made by an Admin/Super Admin applies live to every logged-in user & portal immediately."
     )
+    render_persistence_health()
 
     if st.session_state.get("sheet_mgr_notice"):
         st.success(st.session_state["sheet_mgr_notice"])
+    if st.session_state.get("sheet_mgr_gh_status"):
+        show_persistence_status(st.session_state["sheet_mgr_gh_status"])
 
     bm_data = bm.load_master_billing()
     cb_rows_count = len(bm_data.get("code_rules", {}))
@@ -1778,7 +1933,7 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
             "bg": "#F0FDF4", "bd": "#86EFAC", "fg": "#166534",
         },
         {
-            "id": "qc_vlookup",
+            "id": "qc_exception",
             "title": "📑 QC Exception Vlookup",
             "filename": "QC exception Vlookup.xlsx",
             "types": ["xlsx"],
@@ -1817,15 +1972,17 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
             "id": "separate_codes",
             "title": "📁 Separate Codes Sheet",
             "filename": "Separate_codes_sample_ratesheet.xls",
-            "types": ["xls", "xlsx"],
+            "types": ["xls"],
             "mime": "application/vnd.ms-excel",
-            "desc": "Separate-codes reference rate sheet template.",
+            "desc": "Separate-codes reference rate sheet template (.xls).",
             "bg": "#F8FAFC", "bd": "#CBD5E1", "fg": "#1E293B",
         },
     ]
 
     if allowed_ids is not None:
-        sheet_specs = [s for s in sheet_specs if s["id"] in allowed_ids]
+        alias_map = {"qc_vlookup": "qc_exception"}
+        norm_ids = {alias_map.get(x, x) for x in allowed_ids}
+        sheet_specs = [s for s in sheet_specs if s["id"] in norm_ids]
 
     for row_start in range(0, len(sheet_specs), 2):
         cols_pair = st.columns(2)
@@ -1834,18 +1991,21 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
                 break
             cfg = sheet_specs[row_start + col_offset]
             sid = cfg["id"]
+            if not can_replace_sheet(user_role if not is_super_admin else "super_admin", sid):
+                continue
             ver_key = f"ver_{sid}"
             if ver_key not in st.session_state:
                 st.session_state[ver_key] = 0
 
-            cur_bytes = get_cached_template_file(cfg["filename"])
+            cur_bytes, cur_sig, _ = get_signed_template_file(sid)
+            sig_short = bm.sig_token(cur_sig, 8)
             meta_txt = st.session_state.get(f"meta_{sid}", "")
 
             with cols_pair[col_offset]:
                 st.markdown(f"""
                 <div style="background: {cfg['bg']}; border: 1.5px solid {cfg['bd']}; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;">
                     <div style="font-weight: 800; color: {cfg['fg']}; font-size: 0.98rem;">{cfg['title']}</div>
-                    <div style="color: #334155; font-size: 0.80rem; margin: 4px 0;">File: <code>{cfg['filename']}</code> ({len(cur_bytes)/1024 if cur_bytes else 0:.1f} KB){meta_txt}</div>
+                    <div style="color: #334155; font-size: 0.80rem; margin: 4px 0;">File: <code>{cfg['filename']}</code> ({len(cur_bytes)/1024 if cur_bytes else 0:.1f} KB) • ver <code>{sig_short}</code>{meta_txt}</div>
                     <div style="color: #475569; font-size: 0.76rem;">{cfg['desc']}</div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -1856,7 +2016,7 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
                         data=cur_bytes,
                         file_name=cfg["filename"],
                         mime=cfg["mime"],
-                        key=f"mgr_dl_{section_key}_{sid}",
+                        key=f"mgr_dl_{section_key}_{sid}_{sig_short}",
                         use_container_width=True
                     )
 
@@ -1866,22 +2026,32 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
                     key=f"mgr_up_{section_key}_{sid}_{st.session_state[ver_key]}"
                 )
                 if up_f is not None:
-                    if st.button(f"⚡ Save & Apply {cfg['title']}", type="primary", key=f"mgr_btn_{section_key}_{sid}", use_container_width=True):
-                        ok_r, msg_r = _replace_official_sheet(up_f, cfg)
-                        if ok_r:
+                    if st.button(f"⚡ Save & Apply {cfg['title']}", type="primary", key=f"mgr_btn_{section_key}_{sid}_{st.session_state[ver_key]}", use_container_width=True):
+                        with st.spinner(f"Validating & publishing {cfg['filename']} globally..."):
+                            res = replace_official_sheet(sid, up_f.getvalue(), up_f.name, u_name)
+                        if res["ok"]:
                             now_s = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
-                            st.session_state["sheet_mgr_notice"] = msg_r
-                            st.session_state[f"meta_{sid}"] = f" • Updated `{up_f.name}` ({now_s})"
+                            info = res.get("info") or {}
+                            extra = ""
+                            if info.get("rules_count"):
+                                extra = f" — {info['rules_count']:,} billing rules (sheet '{info.get('sheet')}', header row {info.get('header_row')})"
+                            elif info.get("destinations_count"):
+                                extra = f" — {info['destinations_count']:,} destinations indexed"
+                            st.session_state["sheet_mgr_notice"] = (
+                                f"✅ **{cfg['title']}** replaced & synced live for ALL users! (`{up_f.name}`{extra})"
+                            )
+                            st.session_state["sheet_mgr_gh_status"] = res.get("github")
+                            st.session_state[f"meta_{sid}"] = f" • Updated by `{u_name}` ({now_s})"
                             st.session_state[ver_key] += 1
                             st.rerun()
                         else:
-                            st.error(msg_r)
+                            st.error(f"❌ Not replaced: {res.get('error', 'Unknown error')}")
         st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
 def render_billing_rules_tab():
     render_all_templates_manager(
         section_key="vendor_admin",
-        allowed_ids=["country_billing", "qc_vlookup", "vendor_sample", "separate_codes"],
+        allowed_ids=["country_billing", "qc_exception", "vendor_sample", "separate_codes"],
         title_text="🏢 Vendor Admin Controls: Country Billing & Templates",
         caption_text="Replace Country Billing.xlsx (billing source for all portals), QC Exception Vlookup, Vendor Sample Sheet, or Separate Codes Sheet."
     )
@@ -2186,44 +2356,40 @@ def format_telecom_rate(val):
 
 _MASTER_SHEETS_CACHE = {}
 
+
 def get_master_reference_df(source="CC"):
+    """Loads CC or CLI master Excel keyed by live disk sha256 so replacements apply instantly."""
     global _MASTER_SHEETS_CACHE
     src_key = str(source).upper().strip()
-    if src_key in _MASTER_SHEETS_CACHE:
-        return _MASTER_SHEETS_CACHE[src_key]
-
-    import os
-    import pandas as pd
-    if src_key == "CC":
-        p = os.path.join(os.path.dirname(__file__), "templates", "CC_Rates_Sheet_2026_02_01.xlsx")
-    else:
-        p = os.path.join(os.path.dirname(__file__), "templates", "CLI_Rate_sheet_2026_02_01.xlsx")
-
+    key_id = "cc_rates" if src_key == "CC" else "cli_rates"
+    p = bm.path_for(key_id)
     if not os.path.exists(p):
         p = r"C:/Vendor Rates/" + os.path.basename(p)
+
+    sig = bm.file_signature(p)["sha256"] if os.path.exists(p) else ""
+    cached = _MASTER_SHEETS_CACHE.get(src_key)
+    if isinstance(cached, tuple) and len(cached) == 2 and cached[0] == sig:
+        return cached[1]
 
     if os.path.exists(p):
         try:
             df = pd.read_excel(p, dtype=str)
-            _MASTER_SHEETS_CACHE[src_key] = df
+            _MASTER_SHEETS_CACHE[src_key] = (sig, df)
             return df
         except Exception:
             pass
     return pd.DataFrame()
 
+
 _master_dest_cache = None
+
+
 def get_master_destinations_data():
-    global _master_dest_cache
-    if _master_dest_cache is not None:
-        return _master_dest_cache
-    json_path = os.path.join(os.path.dirname(__file__), "templates", "master_destinations.json")
-    if os.path.exists(json_path):
-        try:
-            with open(json_path, "r", encoding="utf-8") as f:
-                _master_dest_cache = json.load(f)
-                return _master_dest_cache
-        except Exception:
-            pass
+    """Loads master_destinations.json using core_engine's sha256-aware cache."""
+    if hasattr(core_engine, "load_master_destinations"):
+        data = core_engine.load_master_destinations()
+        if isinstance(data, dict) and "destinations" in data:
+            return data
     return {"destinations": [], "details": {}}
 
 def smart_spell_check_destination(query, top_n=3):
