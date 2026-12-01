@@ -116,7 +116,7 @@ def detect_header_row_and_columns(df_raw):
         for col_idx, val in enumerate(row_vals):
             if val in ['nan', 'none', '', 'null', 'nat']:
                 continue
-            v = re.sub(r'[^a-z0-9]', ' ', val).strip()
+            v = re.sub(r'[^a-z0-9]+', ' ', val).strip()
             
             # Skip long disclaimers / policy sentences
             if len(val) > 75:
@@ -172,9 +172,15 @@ def detect_header_row_and_columns(df_raw):
                 'rate key', 'rate keys', 'rate_key', 'ratekey', 'code key', 'code keys', 'dial key', 'dial keys', 'prefix key',
                 'dialed digit', 'dialed digits', 'dialled digit', 'dialled digits', 'dialed number', 'dialed numbers',
                 'calling code', 'call code', 'dial digit', 'dial digits', 'e164'
-            ]) or v in ['code', 'codes', 'dst', 'dst_code', 'dialcode', 'dialing', 'dialling']) \
+            ]) or v in ['code', 'codes', 'dst', 'dst_code', 'dialcode', 'dialing', 'dialling']
+               or bool(re.search(r'\b(?:code|codes)\b', v))) \
                 and not any(n in v for n in ['name', 'desc', 'description']) \
-                and not any(c in v for c in ['country code', 'country codes', 'countrycode', 'county code', 'county codes', 'countycode', 'area code', 'area codes', 'areacode', 'areacodes']):
+                and not any(c in v for c in [
+                    'country code', 'country codes', 'countrycode', 'county code', 'county codes', 'countycode',
+                    'area code', 'area codes', 'areacode', 'areacodes',
+                    'currency code', 'status code', 'action code', 'error code', 'iso code', 'postal code',
+                    'zip code', 'trunk code', 'tech code', 'routing code', 'carrier code', 'account code'
+                ]):
                 
                 is_new_code = any(nc in v for nc in ['new dialing code', 'new dial code', 'new code'])
                 is_complete = any(cp in v for cp in ['complete code', 'full code', 'complete dial code', 'dial code', 'dialcode', 'region code', 'dest code', 'destination code', 'dialing code', 'dialling code'])
@@ -227,7 +233,7 @@ def detect_header_row_and_columns(df_raw):
                 'active', 'activation', 'effective start date'
             ]) and not any(bad in v for bad in [
                 'expiry', 'expire', 'end', 'until', 'close', 'termination', 'to date', 'effective to',
-                'valid to', 'eff to', 'minimum', 'increment', 'increments', 'pulse', 'billing', 'min/inc',
+                'valid to', 'eff to', 'minimum', 'increment', 'increments', 'incr', 'pulse', 'billing', 'min/inc',
                 'notice', 'issue', 'creation', 'created', 'file date', 'sent date', 'export', 'generated',
                 'old date', 'prev date', 'previous date', 'last change', 'modify', 'modified', 'download',
                 'dialing code', 'dial code', 'dialing'
@@ -263,7 +269,7 @@ def detect_header_row_and_columns(df_raw):
                 'rounding', 'round', 'round off', 'rounding rule', 'min (sec)', 'min(sec)', 'increment (sec)', 'increment(sec)',
                 'dur min', 'dur inc', 'dur_min', 'dur_inc', 'durmin', 'durinc',
                 'minimum', 'initial', 'additional', 'subsequent', 'addl', 'bill unit'
-            ]) or v in ['mc', 'ci', 'pulse', 'interval', 'step', 'billinc', 'rounding', 'min', 'inc', 'additional', 'subsequent']:
+            ]) or v in ['mc', 'ci', 'pulse', 'interval', 'step', 'billinc', 'rounding', 'min', 'inc', 'incr', 'additional', 'subsequent']:
                 if 'pulse' not in mapping:
                     mapping['pulse'] = col_idx
                     kw_score += 4
@@ -341,7 +347,7 @@ def detect_header_row_and_columns(df_raw):
     # Zero-Maintenance Data Pattern Recognition Fallback:
     # If no standard header keywords matched, scan sample data directly for telecom signatures
     if not best_mapping or 'dial_code' not in best_mapping:
-        sample_slice = df_raw.iloc[:15].copy()
+        sample_slice = df_raw.iloc[:40].copy()
         if len(sample_slice) >= 1 and sample_slice.shape[1] >= 2:
             cand_code = None
             cand_dest = None
@@ -354,8 +360,8 @@ def detect_header_row_and_columns(df_raw):
                 vals = sample_slice.iloc[:, c].dropna().astype(str).str.strip().tolist()
                 if not vals:
                     continue
-                # 1. Check for pure numeric dial codes (e.g. 55999, 44123)
-                digit_matches = sum(1 for v in vals if re.match(r'^\+?\d{2,12}$', v.split('.')[0]))
+                # 1. Check for pure numeric dial codes (e.g. 55999, 44123) — strip only trailing .0, never dates like 26.11.26
+                digit_matches = sum(1 for v in vals if re.match(r'^\+?\d{2,12}$', re.sub(r'\.0+$', '', v)))
                 if digit_matches / len(vals) >= 0.6 and cand_code is None:
                     cand_code = c
                     continue

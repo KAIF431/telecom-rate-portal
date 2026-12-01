@@ -2630,7 +2630,7 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
             col_map[c] = 'Minimum'
         elif any(x in cl for x in ['dur inc', 'dur_inc', 'durinc', 'dur_inc.', 'dur inc.', 'duration inc', 'dur. inc']) and 'Increment' not in col_map.values():
             col_map[c] = 'Increment'
-        elif any(x in cl for x in ['bill unit', 'billing unit', 'pulse', 'billing pulse']) and 'Pulse' not in col_map.values():
+        elif any(x in cl for x in ['bill unit', 'billing unit', 'pulse', 'billing pulse', 'billing incr', 'bill incr', 'billing step', 'min/inc']) and 'Pulse' not in col_map.values():
             col_map[c] = 'Pulse'
         elif any(x in cl for x in ['start date', 'start_date', 'startdate', 'start_date.', 'start date.', 'effective start date (rate)', 'effective start date']) and 'dialing' not in cl and 'Effective Date' not in col_map.values():
             col_map[c] = 'Effective Date'
@@ -2656,7 +2656,7 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
         elif any(x in cl for x in ['increment', 'interval', 'pulse2', 'inc', 'dur inc', 'subsequent']) and 'Increment' not in col_map.values():
             col_map[c] = 'Increment'
         # Pulse
-        elif any(x in cl for x in ['bill unit', 'billing unit', 'pulse', 'billing pulse']) and 'Pulse' not in col_map.values():
+        elif any(x in cl for x in ['bill unit', 'billing unit', 'pulse', 'billing pulse', 'billing incr', 'bill incr', 'billing step', 'min/inc']) and 'Pulse' not in col_map.values():
             col_map[c] = 'Pulse'
         # Effective Date
         elif any(x in cl for x in ['effective date', 'effective start date', 'effective', 'date', 'start date']) and 'end date' not in cl and 'expiry' not in cl and 'dialing' not in cl and 'Effective Date' not in col_map.values():
@@ -2694,11 +2694,18 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     # Handle combined pulse column (e.g. Bill Unit '60+1', '1+1')
     if 'Pulse' in df.columns and ('Minimum' not in df.columns or 'Increment' not in df.columns):
         def _parse_pulse_val(v):
-            nums = re.findall(r'\d+', str(v))
-            if len(nums) >= 2:
-                return nums[0], nums[1]
+            nums = [int(x) for x in re.findall(r'\d+', str(v))]
+            if len(nums) >= 3:
+                nz = [x for x in nums if x > 0]
+                if len(nz) >= 2:
+                    return str(max(nz[0], nz[1])), str(min(nz[0], nz[1]))
+                elif len(nz) == 1:
+                    return str(nz[0]), str(nz[0])
+                return str(nums[0]), str(nums[1])
+            elif len(nums) == 2:
+                return str(max(nums[0], nums[1])), str(min(nums[0], nums[1]))
             elif len(nums) == 1:
-                return nums[0], nums[0]
+                return str(nums[0]), str(nums[0])
             return '1', '1'
         parsed_pulses = df['Pulse'].apply(_parse_pulse_val)
         df['Minimum'] = [p[0] for p in parsed_pulses]
@@ -4830,6 +4837,14 @@ if uploaded_files:
                     m_ymd = re.search(r'\b(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b', filename)
                     if m_ymd:
                         return datetime.date(int(m_ymd.group(1)), int(m_ymd.group(2)), int(m_ymd.group(3)))
+                    # Match MMDDYYYY (e.g. 11262026) or DDMMYYYY (e.g. 26112026)
+                    m_mdy8 = re.search(r'\b(\d{2})(\d{2})(202\d)\b', filename)
+                    if m_mdy8:
+                        p1, p2, yr = int(m_mdy8.group(1)), int(m_mdy8.group(2)), int(m_mdy8.group(3))
+                        if 1 <= p1 <= 12 and 1 <= p2 <= 31:
+                            return datetime.date(yr, p1, p2)
+                        elif 1 <= p2 <= 12 and 1 <= p1 <= 31:
+                            return datetime.date(yr, p2, p1)
                     return None
 
                 eff_date_obj = None
