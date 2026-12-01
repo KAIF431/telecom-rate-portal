@@ -1704,12 +1704,32 @@ def _replace_official_sheet(uploaded_file, sheet_cfg):
     except Exception:
         pass
 
-    if kind == "cc_rates":
-        _MASTER_SHEETS_CACHE.pop("CC", None)
+    if kind in ("cc_rates", "cli_rates"):
+        _MASTER_SHEETS_CACHE.pop("CC" if kind == "cc_rates" else "CLI", None)
         _master_dest_cache = None
-    elif kind == "cli_rates":
-        _MASTER_SHEETS_CACHE.pop("CLI", None)
-        _master_dest_cache = None
+        # Refresh master_destinations.json dynamically so new destinations appear immediately in Customer Portal
+        try:
+            dests_set = set()
+            details_map = {}
+            for s_tag, fn_ref in [("CC", "CC_Rates_Sheet_2026_02_01.xlsx"), ("CLI", "CLI_Rate_sheet_2026_02_01.xlsx")]:
+                p_ref = os.path.join(tpl_dir, fn_ref)
+                if os.path.exists(p_ref):
+                    df_ref = pd.read_excel(p_ref, usecols=lambda c: str(c).strip().lower() in ["summary", "destination", "dial code", "dialcode", "code"], dtype=str)
+                    sum_col = next((c for c in df_ref.columns if str(c).strip().lower() in ["summary", "destination"]), None)
+                    code_col = next((c for c in df_ref.columns if str(c).strip().lower() in ["dial code", "dialcode", "code"]), None)
+                    if sum_col is not None:
+                        for _, rr in df_ref.iterrows():
+                            d_v = str(rr[sum_col]).strip()
+                            if d_v and d_v.lower() not in ["nan", "none", ""]:
+                                dests_set.add(d_v)
+                                if code_col is not None and pd.notna(rr[code_col]):
+                                    details_map.setdefault(d_v, []).append(str(rr[code_col]).split('.')[0].strip())
+            if dests_set:
+                dest_json_p = os.path.join(tpl_dir, "master_destinations.json")
+                with open(dest_json_p, "w", encoding="utf-8") as jf:
+                    json.dump({"destinations": sorted(dests_set), "details": details_map}, jf)
+        except Exception:
+            pass
     elif kind == "qc_vlookup":
         if hasattr(core_engine, "invalidate_qc_cache"):
             core_engine.invalidate_qc_cache()
@@ -1731,10 +1751,11 @@ def _replace_official_sheet(uploaded_file, sheet_cfg):
     note_suffix = f" ({gh_msg})" if gh_ok else ""
     return True, f"✅ **{sheet_cfg['title']}** replaced & synced live! (`{uploaded_file.name}` — {len(df_check):,} rows, {len(raw_bytes)/1024:.1f} KB){note_suffix}"
 
-def render_all_templates_manager(section_key="main"):
-    """Unified Admin Sheet Manager: Download & Live-Replace ANY of the 6 official system sheets."""
-    st.subheader("👑 Master Sheets & Templates Manager (All 6 Sheets Replaceable)")
+def render_all_templates_manager(section_key="main", allowed_ids=None, title_text=None, caption_text=None):
+    """Unified Admin Sheet Manager: Download & Live-Replace official system sheets cleanly."""
+    st.subheader(title_text or "👑 Master Sheets & Templates Manager")
     st.caption(
+        caption_text or
         "Billing across ALL portals (Vendor, Customer & Billing Portal) reads strictly from **Country Billing.xlsx**. "
         "Upload any replacement file below to update live immediately."
     )
@@ -1803,6 +1824,9 @@ def render_all_templates_manager(section_key="main"):
         },
     ]
 
+    if allowed_ids is not None:
+        sheet_specs = [s for s in sheet_specs if s["id"] in allowed_ids]
+
     for row_start in range(0, len(sheet_specs), 2):
         cols_pair = st.columns(2)
         for col_offset in range(2):
@@ -1855,10 +1879,20 @@ def render_all_templates_manager(section_key="main"):
         st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
 def render_billing_rules_tab():
-    render_all_templates_manager("vendor_admin")
+    render_all_templates_manager(
+        section_key="vendor_admin",
+        allowed_ids=["country_billing", "qc_vlookup", "vendor_sample", "separate_codes"],
+        title_text="🏢 Vendor Admin Controls: Country Billing & Templates",
+        caption_text="Replace Country Billing.xlsx (billing source for all portals), QC Exception Vlookup, Vendor Sample Sheet, or Separate Codes Sheet."
+    )
 
 def render_customer_master_az_tab():
-    render_all_templates_manager("cust_admin")
+    render_all_templates_manager(
+        section_key="cust_admin",
+        allowed_ids=["cc_rates", "cli_rates"],
+        title_text="👥 Customer Admin Controls: Master CC & CLI Ratesheets",
+        caption_text="Download or replace Master A-Z CC and CLI ratesheets for Customer Portal & New Deck Generator."
+    )
 
 def render_super_admin_accounts_tabs():
     sa_tab1, sa_tab_edit, sa_tab2, sa_tab_del, sa_tab3, sa_tab4, sa_tab_sheets, sa_tab_email = st.tabs([
@@ -4525,7 +4559,7 @@ elif active_portal == "🏢 Vendor Portal":
     if is_admin:
         vendor_nav_mode = st.radio(
             "Vendor Navigation:",
-            ["⚡ Rate Deck Standardizer", "👑 Master Sheets & Templates"],
+            ["⚡ Rate Deck Standardizer", "👑 Vendor Admin Controls"],
             horizontal=True,
             key="vend_main_nav_toggle",
             label_visibility="collapsed"
@@ -4533,8 +4567,8 @@ elif active_portal == "🏢 Vendor Portal":
     else:
         vendor_nav_mode = "⚡ Rate Deck Standardizer"
 
-    if is_admin and vendor_nav_mode == "👑 Master Sheets & Templates":
-        render_all_templates_manager("vendor_admin")
+    if is_admin and vendor_nav_mode == "👑 Vendor Admin Controls":
+        render_billing_rules_tab()
         st.stop()
 
 st.write("")
