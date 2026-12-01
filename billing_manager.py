@@ -28,135 +28,135 @@ def clean_dial_code_str(code):
     s = str(code).split('.')[0].strip()
     return re.sub(r'[^\d]', '', s)
 
-def load_master_billing(force_reload=False):
+def _read_code_rules_from_excel(excel_path):
+    """Helper to parse Dial Code, Summary, Minimum, Increment from any billing/rates Excel sheet."""
+    rules = {}
+    d_rules = {}
+    c_counts = {}
+    r_list = []
+    if not excel_path or not os.path.exists(excel_path):
+        return rules, d_rules, c_counts, r_list
+    try:
+        df = pd.read_excel(excel_path)
+        if df is None or len(df) == 0:
+            return rules, d_rules, c_counts, r_list
+        cols_lower = [str(c).lower().strip() for c in df.columns]
+        code_col = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['dial code', 'dialcode', 'prefix', 'code'])), None)
+        dest_col = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['summary', 'destination', 'country', 'region'])), None)
+        min_col = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['minimum', 'min', 'initial'])), None)
+        inc_col = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['increment', 'inc', 'step', 'subsequent'])), None)
+
+        has_dial_code = code_col is not None
+        if dest_col is None:
+            dest_col = df.columns[1] if has_dial_code and len(df.columns) > 1 else df.columns[0]
+        if min_col is None:
+            min_col = df.columns[2] if has_dial_code and len(df.columns) > 2 else (df.columns[1] if len(df.columns) > 1 else None)
+        if inc_col is None:
+            inc_col = df.columns[3] if has_dial_code and len(df.columns) > 3 else (df.columns[2] if len(df.columns) > 2 else None)
+
+        for _, r in df.iterrows():
+            d_orig = str(r[dest_col]).strip() if dest_col is not None and pd.notna(r[dest_col]) else ""
+            if not d_orig or d_orig.lower() in ['nan', 'none', 'null', '']:
+                continue
+            try:
+                m = int(float(r[min_col])) if min_col is not None and pd.notna(r[min_col]) else 1
+                inc = int(float(r[inc_col])) if inc_col is not None and pd.notna(r[inc_col]) else 1
+                c_clean = clean_dial_code_str(r[code_col]) if code_col is not None else ""
+                norm_k = normalize_dest_key(d_orig)
+                if norm_k:
+                    d_rules[norm_k] = (m, inc)
+                if c_clean:
+                    rules[c_clean] = (m, inc, d_orig)
+                r_list.append({"dial_code": c_clean, "destination": d_orig, "minimum": m, "increment": inc})
+                first_w = norm_k.split()[0] if norm_k.split() else ""
+                if first_w:
+                    c_counts.setdefault(first_w, []).append((m, inc))
+            except Exception:
+                pass
+    except Exception as e:
+        print(f"Error loading billing Excel ({excel_path}):", e)
+    return rules, d_rules, c_counts, r_list
+
+def load_master_billing(force_reload=False, primary_source=None):
     """
-    Loads master billing rules from fast JSON cache or Excel file with automatic caching.
-    Authoritative reference: CC Customer Ratesheet (templates/CC_Rates_Sheet_2026_02_01.xlsx).
-    Supplementary references: Country Billing.xlsx, billing_master.xlsx.
+    Loads master billing rules from fast JSON cache or Excel files with automatic caching.
+    Supports dual-tier priority: CC Ratesheet ("cc", default) or Country Billing ("cb").
     """
     global _MASTER_CACHE
     if _MASTER_CACHE is not None and not force_reload:
         return _MASTER_CACHE
 
-    # 1. Try fast JSON cache first (< 0.02s)
-    if not force_reload and os.path.exists(MASTER_JSON_PATH):
+    # Check persisted priority preference if caller did not explicitly specify
+    if primary_source is None and os.path.exists(MASTER_JSON_PATH):
         try:
             with open(MASTER_JSON_PATH, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                _MASTER_CACHE = {
-                    "code_rules": {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("code_rules", {}).items()},
-                    "dest_rules": {k: (v[0], v[1]) for k, v in data.get("dest_rules", {}).items()},
-                    "countries": {k: (v[0], v[1]) for k, v in data.get("countries", {}).items()},
-                    "raw_list": data.get("raw_list", [])
-                }
-                return _MASTER_CACHE
+                if not force_reload:
+                    code_rules = {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("code_rules", {}).items()}
+                    prim_rules = {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("primary_rules", {}).items()}
+                    sec_rules = {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("secondary_rules", {}).items()}
+                    if not prim_rules:
+                        prim_rules = code_rules
+                    _MASTER_CACHE = {
+                        "code_rules": code_rules,
+                        "primary_rules": prim_rules,
+                        "secondary_rules": sec_rules,
+                        "primary_source": data.get("primary_source", "cc"),
+                        "dest_rules": {k: (v[0], v[1]) for k, v in data.get("dest_rules", {}).items()},
+                        "countries": {k: (v[0], v[1]) for k, v in data.get("countries", {}).items()},
+                        "raw_list": data.get("raw_list", [])
+                    }
+                    return _MASTER_CACHE
+                else:
+                    primary_source = data.get("primary_source", "cc")
         except Exception:
             pass
 
-    # 2. Rebuild from Excel: CC Ratesheet is primary authoritative (Priority 1)
-    code_rules = {}
-    dest_rules = {}
+    if primary_source not in ("cc", "cb"):
+        primary_source = "cc"
+
+    # 2. Load CC Ratesheet and Country Billing independently
+    cc_rules, cc_dest, cc_cnt, cc_raw = _read_code_rules_from_excel(CC_RATES_EXCEL_PATH)
+    cb_path = next((p for p in [TEMPLATE_EXCEL_PATH, MASTER_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH] if os.path.exists(p)), None)
+    cb_rules, cb_dest, cb_cnt, cb_raw = _read_code_rules_from_excel(cb_path)
+
+    cb_is_primary = bool(primary_source == "cb" and cb_rules) or (not cc_rules and bool(cb_rules))
+
+    if cb_is_primary:
+        primary_rules, secondary_rules = cb_rules, cc_rules
+        prim_dest, sec_dest = cb_dest, cc_dest
+        prim_raw, sec_raw = cb_raw, cc_raw
+        eff_source = "cb"
+    else:
+        primary_rules, secondary_rules = cc_rules, cb_rules
+        prim_dest, sec_dest = cc_dest, cb_dest
+        prim_raw, sec_raw = cc_raw, cb_raw
+        eff_source = "cc"
+
+    code_rules = dict(secondary_rules)
+    code_rules.update(primary_rules)
+
+    dest_rules = dict(sec_dest)
+    dest_rules.update(prim_dest)
+
+    seen_codes = {r["dial_code"] for r in prim_raw if r.get("dial_code")}
+    raw_list = list(prim_raw) + [r for r in sec_raw if not r.get("dial_code") or r["dial_code"] not in seen_codes]
+
     country_counts = {}
-    raw_list = []
-
-    # Priority 1: CC Customer Ratesheet (19,170 authoritative dial codes)
-    if os.path.exists(CC_RATES_EXCEL_PATH):
-        try:
-            df_cc = pd.read_excel(CC_RATES_EXCEL_PATH)
-            for _, r in df_cc.iterrows():
-                c_clean = clean_dial_code_str(r.get('Dial Code'))
-                d_orig = str(r.get('Summary', '')).strip()
-                if not c_clean or not d_orig or d_orig.lower() in ['nan', 'none', 'null', '']:
-                    continue
-                try:
-                    m = int(float(r.get('Minimum', 1)))
-                    inc = int(float(r.get('Increment', 1)))
-                except Exception:
-                    m, inc = 1, 1
-
-                code_rules[c_clean] = (m, inc, d_orig)
-                norm_k = normalize_dest_key(d_orig)
-                if norm_k:
-                    dest_rules[norm_k] = (m, inc)
-                raw_list.append({
-                    "dial_code": c_clean,
-                    "destination": d_orig,
-                    "minimum": m,
-                    "increment": inc
-                })
-                first_w = norm_k.split()[0] if norm_k.split() else ""
-                if first_w:
-                    country_counts.setdefault(first_w, []).append((m, inc))
-        except Exception as e:
-            print("Error loading CC Rates Sheet in billing_manager:", e)
-
-    # Priority 2: Supplementary Country Billing / Master Excel
-    for excel_path in [TEMPLATE_EXCEL_PATH, MASTER_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH]:
-        if not os.path.exists(excel_path):
-            continue
-        try:
-            df = pd.read_excel(excel_path)
-            code_col = None
-            dest_col = None
-            min_col = None
-            inc_col = None
-
-            cols_lower = [str(c).lower().strip() for c in df.columns]
-            for idx, c in enumerate(cols_lower):
-                if any(k in c for k in ['dial code', 'code', 'dialcode', 'prefix']):
-                    code_col = df.columns[idx]
-                elif any(k in c for k in ['destination', 'summary', 'country', 'region']):
-                    dest_col = df.columns[idx]
-                elif any(k in c for k in ['minimum', 'min', 'initial']):
-                    min_col = df.columns[idx]
-                elif any(k in c for k in ['increment', 'inc', 'step', 'subsequent']):
-                    inc_col = df.columns[idx]
-
-            if dest_col is None and len(df.columns) > 1:
-                dest_col = df.columns[1]
-            if min_col is None and len(df.columns) > 2:
-                min_col = df.columns[2]
-            if inc_col is None and len(df.columns) > 3:
-                inc_col = df.columns[3]
-
-            for _, r in df.iterrows():
-                d_orig = str(r[dest_col]).strip() if dest_col and pd.notna(r[dest_col]) else ""
-                if not d_orig or d_orig.lower() in ['nan', 'none', 'null', '']:
-                    continue
-                try:
-                    m = int(float(r[min_col])) if min_col and pd.notna(r[min_col]) else 1
-                    inc = int(float(r[inc_col])) if inc_col and pd.notna(r[inc_col]) else 1
-                    c_clean = clean_dial_code_str(r[code_col]) if code_col else ""
-
-                    norm_k = normalize_dest_key(d_orig)
-                    if norm_k and norm_k not in dest_rules:
-                        dest_rules[norm_k] = (m, inc)
-
-                    if c_clean and c_clean not in code_rules:
-                        code_rules[c_clean] = (m, inc, d_orig)
-                        raw_list.append({
-                            "dial_code": c_clean,
-                            "destination": d_orig,
-                            "minimum": m,
-                            "increment": inc
-                        })
-
-                    first_w = norm_k.split()[0] if norm_k.split() else ""
-                    if first_w:
-                        country_counts.setdefault(first_w, []).append((m, inc))
-                except Exception:
-                    pass
-        except Exception as e:
-            print("Error loading supplementary billing Excel:", e)
+    for src_cnt in ((cb_cnt, cc_cnt) if not cb_is_primary else (cc_cnt, cb_cnt)):
+        for k_w, lst in src_cnt.items():
+            country_counts.setdefault(k_w, []).extend(lst)
 
     country_fallbacks = {}
     for c_w, p_list in country_counts.items():
         if p_list:
-            top_pulse = Counter(p_list).most_common(1)[0][0]
-            country_fallbacks[c_w] = top_pulse
+            country_fallbacks[c_w] = Counter(p_list).most_common(1)[0][0]
 
     _MASTER_CACHE = {
         "code_rules": code_rules,
+        "primary_rules": primary_rules,
+        "secondary_rules": secondary_rules,
+        "primary_source": eff_source,
         "dest_rules": dest_rules,
         "countries": country_fallbacks,
         "raw_list": raw_list
@@ -166,7 +166,10 @@ def load_master_billing(force_reload=False):
     try:
         with open(MASTER_JSON_PATH, "w", encoding="utf-8") as f:
             json.dump({
+                "primary_source": eff_source,
                 "code_rules": {k: [v[0], v[1], v[2]] for k, v in code_rules.items()},
+                "primary_rules": {k: [v[0], v[1], v[2]] for k, v in primary_rules.items()},
+                "secondary_rules": {k: [v[0], v[1], v[2]] for k, v in secondary_rules.items()},
                 "dest_rules": {k: [v[0], v[1]] for k, v in dest_rules.items()},
                 "countries": {k: [v[0], v[1]] for k, v in country_fallbacks.items()},
                 "raw_list": raw_list
@@ -177,39 +180,47 @@ def load_master_billing(force_reload=False):
     return _MASTER_CACHE
 
 def invalidate_cache():
-    global _MASTER_CACHE
+    global _MASTER_CACHE, _cached_master_excel_bytes
     _MASTER_CACHE = None
+    _cached_master_excel_bytes = None
 
 def resolve_standard_billing(dial_code=None, dest_str=""):
     """
     Intelligently resolves standard (minimum, increment, canonical_dest) for any rate sheet row:
-    1. Exact Dial Code Match (e.g. '821' -> (60, 1, 'South Korea Mobile'))
-    2. Longest Prefix Match (LPM) on Dial Code (e.g. '8210' -> matches '821' (60, 1, 'South Korea Mobile'))
-    3. Exact normalized destination match (e.g. 'indonesia fixed' -> (60, 1, 'Indonesia Fixed'))
-    4. Safe master destination prefix match (len >= 4 to avoid short abbreviations like 'sk' mis-matching)
+    1. Primary Master Exact Dial Code + LPM (whichever of CC Ratesheet or Country Billing was uploaded last)
+    2. Secondary Master Exact Dial Code + LPM (only if Primary has zero prefix match)
+    3. Exact normalized destination match
+    4. Safe master destination prefix match (len >= 4)
     5. Safe country fallback (len >= 4)
     """
     data = load_master_billing()
-    code_rules = data["code_rules"]
+    prim_rules = data.get("primary_rules") or data["code_rules"]
+    sec_rules = data.get("secondary_rules") or {}
     dest_rules = data["dest_rules"]
     countries = data["countries"]
 
     c_clean = clean_dial_code_str(dial_code)
 
-    # 1. Exact Dial Code Match (Authoritative Priority #1)
-    if c_clean and c_clean in code_rules:
-        r = code_rules[c_clean]
-        canonical_dest = r[2] if len(r) > 2 else ""
-        return (r[0], r[1]), f"code_exact({c_clean})", canonical_dest
-
-    # 2. Longest Prefix Match (LPM) on Dial Code (Authoritative Priority #2)
+    # 1. Primary Exact Dial Code Match & Primary LPM
     if c_clean:
+        if c_clean in prim_rules:
+            r = prim_rules[c_clean]
+            return (r[0], r[1]), f"code_exact({c_clean})", (r[2] if len(r) > 2 else "")
         for l in range(len(c_clean) - 1, 0, -1):
             pref = c_clean[:l]
-            if pref in code_rules:
-                r = code_rules[pref]
-                canonical_dest = r[2] if len(r) > 2 else ""
-                return (r[0], r[1]), f"code_lpm({pref})", canonical_dest
+            if pref in prim_rules:
+                r = prim_rules[pref]
+                return (r[0], r[1]), f"code_lpm({pref})", (r[2] if len(r) > 2 else "")
+
+        # 2. Secondary Exact Dial Code Match & Secondary LPM (only if Primary had NO match)
+        if c_clean in sec_rules:
+            r = sec_rules[c_clean]
+            return (r[0], r[1]), f"sec_code_exact({c_clean})", (r[2] if len(r) > 2 else "")
+        for l in range(len(c_clean) - 1, 0, -1):
+            pref = c_clean[:l]
+            if pref in sec_rules:
+                r = sec_rules[pref]
+                return (r[0], r[1]), f"sec_code_lpm({pref})", (r[2] if len(r) > 2 else "")
 
     # STRICT CODE-FIRST: If dial code was provided but not found, only then try destination
     norm = normalize_dest_key(dest_str)
@@ -629,26 +640,41 @@ def delete_master_rule(dial_code_or_dest):
     return True, f"Rule for '{dial_code_or_dest}' deleted."
 
 def save_new_master_excel(file_content):
-    """Replaces master billing with an uploaded Excel file."""
+    """Replaces master billing with an uploaded Excel file (supports 3, 4, or multi-column sheets)."""
     try:
         df = pd.read_excel(file_content)
-        if len(df.columns) < 3:
-            return False, "Excel file must have at least 3 columns: Dial Code (optional), Destination/Summary, Minimum, Increment."
+        if df is None or len(df) == 0 or len(df.columns) < 3:
+            return False, "Excel file must have at least 3 columns (Dial Code optional, Summary/Destination, Minimum, Increment) and at least 1 row."
 
-        has_dial = len(df.columns) >= 4
-        if has_dial:
-            df.columns = ["Dial Code", "Summary", "Minimum", "Increment"]
+        cols_lower = [str(c).lower().strip() for c in df.columns]
+        c_code = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['dial code', 'dialcode', 'prefix', 'code'])), None)
+        c_dest = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['summary', 'destination', 'country', 'region'])), None)
+        c_min = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['minimum', 'min', 'initial'])), None)
+        c_inc = next((df.columns[i] for i, c in enumerate(cols_lower) if any(k in c for k in ['increment', 'inc', 'step', 'subsequent'])), None)
+
+        if c_dest is not None and c_min is not None and c_inc is not None:
+            if c_code is not None:
+                df_clean = df[[c_code, c_dest, c_min, c_inc]].copy()
+                df_clean.columns = ["Dial Code", "Summary", "Minimum", "Increment"]
+            else:
+                df_clean = df[[c_dest, c_min, c_inc]].copy()
+                df_clean.columns = ["Summary", "Minimum", "Increment"]
+        elif len(df.columns) >= 4:
+            df_clean = df.iloc[:, :4].copy()
+            df_clean.columns = ["Dial Code", "Summary", "Minimum", "Increment"]
         else:
-            df.columns = ["Summary", "Minimum", "Increment"]
+            df_clean = df.iloc[:, :3].copy()
+            df_clean.columns = ["Summary", "Minimum", "Increment"]
 
         for p in [MASTER_EXCEL_PATH, TEMPLATE_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH]:
             try:
-                df.to_excel(p, index=False)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                df_clean.to_excel(p, index=False)
             except Exception:
                 pass
 
         invalidate_cache()
-        load_master_billing(force_reload=True)
-        return True, f"Master billing updated with {len(df)} rules successfully."
+        load_master_billing(force_reload=True, primary_source="cb")
+        return True, f"✅ Country Billing updated & synced live with {len(df_clean):,} rows!"
     except Exception as e:
         return False, str(e)

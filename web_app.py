@@ -1672,107 +1672,56 @@ def render_activity_history_tab(prefix="vend"):
         )
 
 def render_billing_rules_tab():
-    st.subheader("👑 Master Billing Rules Manager (`Country Billing.xlsx`)")
-    st.caption("View, search, edit, and add official company billing rules for any destination. When market rules change (e.g. Indonesia 60/1 -> 60/60), update them here without touching code.")
-    
+    st.subheader("👑 Country Master Billing (`Country Billing.xlsx`)")
+    st.caption("Download the active Country Billing sheet or upload a replacement Excel file to update billing rules live across the portal.")
+
+    if st.session_state.get("cb_save_notice"):
+        st.success(st.session_state["cb_save_notice"])
+
+    if "cb_up_ver" not in st.session_state:
+        st.session_state["cb_up_ver"] = 0
+
     bm_data = bm.load_master_billing()
     raw_rules = bm_data.get("raw_list", [])
-    
-    b_sub1, b_sub2, b_sub3 = st.tabs(["🔍 Search & Edit Rule", "➕ Add New Destination Rule", "📁 Bulk Upload New Sheet"])
-    
-    with b_sub1:
-        st.markdown(f"**Total Master Rules:** `{len(raw_rules):,}` dial codes & destinations")
-        q_dest = st.text_input("Search Dial Code or Destination (e.g. 852, 9370, Hong Kong, Indonesia):", key="admin_search_billing_q", placeholder="Type dial code or destination name...")
-        
-        matches = []
-        if q_dest and q_dest.strip():
-            q_low = q_dest.strip().lower()
-            matches = [r for r in raw_rules if q_low in str(r.get("destination", "")).lower() or q_low in str(r.get("dial_code", "")).lower()]
-        else:
-            matches = raw_rules[:25]
-            
-        if matches:
-            st.markdown(f"Found **{len(matches):,}** destination(s):")
-            match_display = [f"[{m.get('dial_code', '')}] {m.get('destination', '')}" if m.get('dial_code') else m.get('destination', '') for m in matches]
-            sel_to_edit = st.selectbox("Select Rule to Edit:", match_display, key="admin_sel_billing_edit")
-            sel_idx = match_display.index(sel_to_edit) if sel_to_edit in match_display else 0
-            curr_rule = matches[sel_idx]
-            
-            if curr_rule:
-                b_ed1, b_ed2, b_ed3 = st.columns([2, 1, 1])
-                with b_ed1:
-                    st.info(f"**Code:** `{curr_rule.get('dial_code', '')}` | **Destination:** `{curr_rule['destination']}` | **Current:** `{curr_rule['minimum']} / {curr_rule['increment']}`")
-                with b_ed2:
-                    new_min_val = st.number_input("Minimum (sec):", min_value=1, max_value=300, value=int(curr_rule['minimum']), key=f"b_input_min_{sel_to_edit}")
-                with b_ed3:
-                    new_inc_val = st.number_input("Increment (sec):", min_value=1, max_value=300, value=int(curr_rule['increment']), key=f"b_input_inc_{sel_to_edit}")
-                    
-                b_btn_c1, b_btn_c2 = st.columns([1, 1])
-                with b_btn_c1:
-                    if st.button(f"💾 Save Changes ({new_min_val}/{new_inc_val})", type="primary", use_container_width=True, key=f"b_btn_save_{sel_to_edit}"):
-                        ok_u, msg_u = bm.update_or_add_master_rule(curr_rule.get('dial_code', ''), curr_rule['destination'], new_min_val, new_inc_val)
-                        if ok_u:
-                            st.success(msg_u)
-                            time.sleep(1)
-                            st.rerun()
-                        else:
-                            st.error(msg_u)
-                with b_btn_c2:
-                    if st.button("🗑️ Delete Rule", type="secondary", use_container_width=True, key=f"b_btn_del_{sel_to_edit}"):
-                        ok_d, msg_d = bm.delete_master_rule(curr_rule.get('dial_code', '') or curr_rule['destination'])
-                        st.success(msg_d)
-                        time.sleep(1)
-                        st.rerun()
-    
-    with b_sub2:
-        st.markdown("#### ➕ Add New Dial Code / Destination Rule")
-        with st.form("admin_add_billing_form", clear_on_submit=True):
-            add_col_c1, add_col_c2 = st.columns([1, 2])
-            with add_col_c1:
-                add_code = st.text_input("Dial Code (Optional):", placeholder="e.g. 8529")
-            with add_col_c2:
-                add_d_name = st.text_input("Destination Name:", placeholder="e.g. HONG KONG MOBILE CSL")
-            col_a1, col_a2 = st.columns(2)
-            with col_a1:
-                add_min = st.number_input("Minimum (sec):", min_value=1, max_value=300, value=1)
-            with col_a2:
-                add_inc = st.number_input("Increment (sec):", min_value=1, max_value=300, value=1)
-            if st.form_submit_button("➕ Add to Master Rules", type="primary"):
-                if (add_d_name and add_d_name.strip()) or (add_code and add_code.strip()):
-                    ok_a, msg_a = bm.update_or_add_master_rule(add_code.strip(), add_d_name.strip(), add_min, add_inc)
-                    if ok_a:
-                        st.success(msg_a)
-                        time.sleep(1)
-                        st.rerun()
-                    else:
-                        st.error(msg_a)
-                else:
-                    st.warning("Dial Code or Destination name cannot be empty.")
+    admin_master_bytes = safe_get_master_excel_bytes()
+    cb_extra = st.session_state.get("cb_last_meta", "")
 
-    with b_sub3:
-        st.markdown("#### 📁 Bulk Upload Updated `Country Billing.xlsx`")
-        st.caption("Upload your new Excel file with 4 columns (Dial Code, Summary, Minimum, Increment) or 3 columns (Destinations, Minimum, Increment) to replace all master rules in 1 second.")
-        up_b_file = st.file_uploader("Choose Excel file (.xlsx):", type=["xlsx"], key="admin_billing_uploader")
-        if up_b_file is not None:
-            if st.button("⚡ Replace All Rules with Uploaded Sheet", type="primary", key="admin_btn_apply_billing_file"):
-                ok_f, msg_f = bm.save_new_master_excel(up_b_file)
-                if ok_f:
-                    st.success(msg_f)
-                    time.sleep(1)
-                    st.rerun()
-                else:
-                    st.error(msg_f)
-        
-        st.divider()
-        admin_master_bytes = safe_get_master_excel_bytes()
-        if admin_master_bytes:
-            st.download_button(
-                label="📥 Download Current Master Rules (.xlsx)",
-                data=admin_master_bytes,
-                file_name="Country Billing.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="admin_btn_dl_master_billing"
-            )
+    st.markdown(f"""
+    <div style="background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 10px; padding: 16px; margin-bottom: 14px;">
+        <div style="font-weight: 800; color: #166534; font-size: 1.0rem;">📊 Active Country Billing Sheet</div>
+        <div style="color: #15803D; font-size: 0.82rem; margin: 4px 0 8px 0;">Current file: <code>Country Billing.xlsx</code> ({len(admin_master_bytes)/1024 if admin_master_bytes else 0:.1f} KB) • Total Codes Loaded: <b>{len(raw_rules):,}</b>{cb_extra}</div>
+        <div style="color: #475569; font-size: 0.78rem;">Supports 4-column (Dial Code, Summary, Minimum, Increment) or multi-column Excel files.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if admin_master_bytes:
+        st.download_button(
+            label="📥 Download Current Country Billing (.xlsx)",
+            data=admin_master_bytes,
+            file_name="Country Billing.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            key="admin_btn_dl_master_billing",
+            type="primary",
+            use_container_width=True
+        )
+
+    st.markdown("##### 🔄 Upload New `Country Billing.xlsx`")
+    up_b_file = st.file_uploader(
+        "Upload new Country Billing sheet (.xlsx):",
+        type=["xlsx"],
+        key=f"admin_billing_uploader_{st.session_state['cb_up_ver']}"
+    )
+    if up_b_file is not None:
+        if st.button("⚡ Save & Apply New Country Billing Sheet", type="primary", key="admin_btn_apply_billing_file", use_container_width=True):
+            ok_f, msg_f = bm.save_new_master_excel(up_b_file)
+            if ok_f:
+                st.session_state["cb_save_notice"] = f"{msg_f} ({up_b_file.name})"
+                now_ist_cb = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
+                st.session_state["cb_last_meta"] = f" • Updated `{up_b_file.name}` ({now_ist_cb})"
+                st.session_state["cb_up_ver"] += 1
+                st.rerun()
+            else:
+                st.error(msg_f)
 
 def render_customer_master_az_tab():
     global _master_dest_cache
@@ -1832,7 +1781,7 @@ def render_customer_master_az_tab():
                 if hasattr(bm, "invalidate_cache"):
                     bm.invalidate_cache()
                 if hasattr(bm, "load_master_billing"):
-                    bm.load_master_billing(force_reload=True)
+                    bm.load_master_billing(force_reload=True, primary_source="cc")
             except Exception:
                 pass
 
