@@ -4281,6 +4281,8 @@ def render_billing_portal_view():
     """
     if "billing_portal_results" not in st.session_state:
         st.session_state["billing_portal_results"] = []
+    if "bp_uploader_key" not in st.session_state:
+        st.session_state["bp_uploader_key"] = 0
 
     ist_today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
 
@@ -4291,7 +4293,7 @@ def render_billing_portal_view():
             "Upload Rate Sheet(s) (.xlsx, .xls, .csv)",
             type=["xlsx", "xls", "csv"],
             accept_multiple_files=True,
-            key="bp_file_uploader"
+            key=f"bp_file_uploader_{st.session_state['bp_uploader_key']}"
         )
     with c_u2:
         update_date_flag = st.checkbox(
@@ -4319,16 +4321,23 @@ def render_billing_portal_view():
                         break
                     uf = uploaded_bp_files[idx_f]
                     default_stem = re.sub(r'^(?:name\s*[-:]?\s*)', '', uf.name.rsplit('.', 1)[0], flags=re.I).strip()
-                    default_out = "Billing change Kaif" if n_up == 1 else f"{default_stem} - Billing change Kaif"
+                    default_out = f"{default_stem} Billing change {active_member}"
                     with cols_n[j]:
                         bp_file_names[idx_f] = st.text_input(
                             f"`{uf.name}`",
                             value=default_out,
-                            key=f"bp_fname_{idx_f}_{uf.name}",
+                            key=f"bp_fname_{st.session_state['bp_uploader_key']}_{idx_f}_{active_member}_{uf.name}",
                             label_visibility="visible"
                         )
 
-        if st.button(f"⚡ Process {n_up} Sheet{'s' if n_up > 1 else ''} & Apply Standard Billing", type="primary", use_container_width=True, key="bp_run_btn"):
+        c_act1, c_act2 = st.columns([4, 1])
+        with c_act2:
+            if st.button("🗑️ Clear Files", key=f"bp_clear_up_{st.session_state['bp_uploader_key']}", use_container_width=True):
+                st.session_state["bp_uploader_key"] += 1
+                st.rerun()
+        with c_act1:
+            run_bp_clicked = st.button(f"⚡ Process {n_up} Sheet{'s' if n_up > 1 else ''} & Apply Standard Billing", type="primary", use_container_width=True, key=f"bp_run_btn_{st.session_state['bp_uploader_key']}")
+        if run_bp_clicked:
             qc_codes = core_engine.load_qc_exception_codes()
             new_results = []
             prog = st.progress(0.0, text="Processing sheets...")
@@ -4414,12 +4423,14 @@ def render_billing_portal_view():
                 xl_bytes = core_engine.generate_target_excel_bytes(df_final)
                 csv_bytes = core_engine.generate_target_csv_bytes(df_final)
 
-                raw_out_name = bp_file_names.get(f_i, "Billing change Kaif")
-                out_stem = re.sub(r'[/\\:*?"<>|]', '_', str(raw_out_name or "Billing change Kaif").strip()).strip()
+                src_stem_fb = re.sub(r'^(?:name\s*[-:]?\s*)', '', fname.rsplit('.', 1)[0], flags=re.I).strip()
+                fallback_out = f"{src_stem_fb} Billing change {active_member}"
+                raw_out_name = bp_file_names.get(f_i, fallback_out)
+                out_stem = re.sub(r'[/\\:*?"<>|]', '_', str(raw_out_name or fallback_out).strip()).strip()
                 if out_stem.lower().endswith(".xlsx"):
                     out_stem = out_stem[:-5].strip()
                 if not out_stem:
-                    out_stem = "Billing change Kaif"
+                    out_stem = re.sub(r'[/\\:*?"<>|]', '_', fallback_out).strip()
 
                 xl_filename = f"{out_stem}.xlsx"
                 csv_filename = core_engine.build_csv_output_filename(out_stem)
@@ -4455,6 +4466,7 @@ def render_billing_portal_view():
             prog.empty()
             if new_results:
                 st.session_state["billing_portal_results"] = new_results
+                st.session_state["bp_uploader_key"] += 1
                 st.rerun()
 
     # Compact Results List (Fits cleanly on screen even for 5-10 files)
@@ -4465,7 +4477,15 @@ def render_billing_portal_view():
             st.markdown(f"#### ✅ Processed Sheets ({len(results_bp)})")
         with c_hdr_r:
             if st.button("🗑️ Clear", key="bp_clear_results", use_container_width=True):
+                for r_old in results_bp:
+                    for pk in ("xl_disk_p", "csv_disk_p"):
+                        try:
+                            if r_old.get(pk) and os.path.exists(r_old[pk]):
+                                os.remove(r_old[pk])
+                        except Exception:
+                            pass
                 st.session_state["billing_portal_results"] = []
+                st.session_state["bp_uploader_key"] += 1
                 st.rerun()
 
         auto_expand_one = (len(results_bp) == 1)
