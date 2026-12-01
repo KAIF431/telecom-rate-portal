@@ -1050,85 +1050,47 @@ def get_cached_template_file(filename):
             pass
     return b""
 
-sample_bytes = get_cached_template_file("Vendor Sample sheet.xlsx")
-qc_bytes = get_cached_template_file("QC exception Vlookup.xlsx")
-country_billing_bytes = get_cached_template_file("Country Billing.xlsx")
-separate_codes_bytes = get_cached_template_file("Separate_codes_sample_ratesheet.xls")
-
 def safe_get_master_excel_bytes():
     try:
         if hasattr(bm, "get_master_excel_bytes"):
             b = bm.get_master_excel_bytes()
-            if b and len(b) > 1000:
+            if b and len(b) > 500:
                 return b
     except Exception:
         pass
-    for p in [
-        os.path.join(os.path.dirname(__file__), "templates", "Country Billing.xlsx"),
-        os.path.join(os.path.dirname(__file__), "billing_master.xlsx"),
-        r"C:\vendor Rates\Country Billing.xlsx"
-    ]:
-        if os.path.exists(p):
-            try:
-                with open(p, "rb") as f:
-                    c = f.read()
-                    if c and len(c) > 1000:
-                        return c
-            except Exception:
-                pass
-    if country_billing_bytes and len(country_billing_bytes) > 1000:
-        return country_billing_bytes
-    try:
-        if hasattr(bm, "load_master_billing"):
-            data = bm.load_master_billing()
-            raw_list = data.get("raw_list", []) if isinstance(data, dict) else []
-            if raw_list:
-                df = pd.DataFrame(raw_list)
-                df = df.rename(columns={"dial_code": "Dial Code", "destination": "Summary", "minimum": "Minimum", "increment": "Increment"})
-                cols = ["Dial Code", "Summary", "Minimum", "Increment"]
-                df = df[[col for col in cols if col in df.columns]]
-                buf = io.BytesIO()
-                with pd.ExcelWriter(buf, engine="openpyxl") as writer:
-                    df.to_excel(writer, index=False, sheet_name="Master Billing")
-                return buf.getvalue()
-    except Exception:
-        pass
+    p_cb = os.path.join(os.path.dirname(__file__), "templates", "Country Billing.xlsx")
+    if os.path.exists(p_cb):
+        try:
+            with open(p_cb, "rb") as f:
+                return f.read()
+        except Exception:
+            pass
     return b""
 
 def safe_get_cc_master_bytes():
-    fn = "A-Z CC Rates.xlsx"
-    for p in [
-        os.path.join(os.path.dirname(__file__), "templates", "CC_Rates_Sheet_2026_02_01.xlsx"),
-        os.path.join(os.path.dirname(__file__), "templates", "CC_Rates_Sheet.xlsx"),
-        os.path.join(os.path.dirname(__file__), "templates", "A-Z CC Rates.xlsx"),
-        r"C:\vendor Rates\CC_Rates_Sheet_2026_02_01.xlsx"
-    ]:
-        if os.path.exists(p):
-            try:
-                with open(p, "rb") as f:
-                    c = f.read()
-                    if c and len(c) > 500:
-                        return c, fn
-            except Exception:
-                pass
+    fn = "CC_Rates_Sheet_2026_02_01.xlsx"
+    p = os.path.join(os.path.dirname(__file__), "templates", fn)
+    if os.path.exists(p):
+        try:
+            with open(p, "rb") as f:
+                c = f.read()
+                if c and len(c) > 500:
+                    return c, fn
+        except Exception:
+            pass
     return None, fn
 
 def safe_get_cli_master_bytes():
-    fn = "A-Z CLI Rates.xlsx"
-    for p in [
-        os.path.join(os.path.dirname(__file__), "templates", "CLI_Rate_sheet_2026_02_01.xlsx"),
-        os.path.join(os.path.dirname(__file__), "templates", "CLI_Rate_sheet.xlsx"),
-        os.path.join(os.path.dirname(__file__), "templates", "A-Z CLI Rates.xlsx"),
-        r"C:\vendor Rates\CLI_Rate_sheet_2026_02_01.xlsx"
-    ]:
-        if os.path.exists(p):
-            try:
-                with open(p, "rb") as f:
-                    c = f.read()
-                    if c and len(c) > 500:
-                        return c, fn
-            except Exception:
-                pass
+    fn = "CLI_Rate_sheet_2026_02_01.xlsx"
+    p = os.path.join(os.path.dirname(__file__), "templates", fn)
+    if os.path.exists(p):
+        try:
+            with open(p, "rb") as f:
+                c = f.read()
+                if c and len(c) > 500:
+                    return c, fn
+        except Exception:
+            pass
     return None, fn
 
 # ----------------- SIDEBAR NAVIGATION (MOUNTED FIRST) -----------------
@@ -1162,89 +1124,69 @@ with st.sidebar:
     
     st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
-    # 📁 Standard Formats / Standard A-Z Rates Expanders in Sidebar
-    # Live synced whenever Admin replaces sheets! Available in ALL portals!
+    # Single unified Standard Formats & Templates menu containing ONLY the 6 official sheets
     with st.expander("📁 Standard Formats & Templates ▾", expanded=False):
-        st.caption("Standard Wholesale Rate Deck Formats:")
-        cust_csv_bytes = "Dial Code,Summary,New Rate,Minimum,Increment,Effective Date\n971,United Arab Emirates,0.120000,1,1,2026-11-27\n97150,United Arab Emirates Mobile,0.150000,1,1,2026-11-27\n233,Ghana,0.080000,60,1,2026-11-27\n23324,Ghana mobile MTN,0.045000,1,1,2026-11-27\n".encode('utf-8')
-        st.download_button(
-            label="📄 Customer Standard Format (.csv)",
-            data=cust_csv_bytes,
-            file_name="Customer_Standard_Format.csv",
-            mime="text/csv",
-            key="sb_dl_cust_csv_sample",
-            use_container_width=True
-        )
-        rt_csv_bytes = "Rate Key,Rate Summary,Inter. Rate,Dur Min,Dur Inc,Start Date\n971,United Arab Emirates,0.120000,1,1,2026-11-27\n97150,United Arab Emirates Mobile,0.150000,1,1,2026-11-27\n233,Ghana,0.080000,60,1,2026-11-27\n23324,Ghana mobile MTN,0.045000,1,1,2026-11-27\n".encode('utf-8')
-        st.download_button(
-            label="📄 RouteTrust Switch Export (.csv)",
-            data=rt_csv_bytes,
-            file_name="RouteTrust_Export_Sample.csv",
-            mime="text/csv",
-            key="sb_dl_rt_csv_sample",
-            use_container_width=True
-        )
-        if sample_bytes:
+        sample_live = get_cached_template_file("Vendor Sample sheet.xlsx")
+        sep_live = get_cached_template_file("Separate_codes_sample_ratesheet.xls")
+        qc_live = get_cached_template_file("QC exception Vlookup.xlsx")
+        cc_b, cc_fn = safe_get_cc_master_bytes()
+        cli_b, cli_fn = safe_get_cli_master_bytes()
+        cb_live = safe_get_master_excel_bytes()
+
+        if sample_live:
             st.download_button(
-                label="📄 Vendor Sample Rate Sheet (.xlsx)",
-                data=sample_bytes,
-                file_name="Vendor Sample Format.xlsx",
+                label="📄 Vendor Sample Sheet (.xlsx)",
+                data=sample_live,
+                file_name="Vendor Sample sheet.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 key="sb_dl_vendor_sample",
                 use_container_width=True
             )
-        if qc_bytes:
+        if sep_live:
             st.download_button(
-                label="📑 QC Blocked Codes (.xlsx)",
-                data=qc_bytes,
-                file_name="QC Blocked.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="sb_dl_qc_blocked",
-                use_container_width=True
-            )
-        country_billing_live = safe_get_master_excel_bytes()
-        if country_billing_live:
-            st.download_button(
-                label="📊 Country Master Billing (.xlsx)",
-                data=country_billing_live,
-                file_name="Country Billing.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="sb_dl_country_billing",
-                use_container_width=True
-            )
-        if separate_codes_bytes:
-            st.download_button(
-                label="📁 Separate Codes (.xls)",
-                data=separate_codes_bytes,
+                label="📁 Separate Codes Sheet (.xls)",
+                data=sep_live,
                 file_name="Separate_codes_sample_ratesheet.xls",
                 mime="application/vnd.ms-excel",
                 key="sb_dl_sep_codes",
                 use_container_width=True
             )
-
-    if active_portal in ["👥 Customer Portal", "👑 Super Admin (Accounts)"]:
-        with st.expander("📊 Standard A-Z Rates ▾", expanded=False):
-            st.caption("Master Customer Rate Decks:")
-            cc_b, cc_fn = safe_get_cc_master_bytes()
-            if cc_b:
-                st.download_button(
-                    label="📊 CC Rates Sheet (.xlsx)",
-                    data=cc_b,
-                    file_name=cc_fn,
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key="sb_dl_cc_master",
-                    use_container_width=True
-                )
-            cli_b, cli_fn = safe_get_cli_master_bytes()
-            if cli_b:
-                st.download_button(
-                    label="📊 CLI Rates Sheet (.xlsx)",
-                    data=cli_b,
-                    file_name=cli_fn,
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key="sb_dl_cli_master",
-                    use_container_width=True
-                )
+        if qc_live:
+            st.download_button(
+                label="📑 QC Exception Vlookup (.xlsx)",
+                data=qc_live,
+                file_name="QC exception Vlookup.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="sb_dl_qc_blocked",
+                use_container_width=True
+            )
+        if cc_b:
+            st.download_button(
+                label="📊 CC Rates Sheet (.xlsx)",
+                data=cc_b,
+                file_name=cc_fn,
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="sb_dl_cc_master",
+                use_container_width=True
+            )
+        if cli_b:
+            st.download_button(
+                label="📊 CLI Rates Sheet (.xlsx)",
+                data=cli_b,
+                file_name=cli_fn,
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="sb_dl_cli_master",
+                use_container_width=True
+            )
+        if cb_live:
+            st.download_button(
+                label="⏱️ Country Billing (.xlsx)",
+                data=cb_live,
+                file_name="Country Billing.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="sb_dl_country_billing",
+                use_container_width=True
+            )
     
     st.markdown("---")
     
@@ -1674,203 +1616,259 @@ def render_activity_history_tab(prefix="vend"):
             key=f"{prefix}_btn_download_audit_csv"
         )
 
-def render_billing_rules_tab():
-    st.subheader("👑 Country Master Billing (`Country Billing.xlsx`)")
-    st.caption("Download the active Country Billing sheet or upload a replacement Excel file to update billing rules live across the portal.")
-
-    if st.session_state.get("cb_save_notice"):
-        st.success(st.session_state["cb_save_notice"])
-
-    if "cb_up_ver" not in st.session_state:
-        st.session_state["cb_up_ver"] = 0
-
-    bm_data = bm.load_master_billing()
-    raw_rules = bm_data.get("raw_list", [])
-    admin_master_bytes = safe_get_master_excel_bytes()
-    cb_extra = st.session_state.get("cb_last_meta", "")
-
-    st.markdown(f"""
-    <div style="background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 10px; padding: 16px; margin-bottom: 14px;">
-        <div style="font-weight: 800; color: #166534; font-size: 1.0rem;">📊 Active Country Billing Sheet</div>
-        <div style="color: #15803D; font-size: 0.82rem; margin: 4px 0 8px 0;">Current file: <code>Country Billing.xlsx</code> ({len(admin_master_bytes)/1024 if admin_master_bytes else 0:.1f} KB) • Total Codes Loaded: <b>{len(raw_rules):,}</b>{cb_extra}</div>
-        <div style="color: #475569; font-size: 0.78rem;">Supports 4-column (Dial Code, Summary, Minimum, Increment) or multi-column Excel files.</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    if admin_master_bytes:
-        st.download_button(
-            label="📥 Download Current Country Billing (.xlsx)",
-            data=admin_master_bytes,
-            file_name="Country Billing.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key="admin_btn_dl_master_billing",
-            type="primary",
-            use_container_width=True
-        )
-
-    st.markdown("##### 🔄 Upload New `Country Billing.xlsx`")
-    up_b_file = st.file_uploader(
-        "Upload new Country Billing sheet (.xlsx):",
-        type=["xlsx"],
-        key=f"admin_billing_uploader_{st.session_state['cb_up_ver']}"
-    )
-    if up_b_file is not None:
-        if st.button("⚡ Save & Apply New Country Billing Sheet", type="primary", key="admin_btn_apply_billing_file", use_container_width=True):
-            ok_f, msg_f = bm.save_new_master_excel(up_b_file)
-            if ok_f:
-                st.session_state["cb_save_notice"] = f"{msg_f} ({up_b_file.name})"
-                now_ist_cb = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
-                st.session_state["cb_last_meta"] = f" • Updated `{up_b_file.name}` ({now_ist_cb})"
-                st.session_state["cb_up_ver"] += 1
-                st.rerun()
-            else:
-                st.error(msg_f)
-
-def render_customer_master_az_tab():
-    global _master_dest_cache
-    st.subheader("👑 Master A-Z Sheet (CC & CLI Manager)")
-    st.caption("Manage, download, and dynamically update Master A-Z CC and CLI rate sheets without modifying any application code.")
-
-    if st.session_state.get("cc_save_notice"):
-        st.success(st.session_state["cc_save_notice"])
-    if st.session_state.get("cli_save_notice"):
-        st.success(st.session_state["cli_save_notice"])
-
-    cc_bytes, cc_filename = safe_get_cc_master_bytes()
-    cli_bytes, cli_filename = safe_get_cli_master_bytes()
-
-    if "cc_up_ver" not in st.session_state:
-        st.session_state["cc_up_ver"] = 0
-    if "cli_up_ver" not in st.session_state:
-        st.session_state["cli_up_ver"] = 0
-
-    def _apply_new_master_sheet(uploaded_file, sheet_kind):
-        global _master_dest_cache
-        raw_bytes = uploaded_file.getvalue()
-        if not raw_bytes or len(raw_bytes) < 500:
-            return False, "Uploaded file appears empty or invalid."
+def _sync_template_to_github(repo_rel_path, raw_bytes, commit_msg):
+    """
+    If GITHUB_TOKEN is configured in Streamlit Secrets or environment, commits and pushes
+    replaced template sheets directly to GitHub so Streamlit Cloud never loses them on restart.
+    """
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not token:
         try:
-            df_check = pd.read_excel(io.BytesIO(raw_bytes))
-            if df_check is None or len(df_check) == 0:
-                return False, "Uploaded Excel sheet has 0 rows."
-        except Exception as e:
-            return False, f"Invalid Excel file: {e}"
+            token = str(st.secrets.get("GITHUB_TOKEN", "")).strip()
+        except Exception:
+            token = ""
+    if not token:
+        return False, "Saved locally (add GITHUB_TOKEN in Streamlit Secrets for permanent cloud auto-sync)."
 
-        if sheet_kind == "CC":
-            target_names = ["CC_Rates_Sheet_2026_02_01.xlsx"]
-            vendor_fallback = r"C:\vendor Rates\CC_Rates_Sheet_2026_02_01.xlsx"
-        else:
-            target_names = ["CLI_Rate_sheet_2026_02_01.xlsx"]
-            vendor_fallback = r"C:\vendor Rates\CLI_Rate_sheet_2026_02_01.xlsx"
+    import urllib.request, urllib.error, base64, json as _json
+    repo = "KAIF431/telecom-rate-portal"
+    api_url = f"https://api.github.com/repos/{repo}/contents/{urllib.request.quote(repo_rel_path)}"
+    headers = {
+        "Authorization": f"token {token}",
+        "Accept": "application/vnd.github.v3+json",
+        "User-Agent": "Kaif-Telecom-Portal"
+    }
+    sha = None
+    try:
+        req_get = urllib.request.Request(api_url + "?ref=main", headers=headers, method="GET")
+        with urllib.request.urlopen(req_get, timeout=15) as resp:
+            sha = _json.loads(resp.read().decode("utf-8")).get("sha")
+    except urllib.error.HTTPError as he:
+        if he.code != 404:
+            return False, f"Saved live, GitHub lookup error ({he.code})."
+    except Exception as ex:
+        return False, f"Saved live, GitHub unreachable ({ex})."
 
-        tpl_dir = os.path.join(os.path.dirname(__file__), "templates")
-        os.makedirs(tpl_dir, exist_ok=True)
-        target_p = os.path.join(tpl_dir, target_names[0])
+    payload = {
+        "message": commit_msg,
+        "content": base64.b64encode(raw_bytes).decode("ascii"),
+        "branch": "main"
+    }
+    if sha:
+        payload["sha"] = sha
+    try:
+        req_put = urllib.request.Request(
+            api_url,
+            data=_json.dumps(payload).encode("utf-8"),
+            headers={**headers, "Content-Type": "application/json"},
+            method="PUT"
+        )
+        with urllib.request.urlopen(req_put, timeout=30) as resp:
+            if resp.status in (200, 201):
+                return True, "Synced permanently to GitHub!"
+    except Exception as ex:
+        return False, f"Saved live, GitHub push failed ({ex})."
+    return False, "Saved live."
+
+def _replace_official_sheet(uploaded_file, sheet_cfg):
+    """Validates, writes, invalidates all caches, and optionally syncs any of the 6 official sheets."""
+    global _master_dest_cache
+    raw_bytes = uploaded_file.getvalue()
+    if not raw_bytes or len(raw_bytes) < 200:
+        return False, "Uploaded file is empty or too small."
+
+    try:
+        df_check = pd.read_excel(io.BytesIO(raw_bytes))
+        if df_check is None or len(df_check) == 0:
+            return False, "Uploaded Excel sheet has 0 rows."
+    except Exception as e:
+        return False, f"Invalid Excel file: {e}"
+
+    target_name = sheet_cfg["filename"]
+    kind = sheet_cfg["id"]
+    tpl_dir = os.path.join(os.path.dirname(__file__), "templates")
+    os.makedirs(tpl_dir, exist_ok=True)
+    target_p = os.path.join(tpl_dir, target_name)
+
+    if kind == "country_billing":
+        ok_cb, msg_cb = bm.save_new_master_excel(io.BytesIO(raw_bytes))
+        if not ok_cb:
+            return False, msg_cb
+    else:
         with open(target_p, "wb") as f:
             f.write(raw_bytes)
+
+    # Clear Streamlit template cache + module caches immediately
+    try:
+        get_cached_template_file.clear()
+    except Exception:
+        pass
+
+    if kind == "cc_rates":
+        _MASTER_SHEETS_CACHE.pop("CC", None)
+        _master_dest_cache = None
+    elif kind == "cli_rates":
+        _MASTER_SHEETS_CACHE.pop("CLI", None)
+        _master_dest_cache = None
+    elif kind == "qc_vlookup":
+        if hasattr(core_engine, "invalidate_qc_cache"):
+            core_engine.invalidate_qc_cache()
+        core_engine.load_qc_exception_codes()
+
+    # Optional GitHub permanent sync (also push billing_master.json if Country Billing updated)
+    gh_ok, gh_msg = _sync_template_to_github(
+        f"templates/{target_name}",
+        raw_bytes,
+        f"Admin replaced templates/{target_name} ({uploaded_file.name})"
+    )
+    if gh_ok and kind == "country_billing" and os.path.exists(bm.MASTER_JSON_PATH):
         try:
-            if os.path.exists(os.path.dirname(vendor_fallback)):
-                with open(vendor_fallback, "wb") as f_v:
-                    f_v.write(raw_bytes)
+            with open(bm.MASTER_JSON_PATH, "rb") as jf:
+                _sync_template_to_github("billing_master.json", jf.read(), "Auto-sync billing_master.json after Country Billing upload")
         except Exception:
             pass
 
-        # Invalidate ALL in-memory caches so new data goes live immediately
-        _MASTER_SHEETS_CACHE.pop(sheet_kind, None)
-        _master_dest_cache = None
+    note_suffix = f" ({gh_msg})" if gh_ok else ""
+    return True, f"✅ **{sheet_cfg['title']}** replaced & synced live! (`{uploaded_file.name}` — {len(df_check):,} rows, {len(raw_bytes)/1024:.1f} KB){note_suffix}"
 
-        if sheet_kind == "CC":
-            try:
-                if hasattr(bm, "invalidate_cache"):
-                    bm.invalidate_cache()
-                if hasattr(bm, "load_master_billing"):
-                    bm.load_master_billing(force_reload=True, primary_source="cc")
-            except Exception:
-                pass
+def render_all_templates_manager(section_key="main"):
+    """Unified Admin Sheet Manager: Download & Live-Replace ANY of the 6 official system sheets."""
+    st.subheader("👑 Master Sheets & Templates Manager (All 6 Sheets Replaceable)")
+    st.caption(
+        "Billing across ALL portals (Vendor, Customer & Billing Portal) reads strictly from **Country Billing.xlsx**. "
+        "Upload any replacement file below to update live immediately."
+    )
 
-        return True, f"✅ Master {sheet_kind} Rates Sheet saved & synced live! ({uploaded_file.name} — {len(df_check):,} rows, {len(raw_bytes)/1024:.1f} KB)"
+    if st.session_state.get("sheet_mgr_notice"):
+        st.success(st.session_state["sheet_mgr_notice"])
 
-    c_m1, c_m2 = st.columns(2)
-    with c_m1:
-        cc_extra = st.session_state.get("cc_last_meta", "")
-        st.markdown(f"""
-        <div style="background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 10px; padding: 16px; margin-bottom: 14px;">
-            <div style="font-weight: 800; color: #166534; font-size: 1.0rem;">📊 Master CC Rates Sheet</div>
-            <div style="color: #15803D; font-size: 0.82rem; margin: 4px 0 8px 0;">Current active file: <code>{cc_filename}</code> ({len(cc_bytes)/1024 if cc_bytes else 0:.1f} KB){cc_extra}</div>
-            <div style="color: #475569; font-size: 0.78rem;">Live reference deck used for Call Center (CC) destinations and pricing.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        if cc_bytes:
-            st.download_button(
-                label=f"📥 Download Current CC Rates Sheet (.xlsx)",
-                data=cc_bytes,
-                file_name=cc_filename,
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="cust_az_dl_cc_btn",
-                type="primary",
-                use_container_width=True
-            )
-        else:
-            st.warning("CC Rates Sheet not found.")
+    bm_data = bm.load_master_billing()
+    cb_rows_count = len(bm_data.get("code_rules", {}))
+    qc_count = len(core_engine.load_qc_exception_codes())
 
-        st.markdown("##### 🔄 Replace Master CC Rates Sheet")
-        up_cc = st.file_uploader("Upload new CC Rates Sheet (.xlsx):", type=["xlsx"], key=f"cust_up_cc_sheet_{st.session_state['cc_up_ver']}")
-        if up_cc is not None:
-            if st.button("⚡ Save & Apply New CC Rates Sheet", type="primary", key="cust_apply_cc_btn", use_container_width=True):
-                ok_s, msg_s = _apply_new_master_sheet(up_cc, "CC")
-                if ok_s:
-                    st.session_state["cc_save_notice"] = msg_s
-                    now_ist_s = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
-                    st.session_state["cc_last_meta"] = f" • Updated `{up_cc.name}` ({now_ist_s})"
-                    st.session_state["cc_up_ver"] += 1
-                    st.rerun()
-                else:
-                    st.error(msg_s)
+    sheet_specs = [
+        {
+            "id": "country_billing",
+            "title": "⏱️ Country Billing (Master Billing)",
+            "filename": "Country Billing.xlsx",
+            "types": ["xlsx"],
+            "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "desc": f"Single billing source across all portals (Dial Code LPM). Active codes: {cb_rows_count:,}",
+            "bg": "#F0FDF4", "bd": "#86EFAC", "fg": "#166534",
+        },
+        {
+            "id": "qc_vlookup",
+            "title": "📑 QC Exception Vlookup",
+            "filename": "QC exception Vlookup.xlsx",
+            "types": ["xlsx"],
+            "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "desc": f"Blocked Satellite/Freephone/High-Risk codes filtered automatically. Active codes: {qc_count:,}",
+            "bg": "#FEF2F2", "bd": "#FCA5A5", "fg": "#991B1B",
+        },
+        {
+            "id": "cc_rates",
+            "title": "📊 CC Rates Sheet",
+            "filename": "CC_Rates_Sheet_2026_02_01.xlsx",
+            "types": ["xlsx"],
+            "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "desc": "Master A-Z Call Center (CC) deck for Customer Portal & New Deck Generator.",
+            "bg": "#F0F9FF", "bd": "#BAE6FD", "fg": "#0C4A6E",
+        },
+        {
+            "id": "cli_rates",
+            "title": "📊 CLI Rates Sheet",
+            "filename": "CLI_Rate_sheet_2026_02_01.xlsx",
+            "types": ["xlsx"],
+            "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "desc": "Master A-Z CLI / Conversational deck for Customer Portal & New Deck Generator.",
+            "bg": "#F0F9FF", "bd": "#BAE6FD", "fg": "#0C4A6E",
+        },
+        {
+            "id": "vendor_sample",
+            "title": "📄 Vendor Sample Sheet",
+            "filename": "Vendor Sample sheet.xlsx",
+            "types": ["xlsx"],
+            "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "desc": "Standard Vendor output format reference template.",
+            "bg": "#F8FAFC", "bd": "#CBD5E1", "fg": "#1E293B",
+        },
+        {
+            "id": "separate_codes",
+            "title": "📁 Separate Codes Sheet",
+            "filename": "Separate_codes_sample_ratesheet.xls",
+            "types": ["xls", "xlsx"],
+            "mime": "application/vnd.ms-excel",
+            "desc": "Separate-codes reference rate sheet template.",
+            "bg": "#F8FAFC", "bd": "#CBD5E1", "fg": "#1E293B",
+        },
+    ]
 
-    with c_m2:
-        cli_extra = st.session_state.get("cli_last_meta", "")
-        st.markdown(f"""
-        <div style="background: #F0F9FF; border: 1.5px solid #BAE6FD; border-radius: 10px; padding: 16px; margin-bottom: 14px;">
-            <div style="font-weight: 800; color: #0C4A6E; font-size: 1.0rem;">📊 Master CLI Rates Sheet</div>
-            <div style="color: #0369A1; font-size: 0.82rem; margin: 4px 0 8px 0;">Current active file: <code>{cli_filename}</code> ({len(cli_bytes)/1024 if cli_bytes else 0:.1f} KB){cli_extra}</div>
-            <div style="color: #475569; font-size: 0.78rem;">Live reference deck used for CLI / Pure conversational routes.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        if cli_bytes:
-            st.download_button(
-                label=f"📥 Download Current CLI Rates Sheet (.xlsx)",
-                data=cli_bytes,
-                file_name=cli_filename,
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="cust_az_dl_cli_btn",
-                type="primary",
-                use_container_width=True
-            )
-        else:
-            st.warning("CLI Rates Sheet not found.")
+    for row_start in range(0, len(sheet_specs), 2):
+        cols_pair = st.columns(2)
+        for col_offset in range(2):
+            if row_start + col_offset >= len(sheet_specs):
+                break
+            cfg = sheet_specs[row_start + col_offset]
+            sid = cfg["id"]
+            ver_key = f"ver_{sid}"
+            if ver_key not in st.session_state:
+                st.session_state[ver_key] = 0
 
-        st.markdown("##### 🔄 Replace Master CLI Rates Sheet")
-        up_cli = st.file_uploader("Upload new CLI Rates Sheet (.xlsx):", type=["xlsx"], key=f"cust_up_cli_sheet_{st.session_state['cli_up_ver']}")
-        if up_cli is not None:
-            if st.button("⚡ Save & Apply New CLI Rates Sheet", type="primary", key="cust_apply_cli_btn", use_container_width=True):
-                ok_s, msg_s = _apply_new_master_sheet(up_cli, "CLI")
-                if ok_s:
-                    st.session_state["cli_save_notice"] = msg_s
-                    now_ist_s = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
-                    st.session_state["cli_last_meta"] = f" • Updated `{up_cli.name}` ({now_ist_s})"
-                    st.session_state["cli_up_ver"] += 1
-                    st.rerun()
-                else:
-                    st.error(msg_s)
+            cur_bytes = get_cached_template_file(cfg["filename"])
+            meta_txt = st.session_state.get(f"meta_{sid}", "")
+
+            with cols_pair[col_offset]:
+                st.markdown(f"""
+                <div style="background: {cfg['bg']}; border: 1.5px solid {cfg['bd']}; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;">
+                    <div style="font-weight: 800; color: {cfg['fg']}; font-size: 0.98rem;">{cfg['title']}</div>
+                    <div style="color: #334155; font-size: 0.80rem; margin: 4px 0;">File: <code>{cfg['filename']}</code> ({len(cur_bytes)/1024 if cur_bytes else 0:.1f} KB){meta_txt}</div>
+                    <div style="color: #475569; font-size: 0.76rem;">{cfg['desc']}</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                if cur_bytes:
+                    st.download_button(
+                        label=f"📥 Download {cfg['filename']}",
+                        data=cur_bytes,
+                        file_name=cfg["filename"],
+                        mime=cfg["mime"],
+                        key=f"mgr_dl_{section_key}_{sid}",
+                        use_container_width=True
+                    )
+
+                up_f = st.file_uploader(
+                    f"Replace {cfg['filename']}:",
+                    type=cfg["types"],
+                    key=f"mgr_up_{section_key}_{sid}_{st.session_state[ver_key]}"
+                )
+                if up_f is not None:
+                    if st.button(f"⚡ Save & Apply {cfg['title']}", type="primary", key=f"mgr_btn_{section_key}_{sid}", use_container_width=True):
+                        ok_r, msg_r = _replace_official_sheet(up_f, cfg)
+                        if ok_r:
+                            now_s = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
+                            st.session_state["sheet_mgr_notice"] = msg_r
+                            st.session_state[f"meta_{sid}"] = f" • Updated `{up_f.name}` ({now_s})"
+                            st.session_state[ver_key] += 1
+                            st.rerun()
+                        else:
+                            st.error(msg_r)
+        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+
+def render_billing_rules_tab():
+    render_all_templates_manager("vendor_admin")
+
+def render_customer_master_az_tab():
+    render_all_templates_manager("cust_admin")
 
 def render_super_admin_accounts_tabs():
-    sa_tab1, sa_tab_edit, sa_tab2, sa_tab_del, sa_tab3, sa_tab4, sa_tab_email = st.tabs([
+    sa_tab1, sa_tab_edit, sa_tab2, sa_tab_del, sa_tab3, sa_tab4, sa_tab_sheets, sa_tab_email = st.tabs([
         "👥 All Users (IDs & Passwords)",
         "✏️ Edit User Names & Roles",
         "➕ Create New User",
         "🗑️ Delete User",
         "🔑 Reset Passwords",
         "🔔 Pending Reset Requests",
+        "📁 Replace Master Sheets",
         "📧 Auto-Email Dispatcher (Setup)"
     ])
     
@@ -2078,6 +2076,9 @@ def render_super_admin_accounts_tabs():
                     am.dismiss_reset_request(rq['username'])
                     st.rerun()
                 st.divider()
+
+    with sa_tab_sheets:
+        render_all_templates_manager("super_admin")
 
     with sa_tab_email:
         st.subheader("📧 Automated Rate Sheet Email Dispatcher")
@@ -3279,7 +3280,7 @@ def render_customer_standardizer_view():
                 with c_mm:
                     with st.popover(f"⚠️ {len(mismatches)} Mismatch ▾", use_container_width=True, key="cust_popover_mm"):
                         st.markdown(f"**⚠️ {len(mismatches)} Billing Mismatches Found:**")
-                        st.caption("Customer pulse differs from CC Ratesheet / Country Billing")
+                        st.caption("Customer pulse differs from Country Billing.xlsx (Dial Code LPM)")
                         mm_table = []
                         for mm in mismatches[:100]:
                             if isinstance(mm, dict):
@@ -4514,8 +4515,6 @@ elif active_portal == "👥 Customer Portal":
         customer_nav_mode = "⚡ Customer Rate Standardizer"
     
     if is_admin and customer_nav_mode == "👑 Customer Admin Controls":
-        st.markdown("## 👥 Customer Admin Controls: Master A-Z Sheet (CC & CLI Manager)")
-        st.caption("Manage and dynamically update Master A-Z CC & CLI ratesheets. Replaced sheets sync live across the entire system.")
         render_customer_master_az_tab()
         st.stop()
     else:
@@ -4526,18 +4525,16 @@ elif active_portal == "🏢 Vendor Portal":
     if is_admin:
         vendor_nav_mode = st.radio(
             "Vendor Navigation:",
-            ["⚡ Rate Deck Standardizer", "👑 Vendor Admin Controls"],
+            ["⚡ Rate Deck Standardizer", "👑 Master Sheets & Templates"],
             horizontal=True,
             key="vend_main_nav_toggle",
             label_visibility="collapsed"
         )
     else:
         vendor_nav_mode = "⚡ Rate Deck Standardizer"
-    
-    if is_admin and vendor_nav_mode == "👑 Vendor Admin Controls":
-        st.markdown("## 🏢 Vendor Admin Controls: Country Master Billing")
-        st.caption("Review and manage company billing pulse rules (Country Master Billing). Live edits sync immediately.")
-        render_billing_rules_tab()
+
+    if is_admin and vendor_nav_mode == "👑 Master Sheets & Templates":
+        render_all_templates_manager("vendor_admin")
         st.stop()
 
 st.write("")
@@ -4640,7 +4637,7 @@ def render_executive_deck_card(idx, item, is_single=False):
             with c_mm:
                 with st.popover(f"⚠️ {len(mismatches)} Mismatch ▾", use_container_width=True, key=f"popover_mm_{idx}_{is_single}"):
                     st.markdown(f"**⚠️ {len(mismatches)} Billing Mismatches Found:**")
-                    st.caption("Vendor pulse differs from CC Ratesheet / Country Billing")
+                    st.caption("Vendor pulse differs from Country Billing.xlsx (Dial Code LPM)")
                     mm_table = []
                     for mm in mismatches[:100]:
                         if isinstance(mm, dict):

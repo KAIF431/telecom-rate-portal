@@ -92,6 +92,10 @@ def load_qc_exception_codes():
     _CACHED_QC_CODES = codes
     return codes
 
+def invalidate_qc_cache():
+    global _CACHED_QC_CODES
+    _CACHED_QC_CODES = None
+
 _DF_NUMLIKE = r"[\d\s.,;:/+\-$€£%]*\d[\d\s.,;:/+\-$€£%]*"
 _DF_INT = r"\+?[1-9]\d{0,14}"
 _DF_CODE_LIST = rf"{_DF_INT}(?:\s*[,;]\s*{_DF_INT})*"

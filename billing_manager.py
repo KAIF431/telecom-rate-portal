@@ -79,73 +79,35 @@ def _read_code_rules_from_excel(excel_path):
 
 def load_master_billing(force_reload=False, primary_source=None):
     """
-    Loads master billing rules from fast JSON cache or Excel files with automatic caching.
-    Supports dual-tier priority: CC Ratesheet ("cc", default) or Country Billing ("cb").
+    Loads master billing rules STRICTLY from templates/Country Billing.xlsx
+    (Dial Code, Summary, Minimum, Increment), cached into billing_master.json for speed.
     """
     global _MASTER_CACHE
     if _MASTER_CACHE is not None and not force_reload:
         return _MASTER_CACHE
 
-    # Check persisted priority preference if caller did not explicitly specify
-    if primary_source is None and os.path.exists(MASTER_JSON_PATH):
+    # 1. Try fast JSON cache first (< 0.02s)
+    if not force_reload and os.path.exists(MASTER_JSON_PATH):
         try:
             with open(MASTER_JSON_PATH, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                if not force_reload:
-                    code_rules = {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("code_rules", {}).items()}
-                    prim_rules = {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("primary_rules", {}).items()}
-                    sec_rules = {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("secondary_rules", {}).items()}
-                    if not prim_rules:
-                        prim_rules = code_rules
-                    _MASTER_CACHE = {
-                        "code_rules": code_rules,
-                        "primary_rules": prim_rules,
-                        "secondary_rules": sec_rules,
-                        "primary_source": data.get("primary_source", "cc"),
-                        "dest_rules": {k: (v[0], v[1]) for k, v in data.get("dest_rules", {}).items()},
-                        "countries": {k: (v[0], v[1]) for k, v in data.get("countries", {}).items()},
-                        "raw_list": data.get("raw_list", [])
-                    }
-                    return _MASTER_CACHE
-                else:
-                    primary_source = data.get("primary_source", "cc")
+                code_rules = {str(k): (v[0], v[1], v[2] if len(v) > 2 else "") for k, v in data.get("code_rules", {}).items()}
+                _MASTER_CACHE = {
+                    "code_rules": code_rules,
+                    "primary_rules": code_rules,
+                    "secondary_rules": {},
+                    "primary_source": "country_billing",
+                    "dest_rules": {k: (v[0], v[1]) for k, v in data.get("dest_rules", {}).items()},
+                    "countries": {k: (v[0], v[1]) for k, v in data.get("countries", {}).items()},
+                    "raw_list": data.get("raw_list", [])
+                }
+                return _MASTER_CACHE
         except Exception:
             pass
 
-    if primary_source not in ("cc", "cb"):
-        primary_source = "cc"
-
-    # 2. Load CC Ratesheet and Country Billing independently
-    cc_rules, cc_dest, cc_cnt, cc_raw = _read_code_rules_from_excel(CC_RATES_EXCEL_PATH)
+    # 2. Load strictly from templates/Country Billing.xlsx
     cb_path = next((p for p in [TEMPLATE_EXCEL_PATH, MASTER_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH] if os.path.exists(p)), None)
-    cb_rules, cb_dest, cb_cnt, cb_raw = _read_code_rules_from_excel(cb_path)
-
-    cb_is_primary = bool(primary_source == "cb" and cb_rules) or (not cc_rules and bool(cb_rules))
-
-    if cb_is_primary:
-        primary_rules, secondary_rules = cb_rules, cc_rules
-        prim_dest, sec_dest = cb_dest, cc_dest
-        prim_raw, sec_raw = cb_raw, cc_raw
-        eff_source = "cb"
-    else:
-        primary_rules, secondary_rules = cc_rules, cb_rules
-        prim_dest, sec_dest = cc_dest, cb_dest
-        prim_raw, sec_raw = cc_raw, cb_raw
-        eff_source = "cc"
-
-    code_rules = dict(secondary_rules)
-    code_rules.update(primary_rules)
-
-    dest_rules = dict(sec_dest)
-    dest_rules.update(prim_dest)
-
-    seen_codes = {r["dial_code"] for r in prim_raw if r.get("dial_code")}
-    raw_list = list(prim_raw) + [r for r in sec_raw if not r.get("dial_code") or r["dial_code"] not in seen_codes]
-
-    country_counts = {}
-    for src_cnt in ((cb_cnt, cc_cnt) if not cb_is_primary else (cc_cnt, cb_cnt)):
-        for k_w, lst in src_cnt.items():
-            country_counts.setdefault(k_w, []).extend(lst)
+    code_rules, dest_rules, country_counts, raw_list = _read_code_rules_from_excel(cb_path)
 
     country_fallbacks = {}
     for c_w, p_list in country_counts.items():
@@ -154,9 +116,9 @@ def load_master_billing(force_reload=False, primary_source=None):
 
     _MASTER_CACHE = {
         "code_rules": code_rules,
-        "primary_rules": primary_rules,
-        "secondary_rules": secondary_rules,
-        "primary_source": eff_source,
+        "primary_rules": code_rules,
+        "secondary_rules": {},
+        "primary_source": "country_billing",
         "dest_rules": dest_rules,
         "countries": country_fallbacks,
         "raw_list": raw_list
@@ -166,10 +128,8 @@ def load_master_billing(force_reload=False, primary_source=None):
     try:
         with open(MASTER_JSON_PATH, "w", encoding="utf-8") as f:
             json.dump({
-                "primary_source": eff_source,
+                "primary_source": "country_billing",
                 "code_rules": {k: [v[0], v[1], v[2]] for k, v in code_rules.items()},
-                "primary_rules": {k: [v[0], v[1], v[2]] for k, v in primary_rules.items()},
-                "secondary_rules": {k: [v[0], v[1], v[2]] for k, v in secondary_rules.items()},
                 "dest_rules": {k: [v[0], v[1]] for k, v in dest_rules.items()},
                 "countries": {k: [v[0], v[1]] for k, v in country_fallbacks.items()},
                 "raw_list": raw_list
@@ -307,10 +267,11 @@ def learn_new_dial_codes(new_entries):
             new_added += 1
 
     if new_added > 0:
-        # Update JSON cache
+        # Update JSON cache only (keep uploaded Country Billing.xlsx clean and untouched)
         try:
             with open(MASTER_JSON_PATH, "w", encoding="utf-8") as f:
                 json.dump({
+                    "primary_source": "country_billing",
                     "code_rules": {k: [v[0], v[1], v[2]] for k, v in code_rules.items()},
                     "dest_rules": {k: [v[0], v[1]] for k, v in dest_rules.items()},
                     "countries": {k: [v[0], v[1]] for k, v in data["countries"].items()},
@@ -318,26 +279,6 @@ def learn_new_dial_codes(new_entries):
                 }, f, indent=2)
         except Exception as e:
             print("Error writing updated master JSON:", e)
-
-        # Append to Excel files in background thread so web UI remains instant (< 0.5s)
-        def _bg_excel_sync(rows):
-            try:
-                df_append = pd.DataFrame(rows)
-                for path in [MASTER_EXCEL_PATH, TEMPLATE_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH]:
-                    try:
-                        if os.path.exists(path):
-                            df_ex = pd.read_excel(path)
-                            df_comb = pd.concat([df_ex, df_append], ignore_index=True).drop_duplicates(subset=['Dial Code'], keep='first')
-                            df_comb.to_excel(path, index=False)
-                        else:
-                            os.makedirs(os.path.dirname(path), exist_ok=True)
-                            df_append.to_excel(path, index=False)
-                    except Exception:
-                        pass
-            except Exception as e:
-                print("Error in background Excel sync:", e)
-
-        threading.Thread(target=_bg_excel_sync, args=(new_rows_for_df,), daemon=True).start()
 
     return new_added
 
@@ -532,8 +473,8 @@ def get_master_excel_bytes():
                         return content
             except Exception:
                 pass
-    
-    # In-memory generation fallback from JSON rules
+
+    # Fallback: generate in memory from JSON rules if Excel missing
     try:
         data = load_master_billing()
         raw_list = data.get("raw_list", [])
@@ -666,15 +607,11 @@ def save_new_master_excel(file_content):
             df_clean = df.iloc[:, :3].copy()
             df_clean.columns = ["Summary", "Minimum", "Increment"]
 
-        for p in [MASTER_EXCEL_PATH, TEMPLATE_EXCEL_PATH, VENDOR_RATES_EXCEL_PATH]:
-            try:
-                os.makedirs(os.path.dirname(p), exist_ok=True)
-                df_clean.to_excel(p, index=False)
-            except Exception:
-                pass
+        os.makedirs(os.path.dirname(TEMPLATE_EXCEL_PATH), exist_ok=True)
+        df_clean.to_excel(TEMPLATE_EXCEL_PATH, index=False)
 
         invalidate_cache()
-        load_master_billing(force_reload=True, primary_source="cb")
+        load_master_billing(force_reload=True)
         return True, f"✅ Country Billing updated & synced live with {len(df_clean):,} rows!"
     except Exception as e:
         return False, str(e)
