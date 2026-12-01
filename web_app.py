@@ -4403,16 +4403,6 @@ def render_executive_deck_card(idx, item, is_single=False):
                         item["mismatches"] = []
                         item["has_mismatch"] = False
 
-                        if len(st.session_state.processed_results) > 1 and st.session_state.get("batch_zip_xl_path"):
-                            try:
-                                with zipfile.ZipFile(st.session_state.batch_zip_xl_path, "w", zipfile.ZIP_DEFLATED) as zf_xl:
-                                    for p_item in st.session_state.processed_results:
-                                        cp_i = p_item.get("cached_path")
-                                        if cp_i and os.path.exists(cp_i):
-                                            zf_xl.write(cp_i, arcname=p_item["filename"])
-                            except Exception:
-                                pass
-
                         st.success("✅ Standard billing applied successfully!")
                         time.sleep(0.8)
                         st.rerun()
@@ -4580,9 +4570,6 @@ if st.session_state.processed_results:
             st.rerun()
 
     if len(results) > 1:
-        zip_xl_path = st.session_state.get("batch_zip_xl_path")
-        zip_csv_path = st.session_state.get("batch_zip_csv_path")
-        
         st.markdown(f"""
         <div style="background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border: 1.5px solid #0E7490; border-radius: 10px; padding: 12px 18px; margin: 10px 0 14px 0;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -4594,32 +4581,10 @@ if st.session_state.processed_results:
                 </span>
             </div>
             <div style="font-size: 0.80rem; color: #475569;">
-                Download all standardized decks in a single archive, or inspect individual files below:
+                Inspect and download individual standardized files below:
             </div>
         </div>
         """, unsafe_allow_html=True)
-        
-        col_b_zip1, col_b_zip2 = st.columns(2)
-        with col_b_zip1:
-            st.download_button(
-                label=f"📦 Download All {len(results)} Excel Sheets (.zip)",
-                data=read_disk_bytes(zip_xl_path),
-                file_name=f"Standardized_Excel_Sheets_{u_name}.zip",
-                mime="application/zip",
-                key="top_batch_zip_excel_dl",
-                type="primary",
-                use_container_width=True
-            )
-        with col_b_zip2:
-            st.download_button(
-                label=f"📦 Download All {len(results)} CSV Files (.zip)",
-                data=read_disk_bytes(zip_csv_path),
-                file_name=f"Standardized_CSV_Decks_{u_name}.zip",
-                mime="application/zip",
-                key="top_batch_zip_csv_dl",
-                type="primary",
-                use_container_width=True
-            )
 
         summary_rows = []
         for idx, item in enumerate(results):
@@ -4971,34 +4936,8 @@ if uploaded_files:
             t_end = time.time()
             elapsed_sec = round(t_end - t_start, 2)
 
-            # Pre-build on-disk ZIP files if multiple files in batch
-            if len(processed_list) > 1:
-                u_slug = current_user.get("username", "kaif")
-                ts = int(time.time())
-                zip_xl_path = os.path.join(OUTPUT_DIR, f"batch_excel_{u_slug}_{ts}.zip")
-                zip_csv_path = os.path.join(OUTPUT_DIR, f"batch_csv_{u_slug}_{ts}.zip")
-                try:
-                    with zipfile.ZipFile(zip_xl_path, "w", zipfile.ZIP_DEFLATED) as zf_xl:
-                        for p_item in processed_list:
-                            cp = p_item.get("cached_path")
-                            if cp and os.path.exists(cp):
-                                zf_xl.write(cp, arcname=p_item["filename"])
-                    st.session_state.batch_zip_xl_path = zip_xl_path
-                except Exception:
-                    st.session_state.batch_zip_xl_path = None
-
-                try:
-                    with zipfile.ZipFile(zip_csv_path, "w", zipfile.ZIP_DEFLATED) as zf_csv:
-                        for p_item in processed_list:
-                            cp_csv = p_item.get("cached_csv_path")
-                            if cp_csv and os.path.exists(cp_csv):
-                                zf_csv.write(cp_csv, arcname=p_item["csv_filename"])
-                    st.session_state.batch_zip_csv_path = zip_csv_path
-                except Exception:
-                    st.session_state.batch_zip_csv_path = None
-            else:
-                st.session_state.batch_zip_xl_path = None
-                st.session_state.batch_zip_csv_path = None
+            st.session_state.batch_zip_xl_path = None
+            st.session_state.batch_zip_csv_path = None
 
             # Log audit trail for Admin view
             now_log_dt = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
