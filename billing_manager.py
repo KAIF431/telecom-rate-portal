@@ -426,7 +426,7 @@ def audit_dataframe_billing(df_clean):
 def apply_standard_billing_to_dataframe(df_clean, mismatch_list=None, new_effective_date=None):
     """
     Applies master standard billing to all mismatched rows in df_clean in-place.
-    Also updates Effective Date for all modified rows if new_effective_date is provided.
+    Also updates Effective Date / Eff. Date / _dt_obj ONLY for modified rows if new_effective_date is provided.
     Returns the updated df_clean.
     """
     if df_clean is None or len(df_clean) == 0:
@@ -439,9 +439,31 @@ def apply_standard_billing_to_dataframe(df_clean, mismatch_list=None, new_effect
     if not mismatch_list:
         return df_copy
 
+    # Parse new_effective_date once into date object + Vendor MM/DD/YYYY string + Customer string
+    new_dt_obj = None
+    new_eff_slash = None
+    new_eff_raw_str = None
+    if new_effective_date is not None and str(new_effective_date).strip():
+        import datetime as _dt
+        if isinstance(new_effective_date, _dt.datetime):
+            new_dt_obj = new_effective_date.date()
+        elif isinstance(new_effective_date, _dt.date):
+            new_dt_obj = new_effective_date
+        else:
+            try:
+                parsed = pd.to_datetime(str(new_effective_date).strip(), errors='coerce')
+                if pd.notna(parsed):
+                    new_dt_obj = parsed.date()
+            except Exception:
+                new_dt_obj = None
+        new_eff_slash = new_dt_obj.strftime('%m/%d/%Y') if new_dt_obj is not None else str(new_effective_date).strip()
+        new_eff_raw_str = str(new_effective_date).strip()
+
     mins = df_copy['Minimum'].tolist() if 'Minimum' in df_copy.columns else [None] * len(df_copy)
     incs = df_copy['Increment'].tolist() if 'Increment' in df_copy.columns else [None] * len(df_copy)
-    dates = df_copy['Effective Date'].tolist() if 'Effective Date' in df_copy.columns else [None] * len(df_copy)
+    dates_cust = df_copy['Effective Date'].tolist() if 'Effective Date' in df_copy.columns else None
+    dates_vend = df_copy['Eff. Date'].tolist() if 'Eff. Date' in df_copy.columns else None
+    dt_objs = df_copy['_dt_obj'].tolist() if '_dt_obj' in df_copy.columns else None
 
     for item in mismatch_list:
         idx = item["row_idx"]
@@ -457,13 +479,23 @@ def apply_standard_billing_to_dataframe(df_clean, mismatch_list=None, new_effect
         if idx < len(mins):
             mins[idx] = item["standard_min"]
             incs[idx] = item["standard_inc"]
-            if new_effective_date is not None and idx < len(dates):
-                dates[idx] = str(new_effective_date)
+            if new_effective_date is not None:
+                if dates_cust is not None and idx < len(dates_cust):
+                    dates_cust[idx] = new_eff_raw_str
+                if dates_vend is not None and idx < len(dates_vend):
+                    dates_vend[idx] = new_eff_slash
+                if dt_objs is not None and idx < len(dt_objs) and new_dt_obj is not None:
+                    dt_objs[idx] = new_dt_obj
 
     df_copy['Minimum'] = mins
     df_copy['Increment'] = incs
-    if new_effective_date is not None and 'Effective Date' in df_copy.columns:
-        df_copy['Effective Date'] = dates
+    if new_effective_date is not None:
+        if dates_cust is not None:
+            df_copy['Effective Date'] = dates_cust
+        if dates_vend is not None:
+            df_copy['Eff. Date'] = dates_vend
+        if dt_objs is not None:
+            df_copy['_dt_obj'] = dt_objs
     return df_copy
 
 _cached_master_excel_bytes = None

@@ -1140,7 +1140,7 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
     
-    sidebar_portals = ["🏢 Vendor Portal", "👥 Customer Portal"]
+    sidebar_portals = ["🏢 Vendor Portal", "👥 Customer Portal", "⏱️ Billing Portal"]
     if is_super_admin:
         sidebar_portals.append("👑 Super Admin (Accounts)")
         
@@ -1775,18 +1775,76 @@ def render_billing_rules_tab():
             )
 
 def render_customer_master_az_tab():
+    global _master_dest_cache
     st.subheader("👑 Master A-Z Sheet (CC & CLI Manager)")
     st.caption("Manage, download, and dynamically update Master A-Z CC and CLI rate sheets without modifying any application code.")
-    
+
+    if st.session_state.get("cc_save_notice"):
+        st.success(st.session_state["cc_save_notice"])
+    if st.session_state.get("cli_save_notice"):
+        st.success(st.session_state["cli_save_notice"])
+
     cc_bytes, cc_filename = safe_get_cc_master_bytes()
     cli_bytes, cli_filename = safe_get_cli_master_bytes()
-    
+
+    if "cc_up_ver" not in st.session_state:
+        st.session_state["cc_up_ver"] = 0
+    if "cli_up_ver" not in st.session_state:
+        st.session_state["cli_up_ver"] = 0
+
+    def _apply_new_master_sheet(uploaded_file, sheet_kind):
+        global _master_dest_cache
+        raw_bytes = uploaded_file.getvalue()
+        if not raw_bytes or len(raw_bytes) < 500:
+            return False, "Uploaded file appears empty or invalid."
+        try:
+            df_check = pd.read_excel(io.BytesIO(raw_bytes))
+            if df_check is None or len(df_check) == 0:
+                return False, "Uploaded Excel sheet has 0 rows."
+        except Exception as e:
+            return False, f"Invalid Excel file: {e}"
+
+        if sheet_kind == "CC":
+            target_names = ["CC_Rates_Sheet_2026_02_01.xlsx"]
+            vendor_fallback = r"C:\vendor Rates\CC_Rates_Sheet_2026_02_01.xlsx"
+        else:
+            target_names = ["CLI_Rate_sheet_2026_02_01.xlsx"]
+            vendor_fallback = r"C:\vendor Rates\CLI_Rate_sheet_2026_02_01.xlsx"
+
+        tpl_dir = os.path.join(os.path.dirname(__file__), "templates")
+        os.makedirs(tpl_dir, exist_ok=True)
+        target_p = os.path.join(tpl_dir, target_names[0])
+        with open(target_p, "wb") as f:
+            f.write(raw_bytes)
+        try:
+            if os.path.exists(os.path.dirname(vendor_fallback)):
+                with open(vendor_fallback, "wb") as f_v:
+                    f_v.write(raw_bytes)
+        except Exception:
+            pass
+
+        # Invalidate ALL in-memory caches so new data goes live immediately
+        _MASTER_SHEETS_CACHE.pop(sheet_kind, None)
+        _master_dest_cache = None
+
+        if sheet_kind == "CC":
+            try:
+                if hasattr(bm, "invalidate_cache"):
+                    bm.invalidate_cache()
+                if hasattr(bm, "load_master_billing"):
+                    bm.load_master_billing(force_reload=True)
+            except Exception:
+                pass
+
+        return True, f"✅ Master {sheet_kind} Rates Sheet saved & synced live! ({uploaded_file.name} — {len(df_check):,} rows, {len(raw_bytes)/1024:.1f} KB)"
+
     c_m1, c_m2 = st.columns(2)
     with c_m1:
+        cc_extra = st.session_state.get("cc_last_meta", "")
         st.markdown(f"""
         <div style="background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 10px; padding: 16px; margin-bottom: 14px;">
             <div style="font-weight: 800; color: #166534; font-size: 1.0rem;">📊 Master CC Rates Sheet</div>
-            <div style="color: #15803D; font-size: 0.82rem; margin: 4px 0 8px 0;">Current active file: <code>{cc_filename}</code> ({len(cc_bytes)/1024:.1f} KB)</div>
+            <div style="color: #15803D; font-size: 0.82rem; margin: 4px 0 8px 0;">Current active file: <code>{cc_filename}</code> ({len(cc_bytes)/1024 if cc_bytes else 0:.1f} KB){cc_extra}</div>
             <div style="color: #475569; font-size: 0.78rem;">Live reference deck used for Call Center (CC) destinations and pricing.</div>
         </div>
         """, unsafe_allow_html=True)
@@ -1802,23 +1860,27 @@ def render_customer_master_az_tab():
             )
         else:
             st.warning("CC Rates Sheet not found.")
-            
+
         st.markdown("##### 🔄 Replace Master CC Rates Sheet")
-        up_cc = st.file_uploader("Upload new CC Rates Sheet (.xlsx):", type=["xlsx"], key="cust_up_cc_sheet")
+        up_cc = st.file_uploader("Upload new CC Rates Sheet (.xlsx):", type=["xlsx"], key=f"cust_up_cc_sheet_{st.session_state['cc_up_ver']}")
         if up_cc is not None:
             if st.button("⚡ Save & Apply New CC Rates Sheet", type="primary", key="cust_apply_cc_btn", use_container_width=True):
-                target_p = os.path.join(os.path.dirname(__file__), "templates", "CC_Rates_Sheet_2026_02_01.xlsx")
-                with open(target_p, "wb") as f:
-                    f.write(up_cc.getvalue())
-                st.success("✅ Master CC Rates Sheet updated successfully! New sheet is now active.")
-                time.sleep(1)
-                st.rerun()
+                ok_s, msg_s = _apply_new_master_sheet(up_cc, "CC")
+                if ok_s:
+                    st.session_state["cc_save_notice"] = msg_s
+                    now_ist_s = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
+                    st.session_state["cc_last_meta"] = f" • Updated `{up_cc.name}` ({now_ist_s})"
+                    st.session_state["cc_up_ver"] += 1
+                    st.rerun()
+                else:
+                    st.error(msg_s)
 
     with c_m2:
+        cli_extra = st.session_state.get("cli_last_meta", "")
         st.markdown(f"""
         <div style="background: #F0F9FF; border: 1.5px solid #BAE6FD; border-radius: 10px; padding: 16px; margin-bottom: 14px;">
             <div style="font-weight: 800; color: #0C4A6E; font-size: 1.0rem;">📊 Master CLI Rates Sheet</div>
-            <div style="color: #0369A1; font-size: 0.82rem; margin: 4px 0 8px 0;">Current active file: <code>{cli_filename}</code> ({len(cli_bytes)/1024:.1f} KB)</div>
+            <div style="color: #0369A1; font-size: 0.82rem; margin: 4px 0 8px 0;">Current active file: <code>{cli_filename}</code> ({len(cli_bytes)/1024 if cli_bytes else 0:.1f} KB){cli_extra}</div>
             <div style="color: #475569; font-size: 0.78rem;">Live reference deck used for CLI / Pure conversational routes.</div>
         </div>
         """, unsafe_allow_html=True)
@@ -1836,15 +1898,18 @@ def render_customer_master_az_tab():
             st.warning("CLI Rates Sheet not found.")
 
         st.markdown("##### 🔄 Replace Master CLI Rates Sheet")
-        up_cli = st.file_uploader("Upload new CLI Rates Sheet (.xlsx):", type=["xlsx"], key="cust_up_cli_sheet")
+        up_cli = st.file_uploader("Upload new CLI Rates Sheet (.xlsx):", type=["xlsx"], key=f"cust_up_cli_sheet_{st.session_state['cli_up_ver']}")
         if up_cli is not None:
             if st.button("⚡ Save & Apply New CLI Rates Sheet", type="primary", key="cust_apply_cli_btn", use_container_width=True):
-                target_p = os.path.join(os.path.dirname(__file__), "templates", "CLI_Rate_sheet_2026_02_01.xlsx")
-                with open(target_p, "wb") as f:
-                    f.write(up_cli.getvalue())
-                st.success("✅ Master CLI Rates Sheet updated successfully! New sheet is now active.")
-                time.sleep(1)
-                st.rerun()
+                ok_s, msg_s = _apply_new_master_sheet(up_cli, "CLI")
+                if ok_s:
+                    st.session_state["cli_save_notice"] = msg_s
+                    now_ist_s = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
+                    st.session_state["cli_last_meta"] = f" • Updated `{up_cli.name}` ({now_ist_s})"
+                    st.session_state["cli_up_ver"] += 1
+                    st.rerun()
+                else:
+                    st.error(msg_s)
 
 def render_super_admin_accounts_tabs():
     sa_tab1, sa_tab_edit, sa_tab2, sa_tab_del, sa_tab3, sa_tab4, sa_tab_email = st.tabs([
@@ -4220,11 +4285,266 @@ def render_customer_standardizer_view():
                     )
 
 
+def render_billing_portal_view():
+    """
+    Billing Portal: Upload any rate sheet (.xlsx, .xls, .csv), automatically apply
+    Standard Billing (Minimum / Increment) by Dial Code (Code-First LPM) against
+    CC Ratesheet / Country Billing, optionally update Effective Date ONLY for rows
+    whose billing changed, preserve protected countries (57, 63, 62, 86, 7), and
+    export exact Vendor-format Excel (.xlsx) & CSV (.csv).
+    """
+    st.markdown("## ⏱️ Billing Portal: Auto Standard Billing & Effective Date")
+    st.caption(
+        "Upload any rate sheet to automatically apply standard Minimum/Increment billing by Dial Code (LPM). "
+        "Protected countries (Colombia 57, Philippines 63, Indonesia 62, China 86, Russia 7) remain unchanged."
+    )
+
+    if "billing_portal_results" not in st.session_state:
+        st.session_state["billing_portal_results"] = []
+
+    results_bp = st.session_state["billing_portal_results"]
+    if results_bp:
+        c_hdr_l, c_hdr_r = st.columns([4, 1])
+        with c_hdr_l:
+            st.markdown(f"#### ✅ Processed Billing Sheets ({len(results_bp)})")
+        with c_hdr_r:
+            if st.button("🗑️ Clear Results", key="bp_clear_results", use_container_width=True):
+                st.session_state["billing_portal_results"] = []
+                st.rerun()
+
+        for idx, item in enumerate(results_bp):
+            mm_changes = item.get("changed_rows", [])
+            n_changed = len(mm_changes)
+            n_total = item.get("total_rows", 0)
+            n_prot = item.get("protected_count", 0)
+            xl_name = item.get("xl_filename", "Billing change Kaif.xlsx")
+            csv_name = item.get("csv_filename", "rate_deck_Billing_change_Kaif.csv")
+
+            badge_bg = "#FEF3C7" if n_changed > 0 else "#DCFCE7"
+            badge_col = "#92400E" if n_changed > 0 else "#166534"
+            badge_txt = f"⚡ {n_changed:,} Billing Updated" if n_changed > 0 else "✅ Already Standard (0 Changes)"
+
+            st.markdown(f"""
+            <div style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <div style="font-weight: 800; color: #0C4A6E; font-size: 0.98rem;">📁 {xl_name}</div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <span style="background: {badge_bg}; color: {badge_col}; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;">{badge_txt}</span>
+                        <span style="background: #E0F2FE; color: #075985; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;">{n_total:,} Total Rows</span>
+                        <span style="background: #F1F5F9; color: #475569; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;">🛡️ {n_prot:,} Protected Kept</span>
+                    </div>
+                </div>
+                <div style="font-size: 0.78rem; color: #64748B; margin-top: 4px;">
+                    Source: {item.get('source_name', '')} • Time: {item.get('elapsed', 0):.2f}s • Date Applied to Changed Rows: <b>{item.get('date_applied_label', 'Original Kept')}</b>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            c_dl1, c_dl2, c_det = st.columns([2, 2, 1.4])
+            with c_dl1:
+                st.download_button(
+                    label=f"📥 Download Excel (.xlsx)",
+                    data=item["xl_bytes"],
+                    file_name=xl_name,
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"bp_dl_xl_{idx}",
+                    type="primary",
+                    use_container_width=True
+                )
+            with c_dl2:
+                st.download_button(
+                    label=f"📄 Download CSV (.csv)",
+                    data=item["csv_bytes"],
+                    file_name=csv_name,
+                    mime="text/csv",
+                    key=f"bp_dl_csv_{idx}",
+                    use_container_width=True
+                )
+            with c_det:
+                with st.popover(f"🔍 Changes ({n_changed}) ▾", use_container_width=True):
+                    if mm_changes:
+                        chg_rows = []
+                        for ch in mm_changes[:150]:
+                            raw_d = str(ch.get("destination", "")).strip()
+                            can_d = str(ch.get("canonical_destination", "")).strip()
+                            d_disp = f"{raw_d} ({can_d})" if (can_d and raw_d.lower() != can_d.lower()) else raw_d
+                            chg_rows.append({
+                                "Dial Code": ch.get("dial_code", ""),
+                                "Destination": d_disp,
+                                "Old Pulse": ch.get("vendor_pulse", ""),
+                                "New Pulse": ch.get("standard_pulse", ""),
+                                "Eff. Date": ch.get("new_eff_date", ""),
+                            })
+                        st.dataframe(pd.DataFrame(chg_rows), use_container_width=True, hide_index=True)
+                        if n_changed > 150:
+                            st.caption(f"Showing first 150 of {n_changed:,} updated rows.")
+                    else:
+                        st.info("All non-protected destinations already matched Master Standard Billing.")
+
+        st.markdown("---")
+
+    # Settings Panel (Date Option & Output File Name)
+    ist_today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+    with st.container(border=True):
+        c_opt1, c_opt2, c_opt3 = st.columns([1.3, 1.2, 1.5])
+        with c_opt1:
+            update_date_flag = st.checkbox(
+                "📅 Update Effective Date for billing-changed rows",
+                value=True,
+                key="bp_update_date_flag"
+            )
+            st.caption("Only rows whose billing changes get the new date. Unchanged & protected rows keep original dates.")
+        with c_opt2:
+            chosen_date_val = st.date_input(
+                "New Effective Date (Changed Rows)",
+                value=ist_today,
+                disabled=not update_date_flag,
+                key="bp_new_eff_date"
+            )
+        with c_opt3:
+            custom_bp_name = st.text_input(
+                "Output File Name",
+                value="Billing change Kaif",
+                key="bp_output_file_name",
+                help="Default: 'Billing change Kaif.xlsx'. For multiple files, file index or source name is appended automatically."
+            )
+
+    uploaded_bp_files = st.file_uploader(
+        "Upload Rate Sheet(s) for Billing Update (.xlsx, .xls, .csv)",
+        type=["xlsx", "xls", "csv"],
+        accept_multiple_files=True,
+        key="bp_file_uploader"
+    )
+
+    if uploaded_bp_files:
+        if st.button("⚡ Apply Standard Billing & Generate Sheets", type="primary", use_container_width=True, key="bp_run_btn"):
+            qc_codes = core_engine.load_qc_exception_codes()
+            new_results = []
+            prog = st.progress(0.0, text="Processing uploaded files...")
+            total_f = len(uploaded_bp_files)
+
+            for f_i, uf in enumerate(uploaded_bp_files):
+                t_s = time.time()
+                fname = uf.name
+                buf = io.BytesIO(uf.getvalue())
+                df_raw = None
+                try:
+                    if fname.lower().endswith(".csv"):
+                        df_raw = load_csv_safely(buf)
+                    else:
+                        xl = load_excel_safely(buf, fname)
+                        target_sheet = xl.sheet_names[0]
+                        if len(xl.sheet_names) > 1:
+                            best_s, best_sc = xl.sheet_names[0], -9999
+                            for s_nm in xl.sheet_names:
+                                try:
+                                    tmp_s = xl.parse(s_nm, header=None, nrows=40)
+                                    if len(tmp_s) < 2:
+                                        continue
+                                    _, cm_s = core_engine.detect_header_row_and_columns(tmp_s)
+                                    sc = len(cm_s) + (25 if ('dial_code' in cm_s or 'dial_code_split' in cm_s) and 'rate' in cm_s else 0)
+                                    if sc > best_sc:
+                                        best_sc = sc
+                                        best_s = s_nm
+                                except Exception:
+                                    pass
+                            target_sheet = best_s
+                        df_raw = xl.parse(target_sheet, header=None)
+                        try:
+                            xl.close()
+                        except Exception:
+                            pass
+                except Exception as e:
+                    st.error(f"Could not read '{fname}': {e}")
+                    continue
+
+                if df_raw is None or len(df_raw) == 0:
+                    st.warning(f"File '{fname}' is empty.")
+                    continue
+
+                df_clean, _, _ = core_engine.fast_process_dataframe(df_raw, qc_codes, fname)
+                if df_clean is None or len(df_clean) == 0:
+                    st.warning(f"No valid rate rows extracted from '{fname}'.")
+                    continue
+
+                # Audit against Master CC Ratesheet / Country Billing (Protected countries skipped automatically)
+                has_mm, mm_list, _, _ = bm.audit_dataframe_billing(df_clean) if hasattr(bm, "audit_dataframe_billing") else (False, [], {}, 0)
+
+                # Count protected rows preserved
+                prot_count = 0
+                for _, rr in df_clean.iterrows():
+                    d_low = str(rr.get("Summary", "")).lower()
+                    c_str = bm.clean_dial_code_str(rr.get("Dial Code", ""))
+                    if (any(k in d_low for k in ['colombia', 'philippine', 'phili', 'indonesia', 'russia', 'china']) or
+                        c_str.startswith(('57', '63', '62', '86')) or
+                        (c_str.startswith('7') and not c_str.startswith(('76', '77')))):
+                        prot_count += 1
+
+                eff_arg = chosen_date_val if update_date_flag else None
+                df_final = bm.apply_standard_billing_to_dataframe(df_clean, mm_list, new_effective_date=eff_arg) if mm_list else df_clean.copy()
+
+                # Annotate changed rows for UI preview
+                changed_preview = []
+                new_eff_disp = chosen_date_val.strftime("%m/%d/%Y") if update_date_flag else None
+                for mm in mm_list:
+                    mm_copy = dict(mm)
+                    r_i = mm.get("row_idx", -1)
+                    if new_eff_disp:
+                        mm_copy["new_eff_date"] = new_eff_disp
+                    elif 0 <= r_i < len(df_final):
+                        mm_copy["new_eff_date"] = str(df_final.iloc[r_i].get("Eff. Date", ""))
+                    else:
+                        mm_copy["new_eff_date"] = ""
+                    changed_preview.append(mm_copy)
+
+                # Exact Vendor-Format Excel + CSV Bytes
+                xl_bytes = core_engine.generate_target_excel_bytes(df_final)
+                csv_bytes = core_engine.generate_target_csv_bytes(df_final)
+
+                base_clean = re.sub(r'[/\\:*?"<>|]', '_', str(custom_bp_name or "Billing change Kaif").strip()).strip()
+                if base_clean.lower().endswith(".xlsx"):
+                    base_clean = base_clean[:-5].strip()
+                if not base_clean:
+                    base_clean = "Billing change Kaif"
+
+                if total_f == 1:
+                    out_stem = base_clean
+                else:
+                    src_stem = re.sub(r'[/\\:*?"<>|]', '_', fname.rsplit('.', 1)[0]).strip()
+                    out_stem = f"{src_stem} - {base_clean}"
+
+                xl_filename = f"{out_stem}.xlsx"
+                csv_filename = core_engine.build_csv_output_filename(out_stem)
+
+                new_results.append({
+                    "source_name": fname,
+                    "xl_filename": xl_filename,
+                    "csv_filename": csv_filename,
+                    "xl_bytes": xl_bytes,
+                    "csv_bytes": csv_bytes,
+                    "total_rows": len(df_final),
+                    "protected_count": prot_count,
+                    "changed_rows": changed_preview,
+                    "date_applied_label": chosen_date_val.strftime("%m/%d/%Y") if update_date_flag else "Original Dates Kept",
+                    "elapsed": time.time() - t_s
+                })
+                prog.progress((f_i + 1) / total_f, text=f"Processed {f_i + 1}/{total_f}: {fname}")
+
+            prog.empty()
+            if new_results:
+                st.session_state["billing_portal_results"] = new_results
+                st.rerun()
+
+
 # Sidebar already mounted at top
 
 # ----------------- ROUTER DISPATCH -----------------
 if active_portal == "👑 Super Admin (Accounts)":
     render_super_admin_accounts_tabs()
+    st.stop()
+
+elif active_portal == "⏱️ Billing Portal":
+    render_billing_portal_view()
     st.stop()
 
 elif active_portal == "👥 Customer Portal":
