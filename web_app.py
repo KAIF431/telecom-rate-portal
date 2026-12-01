@@ -4274,65 +4274,66 @@ def render_customer_standardizer_view():
 
 def render_billing_portal_view():
     """
-    Billing Portal:
-    1) Upload rate sheet(s) (.xlsx, .xls, .csv)
-    2) Customize output file name per sheet & choose new Effective Date for billing-changed rows
-    3) Click Process -> applies Standard Billing (Minimum / Increment) by Dial Code (LPM),
-       updates Effective Date ONLY on billing-changed rows, keeps protected countries (57, 63, 62, 86, 7),
-       displays the full changed-billing table with dates directly on screen, and exports Vendor Excel + CSV.
+    Lightweight, compact Billing Portal built for single or bulk multi-sheet processing:
+    1) Upload multiple rate sheets (.xlsx, .xls, .csv)
+    2) Compact 2-column name editor + single Effective Date control for changed billings
+    3) Disk-backed Excel/CSV caching (low RAM) + compact result cards showing summary & dates
     """
     if "billing_portal_results" not in st.session_state:
         st.session_state["billing_portal_results"] = []
 
     ist_today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
 
-    # Step 1: Upload File(s) First
-    uploaded_bp_files = st.file_uploader(
-        "Step 1: Upload Rate Sheet(s) (.xlsx, .xls, .csv)",
-        type=["xlsx", "xls", "csv"],
-        accept_multiple_files=True,
-        key="bp_file_uploader"
-    )
+    # Compact Date + Upload bar side by side cleanly
+    c_u1, c_u2 = st.columns([2.2, 1.3])
+    with c_u1:
+        uploaded_bp_files = st.file_uploader(
+            "Upload Rate Sheet(s) (.xlsx, .xls, .csv)",
+            type=["xlsx", "xls", "csv"],
+            accept_multiple_files=True,
+            key="bp_file_uploader"
+        )
+    with c_u2:
+        update_date_flag = st.checkbox(
+            "📅 Update Date on Changed Billings",
+            value=True,
+            key="bp_update_date_flag"
+        )
+        chosen_date_val = st.date_input(
+            "New Eff. Date (Changed Rows Only)",
+            value=ist_today,
+            disabled=not update_date_flag,
+            key="bp_new_eff_date"
+        )
 
-    # Step 2: Customize Name & Effective Date once file(s) are uploaded
+    # Compact 2-column Name Editor only when files are uploaded
     bp_file_names = {}
-    update_date_flag = True
-    chosen_date_val = ist_today
-
     if uploaded_bp_files:
-        with st.container(border=True):
-            st.markdown("##### Step 2: Output File Name & Effective Date Settings")
-            for f_idx, uf in enumerate(uploaded_bp_files):
-                default_stem = re.sub(r'^(?:name\s*[-:]?\s*)', '', uf.name.rsplit('.', 1)[0], flags=re.I).strip()
-                default_out = "Billing change Kaif" if len(uploaded_bp_files) == 1 else f"{default_stem} - Billing change Kaif"
-                bp_file_names[f_idx] = st.text_input(
-                    f"Output File Name for `{uf.name}`:",
-                    value=default_out,
-                    key=f"bp_fname_{f_idx}_{uf.name}",
-                    help="Excel and CSV files will be named using this value (e.g. Billing change Kaif.xlsx)."
-                )
+        n_up = len(uploaded_bp_files)
+        with st.expander(f"✏️ Output File Names ({n_up} file{'s' if n_up > 1 else ''})", expanded=(n_up <= 4)):
+            for i in range(0, n_up, 2):
+                cols_n = st.columns(2)
+                for j in range(2):
+                    idx_f = i + j
+                    if idx_f >= n_up:
+                        break
+                    uf = uploaded_bp_files[idx_f]
+                    default_stem = re.sub(r'^(?:name\s*[-:]?\s*)', '', uf.name.rsplit('.', 1)[0], flags=re.I).strip()
+                    default_out = "Billing change Kaif" if n_up == 1 else f"{default_stem} - Billing change Kaif"
+                    with cols_n[j]:
+                        bp_file_names[idx_f] = st.text_input(
+                            f"`{uf.name}`",
+                            value=default_out,
+                            key=f"bp_fname_{idx_f}_{uf.name}",
+                            label_visibility="visible"
+                        )
 
-            c_d1, c_d2 = st.columns([1.3, 1.2])
-            with c_d1:
-                update_date_flag = st.checkbox(
-                    "📅 Update Effective Date for billing-changed rows",
-                    value=True,
-                    key="bp_update_date_flag"
-                )
-                st.caption("Only rows whose Minimum/Increment changes receive this new date. Unchanged & protected rows (Colombia 57, Philippines 63, Indonesia 62, China 86, Russia 7) keep original dates.")
-            with c_d2:
-                chosen_date_val = st.date_input(
-                    "New Effective Date (Changed Destinations)",
-                    value=ist_today,
-                    disabled=not update_date_flag,
-                    key="bp_new_eff_date"
-                )
-
-        if st.button("⚡ Step 3: Process Billing & Date Changes", type="primary", use_container_width=True, key="bp_run_btn"):
+        if st.button(f"⚡ Process {n_up} Sheet{'s' if n_up > 1 else ''} & Apply Standard Billing", type="primary", use_container_width=True, key="bp_run_btn"):
             qc_codes = core_engine.load_qc_exception_codes()
             new_results = []
-            prog = st.progress(0.0, text="Processing uploaded files...")
-            total_f = len(uploaded_bp_files)
+            prog = st.progress(0.0, text="Processing sheets...")
+            os.makedirs(OUTPUT_DIR, exist_ok=True)
+            ts_tag = int(time.time())
 
             for f_i, uf in enumerate(uploaded_bp_files):
                 t_s = time.time()
@@ -4374,18 +4375,18 @@ def render_billing_portal_view():
                     continue
 
                 df_clean, _, _ = core_engine.fast_process_dataframe(df_raw, qc_codes, fname)
+                del df_raw
                 if df_clean is None or len(df_clean) == 0:
                     st.warning(f"No valid rate rows extracted from '{fname}'.")
                     continue
 
-                # Audit against Master CC Ratesheet / Country Billing (Protected countries skipped automatically)
+                # Audit strictly against Country Billing.xlsx (protected countries auto-skipped)
                 has_mm, mm_list, mm_summary, _ = bm.audit_dataframe_billing(df_clean) if hasattr(bm, "audit_dataframe_billing") else (False, [], {}, 0)
 
-                # Count protected rows preserved
                 prot_count = 0
-                for _, rr in df_clean.iterrows():
-                    d_low = str(rr.get("Summary", "")).lower()
-                    c_str = bm.clean_dial_code_str(rr.get("Dial Code", ""))
+                for d_v, c_v in zip(df_clean['Summary'].tolist(), df_clean['Dial Code'].tolist()):
+                    d_low = str(d_v).lower()
+                    c_str = bm.clean_dial_code_str(c_v)
                     if (any(k in d_low for k in ['colombia', 'philippine', 'phili', 'indonesia', 'russia', 'china']) or
                         c_str.startswith(('57', '63', '62', '86')) or
                         (c_str.startswith('7') and not c_str.startswith(('76', '77')))):
@@ -4394,18 +4395,22 @@ def render_billing_portal_view():
                 eff_arg = chosen_date_val if update_date_flag else None
                 df_final = bm.apply_standard_billing_to_dataframe(df_clean, mm_list, new_effective_date=eff_arg) if mm_list else df_clean.copy()
 
-                # Capture Old Date -> New Date alongside Old Billing -> New Billing for visible audit table
+                # Keep lightweight preview rows (cap 200) to avoid bloating session memory
                 changed_preview = []
-                for mm in mm_list:
-                    mm_copy = dict(mm)
+                for mm in mm_list[:200]:
                     r_i = mm.get("row_idx", -1)
-                    old_dt_val = str(df_clean.iloc[r_i].get("Eff. Date", "")).strip() if (0 <= r_i < len(df_clean)) else ""
-                    new_dt_val = str(df_final.iloc[r_i].get("Eff. Date", "")).strip() if (0 <= r_i < len(df_final)) else ""
-                    mm_copy["old_eff_date"] = old_dt_val or "-"
-                    mm_copy["new_eff_date"] = new_dt_val or "-"
-                    changed_preview.append(mm_copy)
+                    raw_d = str(mm.get("destination", "")).strip()
+                    can_d = str(mm.get("canonical_destination", "")).strip()
+                    d_disp = f"{raw_d} ({can_d})" if (can_d and raw_d.lower() != can_d.lower()) else raw_d
+                    changed_preview.append({
+                        "Dial Code": mm.get("dial_code", ""),
+                        "Destination": d_disp,
+                        "Old Billing": mm.get("vendor_pulse", ""),
+                        "New Billing": mm.get("standard_pulse", ""),
+                        "Old Date": (str(df_clean.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_clean)) else "-",
+                        "New Date": (str(df_final.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_final)) else "-",
+                    })
 
-                # Exact Vendor-Format Excel + CSV Bytes
                 xl_bytes = core_engine.generate_target_excel_bytes(df_final)
                 csv_bytes = core_engine.generate_target_csv_bytes(df_final)
 
@@ -4419,62 +4424,75 @@ def render_billing_portal_view():
                 xl_filename = f"{out_stem}.xlsx"
                 csv_filename = core_engine.build_csv_output_filename(out_stem)
 
+                # Store outputs on disk instead of RAM for low memory footprint on multi-file batches
+                xl_disk_p = os.path.join(OUTPUT_DIR, f"bp_{ts_tag}_{f_i}.xlsx")
+                csv_disk_p = os.path.join(OUTPUT_DIR, f"bp_{ts_tag}_{f_i}.csv")
+                with open(xl_disk_p, "wb") as fx:
+                    fx.write(xl_bytes)
+                with open(csv_disk_p, "wb") as fc:
+                    fc.write(csv_bytes)
+
+                n_tot = len(df_final)
+                del df_clean, df_final, xl_bytes, csv_bytes
+                gc.collect()
+
                 new_results.append({
                     "source_name": fname,
                     "xl_filename": xl_filename,
                     "csv_filename": csv_filename,
-                    "xl_bytes": xl_bytes,
-                    "csv_bytes": csv_bytes,
-                    "total_rows": len(df_final),
+                    "xl_disk_p": xl_disk_p,
+                    "csv_disk_p": csv_disk_p,
+                    "total_rows": n_tot,
                     "protected_count": prot_count,
-                    "changed_rows": changed_preview,
+                    "changed_count": len(mm_list),
+                    "changed_preview": changed_preview,
                     "summary_map": [(f"{k[0]} → {k[1]}", v) for k, v in mm_summary.items()] if mm_summary else [],
                     "date_applied_label": chosen_date_val.strftime("%m/%d/%Y") if update_date_flag else "Original Dates Kept",
                     "elapsed": time.time() - t_s
                 })
-                prog.progress((f_i + 1) / total_f, text=f"Processed {f_i + 1}/{total_f}: {fname}")
+                prog.progress((f_i + 1) / n_up, text=f"Processed {f_i + 1}/{n_up}: {fname}")
 
             prog.empty()
             if new_results:
                 st.session_state["billing_portal_results"] = new_results
                 st.rerun()
 
-    # Step 4: Persistent Results + Direct Visible Changed Billing Table (with Old & New Dates)
+    # Compact Results List (Fits cleanly on screen even for 5-10 files)
     results_bp = st.session_state["billing_portal_results"]
     if results_bp:
-        st.markdown("---")
         c_hdr_l, c_hdr_r = st.columns([4, 1])
         with c_hdr_l:
-            st.markdown(f"#### ✅ Processed Billing Results ({len(results_bp)})")
+            st.markdown(f"#### ✅ Processed Sheets ({len(results_bp)})")
         with c_hdr_r:
-            if st.button("🗑️ Clear Results", key="bp_clear_results", use_container_width=True):
+            if st.button("🗑️ Clear", key="bp_clear_results", use_container_width=True):
                 st.session_state["billing_portal_results"] = []
                 st.rerun()
 
+        auto_expand_one = (len(results_bp) == 1)
         for idx, item in enumerate(results_bp):
-            mm_changes = item.get("changed_rows", [])
-            n_changed = len(mm_changes)
+            n_changed = item.get("changed_count", 0)
             n_total = item.get("total_rows", 0)
             n_prot = item.get("protected_count", 0)
             xl_name = item.get("xl_filename", "Billing change Kaif.xlsx")
             csv_name = item.get("csv_filename", "rate_deck_Billing_change_Kaif.csv")
+            sum_badges = " • ".join([f"{lbl} ({cnt:,})" for lbl, cnt in item.get("summary_map", [])])
 
             badge_bg = "#FEF3C7" if n_changed > 0 else "#DCFCE7"
             badge_col = "#92400E" if n_changed > 0 else "#166534"
-            badge_txt = f"⚡ {n_changed:,} Billing Updated" if n_changed > 0 else "✅ Already Standard (0 Changes)"
+            badge_txt = f"⚡ {n_changed:,} Changed" if n_changed > 0 else "✅ 0 Changes"
 
             st.markdown(f"""
-            <div style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <div style="font-weight: 800; color: #0C4A6E; font-size: 0.98rem;">📁 {xl_name}</div>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <span style="background: {badge_bg}; color: {badge_col}; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;">{badge_txt}</span>
-                        <span style="background: #E0F2FE; color: #075985; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;">{n_total:,} Total Rows</span>
-                        <span style="background: #F1F5F9; color: #475569; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;">🛡️ {n_prot:,} Protected Kept</span>
+            <div style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                    <div style="font-weight: 800; color: #0C4A6E; font-size: 0.92rem;">📁 {xl_name}</div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <span style="background: {badge_bg}; color: {badge_col}; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{badge_txt}</span>
+                        <span style="background: #E0F2FE; color: #075985; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{n_total:,} Rows</span>
+                        <span style="background: #F1F5F9; color: #475569; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">🛡️ {n_prot:,} Prot</span>
                     </div>
                 </div>
-                <div style="font-size: 0.78rem; color: #64748B; margin-top: 4px;">
-                    Source: {item.get('source_name', '')} • Time: {item.get('elapsed', 0):.2f}s • Date Applied to Changed Rows: <b>{item.get('date_applied_label', 'Original Kept')}</b>
+                <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">
+                    Source: {item.get('source_name', '')} • {item.get('elapsed', 0):.2f}s • Date: <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + sum_badges) if sum_badges else ''}
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -4482,8 +4500,8 @@ def render_billing_portal_view():
             c_dl1, c_dl2 = st.columns(2)
             with c_dl1:
                 st.download_button(
-                    label="📥 Download Excel (.xlsx)",
-                    data=item["xl_bytes"],
+                    label="📥 Excel (.xlsx)",
+                    data=read_disk_bytes(item.get("xl_disk_p")),
                     file_name=xl_name,
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key=f"bp_dl_xl_{idx}",
@@ -4492,37 +4510,20 @@ def render_billing_portal_view():
                 )
             with c_dl2:
                 st.download_button(
-                    label="📄 Download CSV (.csv)",
-                    data=item["csv_bytes"],
+                    label="📄 CSV (.csv)",
+                    data=read_disk_bytes(item.get("csv_disk_p")),
                     file_name=csv_name,
                     mime="text/csv",
                     key=f"bp_dl_csv_{idx}",
                     use_container_width=True
                 )
 
-            if mm_changes:
-                sum_badges = " • ".join([f"**{lbl}** ({cnt:,} rows)" for lbl, cnt in item.get("summary_map", [])])
-                with st.expander(f"📋 Billing Changed Destinations with Dates ({n_changed:,} rows updated)", expanded=True):
-                    if sum_badges:
-                        st.markdown(f"**Summary:** {sum_badges}")
-                    chg_rows = []
-                    for ch in mm_changes[:500]:
-                        raw_d = str(ch.get("destination", "")).strip()
-                        can_d = str(ch.get("canonical_destination", "")).strip()
-                        d_disp = f"{raw_d} ({can_d})" if (can_d and raw_d.lower() != can_d.lower()) else raw_d
-                        chg_rows.append({
-                            "Dial Code": ch.get("dial_code", ""),
-                            "Destination": d_disp,
-                            "Old Billing": ch.get("vendor_pulse", ""),
-                            "New Billing": ch.get("standard_pulse", ""),
-                            "Old Date": ch.get("old_eff_date", "-"),
-                            "New Date": ch.get("new_eff_date", "-"),
-                        })
-                    st.dataframe(pd.DataFrame(chg_rows), use_container_width=True, hide_index=True)
-                    if n_changed > 500:
-                        st.caption(f"Showing first 500 of {n_changed:,} updated destinations (all {n_changed:,} updated in downloaded Excel & CSV).")
-            else:
-                st.info("All non-protected destinations already matched Standard Billing (0 changes needed).")
+            preview_rows = item.get("changed_preview", [])
+            if preview_rows:
+                with st.expander(f"📋 View Changed Billings & Dates ({n_changed:,} rows)", expanded=auto_expand_one):
+                    st.dataframe(pd.DataFrame(preview_rows), use_container_width=True, hide_index=True)
+                    if n_changed > 200:
+                        st.caption(f"Showing first 200 of {n_changed:,} changed rows (all {n_changed:,} saved in Excel & CSV).")
 
 
 # Sidebar already mounted at top
