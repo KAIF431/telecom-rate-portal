@@ -2594,15 +2594,29 @@ def _audit_mismatches_filtered(df, manual_override_codes=None):
 
 def _group_mismatches_by_country(mm_list):
     """
-    Groups mismatch rows cleanly by parent country/destination root so admins/users
-    can fix all or select a single country (e.g. 'Belgium (1/1 -> 60/60 • 1,519 codes)').
-    Returns (ordered_labels, label_to_items_dict).
+    Groups mismatch rows cleanly by country (using shortest dial-code root in Country Billing
+    with _extract_parent_country_name fallback) so all Belgium/Ghana/UK breakouts appear
+    together as 1 clean country option (e.g. 'Belgium (1/1->60/60 • 2 codes)').
     """
+    try:
+        code_rules = bm.load_master_billing().get("code_rules", {}) if hasattr(bm, "load_master_billing") else {}
+    except Exception:
+        code_rules = {}
+
     groups = {}
     for mm in (mm_list or []):
         if not isinstance(mm, dict):
             continue
-        raw_d = str(mm.get("canonical_destination") or mm.get("destination") or "").strip()
+        c_digits = bm.clean_dial_code_str(mm.get("dial_code")) if hasattr(bm, "clean_dial_code_str") else ""
+        root_name = None
+        if c_digits and code_rules:
+            min_l = 4 if c_digits.startswith("1") else 1
+            max_l = 4 if c_digits.startswith("1") else 3
+            for l in range(min_l, min(len(c_digits), max_l) + 1):
+                if c_digits[:l] in code_rules and code_rules[c_digits[:l]][2]:
+                    root_name = code_rules[c_digits[:l]][2]
+                    break
+        raw_d = root_name or str(mm.get("canonical_destination") or mm.get("destination") or "").strip()
         country = _extract_parent_country_name(raw_d) or raw_d or "Other"
         c_key = country.title() if country.islower() or country.isupper() else country
         groups.setdefault(c_key, []).append(mm)
