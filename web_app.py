@@ -2458,11 +2458,13 @@ def resolve_destination_and_scope(dest_str, explicit_scope="All"):
 
 def parse_billing_pulse(pulse_str):
     """
-    Parses billing pulse string (e.g. '⚡ 1/1 (Per Sec)', '60/1', '1/1')
-    Returns (min_val, inc_val) or (None, None) if default/standard.
+    Parses explicit manual billing pulse overrides (e.g. '⚡ 1/1 (Per Sec)', '60/60').
+    Returns (None, None) whenever 'Keep Sheet (...)', 'Keep Standard', or 'Default' is chosen
+    so Country Billing.xlsx always applies cleanly.
     """
     import re
-    if not pulse_str or "default" in str(pulse_str).lower() or "standard" in str(pulse_str).lower():
+    s_low = str(pulse_str or "").lower()
+    if not s_low.strip() or "default" in s_low or "standard" in s_low or "keep" in s_low:
         return None, None
     m = re.search(r'(\d+)\s*/\s*(\d+)', str(pulse_str))
     if m:
