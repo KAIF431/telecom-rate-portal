@@ -3608,6 +3608,219 @@ def _render_mismatch_popover_and_fix_all(item, mismatches, c_mm, c_fix, key_pref
                 st.rerun()
 
 
+def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
+    """
+    Clean progressive step-by-step Destination builder:
+    1) Initially shows ONLY Destination input (all other cells hidden).
+    2) After Destination is entered: reveals Scope/Breakout (if applicable) + New Rate box.
+    3) After Rate is entered: auto-locks Rate (with 1-click Unlock/Edit), reveals Billing cell
+       showing existing ratesheet pulse + Keep/Override selector, and unlocks Add Next Destination.
+    Returns True if every row with a destination is ready (has rate).
+    """
+    prefix = "cust_new" if is_new else "cust"
+    rate_placeholder = "e.g. 0.015" if is_new else "e.g. 0.045"
+    dest_placeholder = "e.g. France or 33" if is_new else "e.g. Ghana or 233"
+
+    def _finish_rate_edit(item_ref, w_key):
+        val = str(st.session_state.get(w_key, "")).strip()
+        item_ref["rate"] = val
+        if val:
+            item_ref["rate_editing"] = False
+
+    for idx, d_item in enumerate(items_list):
+        with st.container(border=True):
+            dest_val = d_item.get("dest", "").strip()
+            rate_val = d_item.get("rate", "").strip()
+
+            # Step 1: ONLY Destination visible until dest_val is filled
+            if not dest_val:
+                c_d, c_del = st.columns([11, 1])
+                with c_d:
+                    d_item["dest"] = st.text_input(
+                        f"Destination #{idx+1}:",
+                        value="",
+                        placeholder=dest_placeholder,
+                        key=f"{prefix}_dest_in_{idx}"
+                    )
+                with c_del:
+                    if len(items_list) > 1:
+                        st.write("")
+                        st.write("")
+                        if st.button("✖", key=f"{prefix}_del_dest_{idx}", help="Remove row"):
+                            items_list.pop(idx)
+                            st.rerun()
+                d_item["target_dial_codes"] = None
+                d_item["breakout_name"] = None
+                continue
+
+            # Step 2+: Destination entered -> determine progressive layout (with or without Billing)
+            has_rate = bool(rate_val)
+            if has_rate:
+                c_d1, c_d2, c_d3, c_d4, c_d5 = st.columns([1.6, 1.15, 1.0, 1.35, 0.35])
+            else:
+                c_d1, c_d2, c_d3, c_d5 = st.columns([2.0, 1.3, 1.1, 0.35])
+                c_d4 = None
+
+            with c_d1:
+                d_item["dest"] = st.text_input(
+                    f"Destination #{idx+1}:",
+                    value=d_item.get("dest", ""),
+                    placeholder=dest_placeholder,
+                    key=f"{prefix}_dest_in_{idx}"
+                )
+                dest_val = d_item.get("dest", "").strip()
+                if dest_val and len(dest_val) >= 2:
+                    suggs = smart_spell_check_destination(dest_val, top_n=2)
+                    if suggs and dest_val.lower() != suggs[0].lower():
+                        c_sg1, c_sg2 = st.columns([2.8, 1.2])
+                        with c_sg1:
+                            st.markdown(f"<span style='font-size: 0.76rem; color: #0E7490; font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
+                        with c_sg2:
+                            st.button(
+                                "Apply",
+                                key=f"{prefix}_btn_sugg_{idx}",
+                                type="secondary",
+                                use_container_width=True,
+                                on_click=on_apply_destination_suggestion,
+                                args=(idx, suggs[0], is_new)
+                            )
+
+            with c_d2:
+                is_editing_rate = bool(d_item.get("rate_editing", False)) or (not has_rate)
+                if has_rate and not is_editing_rate:
+                    c_r_val, c_r_btn = st.columns([3.2, 1.1])
+                    with c_r_val:
+                        st.text_input(
+                            f"🔒 Rate #{idx+1}:",
+                            value=rate_val,
+                            disabled=True,
+                            key=f"{prefix}_rate_locked_disp_{idx}_{rate_val}"
+                        )
+                    with c_r_btn:
+                        st.write("")
+                        st.write("")
+                        if st.button("✏️", key=f"{prefix}_btn_unlock_rate_{idx}", help="Edit rate", use_container_width=True):
+                            d_item["rate_editing"] = True
+                            st.rerun()
+                else:
+                    if dest_val and not has_rate:
+                        st.markdown(f"""
+                        <style>
+                        div.st-key-{prefix}_rate_in_{idx} input {{
+                            border: 2px solid #F59E0B !important;
+                            background-color: #FFFBEB !important;
+                        }}
+                        </style>
+                        """, unsafe_allow_html=True)
+                    rate_lbl = f"👉 New Rate #{idx+1}:" if not has_rate else f"✏️ Edit Rate #{idx+1}:"
+                    w_rate_key = f"{prefix}_rate_in_{idx}"
+                    new_r = st.text_input(
+                        rate_lbl,
+                        value=d_item.get("rate", ""),
+                        placeholder=rate_placeholder,
+                        key=w_rate_key,
+                        on_change=_finish_rate_edit,
+                        args=(d_item, w_rate_key)
+                    )
+                    new_r_clean = str(new_r or "").strip()
+                    if new_r_clean and not is_editing_rate:
+                        d_item["rate"] = new_r_clean
+                        d_item["rate_editing"] = False
+                    else:
+                        d_item["rate"] = new_r_clean
+
+            rate_val = d_item.get("rate", "").strip()
+            has_rate = bool(rate_val)
+
+            with c_d3:
+                scope_opts = ["🌐 All", "☎️ Fixed Only", "📱 Mobile Only"]
+                curr_sc = d_item.get("scope", "🌐 All")
+                if "fix" in dest_val.lower() and curr_sc == "🌐 All":
+                    curr_sc = "☎️ Fixed Only"
+                elif ("mob" in dest_val.lower() or "cell" in dest_val.lower()) and curr_sc == "🌐 All":
+                    curr_sc = "📱 Mobile Only"
+                sc_idx = scope_opts.index(curr_sc) if curr_sc in scope_opts else 0
+                d_item["scope"] = st.selectbox(f"Scope #{idx+1}:", scope_opts, index=sc_idx, key=f"{prefix}_scope_in_{idx}")
+
+            # Optional Breakout picker ONLY when destination has breakouts in sheet
+            target_codes = None
+            breakout_name = None
+            if not is_new and dest_val:
+                breakouts = get_country_breakouts_from_df(lookup_df, dest_val)
+                has_breakouts = bool(breakouts.get("fixed") or breakouts.get("mobile"))
+                curr_scope = d_item.get("scope", "🌐 All")
+                if has_breakouts:
+                    b_items = []
+                    if curr_scope == "☎️ Fixed Only":
+                        b_items = breakouts.get("fixed", [])
+                    elif curr_scope == "📱 Mobile Only":
+                        b_items = breakouts.get("mobile", [])
+                    else:
+                        all_c, total_rows_all = [], 0
+                        for grp in ("fixed", "mobile"):
+                            for b in breakouts.get(grp, []):
+                                if b[0].startswith("⭐"):
+                                    all_c.extend(b[1])
+                                    total_rows_all += b[2]
+                        all_c = list(dict.fromkeys(all_c))
+                        if total_rows_all > 0:
+                            b_items.append((f"⭐ All {dest_val} ({total_rows_all} rows)", all_c, total_rows_all))
+                        for grp in ("fixed", "mobile"):
+                            for b in breakouts.get(grp, []):
+                                if not b[0].startswith("⭐"):
+                                    b_items.append(b)
+                    if b_items:
+                        b_labels = [f"{b[0]} ({b[2]} rows)" if not str(b[0]).endswith("rows)") else b[0] for b in b_items]
+                        curr_b_name = d_item.get("breakout_name")
+                        def_idx = next((bi for bi, bl in enumerate(b_labels) if curr_b_name and curr_b_name in bl), 0)
+                        chosen_b = st.selectbox(
+                            f"🎯 Breakout / Operator #{idx+1}:",
+                            b_labels,
+                            index=def_idx,
+                            key=f"{prefix}_breakout_sel_{idx}",
+                        )
+                        sel_b_idx = b_labels.index(chosen_b)
+                        target_codes = b_items[sel_b_idx][1]
+                        breakout_name = b_items[sel_b_idx][0]
+            d_item["target_dial_codes"] = target_codes
+            d_item["breakout_name"] = breakout_name
+
+            # Step 3: Billing cell ONLY shown after Rate is entered
+            if c_d4 is not None and has_rate:
+                with c_d4:
+                    cur_pulse, p_rows = lookup_destination_current_pulse(
+                        lookup_df,
+                        dest_val,
+                        d_item.get("scope", "🌐 All"),
+                        dial_codes=d_item.get("target_dial_codes")
+                    )
+                    if cur_pulse:
+                        badge_txt = f"📊 In Master: <b>{cur_pulse}</b> ({p_rows}r)" if is_new else f"📄 Existing Billing: <b>{cur_pulse}</b> ({p_rows}r)"
+                        bg_c = "#FAF5FF" if is_new else "#E0F2FE"
+                        fg_c = "#6B21A8" if is_new else "#0369A1"
+                        bd_c = "#E9D5FF" if is_new else "#BAE6FD"
+                        st.markdown(f"<div style='margin-bottom: 2px;'><span style='background: {bg_c}; color: {fg_c}; font-weight: 700; font-size: 0.72rem; padding: 1px 7px; border-radius: 4px; border: 1px solid {bd_c};'>{badge_txt}</span></div>", unsafe_allow_html=True)
+                        p_keep_lbl = f"⚙️ Keep Master ({cur_pulse})" if is_new else f"⚙️ Keep Sheet ({cur_pulse})"
+                    else:
+                        p_keep_lbl = "⚙️ Keep Standard"
+
+                    p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)", "⚡ 15/15 (15s/15s)"]
+                    curr_p = d_item.get("pulse", p_keep_lbl)
+                    p_idx = p_opts.index(curr_p) if curr_p in p_opts else 0
+                    d_item["pulse"] = st.selectbox(f"Billing #{idx+1}:", p_opts, index=p_idx, key=f"{prefix}_pulse_in_{idx}")
+
+            with c_d5:
+                st.write("")
+                st.write("")
+                if len(items_list) > 1:
+                    if st.button("✖", key=f"{prefix}_del_dest_{idx}", help="Remove row"):
+                        items_list.pop(idx)
+                        st.rerun()
+
+    all_complete = all(bool(it.get("dest", "").strip() and it.get("rate", "").strip()) for it in items_list)
+    return all_complete
+
+
 def render_customer_standardizer_view():
     import datetime, time, io, base64
     import pandas as pd
@@ -4092,205 +4305,30 @@ def render_customer_standardizer_view():
                     )
 
                 st.markdown("---")
-                st.markdown("##### 🎯 Update Destinations & Rates (Optional)")
-                st.caption("Enter requested destinations, rates, and billing pulse (instant detected from uploaded sheet):")
-                
+                st.markdown("##### 🎯 Destinations & Rates (Optional)")
+
                 if "cust_dest_items" not in st.session_state:
                     st.session_state.cust_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
-                    
-                with st.expander("🔍 Search & Pick Master Destination (CC & CLI)", expanded=False):
-                    master_d_list = ["-- Select or Type to Search Destination --"] + get_master_destinations_data().get("destinations", [])
-                    picked_d = st.selectbox("Search / Browse Master Destination:", master_d_list, key="cust_pick_master_tab1")
-                    if picked_d and picked_d != "-- Select or Type to Search Destination --":
-                        st.button(
-                            f"➕ Use '{picked_d}' in Destination Input",
-                            key="btn_apply_picked_t1",
-                            on_click=on_pick_master_destination,
-                            args=(picked_d, False)
-                        )
 
-                for idx, d_item in enumerate(st.session_state.cust_dest_items):
-                    dest_val = d_item.get("dest", "").strip()
-                    rate_val = d_item.get("rate", "").strip()
-                    breakouts = get_country_breakouts_from_df(st.session_state.get("cust_raw_df"), dest_val) if dest_val else {'fixed': [], 'mobile': []}
-                    has_breakouts = bool(breakouts.get("fixed") or breakouts.get("mobile"))
-                    
-                    # DYNAMIC RATE HIGHLIGHT: Pulsing amber border when destination is entered but rate is missing!
-                    if dest_val and not rate_val:
-                        st.markdown(f"""
-                        <style>
-                        div.st-key-cust_rate_in_{idx} input {{
-                            border: 2.5px solid #F59E0B !important;
-                            background-color: #FFFBEB !important;
-                            box-shadow: 0 0 10px rgba(245, 158, 11, 0.45) !important;
-                            animation: pulse_amber_{idx} 1.8s infinite !important;
-                        }}
-                        @keyframes pulse_amber_{idx} {{
-                            0% {{ box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }}
-                            70% {{ box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }}
-                            100% {{ box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }}
-                        }}
-                        </style>
-                        """, unsafe_allow_html=True)
-                    elif dest_val and rate_val:
-                        st.markdown(f"""
-                        <style>
-                        div.st-key-cust_rate_in_{idx} input {{
-                            border: 1.5px solid #86EFAC !important;
-                            background-color: #F0FDF4 !important;
-                        }}
-                        </style>
-                        """, unsafe_allow_html=True)
+                all_dest_ready = _render_progressive_dest_rows(
+                    st.session_state.cust_dest_items,
+                    st.session_state.get("cust_raw_df"),
+                    is_new=False
+                )
 
-                    c_d1, c_d2, c_d3, c_d4, c_d5 = st.columns([1.6, 1.1, 1.1, 1.3, 0.4])
-                    with c_d1:
-                        d_item["dest"] = st.text_input(f"Destination #{idx+1}:", value=d_item.get("dest", ""), placeholder="e.g. Ghana or 233", key=f"cust_dest_in_{idx}")
-                        dest_val = d_item.get("dest", "").strip()
-                        if dest_val and len(dest_val) >= 2:
-                            suggs = smart_spell_check_destination(dest_val, top_n=3)
-                            if suggs and dest_val.lower() != suggs[0].lower():
-                                c_sg1, c_sg2 = st.columns([2.8, 1.2])
-                                with c_sg1:
-                                    st.markdown(f"<span style='font-size: 0.78rem; color: #0E7490; font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
-                                with c_sg2:
-                                    st.button(
-                                        "Apply",
-                                        key=f"btn_apply_sugg_{idx}",
-                                        type="secondary",
-                                        use_container_width=True,
-                                        on_click=on_apply_destination_suggestion,
-                                        args=(idx, suggs[0], False)
-                                    )
-
-                    with c_d2:
-                        rate_label = f"👉 Rate #{idx+1} (Required):" if (dest_val and not rate_val) else (f"✅ Rate #{idx+1}:" if (dest_val and rate_val) else f"New Rate #{idx+1}:")
-                        rate_placeholder = "e.g. 0.045" if dest_val else "Enter destination first"
-                        d_item["rate"] = st.text_input(rate_label, value=d_item.get("rate", ""), placeholder=rate_placeholder, key=f"cust_rate_in_{idx}")
-                        rate_val = d_item.get("rate", "").strip()
-
-                    with c_d3:
-                        scope_opts = ["🌐 All", "☎️ Fixed Only", "📱 Mobile Only"]
-                        curr_sc = d_item.get("scope", "🌐 All")
-                        # Auto-detect scope if user typed 'fix' or 'mob' in destination string
-                        if "fix" in dest_val.lower() and curr_sc == "🌐 All":
-                            curr_sc = "☎️ Fixed Only"
-                        elif ("mob" in dest_val.lower() or "cell" in dest_val.lower()) and curr_sc == "🌐 All":
-                            curr_sc = "📱 Mobile Only"
-                        sc_idx = scope_opts.index(curr_sc) if curr_sc in scope_opts else 0
-                        d_item["scope"] = st.selectbox(f"Scope #{idx+1}:", scope_opts, index=sc_idx, key=f"cust_scope_in_{idx}")
-
-                    target_codes = None
-                    breakout_name = None
-                    curr_scope = d_item.get("scope", "🌐 All")
-                    
-                    if has_breakouts:
-                        b_items = []
-                        if curr_scope == "☎️ Fixed Only":
-                            b_items = breakouts.get("fixed", [])
-                        elif curr_scope == "📱 Mobile Only":
-                            b_items = breakouts.get("mobile", [])
-                        else: # 🌐 All
-                            all_c = []
-                            total_rows_all = 0
-                            for b in breakouts.get("fixed", []):
-                                if b[0].startswith("⭐"):
-                                    all_c.extend(b[1])
-                                    total_rows_all += b[2]
-                            for b in breakouts.get("mobile", []):
-                                if b[0].startswith("⭐"):
-                                    all_c.extend(b[1])
-                                    total_rows_all += b[2]
-                            all_c = list(dict.fromkeys(all_c))
-                            if total_rows_all > 0:
-                                b_items.append((f"⭐ All {dest_val} ({total_rows_all} rows)", all_c, total_rows_all))
-                            for b in breakouts.get("fixed", []):
-                                if not b[0].startswith("⭐"):
-                                    b_items.append(b)
-                            for b in breakouts.get("mobile", []):
-                                if not b[0].startswith("⭐"):
-                                    b_items.append(b)
-
-                        if b_items:
-                            b_labels = [f"{b[0]} ({b[2]} rows)" if not str(b[0]).endswith("rows)") else b[0] for b in b_items]
-                            curr_b_name = d_item.get("breakout_name")
-                            def_idx = 0
-                            for b_i, b_l in enumerate(b_labels):
-                                if curr_b_name and curr_b_name in b_l:
-                                    def_idx = b_i
-                                    break
-                            chosen_b = st.selectbox(
-                                f"🎯 Select Target Operator / Breakout for #{idx+1}:",
-                                b_labels,
-                                index=def_idx,
-                                key=f"cust_breakout_sel_{idx}",
-                                help="Rates and pulses will update strictly for these Dial Codes"
-                            )
-                            sel_b_idx = b_labels.index(chosen_b)
-                            target_codes = b_items[sel_b_idx][1]
-                            breakout_name = b_items[sel_b_idx][0]
-                            st.caption(f"📌 **Dial Codes Applied ({len(target_codes)}):** `{', '.join(target_codes[:8])}{'...' if len(target_codes) > 8 else ''}`")
-
-                    d_item["target_dial_codes"] = target_codes
-                    d_item["breakout_name"] = breakout_name
-
-                    with c_d4:
-                        # Instant Sheet Pulse Lookup by target dial codes!
-                        cur_pulse, p_rows = lookup_destination_current_pulse(
-                            st.session_state.get("cust_raw_df"),
-                            d_item.get("dest", ""),
-                            d_item.get("scope", "🌐 All"),
-                            dial_codes=d_item.get("target_dial_codes")
-                        )
-                        if cur_pulse:
-                            st.markdown(f"<div style='margin-bottom: 2px;'><span style='background: #E0F2FE; color: #0369A1; font-weight: 700; font-size: 0.74rem; padding: 1px 7px; border-radius: 4px; border: 1px solid #BAE6FD;'>📄 In Sheet: <b>{cur_pulse}</b> ({p_rows}r)</span></div>", unsafe_allow_html=True)
-                            p_keep_lbl = f"⚙️ Keep Sheet ({cur_pulse})"
-                        else:
-                            p_keep_lbl = "⚙️ Keep Standard"
-                        
-                        p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)", "⚡ 15/15 (15s/15s)"]
-                        curr_p = d_item.get("pulse", p_keep_lbl)
-                        if curr_p in p_opts:
-                            p_idx = p_opts.index(curr_p)
-                        elif "keep" in str(curr_p).lower():
-                            p_idx = 0
-                        else:
-                            p_idx = 0
-                        d_item["pulse"] = st.selectbox(f"Billing Pulse #{idx+1}:", p_opts, index=p_idx, key=f"cust_pulse_in_{idx}")
-                    with c_d5:
-                        st.write("")
-                        st.write("")
-                        if len(st.session_state.cust_dest_items) > 1:
-                            if st.button("✖", key=f"cust_del_dest_{idx}", help="Remove this destination"):
-                                st.session_state.cust_dest_items.pop(idx)
-                                st.rerun()
-
-                # Validation: Can we add more destinations? Only if all previous rows are complete!
-                can_add_more = True
-                missing_row_num = None
-                for c_idx, c_item in enumerate(st.session_state.cust_dest_items):
-                    c_dest = c_item.get("dest", "").strip()
-                    c_rate = c_item.get("rate", "").strip()
-                    if not c_dest or not c_rate:
-                        can_add_more = False
-                        missing_row_num = c_idx + 1
-                        break
-
-                col_add_dest, col_fb, col_date = st.columns([1.5, 1.5, 1.5])
-                with col_add_dest:
-                    if can_add_more:
+                # Show Add Next Destination ONLY after current destination + rate are complete
+                if all_dest_ready:
+                    col_add_dest, col_fb, col_date = st.columns([1.4, 1.6, 1.5])
+                    with col_add_dest:
                         next_num = len(st.session_state.cust_dest_items) + 1
-                        if st.button(f"➕ Add Next Destination (#{next_num})", type="secondary", key="cust_btn_add_dest_row"):
+                        st.write("")
+                        st.write("")
+                        if st.button(f"➕ Add Next Destination (#{next_num})", type="secondary", key="cust_btn_add_dest_row", use_container_width=True):
                             st.session_state.cust_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
                             st.rerun()
-                    else:
-                        st.button(
-                            "➕ Add Next Destination 🔒",
-                            type="secondary",
-                            key="cust_btn_add_dest_row_locked",
-                            disabled=True,
-                            help=f"Please complete Destination #{missing_row_num} (Destination and Rate) first."
-                        )
-                        st.caption(f"<span style='color: #B45309; font-size: 0.76rem; font-weight: 600;'>🔒 Complete Destination #{missing_row_num} (Dest + Rate) first</span>", unsafe_allow_html=True)
+                else:
+                    col_fb, col_date = st.columns(2)
+
                 with col_fb:
                     sel_missing_fallback = st.selectbox(
                         "If missing in sheet:",
@@ -4301,6 +4339,17 @@ def render_customer_standardizer_view():
                 with col_date:
                     ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
                     sel_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
+
+                with st.expander("🔍 Search & Pick Master Destination (CC & CLI)", expanded=False):
+                    master_d_list = ["-- Select or Type to Search Destination --"] + get_master_destinations_data().get("destinations", [])
+                    picked_d = st.selectbox("Search / Browse Master Destination:", master_d_list, key="cust_pick_master_tab1")
+                    if picked_d and picked_d != "-- Select or Type to Search Destination --":
+                        st.button(
+                            f"➕ Use '{picked_d}' in Destination Input",
+                            key="btn_apply_picked_t1",
+                            on_click=on_pick_master_destination,
+                            args=(picked_d, False)
+                        )
                     
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
@@ -4428,10 +4477,31 @@ def render_customer_standardizer_view():
 
             st.markdown("---")
             st.markdown("##### 🎯 Custom Destination Overrides (Optional)")
-            st.caption("If sales negotiated specific target rates (e.g. Italy: 0.01), enter them below or leave empty for base rates:")
 
             if "cust_new_dest_items" not in st.session_state:
                 st.session_state.cust_new_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
+
+            all_new_ready = _render_progressive_dest_rows(
+                st.session_state.cust_new_dest_items,
+                get_master_reference_df(sel_service),
+                is_new=True
+            )
+
+            if all_new_ready:
+                col_add_n_dest, col_n_date = st.columns([2, 2])
+                with col_add_n_dest:
+                    next_n_num = len(st.session_state.cust_new_dest_items) + 1
+                    st.write("")
+                    st.write("")
+                    if st.button(f"➕ Add Next Destination (#{next_n_num})", type="secondary", key="cust_new_btn_add_dest_row", use_container_width=True):
+                        st.session_state.cust_new_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
+                        st.rerun()
+                with col_n_date:
+                    ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                    sel_n_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
+            else:
+                ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                sel_n_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
 
             with st.expander("🔍 Search & Pick Master Destination (CC & CLI)", expanded=False):
                 master_n_d_list = ["-- Select or Type to Search Destination --"] + get_master_destinations_data().get("destinations", [])
@@ -4443,129 +4513,6 @@ def render_customer_standardizer_view():
                         on_click=on_pick_master_destination,
                         args=(picked_n_d, True)
                     )
-
-            for idx, d_item in enumerate(st.session_state.cust_new_dest_items):
-                dest_val = d_item.get("dest", "").strip()
-                rate_val = d_item.get("rate", "").strip()
-
-                # DYNAMIC RATE HIGHLIGHT: Pulsing amber border when destination is entered but rate is missing!
-                if dest_val and not rate_val:
-                    st.markdown(f"""
-                    <style>
-                    div.st-key-cust_new_rate_in_{idx} input {{
-                        border: 2.5px solid #F59E0B !important;
-                        background-color: #FFFBEB !important;
-                        box-shadow: 0 0 10px rgba(245, 158, 11, 0.45) !important;
-                        animation: pulse_amber_new_{idx} 1.8s infinite !important;
-                    }}
-                    @keyframes pulse_amber_new_{idx} {{
-                        0% {{ box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }}
-                        70% {{ box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }}
-                        100% {{ box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }}
-                    }}
-                    </style>
-                    """, unsafe_allow_html=True)
-                elif dest_val and rate_val:
-                    st.markdown(f"""
-                    <style>
-                    div.st-key-cust_new_rate_in_{idx} input {{
-                        border: 1.5px solid #86EFAC !important;
-                        background-color: #F0FDF4 !important;
-                    }}
-                    </style>
-                    """, unsafe_allow_html=True)
-
-                c_d1, c_d2, c_d3, c_d4, c_d5 = st.columns([1.6, 1.1, 1.1, 1.3, 0.4])
-                with c_d1:
-                    d_item["dest"] = st.text_input(f"Override Destination #{idx+1}:", value=d_item.get("dest", ""), placeholder="e.g. France or 33", key=f"cust_new_dest_in_{idx}")
-                    dest_val = d_item.get("dest", "").strip()
-                    if dest_val and len(dest_val) >= 2:
-                        suggs = smart_spell_check_destination(dest_val, top_n=3)
-                        if suggs and dest_val.lower() != suggs[0].lower():
-                            c_sg1, c_sg2 = st.columns([2.8, 1.2])
-                            with c_sg1:
-                                st.markdown(f"<span style='font-size: 0.78rem; color: #0E7490; font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
-                            with c_sg2:
-                                st.button(
-                                    "Apply",
-                                    key=f"btn_apply_new_sugg_{idx}",
-                                    type="secondary",
-                                    use_container_width=True,
-                                    on_click=on_apply_destination_suggestion,
-                                    args=(idx, suggs[0], True)
-                                )
-                with c_d2:
-                    rate_label = f"👉 Rate #{idx+1} (Required):" if (dest_val and not rate_val) else (f"✅ Rate #{idx+1}:" if (dest_val and rate_val) else f"Target Rate #{idx+1}:")
-                    rate_placeholder = "e.g. 0.015" if dest_val else "Enter destination first"
-                    d_item["rate"] = st.text_input(rate_label, value=d_item.get("rate", ""), placeholder=rate_placeholder, key=f"cust_new_rate_in_{idx}")
-                    rate_val = d_item.get("rate", "").strip()
-
-                with c_d3:
-                    scope_opts = ["🌐 All", "☎️ Fixed Only", "📱 Mobile Only"]
-                    curr_sc = d_item.get("scope", "🌐 All")
-                    sc_idx = scope_opts.index(curr_sc) if curr_sc in scope_opts else 0
-                    d_item["scope"] = st.selectbox(f"Scope #{idx+1}:", scope_opts, index=sc_idx, key=f"cust_new_scope_in_{idx}")
-
-                with c_d4:
-                    # Instant Master Pulse Lookup!
-                    cur_pulse, p_rows = lookup_destination_current_pulse(
-                        get_master_reference_df(sel_service),
-                        d_item.get("dest", ""),
-                        d_item.get("scope", "🌐 All")
-                    )
-                    if cur_pulse:
-                        st.markdown(f"<div style='margin-bottom: 2px;'><span style='background: #FAF5FF; color: #6B21A8; font-weight: 700; font-size: 0.74rem; padding: 1px 7px; border-radius: 4px; border: 1px solid #E9D5FF;'>📊 In Master: <b>{cur_pulse}</b> ({p_rows}r)</span></div>", unsafe_allow_html=True)
-                        p_keep_lbl = f"⚙️ Keep Master ({cur_pulse})"
-                    else:
-                        p_keep_lbl = "⚙️ Keep Standard"
-                    
-                    p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)", "⚡ 15/15 (15s/15s)"]
-                    curr_p = d_item.get("pulse", p_keep_lbl)
-                    if curr_p in p_opts:
-                        p_idx = p_opts.index(curr_p)
-                    elif "keep" in str(curr_p).lower():
-                        p_idx = 0
-                    else:
-                        p_idx = 0
-                    d_item["pulse"] = st.selectbox(f"Billing Pulse #{idx+1}:", p_opts, index=p_idx, key=f"cust_new_pulse_in_{idx}")
-                with c_d5:
-                    st.write("")
-                    st.write("")
-                    if len(st.session_state.cust_new_dest_items) > 1:
-                        if st.button("✖", key=f"cust_new_del_dest_{idx}", help="Remove this override"):
-                            st.session_state.cust_new_dest_items.pop(idx)
-                            st.rerun()
-
-            # Validation: Can we add more overrides? Only if all previous rows are complete!
-            can_add_n_more = True
-            missing_n_num = None
-            for c_i, c_it in enumerate(st.session_state.cust_new_dest_items):
-                d_v = c_it.get("dest", "").strip()
-                r_v = c_it.get("rate", "").strip()
-                if not d_v or not r_v:
-                    can_add_n_more = False
-                    missing_n_num = c_i + 1
-                    break
-
-            col_add_n_dest, col_n_date = st.columns([2, 2])
-            with col_add_n_dest:
-                if can_add_n_more:
-                    next_n_num = len(st.session_state.cust_new_dest_items) + 1
-                    if st.button(f"➕ Add Next Rate Override (#{next_n_num})", type="secondary", key="cust_new_btn_add_dest_row"):
-                        st.session_state.cust_new_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
-                        st.rerun()
-                else:
-                    st.button(
-                        "➕ Add Next Rate Override 🔒",
-                        type="secondary",
-                        key="cust_new_btn_add_dest_row_locked",
-                        disabled=True,
-                        help=f"Please complete Override #{missing_n_num} (Destination and Rate) first."
-                    )
-                    st.caption(f"<span style='color: #B45309; font-size: 0.76rem; font-weight: 600;'>🔒 Complete Override #{missing_n_num} (Dest + Rate) first</span>", unsafe_allow_html=True)
-            with col_n_date:
-                ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                sel_n_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
 
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             if st.button("⚡ Generate Customer Rate Deck (From Master)", type="primary", use_container_width=True, key="cust_btn_generate_new"):
