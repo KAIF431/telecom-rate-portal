@@ -22,6 +22,7 @@ MASTER_JSON_PATH = os.path.join(APP_DIR, "billing_master.json")
 BILLING_MASTER_JSON = MASTER_JSON_PATH
 MASTER_DEST_JSON = os.path.join(TEMPLATES_DIR, "master_destinations.json")
 MASTER_CODE_MAP_JSON = os.path.join(TEMPLATES_DIR, "master_code_map.json")
+BASE_RATES_JSON = os.path.join(TEMPLATES_DIR, "base_rates.json")
 MANIFEST_PATH = os.path.join(TEMPLATES_DIR, "templates_manifest.json")
 
 # Official 6-sheet registry: key -> {file, label, group}
@@ -85,6 +86,7 @@ def global_token():
     parts["_billing_json"] = file_signature(MASTER_JSON_PATH)["sha256"]
     parts["_dest_json"] = file_signature(MASTER_DEST_JSON)["sha256"]
     parts["_code_map_json"] = file_signature(MASTER_CODE_MAP_JSON)["sha256"]
+    parts["_base_rates_json"] = file_signature(BASE_RATES_JSON)["sha256"]
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 

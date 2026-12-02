@@ -22,12 +22,13 @@ import pandas as pd
 
 import billing_manager as bm
 import core_engine as ce
+import base_rate_manager as brm
 
 
 def test_compile_all():
-    for fn in ("core_engine.py", "billing_manager.py", "auth_manager.py", "web_app.py"):
+    for fn in ("core_engine.py", "billing_manager.py", "base_rate_manager.py", "auth_manager.py", "web_app.py"):
         py_compile.compile(fn, doraise=True)
-    print("[PASS] 1. Syntax check passed across all 4 modules.")
+    print("[PASS] 1. Syntax check passed across all 5 modules.")
 
 
 def test_no_billing_and_multisheet_synthetic():
@@ -281,6 +282,62 @@ def test_all_6_sheet_replacements_propagate():
         ce.invalidate_core_caches()
 
 
+def test_base_rate_strict_rules():
+    """
+    Verifies:
+    - 50 seeded custom Base Rates (exact values)
+    - Strict role lock: 'user' role raises PermissionError on upsert/delete; 'admin'/'super_admin' succeed
+    - CC MCM live sync: replacing CC sheet automatically updates non-custom fallback Base Rates
+    """
+    brm.ensure_base_rates_file()
+    cust = brm.load_custom_base_rates()
+    assert len(cust) >= 50, f"Expected >=50 custom base rates, got {len(cust)}"
+    assert cust.get("Australia Fix") == "0.009" and cust.get("Sweden") == "0.02"
+
+    # Strict role check
+    user_actor = {"username": "aliba", "role": "user"}
+    admin_actor = {"username": "arhama", "role": "admin"}
+    sa_actor = {"username": "kaif", "role": "super_admin"}
+    assert not brm.can_edit_base_rates(user_actor)
+    assert brm.can_edit_base_rates(admin_actor) and brm.can_edit_base_rates(sa_actor)
+
+    blocked = False
+    try:
+        brm.upsert_base_rate("France", "0.999", user_actor)
+    except PermissionError:
+        blocked = True
+    assert blocked, "User role MUST be blocked from editing base rates!"
+
+    # Temporarily test Admin write + CC MCM live sync + clean restore
+    cc_path = bm.path_for("cc_rates")
+    tracked = [brm.BASE_RATES_JSON, cc_path, bm.MASTER_DEST_JSON, bm.MASTER_CODE_MAP_JSON, bm.MANIFEST_PATH]
+    orig = {p: open(p, "rb").read() if os.path.exists(p) else None for p in tracked}
+    try:
+        brm.upsert_base_rate("ZzzTempBase", "0.055", admin_actor)
+        assert brm.load_custom_base_rates().get("ZzzTempBase") == "0.055"
+        brm.delete_base_rate("ZzzTempBase", sa_actor)
+        assert "ZzzTempBase" not in brm.load_custom_base_rates()
+
+        # Replace CC sheet with MCM=0.0777 then 0.0888 and check live fallback updates
+        cc1 = _mk_xlsx_bytes({"Sheet1": pd.DataFrame([{"Dial Code": "999888", "Summary": "ZzzFallbackMcm", "MCM": "0.0777"}])})
+        bm.install_official_sheet("cc_rates", cc1, "CC_Rates_Sheet_2026_02_01.xlsx", "proof_test")
+        h1 = brm.lookup_base_rate("ZzzFallbackMcm")
+        assert h1 and h1[0]["rate"] == "0.0777" and h1[0]["source"] == "CC (MCM)"
+
+        cc2 = _mk_xlsx_bytes({"Sheet1": pd.DataFrame([{"Dial Code": "999888", "Summary": "ZzzFallbackMcm", "MCM": "0.0888"}])})
+        bm.install_official_sheet("cc_rates", cc2, "CC_Rates_Sheet_2026_02_01.xlsx", "proof_test")
+        h2 = brm.lookup_base_rate("ZzzFallbackMcm")
+        assert h2 and h2[0]["rate"] == "0.0888" and h2[0]["source"] == "CC (MCM)"
+
+        print("[PASS] 8. Strict Base Rate rules verified (50 rates, Admin/Super Admin only lock, live CC MCM sync).")
+    finally:
+        for p, b in orig.items():
+            if b is not None:
+                bm._atomic_write_bytes(p, b)
+        bm.clear_all_module_caches()
+        ce.invalidate_core_caches()
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -289,4 +346,5 @@ if __name__ == "__main__":
     test_real_downloads_if_present()
     test_selective_and_breakout_rules()
     test_all_6_sheet_replacements_propagate()
+    test_base_rate_strict_rules()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

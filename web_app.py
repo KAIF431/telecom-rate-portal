@@ -19,9 +19,11 @@ controller = CookieController()
 
 import auth_manager as am
 import billing_manager as bm
+import base_rate_manager as brm
 try:
     importlib.reload(am)
     importlib.reload(bm)
+    importlib.reload(brm)
 except Exception:
     pass
 
@@ -718,6 +720,24 @@ st.markdown("""
         color: #991B1B !important;
     }
 
+    /* Highlighted Effective Date selector so it stands out cleanly */
+    div.st-key-cust_date_selector > label,
+    div.st-key-cust_new_date_selector > label {
+        color: #0E7490 !important;
+        font-weight: 700 !important;
+    }
+    div.st-key-cust_date_selector div[data-baseweb="input"],
+    div.st-key-cust_new_date_selector div[data-baseweb="input"] {
+        background: #ECFEFF !important;
+        border: 1.5px solid #0891B2 !important;
+        border-radius: 8px !important;
+    }
+    div.st-key-cust_date_selector input,
+    div.st-key-cust_new_date_selector input {
+        color: #083344 !important;
+        font-weight: 700 !important;
+    }
+
     /* Segmented Pill Navigation Control (Main Canvas Only - never collides with Sidebar) */
     section[data-testid="stMain"] div[role="radiogroup"],
     section.main div[role="radiogroup"] {
@@ -1218,6 +1238,8 @@ def clear_all_caches():
         bm.clear_all_module_caches()
     elif hasattr(bm, "invalidate_cache"):
         bm.invalidate_cache()
+    if hasattr(brm, "invalidate_base_rate_cache"):
+        brm.invalidate_base_rate_cache()
     if hasattr(core_engine, "invalidate_core_caches"):
         core_engine.invalidate_core_caches()
     elif hasattr(core_engine, "invalidate_qc_cache"):
@@ -1477,9 +1499,6 @@ with st.sidebar:
                 key=f"sb_dl_country_billing_{bm.sig_token(cb_sig)}",
                 use_container_width=True
             )
-        man_sb = bm.read_manifest() if hasattr(bm, "read_manifest") else {}
-        if man_sb.get("last_changed_label"):
-            st.caption(f"Synced: **{man_sb['last_changed_label']}** (`{man_sb.get('updated_by', 'admin')}`)")
     
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
     
@@ -3719,24 +3738,106 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
         f"{prefix}_edit_rate_",
         f"{prefix}_del_dest_",
         f"{prefix}_lock_rate_",
+        f"{prefix}_breakout_sel_",
+        f"{prefix}_btn_unlock_rate_",
+        f"{prefix}_rate_locked_disp_",
+        f"{prefix}_btn_sugg_",
+        f"{prefix}_deck_name_in",
     )
     for k in list(st.session_state.keys()):
         if any(str(k).startswith(wp) for wp in w_prefixes):
             del st.session_state[k]
 
 
+def _render_customer_base_rate_popover(dest_items, key_prefix="cust_t1"):
+    """Compact Base Rate viewer/editor popover: all users can view/search; only Admin & Super Admin can edit."""
+    can_edit = brm.can_edit_base_rates(current_user)
+    with st.popover("💰 Base Rate", use_container_width=True):
+        st.markdown("**💰 Reference Base Rates (Custom + CC `MCM`)**")
+
+        # Quick highlights for destinations already entered by the user
+        active_dests = [str(it.get("dest", "")).strip() for it in (dest_items or []) if str(it.get("dest", "")).strip()]
+        if active_dests:
+            for ad in active_dests[:3]:
+                hits = brm.lookup_base_rate(ad, top_n=3)
+                if hits:
+                    summary_chips = " • ".join([f"**{h['destination']}**: `{h['rate']}` ({h['source']})" for h in hits])
+                    st.info(f"Match for `{ad}` → {summary_chips}")
+                else:
+                    st.caption(f"No direct Base Rate match for `{ad}` in custom list or CC `MCM`.")
+
+        q_br = st.text_input(
+            "Search Destination / Code:",
+            placeholder="e.g. Australia, Peru, Ghana, 233...",
+            key=f"{key_prefix}_br_search",
+        )
+        if q_br.strip():
+            found = brm.lookup_base_rate(q_br.strip(), top_n=25)
+            disp_rows = [
+                {"Destination": h["destination"], "Base Rate": h["rate"], "Source": h["source"], "Dial Code": h.get("dial_code", "-")}
+                for h in found
+            ]
+        else:
+            disp_rows = brm.get_all_base_rate_rows(include_cc_fallback=False)
+
+        if disp_rows:
+            st.dataframe(pd.DataFrame(disp_rows), use_container_width=True, hide_index=True, height=230)
+        else:
+            st.caption("No matching destination found.")
+
+        if can_edit:
+            with st.expander("✏️ Edit / Add Base Rate (Admin Only)", expanded=False):
+                e_dest = st.text_input("Destination Name:", placeholder="e.g. Australia Fix or Ghana Mobile", key=f"{key_prefix}_br_edit_dest")
+                e_rate = st.text_input("New Base Rate:", placeholder="e.g. 0.015", key=f"{key_prefix}_br_edit_rate")
+                if st.button("💾 Save Base Rate", type="primary", use_container_width=True, key=f"{key_prefix}_br_save_btn"):
+                    try:
+                        saved_k, saved_r = brm.upsert_base_rate(
+                            e_dest,
+                            e_rate,
+                            current_user,
+                            updated_by=current_user.get("username", "admin"),
+                        )
+                        gh_br = sync_to_github(
+                            [brm.BASE_RATES_JSON],
+                            f"Update Base Rate '{saved_k}'={saved_r} by {active_member}",
+                        )
+                        clear_all_caches()
+                        st.success(f"✅ Base Rate saved: **{saved_k}** = `{saved_r}`" + (" (GitHub synced)" if gh_br.get("status") == "ok" else ""))
+                        time.sleep(0.5)
+                        st.rerun()
+                    except Exception as ex:
+                        st.error(str(ex))
+        else:
+            st.caption("🔒 Read-only: Only Admin or Super Admin can edit Base Rates.")
+
+
+def _render_customer_master_search_popover(is_new=False, key_prefix="cust_t1"):
+    """Compact Master Destination Search popover (replaces bloated full-width expander row)."""
+    with st.popover("🔍 Master Search", use_container_width=True):
+        master_d_list = ["-- Select or Type to Search Destination --"] + get_master_destinations_data().get("destinations", [])
+        picked_d = st.selectbox("Master Destination (CC & CLI):", master_d_list, key=f"{key_prefix}_pick_master")
+        if picked_d and picked_d != "-- Select or Type to Search Destination --":
+            st.button(
+                f"➕ Use '{picked_d}'",
+                key=f"{key_prefix}_btn_apply_picked",
+                type="primary",
+                use_container_width=True,
+                on_click=on_pick_master_destination,
+                args=(picked_d, is_new),
+            )
+
+
 def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
     """
-    Clean progressive step-by-step Destination builder:
+    Clean single-line progressive Destination builder:
     1) Initially shows ONLY Destination input (all other cells hidden).
-    2) After Destination is entered: reveals Scope/Breakout (if applicable) + New Rate box.
-    3) After Rate is entered: auto-locks Rate (with 1-click Unlock/Edit), reveals Billing cell
-       showing existing ratesheet pulse + Keep/Override selector, and unlocks Add Next Destination.
-    Returns True if every row with a destination is ready (has rate).
+    2) After Destination is entered: reveals New Rate + unified compact Breakout dropdown aligned on one baseline.
+    3) After Rate is entered: locks Rate (with aligned Edit button), reveals clean Billing dropdown, and unlocks Add Next.
+    Returns True if every row with a destination has a rate.
     """
     prefix = "cust_new" if is_new else "cust"
     rate_placeholder = "e.g. 0.015" if is_new else "e.g. 0.045"
-    dest_placeholder = "e.g. Ghana or 233 (type & press Enter)" if not is_new else "e.g. France or 33 (type & press Enter)"
+    dest_placeholder = "e.g. Ghana or 233 (press Enter)" if not is_new else "e.g. France or 33 (press Enter)"
 
     def _finish_dest_edit(item_ref, w_key):
         item_ref["dest"] = str(st.session_state.get(w_key, "") or "").strip()
@@ -3762,7 +3863,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
 
             # Step 1: ONLY Destination visible until dest_val is filled
             if not dest_val:
-                c_d, c_del = st.columns([11, 1])
+                c_d, c_del = st.columns([11, 0.8], vertical_alignment="bottom")
                 with c_d:
                     d_item["dest"] = st.text_input(
                         f"Destination #{idx+1}:",
@@ -3774,21 +3875,19 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     )
                 with c_del:
                     if len(items_list) > 1:
-                        st.write("")
-                        st.write("")
-                        if st.button("✖", key=f"{prefix}_del_dest_{idx}", help="Remove row"):
+                        if st.button("✖", key=f"{prefix}_del_dest_{idx}", help="Remove row", use_container_width=True):
                             items_list.pop(idx)
                             st.rerun()
                 d_item["target_dial_codes"] = None
                 d_item["breakout_name"] = None
                 continue
 
-            # Step 2+: Destination entered -> determine progressive layout (with or without Billing)
+            # Step 2+: Destination entered -> determine aligned progressive layout (with or without Billing)
             has_rate = bool(rate_val)
             if has_rate:
-                c_d1, c_d2, c_d3, c_d4, c_d5 = st.columns([1.6, 1.15, 1.0, 1.35, 0.35])
+                c_d1, c_d2, c_d3, c_d4, c_d5 = st.columns([1.45, 1.25, 1.2, 1.3, 0.35], vertical_alignment="bottom")
             else:
-                c_d1, c_d2, c_d3, c_d5 = st.columns([2.0, 1.3, 1.1, 0.35])
+                c_d1, c_d2, c_d3, c_d5 = st.columns([1.9, 1.3, 1.25, 0.35], vertical_alignment="bottom")
                 c_d4 = None
 
             with c_d1:
@@ -3804,9 +3903,9 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                 if dest_val and len(dest_val) >= 2:
                     suggs = smart_spell_check_destination(dest_val, top_n=2)
                     if suggs and dest_val.lower() != suggs[0].lower():
-                        c_sg1, c_sg2 = st.columns([2.8, 1.2])
+                        c_sg1, c_sg2 = st.columns([2.8, 1.2], vertical_alignment="center")
                         with c_sg1:
-                            st.markdown(f"<span style='font-size: 0.76rem; color: #0E7490; font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
+                            st.markdown(f"<span style='font-size: 0.74rem; color: #0E7490; font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
                         with c_sg2:
                             st.button(
                                 "Apply",
@@ -3814,23 +3913,21 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                                 type="secondary",
                                 use_container_width=True,
                                 on_click=on_apply_destination_suggestion,
-                                args=(idx, suggs[0], is_new)
+                                args=(idx, suggs[0], is_new),
                             )
 
             with c_d2:
                 is_editing_rate = bool(d_item.get("rate_editing", False)) or (not has_rate)
                 if has_rate and not is_editing_rate:
-                    c_r_val, c_r_btn = st.columns([3.2, 1.1])
+                    c_r_val, c_r_btn = st.columns([3.0, 0.9], vertical_alignment="bottom")
                     with c_r_val:
                         st.text_input(
                             f"🔒 Rate #{idx+1}:",
                             value=rate_val,
                             disabled=True,
-                            key=f"{prefix}_rate_locked_disp_{idx}_{rate_val}"
+                            key=f"{prefix}_rate_locked_disp_{idx}_{rate_val}",
                         )
                     with c_r_btn:
-                        st.write("")
-                        st.write("")
                         if st.button("✏️", key=f"{prefix}_btn_unlock_rate_{idx}", help="Edit rate", use_container_width=True):
                             d_item["rate_editing"] = True
                             st.rerun()
@@ -3852,7 +3949,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                         placeholder=rate_placeholder,
                         key=w_rate_key,
                         on_change=_finish_rate_edit,
-                        args=(d_item, w_rate_key)
+                        args=(d_item, w_rate_key),
                     )
                     new_r_clean = str(new_r or "").strip()
                     if new_r_clean and not is_editing_rate:
@@ -3864,88 +3961,69 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
             rate_val = d_item.get("rate", "").strip()
             has_rate = bool(rate_val)
 
+            # Unified compact Breakout dropdown (replaces separate Scope + full-width Operator row)
             with c_d3:
-                scope_opts = ["🌐 All", "☎️ Fixed Only", "📱 Mobile Only"]
-                curr_sc = d_item.get("scope", "🌐 All")
-                if "fix" in dest_val.lower() and curr_sc == "🌐 All":
-                    curr_sc = "☎️ Fixed Only"
-                elif ("mob" in dest_val.lower() or "cell" in dest_val.lower()) and curr_sc == "🌐 All":
-                    curr_sc = "📱 Mobile Only"
-                sc_idx = scope_opts.index(curr_sc) if curr_sc in scope_opts else 0
-                d_item["scope"] = st.selectbox(f"Scope #{idx+1}:", scope_opts, index=sc_idx, key=f"{prefix}_scope_in_{idx}")
+                bo_entries = [
+                    ("🌐 All", "🌐 All", None, None),
+                    ("☎️ Fixed Only", "☎️ Fixed Only", None, None),
+                    ("📱 Mobile Only", "📱 Mobile Only", None, None),
+                ]
+                if not is_new and dest_val:
+                    breakouts = get_country_breakouts_from_df(lookup_df, dest_val)
+                    for b in breakouts.get("fixed", []):
+                        if not str(b[0]).startswith("⭐"):
+                            bo_entries.append((f"☎️ {b[0]} ({b[2]}r)", "☎️ Fixed Only", b[1], b[0]))
+                    for b in breakouts.get("mobile", []):
+                        if not str(b[0]).startswith("⭐"):
+                            bo_entries.append((f"📱 {b[0]} ({b[2]}r)", "📱 Mobile Only", b[1], b[0]))
 
-            # Optional Breakout picker ONLY when destination has breakouts in sheet
-            target_codes = None
-            breakout_name = None
-            if not is_new and dest_val:
-                breakouts = get_country_breakouts_from_df(lookup_df, dest_val)
-                has_breakouts = bool(breakouts.get("fixed") or breakouts.get("mobile"))
-                curr_scope = d_item.get("scope", "🌐 All")
-                if has_breakouts:
-                    b_items = []
-                    if curr_scope == "☎️ Fixed Only":
-                        b_items = breakouts.get("fixed", [])
-                    elif curr_scope == "📱 Mobile Only":
-                        b_items = breakouts.get("mobile", [])
-                    else:
-                        all_c, total_rows_all = [], 0
-                        for grp in ("fixed", "mobile"):
-                            for b in breakouts.get(grp, []):
-                                if b[0].startswith("⭐"):
-                                    all_c.extend(b[1])
-                                    total_rows_all += b[2]
-                        all_c = list(dict.fromkeys(all_c))
-                        if total_rows_all > 0:
-                            b_items.append((f"⭐ All {dest_val} ({total_rows_all} rows)", all_c, total_rows_all))
-                        for grp in ("fixed", "mobile"):
-                            for b in breakouts.get(grp, []):
-                                if not b[0].startswith("⭐"):
-                                    b_items.append(b)
-                    if b_items:
-                        b_labels = [f"{b[0]} ({b[2]} rows)" if not str(b[0]).endswith("rows)") else b[0] for b in b_items]
-                        curr_b_name = d_item.get("breakout_name")
-                        def_idx = next((bi for bi, bl in enumerate(b_labels) if curr_b_name and curr_b_name in bl), 0)
-                        chosen_b = st.selectbox(
-                            f"🎯 Breakout / Operator #{idx+1}:",
-                            b_labels,
-                            index=def_idx,
-                            key=f"{prefix}_breakout_sel_{idx}",
-                        )
-                        sel_b_idx = b_labels.index(chosen_b)
-                        target_codes = b_items[sel_b_idx][1]
-                        breakout_name = b_items[sel_b_idx][0]
-            d_item["target_dial_codes"] = target_codes
-            d_item["breakout_name"] = breakout_name
+                bo_labels = [e[0] for e in bo_entries]
+                saved_bl = d_item.get("breakout_label")
+                if saved_bl in bo_labels:
+                    def_bo_idx = bo_labels.index(saved_bl)
+                elif "fix" in dest_val.lower():
+                    def_bo_idx = 1
+                elif "mob" in dest_val.lower() or "cell" in dest_val.lower():
+                    def_bo_idx = 2
+                else:
+                    def_bo_idx = 0
 
-            # Step 3: Billing cell ONLY shown after Rate is entered
+                chosen_bo = st.selectbox(
+                    f"Breakout #{idx+1}:",
+                    bo_labels,
+                    index=def_bo_idx,
+                    key=f"{prefix}_breakout_sel_{idx}",
+                )
+                sel_entry = bo_entries[bo_labels.index(chosen_bo)]
+                d_item["breakout_label"] = sel_entry[0]
+                d_item["scope"] = sel_entry[1]
+                d_item["target_dial_codes"] = sel_entry[2]
+                d_item["breakout_name"] = sel_entry[3]
+
+            # Step 3: Billing cell ONLY shown after Rate is entered (clean compact label)
             if c_d4 is not None and has_rate:
                 with c_d4:
                     cur_pulse, p_rows = lookup_destination_current_pulse(
                         lookup_df,
                         dest_val,
                         d_item.get("scope", "🌐 All"),
-                        dial_codes=d_item.get("target_dial_codes")
+                        dial_codes=d_item.get("target_dial_codes"),
                     )
                     if cur_pulse:
-                        badge_txt = f"📊 In Master: <b>{cur_pulse}</b> ({p_rows}r)" if is_new else f"📄 Existing Billing: <b>{cur_pulse}</b> ({p_rows}r)"
-                        bg_c = "#FAF5FF" if is_new else "#E0F2FE"
-                        fg_c = "#6B21A8" if is_new else "#0369A1"
-                        bd_c = "#E9D5FF" if is_new else "#BAE6FD"
-                        st.markdown(f"<div style='margin-bottom: 2px;'><span style='background: {bg_c}; color: {fg_c}; font-weight: 700; font-size: 0.72rem; padding: 1px 7px; border-radius: 4px; border: 1px solid {bd_c};'>{badge_txt}</span></div>", unsafe_allow_html=True)
                         p_keep_lbl = f"⚙️ Keep Master ({cur_pulse})" if is_new else f"⚙️ Keep Sheet ({cur_pulse})"
+                        bp_lbl = f"Billing #{idx+1} ({cur_pulse}):"
                     else:
                         p_keep_lbl = "⚙️ Keep Standard"
+                        bp_lbl = f"Billing #{idx+1}:"
 
                     p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)", "⚡ 15/15 (15s/15s)"]
                     curr_p = d_item.get("pulse", p_keep_lbl)
                     p_idx = p_opts.index(curr_p) if curr_p in p_opts else 0
-                    d_item["pulse"] = st.selectbox(f"Billing #{idx+1}:", p_opts, index=p_idx, key=f"{prefix}_pulse_in_{idx}")
+                    d_item["pulse"] = st.selectbox(bp_lbl, p_opts, index=p_idx, key=f"{prefix}_pulse_in_{idx}")
 
             with c_d5:
-                st.write("")
-                st.write("")
                 if len(items_list) > 1:
-                    if st.button("✖", key=f"{prefix}_del_dest_{idx}", help="Remove row"):
+                    if st.button("✖", key=f"{prefix}_del_dest_{idx}", help="Remove row", use_container_width=True):
                         items_list.pop(idx)
                         st.rerun()
 
@@ -4310,20 +4388,6 @@ def render_customer_standardizer_view():
                     use_container_width=True
                 )
 
-        # Clean single-sheet view: provide a button to process another sheet and stop rendering old form
-        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
-        col_p1, col_p2, col_p3 = st.columns([1, 2, 1])
-        with col_p2:
-            if st.button("➕ Upload & Process Another Customer Rate Sheet", type="primary", use_container_width=True, key="cust_btn_new_sheet"):
-                st.session_state.cust_uploader_key = st.session_state.get("cust_uploader_key", 0) + 1
-                st.session_state.cust_processed_result = None
-                st.session_state.pop("cust_dest_items", None)
-                st.session_state.pop("cust_new_dest_items", None)
-                st.session_state.pop("cust_raw_df", None)
-                st.session_state.pop("cust_raw_file_name", None)
-                st.session_state.pop("cust_deck_name_in", None)
-                st.session_state.new_cust_name_in = ""
-                st.rerun()
         return
 
     # 2. TWO-TAB WORKFLOW CONTAINER
@@ -4416,25 +4480,25 @@ def render_customer_standardizer_view():
                 st.markdown("### 📝 Customer / Trunk Deck Name")
                 st.caption("Customize Customer / Trunk deck name for output file. Live final filename preview is shown below:")
 
-                c_fn1, c_fn2 = st.columns([1.8, 2.2])
+                c_fn1, c_fn2 = st.columns([1.8, 2.2], vertical_alignment="bottom")
+                deck_name_widget_key = f"cust_deck_name_in_{st.session_state.get('cust_uploader_key', 0)}_{cur_file_sig}"
                 with c_fn1:
                     cust_deck_name_in = st.text_input(
                         "Customer / Deck Name:",
-                        value=st.session_state.get("cust_deck_name_in", default_deck_name),
-                        key="cust_deck_name_in",
+                        value=default_deck_name,
+                        key=deck_name_widget_key,
                         help=f"Original File: {uploaded_cust_file.name}"
                     )
                 with c_fn2:
                     curr_u = current_user.get("username", "kaif") if isinstance(current_user, dict) else "kaif"
                     clean_display_name = re.sub(r'^(?:name\s*[-:]?\s*)', '', cust_deck_name_in.strip(), flags=re.I).strip() if cust_deck_name_in else clean_stem
                     st.markdown(
-                        f"<div style='margin-top: 26px; padding: 7px 12px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px; font-size: 0.82rem; color: #166534; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'>"
+                        f"<div style='padding: 8px 12px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px; font-size: 0.82rem; color: #166534; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'>"
                         f"<b>Live Filename Preview:</b> Name - {clean_display_name} ... {curr_u}.xlsx"
                         f"</div>",
                         unsafe_allow_html=True
                     )
 
-                st.markdown("---")
                 st.markdown("##### 🎯 Destinations & Rates (Optional)")
 
                 if "cust_dest_items" not in st.session_state:
@@ -4446,19 +4510,22 @@ def render_customer_standardizer_view():
                     is_new=False
                 )
 
-                # Show Add Next Destination ONLY after current destination + rate are complete
+                # Single aligned horizontal control row (Add Next + Master Search + Base Rate + Fallback + Highlighted Date)
+                ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
                 if all_dest_ready:
-                    col_add_dest, col_fb, col_date = st.columns([1.4, 1.6, 1.5])
+                    col_add_dest, col_ms, col_br, col_fb, col_date = st.columns([1.3, 1.0, 1.0, 1.35, 1.2], vertical_alignment="bottom")
                     with col_add_dest:
                         next_num = len(st.session_state.cust_dest_items) + 1
-                        st.write("")
-                        st.write("")
-                        if st.button(f"➕ Add Next Destination (#{next_num})", type="secondary", key="cust_btn_add_dest_row", use_container_width=True):
+                        if st.button(f"➕ Add Next (#{next_num})", type="secondary", key="cust_btn_add_dest_row", use_container_width=True):
                             st.session_state.cust_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
                             st.rerun()
                 else:
-                    col_fb, col_date = st.columns(2)
+                    col_ms, col_br, col_fb, col_date = st.columns([1.05, 1.05, 1.5, 1.25], vertical_alignment="bottom")
 
+                with col_ms:
+                    _render_customer_master_search_popover(is_new=False, key_prefix="cust_t1")
+                with col_br:
+                    _render_customer_base_rate_popover(st.session_state.cust_dest_items, key_prefix="cust_t1")
                 with col_fb:
                     sel_missing_fallback = st.selectbox(
                         "If missing in sheet:",
@@ -4467,19 +4534,7 @@ def render_customer_standardizer_view():
                         key="cust_missing_fb_sel"
                     )
                 with col_date:
-                    ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                    sel_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
-
-                with st.expander("🔍 Search & Pick Master Destination (CC & CLI)", expanded=False):
-                    master_d_list = ["-- Select or Type to Search Destination --"] + get_master_destinations_data().get("destinations", [])
-                    picked_d = st.selectbox("Search / Browse Master Destination:", master_d_list, key="cust_pick_master_tab1")
-                    if picked_d and picked_d != "-- Select or Type to Search Destination --":
-                        st.button(
-                            f"➕ Use '{picked_d}' in Destination Input",
-                            key="btn_apply_picked_t1",
-                            on_click=on_pick_master_destination,
-                            args=(picked_d, False)
-                        )
+                    sel_eff_date = st.date_input("📅 Effective Date:", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
                     
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
@@ -4617,32 +4672,23 @@ def render_customer_standardizer_view():
                 is_new=True
             )
 
+            ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
             if all_new_ready:
-                col_add_n_dest, col_n_date = st.columns([2, 2])
+                col_add_n_dest, col_n_ms, col_n_br, col_n_date = st.columns([1.35, 1.05, 1.05, 1.25], vertical_alignment="bottom")
                 with col_add_n_dest:
                     next_n_num = len(st.session_state.cust_new_dest_items) + 1
-                    st.write("")
-                    st.write("")
-                    if st.button(f"➕ Add Next Destination (#{next_n_num})", type="secondary", key="cust_new_btn_add_dest_row", use_container_width=True):
+                    if st.button(f"➕ Add Next (#{next_n_num})", type="secondary", key="cust_new_btn_add_dest_row", use_container_width=True):
                         st.session_state.cust_new_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
                         st.rerun()
-                with col_n_date:
-                    ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                    sel_n_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
             else:
-                ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                sel_n_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
+                col_n_ms, col_n_br, col_n_date = st.columns([1.2, 1.2, 1.4], vertical_alignment="bottom")
 
-            with st.expander("🔍 Search & Pick Master Destination (CC & CLI)", expanded=False):
-                master_n_d_list = ["-- Select or Type to Search Destination --"] + get_master_destinations_data().get("destinations", [])
-                picked_n_d = st.selectbox("Search / Browse Master Destination:", master_n_d_list, key="cust_pick_master_tab2")
-                if picked_n_d and picked_n_d != "-- Select or Type to Search Destination --":
-                    st.button(
-                        f"➕ Use '{picked_n_d}' in Destination Input",
-                        key="btn_apply_picked_t2",
-                        on_click=on_pick_master_destination,
-                        args=(picked_n_d, True)
-                    )
+            with col_n_ms:
+                _render_customer_master_search_popover(is_new=True, key_prefix="cust_t2")
+            with col_n_br:
+                _render_customer_base_rate_popover(st.session_state.cust_new_dest_items, key_prefix="cust_t2")
+            with col_n_date:
+                sel_n_eff_date = st.date_input("📅 Effective Date:", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
 
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             if st.button("⚡ Generate Customer Rate Deck (From Master)", type="primary", use_container_width=True, key="cust_btn_generate_new"):
