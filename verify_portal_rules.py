@@ -318,6 +318,12 @@ def test_base_rate_strict_rules():
         brm.delete_base_rate("ZzzTempBase", sa_actor)
         assert "ZzzTempBase" not in brm.load_custom_base_rates()
 
+        # Custom-listed country MUST NOT show CC fallback alongside custom rates
+        fr_hits = brm.lookup_base_rate("France")
+        assert fr_hits and all(h["source"] == "Custom Base" for h in fr_hits), "Custom country leaked CC fallback!"
+        jp_hits = brm.lookup_base_rate("Japan")
+        assert len(jp_hits) == 2 and all(h["source"] == "Custom Base" for h in jp_hits)
+
         # Replace CC sheet with MCM=0.0777 then 0.0888 and check live fallback updates
         cc1 = _mk_xlsx_bytes({"Sheet1": pd.DataFrame([{"Dial Code": "999888", "Summary": "ZzzFallbackMcm", "MCM": "0.0777"}])})
         bm.install_official_sheet("cc_rates", cc1, "CC_Rates_Sheet_2026_02_01.xlsx", "proof_test")

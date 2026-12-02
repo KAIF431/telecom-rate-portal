@@ -262,44 +262,43 @@ def lookup_base_rate(query: str, scope: str = "All", top_n: int = 8):
             }))
             seen_norm.add(dk)
 
-    # 2. Search live CC (MCM) fallback rows
-    cc_rows = load_cc_mcm_fallback_rows()
-    for row in cc_rows:
-        dk = _norm_key(row["destination"])
-        dc = str(row.get("dial_code", "")).strip()
-        if dk in seen_norm:
-            continue
-        is_hit = False
-        score = 4
-        if q_digits and dc and (dc == q_digits or dc.startswith(q_digits)):
-            is_hit = True
-            score = 2.5 if dc == q_digits else 3.5
-        elif any(t and (t == dk or t in dk) for t in terms):
-            is_hit = True
-            score = 2.5 if dk == q_norm else (3.0 if dk.startswith(q_norm) else 4.0)
-        if is_hit:
-            if "fix" in sc_low and "fix" in dk:
-                score -= 0.3
-            elif "mob" in sc_low and "mob" in dk:
-                score -= 0.3
-            matches.append((score, row["destination"], row))
-            seen_norm.add(dk)
+    # 2. ONLY fall back to live CC (MCM) if NO custom base rate exists for this country
+    if not matches:
+        cc_rows = load_cc_mcm_fallback_rows()
+        for row in cc_rows:
+            dk = _norm_key(row["destination"])
+            dc = str(row.get("dial_code", "")).strip()
+            if dk in seen_norm:
+                continue
+            is_hit = False
+            score = 4
+            if q_digits and dc and (dc == q_digits or dc.startswith(q_digits)):
+                is_hit = True
+                score = 2.5 if dc == q_digits else 3.5
+            elif any(t and (t == dk or t in dk) for t in terms):
+                is_hit = True
+                score = 2.5 if dk == q_norm else (3.0 if dk.startswith(q_norm) else 4.0)
+            if is_hit:
+                if "fix" in sc_low and "fix" in dk:
+                    score -= 0.3
+                elif "mob" in sc_low and "mob" in dk:
+                    score -= 0.3
+                matches.append((score, row["destination"], row))
+                seen_norm.add(dk)
 
     matches.sort(key=lambda x: (x[0], x[1]))
     return [m[2] for m in matches[:top_n]]
 
 
 def get_all_base_rate_rows(include_cc_fallback: bool = True) -> list:
-    """Returns sorted list of custom base rates first, followed by non-duplicate CC (MCM) destinations."""
+    """Returns clean sorted Country + Base Rate list (custom first, CC fallback only for missing countries)."""
     custom = load_custom_base_rates()
     out = []
     seen = set()
     for d in sorted(custom.keys(), key=str.lower):
         out.append({
-            "Destination": d,
+            "Country": d,
             "Base Rate": custom[d],
-            "Source": "Custom Base",
-            "Dial Code": "-",
         })
         seen.add(_norm_key(d))
     if include_cc_fallback:
@@ -307,10 +306,8 @@ def get_all_base_rate_rows(include_cc_fallback: bool = True) -> list:
             dk = _norm_key(row["destination"])
             if dk not in seen:
                 out.append({
-                    "Destination": row["destination"],
+                    "Country": row["destination"],
                     "Base Rate": row["rate"],
-                    "Source": row["source"],
-                    "Dial Code": row.get("dial_code", ""),
                 })
                 seen.add(dk)
     return out

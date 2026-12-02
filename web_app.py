@@ -3750,45 +3750,42 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
 
 
 def _render_customer_base_rate_popover(dest_items, key_prefix="cust_t1"):
-    """Compact Base Rate viewer/editor popover: all users can view/search; only Admin & Super Admin can edit."""
+    """Compact Base Rate viewer/editor popover: ONLY Country & Base Rate; Admin/Super Admin only edit."""
     can_edit = brm.can_edit_base_rates(current_user)
     with st.popover("💰 Base Rate", use_container_width=True):
-        st.markdown("**💰 Reference Base Rates (Custom + CC `MCM`)**")
+        st.markdown("**💰 Base Rates (Country Wise)**")
 
-        # Quick highlights for destinations already entered by the user
+        # Quick highlights for countries already entered by the user
         active_dests = [str(it.get("dest", "")).strip() for it in (dest_items or []) if str(it.get("dest", "")).strip()]
         if active_dests:
             for ad in active_dests[:3]:
-                hits = brm.lookup_base_rate(ad, top_n=3)
+                hits = brm.lookup_base_rate(ad, top_n=4)
                 if hits:
-                    summary_chips = " • ".join([f"**{h['destination']}**: `{h['rate']}` ({h['source']})" for h in hits])
-                    st.info(f"Match for `{ad}` → {summary_chips}")
+                    summary_chips = " • ".join([f"**{h['destination']}**: `{h['rate']}`" for h in hits])
+                    st.info(f"`{ad}` → {summary_chips}")
                 else:
-                    st.caption(f"No direct Base Rate match for `{ad}` in custom list or CC `MCM`.")
+                    st.caption(f"No Base Rate found for `{ad}`.")
 
         q_br = st.text_input(
-            "Search Destination / Code:",
-            placeholder="e.g. Australia, Peru, Ghana, 233...",
+            "Search Country:",
+            placeholder="e.g. Australia, Peru, Japan, Ghana...",
             key=f"{key_prefix}_br_search",
         )
         if q_br.strip():
             found = brm.lookup_base_rate(q_br.strip(), top_n=25)
-            disp_rows = [
-                {"Destination": h["destination"], "Base Rate": h["rate"], "Source": h["source"], "Dial Code": h.get("dial_code", "-")}
-                for h in found
-            ]
+            disp_rows = [{"Country": h["destination"], "Base Rate": h["rate"]} for h in found]
         else:
             disp_rows = brm.get_all_base_rate_rows(include_cc_fallback=False)
 
         if disp_rows:
             st.dataframe(pd.DataFrame(disp_rows), use_container_width=True, hide_index=True, height=230)
         else:
-            st.caption("No matching destination found.")
+            st.caption("No matching country found.")
 
         if can_edit:
             with st.expander("✏️ Edit / Add Base Rate (Admin Only)", expanded=False):
-                e_dest = st.text_input("Destination Name:", placeholder="e.g. Australia Fix or Ghana Mobile", key=f"{key_prefix}_br_edit_dest")
-                e_rate = st.text_input("New Base Rate:", placeholder="e.g. 0.015", key=f"{key_prefix}_br_edit_rate")
+                e_dest = st.text_input("Country Name:", placeholder="e.g. Australia Fix or Ghana Mobile", key=f"{key_prefix}_br_edit_dest")
+                e_rate = st.text_input("Base Rate:", placeholder="e.g. 0.015", key=f"{key_prefix}_br_edit_rate")
                 if st.button("💾 Save Base Rate", type="primary", use_container_width=True, key=f"{key_prefix}_br_save_btn"):
                     try:
                         saved_k, saved_r = brm.upsert_base_rate(
@@ -4510,17 +4507,20 @@ def render_customer_standardizer_view():
                     is_new=False
                 )
 
-                # Single aligned horizontal control row (Add Next + Master Search + Base Rate + Fallback + Highlighted Date)
+                # Stationary 5-column control row (never shifts when Rate is filled, so Proceed click never swallows)
                 ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                if all_dest_ready:
-                    col_add_dest, col_ms, col_br, col_fb, col_date = st.columns([1.3, 1.0, 1.0, 1.35, 1.2], vertical_alignment="bottom")
-                    with col_add_dest:
-                        next_num = len(st.session_state.cust_dest_items) + 1
-                        if st.button(f"➕ Add Next (#{next_num})", type="secondary", key="cust_btn_add_dest_row", use_container_width=True):
-                            st.session_state.cust_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
-                            st.rerun()
-                else:
-                    col_ms, col_br, col_fb, col_date = st.columns([1.05, 1.05, 1.5, 1.25], vertical_alignment="bottom")
+                col_add_dest, col_ms, col_br, col_fb, col_date = st.columns([1.3, 1.0, 1.0, 1.35, 1.2], vertical_alignment="bottom")
+                with col_add_dest:
+                    next_num = len(st.session_state.cust_dest_items) + 1
+                    if st.button(
+                        f"➕ Add Next (#{next_num})",
+                        type="secondary",
+                        key="cust_btn_add_dest_row",
+                        disabled=not all_dest_ready,
+                        use_container_width=True,
+                    ):
+                        st.session_state.cust_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
+                        st.rerun()
 
                 with col_ms:
                     _render_customer_master_search_popover(is_new=False, key_prefix="cust_t1")
@@ -4540,6 +4540,10 @@ def render_customer_standardizer_view():
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
                     missing_rates = []
                     for c_idx, di in enumerate(st.session_state.cust_dest_items):
+                        if f"cust_dest_in_{c_idx}" in st.session_state:
+                            di["dest"] = str(st.session_state.get(f"cust_dest_in_{c_idx}") or "").strip()
+                        if f"cust_rate_in_{c_idx}" in st.session_state and di.get("dest", "").strip():
+                            di["rate"] = str(st.session_state.get(f"cust_rate_in_{c_idx}") or "").strip()
                         d_val = di.get("dest", "").strip()
                         r_val = di.get("rate", "").strip()
                         if d_val and not r_val:
@@ -4673,15 +4677,18 @@ def render_customer_standardizer_view():
             )
 
             ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-            if all_new_ready:
-                col_add_n_dest, col_n_ms, col_n_br, col_n_date = st.columns([1.35, 1.05, 1.05, 1.25], vertical_alignment="bottom")
-                with col_add_n_dest:
-                    next_n_num = len(st.session_state.cust_new_dest_items) + 1
-                    if st.button(f"➕ Add Next (#{next_n_num})", type="secondary", key="cust_new_btn_add_dest_row", use_container_width=True):
-                        st.session_state.cust_new_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
-                        st.rerun()
-            else:
-                col_n_ms, col_n_br, col_n_date = st.columns([1.2, 1.2, 1.4], vertical_alignment="bottom")
+            col_add_n_dest, col_n_ms, col_n_br, col_n_date = st.columns([1.35, 1.05, 1.05, 1.25], vertical_alignment="bottom")
+            with col_add_n_dest:
+                next_n_num = len(st.session_state.cust_new_dest_items) + 1
+                if st.button(
+                    f"➕ Add Next (#{next_n_num})",
+                    type="secondary",
+                    key="cust_new_btn_add_dest_row",
+                    disabled=not all_new_ready,
+                    use_container_width=True,
+                ):
+                    st.session_state.cust_new_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
+                    st.rerun()
 
             with col_n_ms:
                 _render_customer_master_search_popover(is_new=True, key_prefix="cust_t2")
@@ -4698,6 +4705,10 @@ def render_customer_standardizer_view():
                 else:
                     missing_n_rates = []
                     for c_i, di in enumerate(st.session_state.cust_new_dest_items):
+                        if f"cust_new_dest_in_{c_i}" in st.session_state:
+                            di["dest"] = str(st.session_state.get(f"cust_new_dest_in_{c_i}") or "").strip()
+                        if f"cust_new_rate_in_{c_i}" in st.session_state and di.get("dest", "").strip():
+                            di["rate"] = str(st.session_state.get(f"cust_new_rate_in_{c_i}") or "").strip()
                         d_val = di.get("dest", "").strip()
                         r_val = di.get("rate", "").strip()
                         if d_val and not r_val:
