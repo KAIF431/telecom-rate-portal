@@ -2217,6 +2217,8 @@ def render_super_admin_accounts_tabs():
     ])
 
     with sa_tab_users:
+        if "_sa_gh_status" in st.session_state:
+            show_persistence_status(st.session_state.pop("_sa_gh_status", None))
         st.caption(f"🔑 **Shared Master Authy Key:** `{am.get_master_totp_secret()}` (All accounts authenticate using this key on Admin's device)")
         all_u = am.get_all_users()
         u_data = [
@@ -2271,14 +2273,26 @@ def render_super_admin_accounts_tabs():
                         ok_a, msg_a = save_user_avatar_choice(selected_edit_u, new_av_val)
                         if hasattr(am, "update_user_role"):
                             am.update_user_role(selected_edit_u, new_role_val)
+                        # Sync live session cache for target user immediately
+                        try:
+                            for _th, _cent in get_session_cache().items():
+                                _cu = _cent.get("user") if isinstance(_cent, dict) else None
+                                if _cu and str(_cu.get("username", "")).strip().lower() == selected_edit_u.strip().lower():
+                                    _cu.update({"name": new_name_val.strip(), "avatar": new_av_val, "role": new_role_val})
+                        except Exception:
+                            pass
                         if ok_n and ok_a:
+                            st.session_state["_sa_gh_status"] = sync_to_github(
+                                [am.DB_FILE],
+                                f"Update user '{selected_edit_u}' (role={new_role_val}) by {active_member}",
+                            )
                             if selected_edit_u == current_user.get("username"):
                                 current_user["name"] = new_name_val.strip()
                                 current_user["avatar"] = new_av_val
                                 current_user["role"] = new_role_val
                                 if "user" in st.session_state and isinstance(st.session_state.user, dict):
                                     st.session_state.user.update({"name": new_name_val.strip(), "avatar": new_av_val, "role": new_role_val})
-                            st.success(f"Updated '{selected_edit_u}' successfully!")
+                            st.success(f"Updated '{selected_edit_u}' ({new_role_val}) successfully!")
                             time.sleep(0.7)
                             st.rerun()
                         else:
@@ -2305,6 +2319,7 @@ def render_super_admin_accounts_tabs():
                             ok_cu, msg_cu = am.create_user(clean_u, clean_n, clean_p, nu_role, nu_email.strip())
                             if ok_cu:
                                 save_user_avatar_choice(clean_u, nu_avatar)
+                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Create user '{clean_u}' by {active_member}")
                                 st.success(f"✅ User '{clean_u}' created ({nu_role})!")
                                 time.sleep(0.7)
                                 st.rerun()
@@ -2324,6 +2339,7 @@ def render_super_admin_accounts_tabs():
                     if new_pw_main:
                         ok_up, msg_up = am.update_password(sel_u, new_pw_main)
                         if ok_up:
+                            st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Reset password for '{sel_u}' by {active_member}")
                             st.success(msg_up)
                             time.sleep(0.7)
                             st.rerun()
@@ -2346,6 +2362,7 @@ def render_super_admin_accounts_tabs():
                         if st.button(f"🗑️ Delete '{sel_del_u}'", type="secondary", use_container_width=True, key=f"sa_btn_exec_del_{sel_del_u}"):
                             ok_del, msg_del = am.delete_user(sel_del_u)
                             if ok_del:
+                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Delete user '{sel_del_u}' by {active_member}")
                                 st.success(msg_del)
                                 time.sleep(0.7)
                                 st.rerun()
@@ -3522,7 +3539,12 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     # FINAL STRICT DEDUPLICATION: Guarantees 0 duplicate dial codes in entire deck!
     df = df.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
 
-    # Audit entire generated deck against Country Billing.xlsx so mismatches can be reviewed & fixed (All or Selected)
+    # Auto-apply Country Billing.xlsx standard billing to un-overridden rows so new decks are 100% standardized
+    pre_mm = _audit_mismatches_filtered(df, manual_override_codes=manual_override_codes_new)
+    if pre_mm:
+        df = bm.apply_standard_billing_to_dataframe(df, pre_mm)
+
+    # Audit entire generated deck against Country Billing.xlsx (should be 0 mismatches unless explicitly overridden)
     mismatches = _audit_mismatches_filtered(df, manual_override_codes=manual_override_codes_new)
 
     # Build clean filename following Kaif's exact formula:
