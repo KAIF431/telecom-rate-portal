@@ -3291,7 +3291,8 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     suggested_full_name = f"Name - {base_clean} {suffix}"
     suggested_full_name = re.sub(r'[/\\:*?\"<>|]', '_', suggested_full_name).strip()
     final_xl_filename = f"{suggested_full_name}.xlsx"
-    final_csv_filename = core_engine.build_csv_output_filename(suggested_full_name)
+    # Switch CSV filename uses clean base deck name (no A to Z / Updated / inc / dec / user suffix)
+    final_csv_filename = core_engine.build_csv_output_filename(base_clean)
 
     # 8. Generate Styled Excel (Vendor Sample formatting with AutoFilter) and CSV bytes
     xl_bytes = generate_customer_excel_bytes(df, sheet_name="Rate_Amendment")
@@ -3484,7 +3485,8 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     suggested_full_name = f"{c_clean} {suffix}"
     suggested_full_name = re.sub(r'[/\\:*?\"<>|]', '_', suggested_full_name).strip()
     final_xl_filename = f"{suggested_full_name}.xlsx"
-    final_csv_filename = core_engine.build_csv_output_filename(suggested_full_name)
+    # Switch CSV filename uses clean customer deck name (no new with A-Z / user suffix)
+    final_csv_filename = core_engine.build_csv_output_filename(c_clean)
 
     # Generate Styled Excel matching Vendor Sample sheet exactly
     xl_bytes = generate_customer_excel_bytes(df, sheet_name="Rate_Amendment")
@@ -3940,7 +3942,8 @@ def render_customer_standardizer_view():
                     clean_nn = new_name_input.strip()
                     if clean_nn:
                         item["filename"] = f"{clean_nn}.xlsx"
-                        item["csv_filename"] = core_engine.build_csv_output_filename(clean_nn)
+                        csv_base = re.sub(r'\s+(?:various\s+(?:inc|dec|inc\s+dec|same)|standardized|a\s+to\s+z\s+new|new\s+with\s+a-z|a\s+to\s+z(?:\s+updated)?)\b.*$', '', clean_nn, flags=re.I).strip() or clean_nn
+                        item["csv_filename"] = core_engine.build_csv_output_filename(csv_base)
                         st.toast("✅ Filename updated!")
                         st.rerun()
 
