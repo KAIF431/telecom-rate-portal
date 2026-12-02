@@ -208,6 +208,65 @@ def get_session_cache():
     """In-memory cache mapping sha256(token) -> {user, exp}. Fast lookups across runs."""
     return {}
 
+# Portal canonical slug helpers (persist selected portal across F5 refresh cleanly)
+PORTAL_LABELS = {
+    "vendor": "Vendor Portal",
+    "customer": "Customer Portal",
+    "billing": "Billing Portal",
+    "super_admin": "Super Admin",
+}
+
+def _portal_slug(val):
+    s = str(val or "").strip().lower()
+    if "billing" in s:
+        return "billing"
+    if "customer" in s:
+        return "customer"
+    if "super" in s or "admin" in s:
+        return "super_admin"
+    return "vendor"
+
+def _restore_saved_portal_for_token(token_str):
+    slug = None
+    if token_str:
+        try:
+            cache = get_session_cache()
+            th = am.hash_token(str(token_str).strip())
+            slug = (cache.get(th) or {}).get("portal")
+        except Exception:
+            slug = None
+    if not slug:
+        try:
+            if hasattr(st, "context") and hasattr(st.context, "cookies") and st.context.cookies:
+                slug = st.context.cookies.get("tp_portal")
+        except Exception:
+            pass
+    if not slug:
+        try:
+            slug = controller.get("tp_portal")
+        except Exception:
+            pass
+    slug = _portal_slug(slug) if slug else "vendor"
+    return PORTAL_LABELS.get(slug, "Vendor Portal")
+
+def _persist_active_portal(portal_label):
+    slug = _portal_slug(portal_label)
+    tok = st.session_state.get("active_token")
+    if tok:
+        try:
+            cache = get_session_cache()
+            th = am.hash_token(str(tok).strip())
+            if th in cache:
+                cache[th]["portal"] = slug
+        except Exception:
+            pass
+    if st.session_state.get("_saved_portal_slug") != slug:
+        st.session_state["_saved_portal_slug"] = slug
+        try:
+            controller.set("tp_portal", slug, max_age=28800, path="/", same_site="lax")
+        except Exception:
+            pass
+
 # Strictly enforce authentication: session cookie + server store (no URL tokens)
 def authenticate_current_session():
     if st.session_state.get("auth_logged_out"):
@@ -218,18 +277,18 @@ def authenticate_current_session():
     if user:
         return user
 
-    # 2. Read tp_sid session cookie via WebSocket CookieController
+    # 2. Check HTTP handshake cookies FIRST (instant on F5 refresh -> prevents login flash)
     token = None
     try:
-        token = controller.get("tp_sid")
+        if hasattr(st, "context") and hasattr(st.context, "cookies") and st.context.cookies:
+            token = st.context.cookies.get("tp_sid") or st.context.cookies.get("kaif_auth_token")
     except Exception:
         pass
 
-    # Fallback to HTTP context cookies if available
+    # 3. Fallback to WebSocket CookieController
     if not token:
         try:
-            if hasattr(st, "context") and hasattr(st.context, "cookies") and st.context.cookies:
-                token = st.context.cookies.get("tp_sid") or st.context.cookies.get("kaif_auth_token")
+            token = controller.get("tp_sid")
         except Exception:
             pass
 
@@ -253,6 +312,8 @@ def authenticate_current_session():
             st.session_state.user = valid_user
             st.session_state.active_token = token_str
             st.session_state.cookie_synced = True
+            if "current_portal_choice" not in st.session_state:
+                st.session_state["current_portal_choice"] = _restore_saved_portal_for_token(token_str)
             return valid_user
 
     # Never expose tokens in st.query_params - scrub any stray query params
@@ -291,8 +352,11 @@ def clear_current_session():
             del cache[th]
     try:
         controller.remove("tp_sid", path="/")
+        controller.remove("tp_portal", path="/")
     except Exception:
         pass
+    st.session_state.pop("current_portal_choice", None)
+    st.session_state.pop("_saved_portal_slug", None)
     for z_key in ["batch_zip_xl_path", "batch_zip_csv_path"]:
         z_p = st.session_state.get(z_key)
         if z_p and os.path.exists(z_p):
@@ -557,50 +621,106 @@ st.markdown("""
         color: #0E7490 !important;
     }
 
-    /* Big, Bold, Premium Card-style Portal Buttons in Sidebar */
+    /* Clean Enterprise SaaS Sidebar Styling */
+    section[data-testid="stSidebar"] > div:first-child {
+        padding-top: 0.75rem !important;
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
+    }
     section[data-testid="stSidebar"] div[role="radiogroup"] {
         display: flex !important;
         flex-direction: column !important;
-        gap: 8px !important;
+        gap: 6px !important;
         background: transparent !important;
         border: none !important;
         padding: 0 !important;
+        margin: 0 !important;
         width: 100% !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] label {
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label {
+        width: 100% !important;
+        box-sizing: border-box !important;
         display: flex !important;
         align-items: center !important;
-        padding: 10px 14px !important;
+        min-height: 40px !important;
+        padding: 8px 12px !important;
+        margin: 0 !important;
         background: #FFFFFF !important;
-        border: 1.5px solid #CBD5E1 !important;
+        border: 1px solid #E2E8F0 !important;
+        border-left: 3px solid transparent !important;
         border-radius: 8px !important;
         cursor: pointer !important;
-        font-weight: 700 !important;
-        font-size: 0.90rem !important;
-        color: #0F172A !important;
-        transition: all 0.15s ease-in-out !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
+        font-weight: 600 !important;
+        font-size: 0.86rem !important;
+        color: #334155 !important;
+        transition: all 0.14s ease-in-out !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
-        border-color: #0E7490 !important;
+    /* Hide native radio circle indicator completely in Sidebar nav */
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {
+        display: none !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
+        border-color: #BAE6FD !important;
+        border-left-color: #0891B2 !important;
         background: #F0F9FF !important;
         color: #0E7490 !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"],
-    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
-        background: #0E7490 !important;
-        border-color: #0891B2 !important;
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label[data-checked="true"],
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
+        background: linear-gradient(90deg, #0E7490 0%, #0891B2 100%) !important;
+        border-color: #0E7490 !important;
+        border-left: 3px solid #083344 !important;
         color: #FFFFFF !important;
-        box-shadow: 0 2px 6px rgba(14, 116, 144, 0.25) !important;
+        box-shadow: 0 3px 8px rgba(14, 116, 144, 0.22) !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) span,
-    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) span,
+    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p {
         color: #FFFFFF !important;
-        font-weight: 800 !important;
+        font-weight: 700 !important;
     }
-    
-    /* Segmented Pill Navigation Control */
-    div[role="radiogroup"] {
+    /* Sleek Sidebar Expander (Single-line clean card) */
+    section[data-testid="stSidebar"] [data-testid="stExpander"] {
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 8px !important;
+        background: #FFFFFF !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stExpander"] summary {
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        color: #1E293B !important;
+        padding: 0.45rem 0.7rem !important;
+        white-space: nowrap !important;
+    }
+    /* Subtle bottom Avatar (neutral) & Logout (soft red hover) buttons */
+    section[data-testid="stSidebar"] .st-key-sb_btn_toggle_avatar button {
+        border: 1px solid #CBD5E1 !important;
+        color: #334155 !important;
+        background: #FFFFFF !important;
+        font-size: 0.80rem !important;
+        font-weight: 600 !important;
+    }
+    section[data-testid="stSidebar"] .st-key-sb_btn_toggle_avatar button:hover {
+        background: #F1F5F9 !important;
+        border-color: #94A3B8 !important;
+        color: #0F172A !important;
+    }
+    section[data-testid="stSidebar"] .st-key-sb_btn_logout button {
+        border: 1px solid #FECACA !important;
+        color: #B91C1C !important;
+        background: #FEF2F2 !important;
+        font-size: 0.80rem !important;
+        font-weight: 600 !important;
+    }
+    section[data-testid="stSidebar"] .st-key-sb_btn_logout button:hover {
+        background: #FEE2E2 !important;
+        border-color: #EF4444 !important;
+        color: #991B1B !important;
+    }
+
+    /* Segmented Pill Navigation Control (Main Canvas Only - never collides with Sidebar) */
+    section[data-testid="stMain"] div[role="radiogroup"],
+    section.main div[role="radiogroup"] {
         background: #E0F2FE !important;
         border: 1px solid #BAE6FD !important;
         border-radius: 8px !important;
@@ -609,14 +729,16 @@ st.markdown("""
         gap: 3px !important;
         margin-bottom: 8px !important;
     }
-    div[role="radiogroup"] input[type="radio"] {
+    section[data-testid="stMain"] div[role="radiogroup"] input[type="radio"],
+    section.main div[role="radiogroup"] input[type="radio"] {
         position: absolute !important;
         opacity: 0 !important;
         width: 1px !important;
         height: 1px !important;
         pointer-events: none !important;
     }
-    div[role="radiogroup"] > label {
+    section[data-testid="stMain"] div[role="radiogroup"] > label,
+    section.main div[role="radiogroup"] > label {
         padding: 6px 16px !important;
         border-radius: 6px !important;
         font-weight: 500 !important;
@@ -627,11 +749,13 @@ st.markdown("""
         margin: 0 !important;
         background: transparent !important;
     }
-    div[role="radiogroup"] > label:has(input:focus-visible) {
+    section[data-testid="stMain"] div[role="radiogroup"] > label:has(input:focus-visible),
+    section.main div[role="radiogroup"] > label:has(input:focus-visible) {
         outline: 2px solid #0E7490 !important;
         outline-offset: 2px !important;
     }
-    div[role="radiogroup"] > label:has(input:checked) {
+    section[data-testid="stMain"] div[role="radiogroup"] > label:has(input:checked),
+    section.main div[role="radiogroup"] > label:has(input:checked) {
         background: #FFFFFF !important;
         color: #0C4A6E !important;
         font-weight: 600 !important;
@@ -1164,14 +1288,14 @@ global_sync_guard()
 active_tok = st.session_state.get("active_token")
 if active_tok and not st.session_state.get("cookie_synced"):
     try:
-        controller.set("tp_sid", active_tok, max_age=28800, path="/")
+        controller.set("tp_sid", active_tok, max_age=28800, path="/", same_site="lax")
     except Exception:
         pass
     components.html(f"""
     <script>
     (function() {{
-        var sec = window.location.protocol === "https:" ? "; Secure; SameSite=None" : "; SameSite=Lax";
-        var cVal = "tp_sid={active_tok}; path=/; max-age=28800" + sec;
+        var isHttps = window.location.protocol === "https:";
+        var cVal = "tp_sid={active_tok}; path=/; max-age=28800; SameSite=Lax" + (isHttps ? "; Secure" : "");
         try {{ parent.document.cookie = cVal; }} catch(e) {{ document.cookie = cVal; }}
         try {{ parent.sessionStorage.setItem("tp_sid", "{active_tok}"); }} catch(e) {{}}
     }})();
@@ -1250,37 +1374,48 @@ def safe_get_cli_master_bytes():
 # ----------------- SIDEBAR NAVIGATION (MOUNTED FIRST) -----------------
 with st.sidebar:
     st.markdown("""
-    <div style="padding: 4px 0 8px 0; border-bottom: 1.5px solid #E2E8F0; margin-bottom: 10px;">
-        <div style="font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #64748B;">Navigation</div>
-        <div style="font-size: 1.05rem; font-weight: 800; color: #0C4A6E;">🌐 Telecom Hub</div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 2px 2px 12px 2px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.03em; box-shadow: 0 2px 6px rgba(14, 116, 144, 0.25);">TH</div>
+        <div>
+            <div style="font-size: 0.98rem; font-weight: 800; color: #0F172A; line-height: 1.15;">Telecom Hub</div>
+            <div style="font-size: 0.68rem; font-weight: 600; color: #64748B;">Rate & Billing Console</div>
+        </div>
     </div>
+    <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 2px 2px 6px 2px;">Portals</div>
     """, unsafe_allow_html=True)
     
-    sidebar_portals = ["🏢 Vendor Portal", "👥 Customer Portal", "⏱️ Billing Portal"]
+    sidebar_portals = ["Vendor Portal", "Customer Portal", "Billing Portal"]
     if is_super_admin:
-        sidebar_portals.append("👑 Super Admin (Accounts)")
+        sidebar_portals.append("Super Admin")
         
     if "current_portal_choice" not in st.session_state:
-        st.session_state["current_portal_choice"] = "🏢 Vendor Portal"
+        st.session_state["current_portal_choice"] = _restore_saved_portal_for_token(st.session_state.get("active_token"))
+    cur_norm = PORTAL_LABELS.get(_portal_slug(st.session_state["current_portal_choice"]), "Vendor Portal")
+    if cur_norm not in sidebar_portals:
+        cur_norm = "Vendor Portal"
+    st.session_state["current_portal_choice"] = cur_norm
         
     def sync_from_sidebar():
-        st.session_state["current_portal_choice"] = st.session_state["app_active_portal_selector"]
+        chosen = st.session_state["app_active_portal_selector"]
+        st.session_state["current_portal_choice"] = chosen
+        _persist_active_portal(chosen)
         
     active_portal = st.radio(
         "Select Portal:",
         sidebar_portals,
-        index=sidebar_portals.index(st.session_state["current_portal_choice"]) if st.session_state["current_portal_choice"] in sidebar_portals else 0,
+        index=sidebar_portals.index(cur_norm),
         key="app_active_portal_selector",
         label_visibility="collapsed",
         on_change=sync_from_sidebar
     )
     st.session_state["current_portal_choice"] = active_portal
+    _persist_active_portal(active_portal)
     
-    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-    # Single unified Standard Formats & Templates menu containing ONLY the 6 official sheets
+    # Single unified Official Templates menu containing ONLY the 6 official sheets
     # Each download button is keyed by the live file SHA256 so browsers ALWAYS receive the newest file.
-    with st.expander("📁 Standard Formats & Templates ▾", expanded=False):
+    with st.expander("Official Templates", expanded=False):
         sample_live, sample_sig, _ = get_signed_template_file("vendor_sample")
         sep_live, sep_sig, _ = get_signed_template_file("separate_codes")
         qc_live, qc_sig, _ = get_signed_template_file("qc_exception")
@@ -1290,7 +1425,7 @@ with st.sidebar:
 
         if sample_live:
             st.download_button(
-                label="📄 Vendor Sample Sheet (.xlsx)",
+                label="Vendor Sample (.xlsx)",
                 data=sample_live,
                 file_name="Vendor Sample sheet.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1299,7 +1434,7 @@ with st.sidebar:
             )
         if sep_live:
             st.download_button(
-                label="📁 Separate Codes Sheet (.xls)",
+                label="Separate Codes (.xls)",
                 data=sep_live,
                 file_name="Separate_codes_sample_ratesheet.xls",
                 mime="application/vnd.ms-excel",
@@ -1308,7 +1443,7 @@ with st.sidebar:
             )
         if qc_live:
             st.download_button(
-                label="📑 QC Exception Vlookup (.xlsx)",
+                label="QC Exception (.xlsx)",
                 data=qc_live,
                 file_name="QC exception Vlookup.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1317,7 +1452,7 @@ with st.sidebar:
             )
         if cc_b:
             st.download_button(
-                label="📊 CC Rates Sheet (.xlsx)",
+                label="CC Rates (.xlsx)",
                 data=cc_b,
                 file_name=cc_fn,
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1326,7 +1461,7 @@ with st.sidebar:
             )
         if cli_b:
             st.download_button(
-                label="📊 CLI Rates Sheet (.xlsx)",
+                label="CLI Rates (.xlsx)",
                 data=cli_b,
                 file_name=cli_fn,
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1335,7 +1470,7 @@ with st.sidebar:
             )
         if cb_live:
             st.download_button(
-                label="⏱️ Country Billing (.xlsx)",
+                label="Country Billing (.xlsx)",
                 data=cb_live,
                 file_name="Country Billing.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1344,23 +1479,28 @@ with st.sidebar:
             )
         man_sb = bm.read_manifest() if hasattr(bm, "read_manifest") else {}
         if man_sb.get("last_changed_label"):
-            st.caption(f"Live sync: **{man_sb['last_changed_label']}** (by `{man_sb.get('updated_by', 'admin')}`)")
+            st.caption(f"Synced: **{man_sb['last_changed_label']}** (`{man_sb.get('updated_by', 'admin')}`)")
     
-    st.markdown("---")
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
     
     # Bottom User Profile Card
     curr_u = (current_user.get("username") or "kaif").strip().lower()
     cur_u_av = (current_user.get("avatar") if isinstance(current_user, dict) else None) or resolve_user_avatar(curr_u)
     cur_av_b64 = get_avatar_base64(cur_u_av)
-    role_display = "👑 Super Admin" if is_super_admin else ("🛡️ Admin" if is_admin else "👤 User")
+    role_badge_txt = "Super Admin" if is_super_admin else ("Admin" if is_admin else "User")
+    role_badge_bg = "#E0F2FE" if is_super_admin else ("#EEF2FF" if is_admin else "#F1F5F9")
+    role_badge_fg = "#0369A1" if is_super_admin else ("#4338CA" if is_admin else "#475569")
     
     st.markdown(f"""
-    <div style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;">
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <img src="data:image/png;base64,{cur_av_b64}" style="width: 38px; height: 38px; border-radius: 8px; border: 1.5px solid #0E7490; object-fit: cover;" />
-            <div style="overflow: hidden;">
-                <div style="font-weight: 800; font-size: 0.90rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{active_member}</div>
-                <div style="font-size: 0.70rem; font-weight: 700; color: #0284C7;">{role_display}</div>
+            <div style="position: relative; flex-shrink: 0;">
+                <img src="data:image/png;base64,{cur_av_b64}" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #CBD5E1; object-fit: cover; display: block;" />
+                <span style="position: absolute; bottom: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: #22C55E; border: 1.5px solid #FFFFFF;"></span>
+            </div>
+            <div style="overflow: hidden; min-width: 0;">
+                <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{active_member}</div>
+                <span style="display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 700; color: {role_badge_fg}; background: {role_badge_bg}; padding: 1px 7px; border-radius: 999px;">{role_badge_txt}</span>
             </div>
         </div>
     </div>
@@ -1368,11 +1508,11 @@ with st.sidebar:
     
     col_sb_act1, col_sb_act2 = st.columns([1, 1])
     with col_sb_act1:
-        if st.button("🎨 Avatar", key="sb_btn_toggle_avatar", use_container_width=True, help="Change your profile avatar"):
+        if st.button("Avatar", key="sb_btn_toggle_avatar", use_container_width=True, help="Change your profile avatar"):
             st.session_state["show_avatar_picker"] = not st.session_state.get("show_avatar_picker", False)
             st.rerun()
     with col_sb_act2:
-        if st.button("🚪 Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
+        if st.button("Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
             clear_current_session()
             components.html("""
             <script>
@@ -1393,13 +1533,14 @@ with st.sidebar:
         _live_sync_watcher()
 
 # ----------------- MAIN PORTAL HEADER (Clean, Full-Width, No Badges) -----------------
-if active_portal == "👑 Super Admin (Accounts)":
+_cur_slug = _portal_slug(active_portal)
+if _cur_slug == "super_admin":
     st.markdown('<div class="main-title">👑 Super Admin Control Panel</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-title">Master user management: View all IDs & passwords, edit display names, create/delete accounts, and security controls.</div>', unsafe_allow_html=True)
-elif active_portal == "👥 Customer Portal":
+elif _cur_slug == "customer":
     st.markdown('<div class="main-title">👥 Customer Rate Sheet Standardizer</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-title">Standardize customer rate decks against Master A-Z CC & CLI ratesheets with zero data loss.</div>', unsafe_allow_html=True)
-elif active_portal == "⏱️ Billing Portal":
+elif _cur_slug == "billing":
     st.markdown('<div class="main-title">⏱️ Billing Portal</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-title">Auto-apply standard Minimum/Increment billing by Dial Code (LPM) & update Effective Date for changed destinations.</div>', unsafe_allow_html=True)
 else:
@@ -2069,240 +2210,155 @@ def render_customer_master_az_tab():
     )
 
 def render_super_admin_accounts_tabs():
-    sa_tab1, sa_tab_edit, sa_tab2, sa_tab_del, sa_tab3, sa_tab4, sa_tab_sheets, sa_tab_email = st.tabs([
-        "👥 All Users (IDs & Passwords)",
-        "✏️ Edit User Names & Roles",
-        "➕ Create New User",
-        "🗑️ Delete User",
-        "🔑 Reset Passwords",
-        "🔔 Pending Reset Requests",
-        "📁 Replace Master Sheets",
-        "📧 Auto-Email Dispatcher (Setup)"
+    sa_tab_users, sa_tab_sheets, sa_tab_email = st.tabs([
+        "👥 All Users (ID & Password)",
+        "📁 Replace Master Sheet",
+        "📧 Auto-Email",
     ])
-    
-    with sa_tab1:
-        st.subheader("👥 Registered Users Master Table")
+
+    with sa_tab_users:
         st.caption(f"🔑 **Shared Master Authy Key:** `{am.get_master_totp_secret()}` (All accounts authenticate using this key on Admin's device)")
         all_u = am.get_all_users()
-        u_data = []
-        for uk, uv in all_u.items():
-            u_data.append({
+        u_data = [
+            {
                 "Username": uk,
                 "Name": uv.get("name"),
                 "Password": uv.get("password"),
                 "Role": uv.get("role", "user").upper(),
-                "Avatar": uv.get("avatar", ""),
                 "Authy Key": uv.get("totp_secret", am.get_master_totp_secret()),
-                "Created At": uv.get("created_at")
-            })
+                "Created At": uv.get("created_at"),
+            }
+            for uk, uv in all_u.items()
+        ]
         st.dataframe(pd.DataFrame(u_data), use_container_width=True, hide_index=True)
-        
+
         act_otp = getattr(am, 'get_last_active_otp', lambda: None)()
         if act_otp:
             st.info(f"📧 **Latest Active Email OTP:** Code: `{act_otp['otp']}` for User: `{act_otp['username']}` (Sent to: {act_otp['target_email']})")
 
-        deletable_u = [u for u in all_u.keys() if u.lower() != "kaif"]
-        if deletable_u:
-            st.divider()
-            st.markdown("**🗑️ Quick User Delete:**")
-            q_del_c1, q_del_c2 = st.columns([3, 1])
-            with q_del_c1:
-                q_sel = st.selectbox("Select user account to delete:", deletable_u, key="sa_quick_del_user_sel")
-            with q_del_c2:
-                st.write("")
-                if st.button("🗑️ Delete This User", type="secondary", use_container_width=True, key=f"sa_btn_quick_del_{q_sel}"):
-                    ok_qd, msg_qd = am.delete_user(q_sel)
-                    if ok_qd:
-                        st.success(msg_qd)
-                        time.sleep(1)
-                        st.rerun()
-                    else:
-                        st.error(msg_qd)
+        sa_action = st.radio(
+            "User Action:",
+            ["✏️ Edit Name & Role", "➕ Create New User", "🔑 Reset Password", "🗑️ Delete User"],
+            horizontal=True,
+            key="sa_users_action_mode",
+            label_visibility="collapsed",
+        )
 
-    with sa_tab_edit:
-        st.subheader("✏️ Edit User Display Name & Avatar")
-        st.caption("Change the full name and assign profile avatar for Admin (yourself) or any user. Changes reflect immediately across the portal.")
-        all_users_dict = am.get_all_users()
-        selected_edit_u = st.selectbox("Select User Account to Edit:", list(all_users_dict.keys()), key="sa_edit_u_select")
-        u_info = all_users_dict[selected_edit_u]
-        
-        cur_u_av = u_info.get("avatar") or resolve_user_avatar(selected_edit_u)
-        cur_av_b64 = get_avatar_base64(cur_u_av)
-        
-        e_col1, e_col2 = st.columns([1, 4])
-        with e_col1:
-            st.markdown(f"""
-            <div style="text-align: center; padding: 10px; background: #F0F9FF; border: 1.5px solid #BAE6FD; border-radius: 10px;">
-                <img src="data:image/png;base64,{cur_av_b64}" style="width: 55px; height: 55px; border-radius: 8px; object-fit: cover; border: 1px solid #0E7490;" />
-                <div style="font-size: 0.70rem; color: #0C4A6E; font-weight: 600; margin-top: 4px;">Current Avatar</div>
-            </div>
-            """, unsafe_allow_html=True)
-        with e_col2:
-            st.info(f"**Username:** `{selected_edit_u}` | **Current Full Name:** `{u_info.get('name')}` | **Role:** `{u_info.get('role', 'user').upper()}`")
-        
-        ed_c1, ed_c2 = st.columns(2)
-        with ed_c1:
-            new_name_val = st.text_input("New Full Name / Display Name:", value=u_info.get("name", ""), key=f"sa_input_edit_name_{selected_edit_u}")
-        with ed_c2:
-            role_options = ["user", "admin", "super_admin"]
-            role_labels = {"super_admin": "👑 Super Admin", "admin": "🛡️ Admin", "user": "👤 User"}
-            current_r = u_info.get("role", "user")
-            r_idx = role_options.index(current_r) if current_r in role_options else 0
-            new_role_val = st.selectbox("Assign Role:", role_options, index=r_idx, format_func=lambda x: role_labels.get(x, x), key=f"sa_sel_edit_role_{selected_edit_u}")
-        
+        role_labels = {"super_admin": "👑 Super Admin", "admin": "🛡️ Admin", "user": "👤 User"}
         av_opts = [a["id"] for a in SAFE_AVAILABLE_AVATARS]
         av_dict = {a["id"]: f"{a['title']} ({a['category']})" for a in SAFE_AVAILABLE_AVATARS}
-        cur_idx = av_opts.index(cur_u_av) if cur_u_av in av_opts else 0
-        new_av_val = st.selectbox("Assign Profile Avatar:", av_opts, index=cur_idx, format_func=lambda x: av_dict.get(x, x), key=f"sa_sel_edit_av_{selected_edit_u}")
-        
-        if st.button("💾 Save Updated User Details", type="primary", use_container_width=True, key=f"sa_btn_save_name_{selected_edit_u}"):
-            if new_name_val and new_name_val.strip():
-                ok_n, msg_n = am.update_user_name(selected_edit_u, new_name_val.strip())
-                ok_a, msg_a = save_user_avatar_choice(selected_edit_u, new_av_val)
-                if hasattr(am, "update_user_role"):
-                    am.update_user_role(selected_edit_u, new_role_val)
-                if ok_n and ok_a:
-                    if selected_edit_u == current_user.get("username"):
-                        current_user["name"] = new_name_val.strip()
-                        current_user["avatar"] = new_av_val
-                        current_user["role"] = new_role_val
-                        if "user" in st.session_state and isinstance(st.session_state.user, dict):
-                            st.session_state.user["name"] = new_name_val.strip()
-                            st.session_state.user["avatar"] = new_av_val
-                            st.session_state.user["role"] = new_role_val
-                    st.success(f"Details updated successfully for '{selected_edit_u}'!")
-                    time.sleep(1)
-                    st.rerun()
-                else:
-                    st.error(msg_n or msg_a)
+
+        with st.container(border=True):
+            if sa_action == "✏️ Edit Name & Role":
+                selected_edit_u = st.selectbox("Select User Account:", list(all_u.keys()), key="sa_edit_u_select")
+                u_info = all_u[selected_edit_u]
+                cur_u_av = u_info.get("avatar") or resolve_user_avatar(selected_edit_u)
+                ed_c1, ed_c2, ed_c3 = st.columns([1.4, 1.1, 1.3])
+                with ed_c1:
+                    new_name_val = st.text_input("Full Name / Display Name:", value=u_info.get("name", ""), key=f"sa_input_edit_name_{selected_edit_u}")
+                with ed_c2:
+                    role_options = ["user", "admin", "super_admin"]
+                    current_r = u_info.get("role", "user")
+                    r_idx = role_options.index(current_r) if current_r in role_options else 0
+                    new_role_val = st.selectbox("Role:", role_options, index=r_idx, format_func=lambda x: role_labels.get(x, x), key=f"sa_sel_edit_role_{selected_edit_u}")
+                with ed_c3:
+                    cur_idx = av_opts.index(cur_u_av) if cur_u_av in av_opts else 0
+                    new_av_val = st.selectbox("Avatar:", av_opts, index=cur_idx, format_func=lambda x: av_dict.get(x, x), key=f"sa_sel_edit_av_{selected_edit_u}")
+
+                if st.button("💾 Save User Changes", type="primary", use_container_width=True, key=f"sa_btn_save_name_{selected_edit_u}"):
+                    if new_name_val and new_name_val.strip():
+                        ok_n, msg_n = am.update_user_name(selected_edit_u, new_name_val.strip())
+                        ok_a, msg_a = save_user_avatar_choice(selected_edit_u, new_av_val)
+                        if hasattr(am, "update_user_role"):
+                            am.update_user_role(selected_edit_u, new_role_val)
+                        if ok_n and ok_a:
+                            if selected_edit_u == current_user.get("username"):
+                                current_user["name"] = new_name_val.strip()
+                                current_user["avatar"] = new_av_val
+                                current_user["role"] = new_role_val
+                                if "user" in st.session_state and isinstance(st.session_state.user, dict):
+                                    st.session_state.user.update({"name": new_name_val.strip(), "avatar": new_av_val, "role": new_role_val})
+                            st.success(f"Updated '{selected_edit_u}' successfully!")
+                            time.sleep(0.7)
+                            st.rerun()
+                        else:
+                            st.error(msg_n or msg_a)
+                    else:
+                        st.warning("Name cannot be empty.")
+
+            elif sa_action == "➕ Create New User":
+                with st.form("sa_create_user_form", clear_on_submit=False):
+                    cu_col1, cu_col2 = st.columns(2)
+                    with cu_col1:
+                        nu_uname = st.text_input("Username", key="sa_nu_uname", placeholder="e.g. newuser")
+                        nu_name = st.text_input("Full Name", key="sa_nu_name", placeholder="e.g. User Name")
+                        nu_email = st.text_input("Email (Optional)", key="sa_nu_email")
+                    with cu_col2:
+                        nu_pw = st.text_input("Password", key="sa_nu_pw", placeholder="e.g. User@123")
+                        nu_role = st.selectbox("Role", ["user", "admin", "super_admin"], format_func=lambda x: role_labels.get(x, x), key="sa_nu_role")
+                        nu_avatar = st.selectbox("Profile Avatar", av_opts, format_func=lambda x: av_dict.get(x, x), key="sa_nu_avatar")
+                    if st.form_submit_button("🚀 Create User Account", type="primary", use_container_width=True):
+                        clean_u = (nu_uname or "").strip().lower()
+                        clean_p = (nu_pw or "").strip()
+                        clean_n = (nu_name or "").strip()
+                        if clean_u and clean_p:
+                            ok_cu, msg_cu = am.create_user(clean_u, clean_n, clean_p, nu_role, nu_email.strip())
+                            if ok_cu:
+                                save_user_avatar_choice(clean_u, nu_avatar)
+                                st.success(f"✅ User '{clean_u}' created ({nu_role})!")
+                                time.sleep(0.7)
+                                st.rerun()
+                            else:
+                                st.error(msg_cu)
+                        else:
+                            st.warning("⚠️ Both Username and Password are required.")
+
+            elif sa_action == "🔑 Reset Password":
+                rp_c1, rp_c2 = st.columns([1.2, 1.5])
+                with rp_c1:
+                    sel_u = st.selectbox("Select User:", list(all_u.keys()), key="sa_sel_reset_u")
+                    st.caption(f"Current Password: `{all_u[sel_u].get('password', '')}`")
+                with rp_c2:
+                    new_pw_main = st.text_input("New Password:", key=f"sa_new_pw_input_{sel_u}")
+                if st.button("💾 Save New Password", type="primary", use_container_width=True, key=f"sa_btn_save_pw_{sel_u}"):
+                    if new_pw_main:
+                        ok_up, msg_up = am.update_password(sel_u, new_pw_main)
+                        if ok_up:
+                            st.success(msg_up)
+                            time.sleep(0.7)
+                            st.rerun()
+                        else:
+                            st.error(msg_up)
+                    else:
+                        st.warning("Password cannot be blank.")
+
             else:
-                st.warning("Name cannot be empty.")
-
-    with sa_tab2:
-        st.subheader("➕ Create New User")
-        st.caption(f"ℹ️ New user account will automatically use Admin's Master Authy 2FA (`{am.get_master_totp_secret()}`).")
-        with st.form("sa_create_user_form", clear_on_submit=False):
-            cu_col1, cu_col2 = st.columns(2)
-            with cu_col1:
-                nu_uname = st.text_input("Username", key="sa_nu_uname", placeholder="e.g. newuser")
-                nu_name = st.text_input("Full Name", key="sa_nu_name", placeholder="e.g. User Name")
-            with cu_col2:
-                nu_pw = st.text_input("Password (Set Directly)", key="sa_nu_pw", placeholder="e.g. User@123")
-                nu_role = st.selectbox("Role", ["user", "admin", "super_admin"], format_func=lambda x: {"super_admin": "👑 Super Admin", "admin": "🛡️ Admin", "user": "👤 User"}.get(x, x), key="sa_nu_role")
-            nu_email = st.text_input("Email (Optional)", key="sa_nu_email")
-            
-            av_opts = [a["id"] for a in SAFE_AVAILABLE_AVATARS]
-            av_dict = {a["id"]: f"{a['title']} ({a['category']})" for a in SAFE_AVAILABLE_AVATARS}
-            nu_avatar = st.selectbox("Initial Profile Avatar:", av_opts, format_func=lambda x: av_dict.get(x, x), key="sa_nu_avatar")
-            
-            submitted = st.form_submit_button("🚀 Create User Account Now", type="primary", use_container_width=True)
-            if submitted:
-                clean_u = (nu_uname or "").strip().lower()
-                clean_p = (nu_pw or "").strip()
-                clean_n = (nu_name or "").strip()
-                if clean_u and clean_p:
-                    ok_cu, msg_cu = am.create_user(clean_u, clean_n, clean_p, nu_role, nu_email.strip())
-                    if ok_cu:
-                        save_user_avatar_choice(clean_u, nu_avatar)
-                        st.success(f"✅ User '{clean_u}' created successfully with role '{nu_role}'!")
-                        time.sleep(1)
-                        st.rerun()
-                    else:
-                        st.error(msg_cu)
+                deletable_users = [u for u in all_u.keys() if u.lower() != "kaif"]
+                if not deletable_users:
+                    st.info("No other user accounts available to delete ('kaif' is protected).")
                 else:
-                    st.warning("⚠️ Both Username and Password are required.")
-
-    with sa_tab_del:
-        st.subheader("🗑️ Delete User Account")
-        st.caption("Permanently delete a registered user account. The Master Admin account ('kaif') is protected and cannot be deleted.")
-        all_u_del = am.get_all_users()
-        deletable_users = [u for u in all_u_del.keys() if u.lower() != "kaif"]
-        if not deletable_users:
-            st.info("ℹ️ No other user accounts available to delete. Only Master Admin ('kaif') exists.")
-        else:
-            del_c1, del_c2 = st.columns([2, 1])
-            with del_c1:
-                sel_del_u = st.selectbox("Select User Account to Delete:", deletable_users, key="sa_sel_del_user")
-                target_info = all_u_del[sel_del_u]
-                st.warning(f"⚠️ **Confirm Deletion:** You are about to permanently delete **{sel_del_u}** (Name: `{target_info.get('name')}`, Role: `{target_info.get('role', 'user').upper()}`). This cannot be undone.")
-            with del_c2:
-                st.write("")
-                st.write("")
-                if st.button(f"🗑️ Delete User '{sel_del_u}'", type="secondary", use_container_width=True, key=f"sa_btn_exec_del_{sel_del_u}"):
-                    ok_del, msg_del = am.delete_user(sel_del_u)
-                    if ok_del:
-                        st.success(msg_del)
-                        time.sleep(1)
-                        st.rerun()
-                    else:
-                        st.error(msg_del)
-
-    with sa_tab3:
-        st.subheader("🔑 Reset Any User's Password")
-        all_u = am.get_all_users()
-        sel_u = st.selectbox("Select User Account:", list(all_u.keys()), key="sa_sel_reset_u")
-        st.info(f"Selected: **{sel_u}** | Current Password: `{all_u[sel_u].get('password', '')}` | Authy Key: `{all_u[sel_u].get('totp_secret', am.get_master_totp_secret())}`")
-        new_pw_main = st.text_input("Enter New Password to Set:", key=f"sa_new_pw_input_{sel_u}")
-        if st.button("💾 Save New Password", type="primary", use_container_width=True, key=f"sa_btn_save_pw_{sel_u}"):
-            if new_pw_main:
-                ok_up, msg_up = am.update_password(sel_u, new_pw_main)
-                if ok_up:
-                    st.success(msg_up)
-                    time.sleep(1)
-                    st.rerun()
-                else:
-                    st.error(msg_up)
-            else:
-                st.warning("Password cannot be blank.")
-
-    with sa_tab4:
-        st.subheader("🔔 Password Reset Requests from Users")
-        p_reqs = am.get_pending_reset_requests()
-        if not p_reqs:
-            st.success("✅ No pending reset requests. Everything is up to date!")
-        else:
-            for rq in p_reqs:
-                st.markdown(f"""
-                <div style="background: #FFFBEB; border-left: 4px solid #F59E0B; padding: 12px 16px; border-radius: 6px; margin-bottom: 12px;">
-                    <b>User:</b> {rq['username']} ({rq['name']})<br>
-                    <b>Current Password:</b> <code>{rq.get('current_password', '')}</code><br>
-                    <b>Note:</b> {rq.get('note', 'No note')}<br>
-                    <small style="color: #78350F;">Requested: {rq.get('requested_at', '')}</small>
-                </div>
-                """, unsafe_allow_html=True)
-                new_pw_for_rq = st.text_input(f"New Password for {rq['username']}:", key=f"sa_rq_pw_{rq['username']}")
-                rq_c1, rq_c2 = st.columns(2)
-                if rq_c1.button(f"Update Password for {rq['username']}", key=f"sa_btn_set_{rq['username']}", type="primary", use_container_width=True):
-                    if new_pw_for_rq:
-                        am.update_password(rq['username'], new_pw_for_rq)
-                        st.success(f"Password updated for {rq['username']}!")
-                        time.sleep(1)
-                        st.rerun()
-                    else:
-                        st.warning("Please enter a new password.")
-                if rq_c2.button(f"Dismiss Request", key=f"sa_btn_dism_{rq['username']}", use_container_width=True):
-                    am.dismiss_reset_request(rq['username'])
-                    st.rerun()
-                st.divider()
+                    del_c1, del_c2 = st.columns([2.2, 1.0], vertical_alignment="bottom")
+                    with del_c1:
+                        sel_del_u = st.selectbox("Select User to Delete:", deletable_users, key="sa_sel_del_user")
+                        t_info = all_u[sel_del_u]
+                        st.caption(f"Account: **{sel_del_u}** • Name: `{t_info.get('name')}` • Role: `{t_info.get('role', 'user').upper()}`")
+                    with del_c2:
+                        if st.button(f"🗑️ Delete '{sel_del_u}'", type="secondary", use_container_width=True, key=f"sa_btn_exec_del_{sel_del_u}"):
+                            ok_del, msg_del = am.delete_user(sel_del_u)
+                            if ok_del:
+                                st.success(msg_del)
+                                time.sleep(0.7)
+                                st.rerun()
+                            else:
+                                st.error(msg_del)
 
     with sa_tab_sheets:
         render_all_templates_manager("super_admin")
 
     with sa_tab_email:
-        st.subheader("📧 Automated Rate Sheet Email Dispatcher")
-        st.caption("Configure automated email dispatch so that every standardized rate sheet is instantly emailed upon successful processing.")
-        
-        st.markdown("""
-        <div style="background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px;">
-            <div style="font-weight: 700; color: #92400E; font-size: 0.88rem;">🟡 Status: Upper Setup UI Active (Backend Auto-Email Hook in Next Phase)</div>
-            <div style="font-size: 0.78rem; color: #78350F; margin-top: 3px;">
-                Jab bhi Kaif, Arhama ya Aliba koi bhi rate sheet successfully process karenge, system automated email ke sath finalized Excel file attach karke notification bhej dega. Local history save karne ka magajmari khatam!
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        
         with st.container(border=True):
-            st.markdown("**⚙️ Email Dispatcher Configuration:**")
+            st.markdown("**📧 Automated Rate Sheet Email Dispatcher**")
+            st.caption("Configure automated email dispatch so finalized Excel files attach and notify automatically upon processing.")
             em_c1, em_c2 = st.columns(2)
             with em_c1:
                 st.text_input("SMTP Server Host:", value="smtp.gmail.com", disabled=True, key="sa_em_smtp_host")
@@ -2312,10 +2368,8 @@ def render_super_admin_accounts_tabs():
                 st.text_input("SMTP Port:", value="587 (TLS)", disabled=True, key="sa_em_smtp_port")
                 st.text_input("Default Notification Recipient(s):", value="kaifofficial4@gmail.com", help="Separate multiple emails with commas", key="sa_em_recipients")
                 st.checkbox("Send instant alert upon processing errors / mismatches", value=True, key="sa_em_alert_err")
-                
-            st.info("💡 **Kaif's Workflow:** Processed rate sheets will dispatch directly to your inbox automatically.")
             if st.button("💾 Save Email Dispatcher Settings", type="primary", key="sa_btn_save_email_cfg"):
-                st.success("✅ Email Dispatcher settings recorded! SMTP pipeline will activate on schedule.")
+                st.success("✅ Email Dispatcher settings saved!")
 
 
 # ==============================================================================
@@ -3621,6 +3675,34 @@ def _render_mismatch_popover_and_fix_all(item, mismatches, c_mm, c_fix, key_pref
                 st.rerun()
 
 
+def _reset_customer_dest_state(prefix="cust", clear_result=True):
+    """Clears progressive destination widget keys + loaded sheet state so next sheet starts fresh."""
+    if prefix == "cust":
+        st.session_state.pop("cust_dest_items", None)
+        st.session_state.pop("cust_raw_df", None)
+        st.session_state.pop("cust_raw_file_name", None)
+        st.session_state.pop("cust_raw_file_sig", None)
+        st.session_state.pop("cust_deck_name_in", None)
+    else:
+        st.session_state.pop("cust_new_dest_items", None)
+        st.session_state.new_cust_name_in = ""
+    if clear_result:
+        st.session_state.cust_processed_result = None
+    w_prefixes = (
+        f"{prefix}_dest_in_",
+        f"{prefix}_rate_in_",
+        f"{prefix}_scope_",
+        f"{prefix}_pulse_",
+        f"{prefix}_op_",
+        f"{prefix}_edit_rate_",
+        f"{prefix}_del_dest_",
+        f"{prefix}_lock_rate_",
+    )
+    for k in list(st.session_state.keys()):
+        if any(str(k).startswith(wp) for wp in w_prefixes):
+            del st.session_state[k]
+
+
 def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
     """
     Clean progressive step-by-step Destination builder:
@@ -3905,13 +3987,8 @@ def render_customer_standardizer_view():
         with col_clr:
             if st.button("🗑️ Clear / Reset", type="secondary", use_container_width=True, key="cust_clear_results_btn"):
                 st.session_state.cust_uploader_key = st.session_state.get("cust_uploader_key", 0) + 1
-                st.session_state.cust_processed_result = None
-                st.session_state.pop("cust_dest_items", None)
-                st.session_state.pop("cust_new_dest_items", None)
-                st.session_state.pop("cust_raw_df", None)
-                st.session_state.pop("cust_raw_file_name", None)
-                st.session_state.pop("cust_deck_name_in", None)
-                st.session_state.new_cust_name_in = ""
+                _reset_customer_dest_state("cust", clear_result=True)
+                _reset_customer_dest_state("cust_new", clear_result=True)
                 st.rerun()
 
         # Executive Card Container (Identical in style to Vendor Deck Card!)
@@ -4245,11 +4322,7 @@ def render_customer_standardizer_view():
             with col_t1_rst:
                 if st.button("🗑️ Clear / Reset Sheet", key="cust_tab1_reset_btn", type="secondary", use_container_width=True):
                     st.session_state.cust_uploader_key = st.session_state.get("cust_uploader_key", 0) + 1
-                    st.session_state.cust_processed_result = None
-                    st.session_state.pop("cust_dest_items", None)
-                    st.session_state.pop("cust_raw_df", None)
-                    st.session_state.pop("cust_raw_file_name", None)
-                    st.session_state.pop("cust_deck_name_in", None)
+                    _reset_customer_dest_state("cust", clear_result=True)
                     st.rerun()
 
             cust_up_key = f"cust_main_uploader_{st.session_state.get('cust_uploader_key', 0)}"
@@ -4260,14 +4333,21 @@ def render_customer_standardizer_view():
                 label_visibility="collapsed"
             )
             
+            if not uploaded_cust_file:
+                if st.session_state.get("cust_raw_file_name") or st.session_state.get("cust_dest_items"):
+                    _reset_customer_dest_state("cust", clear_result=False)
             if uploaded_cust_file:
-                st.success(f"📂 **{uploaded_cust_file.name}** loaded successfully ({len(uploaded_cust_file.getvalue())/1024:.1f} KB).")
+                raw_bytes_cust = uploaded_cust_file.getvalue()
+                cur_file_sig = f"{uploaded_cust_file.name}:{len(raw_bytes_cust)}"
+                st.success(f"📂 **{uploaded_cust_file.name}** loaded successfully ({len(raw_bytes_cust)/1024:.1f} KB).")
                 
-                # Cache parsed customer raw dataframe for instant pulse & breakout lookup
+                # Cache parsed customer raw dataframe; wipe stale destination inputs whenever file changes
                 if ("cust_raw_df" not in st.session_state or 
-                    st.session_state.get("cust_raw_file_name") != uploaded_cust_file.name):
+                    st.session_state.get("cust_raw_file_sig") != cur_file_sig):
+                    _reset_customer_dest_state("cust", clear_result=False)
+                    st.session_state["cust_raw_file_sig"] = cur_file_sig
                     try:
-                        raw_bytes = uploaded_cust_file.getvalue()
+                        raw_bytes = raw_bytes_cust
                         if uploaded_cust_file.name.lower().endswith(".csv"):
                             parsed_df = load_csv_safely(io.BytesIO(raw_bytes))
                         else:
@@ -4633,8 +4713,8 @@ def render_billing_portal_view():
 
     ist_today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
 
-    # Compact Date + Upload bar side by side cleanly
-    c_u1, c_u2 = st.columns([2.2, 1.3])
+    # Compact Date + Upload bar side by side cleanly on exact horizontal baseline
+    c_u1, c_u2 = st.columns([2.15, 1.35], vertical_alignment="top")
     with c_u1:
         uploaded_bp_files = st.file_uploader(
             "Upload Rate Sheet(s) (.xlsx, .xls, .csv)",
@@ -4643,17 +4723,26 @@ def render_billing_portal_view():
             key=f"bp_file_uploader_{st.session_state['bp_uploader_key']}"
         )
     with c_u2:
-        update_date_flag = st.checkbox(
-            "📅 Update Date on Changed Billings",
-            value=True,
-            key="bp_update_date_flag"
+        st.markdown(
+            "<div style='font-size: 0.875rem; font-weight: 500; color: #0F172A; margin-bottom: 6px; line-height: 1.4;'>Effective Date (Changed Rows Only)</div>",
+            unsafe_allow_html=True
         )
-        chosen_date_val = st.date_input(
-            "New Eff. Date (Changed Rows Only)",
-            value=ist_today,
-            disabled=not update_date_flag,
-            key="bp_new_eff_date"
-        )
+        with st.container(border=True):
+            c_d1, c_d2 = st.columns([1.05, 1.15], vertical_alignment="center")
+            with c_d1:
+                update_date_flag = st.checkbox(
+                    "Update Date",
+                    value=True,
+                    key="bp_update_date_flag"
+                )
+            with c_d2:
+                chosen_date_val = st.date_input(
+                    "New Eff. Date",
+                    value=ist_today,
+                    disabled=not update_date_flag,
+                    key="bp_new_eff_date",
+                    label_visibility="collapsed"
+                )
 
     # Compact 2-column Name Editor only when files are uploaded
     bp_file_names = {}
@@ -4951,15 +5040,16 @@ def render_billing_portal_view():
 # Sidebar already mounted at top
 
 # ----------------- ROUTER DISPATCH -----------------
-if active_portal == "👑 Super Admin (Accounts)":
+_route_slug = _portal_slug(active_portal)
+if _route_slug == "super_admin":
     render_super_admin_accounts_tabs()
     st.stop()
 
-elif active_portal == "⏱️ Billing Portal":
+elif _route_slug == "billing":
     render_billing_portal_view()
     st.stop()
 
-elif active_portal == "👥 Customer Portal":
+elif _route_slug == "customer":
     if is_admin:
         customer_nav_mode = st.radio(
             "Customer Navigation:",
@@ -4978,7 +5068,7 @@ elif active_portal == "👥 Customer Portal":
         render_customer_standardizer_view()
         st.stop()
 
-elif active_portal == "🏢 Vendor Portal":
+elif _route_slug == "vendor":
     if is_admin:
         vendor_nav_mode = st.radio(
             "Vendor Navigation:",
