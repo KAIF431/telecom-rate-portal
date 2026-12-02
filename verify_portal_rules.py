@@ -24,12 +24,15 @@ import billing_manager as bm
 import core_engine as ce
 import base_rate_manager as brm
 import auth_manager as am
+import auth_gate as ag
 
 
 def test_compile_all():
-    for fn in ("core_engine.py", "billing_manager.py", "base_rate_manager.py", "auth_manager.py", "web_app.py"):
+    for fn in ("core_engine.py", "billing_manager.py", "base_rate_manager.py", "auth_manager.py", "auth_gate.py", "web_app.py"):
         py_compile.compile(fn, doraise=True)
-    print("[PASS] 1. Syntax check passed across all 5 modules.")
+    wa_src = open("web_app.py", encoding="utf-8").read()
+    assert "CookieController" not in wa_src, "CookieController must be completely removed!"
+    print("[PASS] 1. Syntax check passed across all 6 modules (zero CookieController references).")
 
 
 def test_no_billing_and_multisheet_synthetic():
@@ -382,6 +385,46 @@ def test_session_security_and_avatar_persistence():
                     pass
 
 
+def test_auth_gate_strict_session_and_data_merge():
+    import time as _time
+    ag.revoke_all()
+    assert ag.validate("") is None and ag.validate("random_fake_tok") is None
+
+    tok = ag.create_session(
+        {"username": "kaif", "role": "super_admin", "avatar": "avatar_man_glasses.png"},
+        portal_slug="billing",
+        user_agent="Mozilla/5.0 Chrome/131",
+    )
+    assert ag.get_portal(tok) == "billing"
+    assert ag.validate(tok, user_agent="Mozilla/5.0 Edge/130") is None, "Wrong UA must fail!"
+    u = ag.validate(tok, user_agent="Mozilla/5.0 Chrome/131")
+    assert u and u["username"] == "kaif"
+
+    ag.update_user_in_store("kaif", {"avatar": "avatar_cartoon_beard_suit.png"})
+    assert ag.validate(tok, user_agent="Mozilla/5.0 Chrome/131")["avatar"] == "avatar_cartoon_beard_suit.png"
+
+    # Idle timeout expires after IDLE_TTL
+    expired = ag.validate(tok, user_agent="Mozilla/5.0 Chrome/131", now_ts=_time.time() + ag.IDLE_TTL + 10)
+    assert expired is None, "Idle session must expire!"
+
+    # Test non-destructive profile merge (saved remote avatar/role survives defaults)
+    src = open("web_app.py", encoding="utf-8").read()
+    mod = ast.parse(src)
+    ns = {}
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name == "merge_users_db_non_destructive":
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+    merged = ns["merge_users_db_non_destructive"](
+        {"users": {"kaif": {"role": "super_admin", "avatar": "default.png"}, "arhama": {"role": "user"}}},
+        {"users": {"kaif": {"avatar": "custom_new.png"}, "arhama": {"role": "admin"}}},
+    )
+    assert merged["users"]["kaif"]["avatar"] == "custom_new.png"
+    assert merged["users"]["kaif"]["role"] == "super_admin"
+    assert merged["users"]["arhama"]["role"] == "admin"
+    ag.revoke_all()
+    print("[PASS] 10. Strict auth_gate (3-state token store, UA check, idle TTL, portal state, data-branch merge) verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -392,4 +435,5 @@ if __name__ == "__main__":
     test_all_6_sheet_replacements_propagate()
     test_base_rate_strict_rules()
     test_session_security_and_avatar_persistence()
+    test_auth_gate_strict_session_and_data_merge()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

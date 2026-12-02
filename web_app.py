@@ -12,18 +12,15 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 import importlib
-from streamlit_cookies_controller import CookieController
-
-# Initialize controller early in script execution
-controller = CookieController()
-
 import auth_manager as am
 import billing_manager as bm
 import base_rate_manager as brm
+import auth_gate
 try:
     importlib.reload(am)
     importlib.reload(bm)
     importlib.reload(brm)
+    importlib.reload(auth_gate)
 except Exception:
     pass
 
@@ -210,7 +207,7 @@ def get_session_cache():
     """In-memory cache mapping sha256(token) -> {user, exp}. Fast lookups across runs."""
     return {}
 
-# Portal canonical slug helpers (persist selected portal across F5 refresh cleanly)
+# Portal canonical slug helpers (saved per token inside auth_gate._store - survives F5 only inside that tab)
 PORTAL_LABELS = {
     "vendor": "Vendor Portal",
     "customer": "Customer Portal",
@@ -229,46 +226,15 @@ def _portal_slug(val):
     return "vendor"
 
 def _restore_saved_portal_for_token(token_str):
-    slug = None
-    if token_str:
-        try:
-            cache = get_session_cache()
-            th = am.hash_token(str(token_str).strip())
-            slug = (cache.get(th) or {}).get("portal")
-        except Exception:
-            slug = None
-    if not slug:
-        try:
-            if hasattr(st, "context") and hasattr(st.context, "cookies") and st.context.cookies:
-                slug = st.context.cookies.get("tp_portal")
-        except Exception:
-            pass
-    if not slug:
-        try:
-            slug = controller.get("tp_portal")
-        except Exception:
-            pass
+    slug = auth_gate.get_portal(token_str, default="vendor") if token_str else "vendor"
     slug = _portal_slug(slug) if slug else "vendor"
     return PORTAL_LABELS.get(slug, "Vendor Portal")
 
 def _persist_active_portal(portal_label):
     slug = _portal_slug(portal_label)
-    tok = st.session_state.get("active_token")
+    tok = st.session_state.get("tp_tok") or st.session_state.get("active_token")
     if tok:
-        try:
-            cache = get_session_cache()
-            th = am.hash_token(str(tok).strip())
-            if th in cache:
-                cache[th]["portal"] = slug
-        except Exception:
-            pass
-    if st.session_state.get("_saved_portal_slug") != slug:
-        st.session_state["_saved_portal_slug"] = slug
-        try:
-            exp_dt = datetime.datetime.now() + datetime.timedelta(minutes=90)
-            controller.set("tp_portal", slug, expires=exp_dt, max_age=5400, path="/", same_site="lax")
-        except Exception:
-            pass
+        auth_gate.set_portal(tok, slug)
 
 def _current_request_ua() -> str:
     try:
@@ -278,112 +244,19 @@ def _current_request_ua() -> str:
         pass
     return ""
 
-# Strictly enforce authentication: session cookie + server store (no URL tokens)
 def authenticate_current_session():
-    if st.session_state.get("auth_logged_out"):
-        return None
-
-    # 1. Active memory user in current WebSocket session
-    user = st.session_state.get("user")
-    if user:
-        return user
-
-    # 2. Check HTTP handshake cookies FIRST (instant on F5 refresh -> prevents login flash)
-    token = None
-    try:
-        if hasattr(st, "context") and hasattr(st.context, "cookies") and st.context.cookies:
-            token = st.context.cookies.get("tp_sid") or st.context.cookies.get("kaif_auth_token")
-    except Exception:
-        pass
-
-    # 3. Fallback to WebSocket CookieController
-    if not token:
-        try:
-            token = controller.get("tp_sid")
-        except Exception:
-            pass
-
-    if token:
-        token_str = str(token).strip()
-        if am.is_token_revoked(token_str):
-            return None
-        cache = get_session_cache()
-        th = am.hash_token(token_str)
-        now = time.time()
-        req_ua = _current_request_ua()
-        req_ua_fp = am._ua_fingerprint(req_ua) if hasattr(am, "_ua_fingerprint") else ""
-        
-        valid_user = None
-        # Check fast in-memory cache with UA validation
-        if th in cache and cache[th].get("exp", 0) > now:
-            stored_ua_fp = cache[th].get("ua_fp", "")
-            if not (stored_ua_fp and req_ua_fp and stored_ua_fp != req_ua_fp):
-                valid_user = cache[th].get("user")
-        else:
-            # Fallback to server store with UA validation
-            try:
-                valid_user = am.get_server_session_user(token_str, user_agent=req_ua)
-            except TypeError:
-                valid_user = am.get_server_session_user(token_str)
-            if valid_user:
-                cache[th] = {"user": valid_user, "exp": now + 8 * 3600, "ua_fp": req_ua_fp}
-
-        if valid_user:
-            st.session_state.user = valid_user
-            st.session_state.active_token = token_str
-            st.session_state.cookie_synced = True
-            if "current_portal_choice" not in st.session_state:
-                st.session_state["current_portal_choice"] = _restore_saved_portal_for_token(token_str)
-            return valid_user
-
-    # Never expose tokens in st.query_params - scrub any stray query params
-    try:
-        for k in ["tp_sid", "session_token", "_auth_sync"]:
-            if k in st.query_params:
-                del st.query_params[k]
-    except Exception:
-        pass
-
-    return None
+    tok = st.session_state.get("tp_tok") or st.session_state.get("active_token")
+    return auth_gate.validate(tok) if tok else None
 
 def set_login_session(session_data):
+    new_tok = auth_gate.create_session(session_data)
+    st.session_state["tp_user"] = session_data
+    st.session_state["tp_tok"] = new_tok
     st.session_state.user = session_data
-    token = session_data.get("token")
-    st.session_state.active_token = token
-    st.session_state.cookie_synced = False
-    st.session_state.auth_logged_out = False
-    cache = get_session_cache()
-    if token:
-        req_ua = _current_request_ua()
-        ua_fp = am._ua_fingerprint(req_ua) if hasattr(am, "_ua_fingerprint") else ""
-        cache[am.hash_token(token)] = {"user": session_data, "exp": time.time() + 8 * 3600, "ua_fp": ua_fp}
-        if hasattr(am, "save_server_session"):
-            try:
-                am.save_server_session(token, session_data, ttl_seconds=8*3600, user_agent=req_ua)
-            except TypeError:
-                pass
+    st.session_state.active_token = new_tok
+    return new_tok
 
 def clear_current_session():
-    tok = st.session_state.get("active_token")
-    if not tok:
-        try:
-            tok = controller.get("tp_sid")
-        except Exception:
-            pass
-    if tok:
-        am.delete_server_session(tok)
-        am.destroy_session(tok)
-        cache = get_session_cache()
-        th = am.hash_token(tok)
-        if th in cache:
-            del cache[th]
-    try:
-        controller.remove("tp_sid", path="/")
-        controller.remove("tp_portal", path="/")
-    except Exception:
-        pass
-    st.session_state.pop("current_portal_choice", None)
-    st.session_state.pop("_saved_portal_slug", None)
     for z_key in ["batch_zip_xl_path", "batch_zip_csv_path"]:
         z_p = st.session_state.get(z_key)
         if z_p and os.path.exists(z_p):
@@ -392,21 +265,10 @@ def clear_current_session():
             except Exception:
                 pass
         st.session_state[z_key] = None
-    st.session_state.user = None
-    st.session_state.active_token = None
-    st.session_state.cookie_id = None
-    st.session_state.cookie_synced = False
-    st.session_state.pending_totp_user = None
     st.session_state.processed_results = None
     st.session_state.elapsed_time = None
-    st.session_state.auth_logged_out = True
     gc.collect()
-    try:
-        for k in ["tp_sid", "session_token", "_auth_sync"]:
-            if k in st.query_params:
-                del st.query_params[k]
-    except Exception:
-        pass
+    auth_gate.logout()
 
 def save_user_processed_cache(username, results, elapsed_time):
     try:
@@ -1006,45 +868,16 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ----------------- AUTHENTICATION CHECK -----------------
-st.session_state.user = authenticate_current_session()
-
-
+# ----------------- AUTHENTICATION CHECK (Strict 3-state gate: PENDING -> RESTORE/AUTHED -> ANON) -----------------
 if "pending_totp_user" not in st.session_state:
     st.session_state.pending_totp_user = None
 
 if "email_otp_sent_for" not in st.session_state:
     st.session_state.email_otp_sent_for = None
 
-if st.session_state.user is None:
-    # Client-side session cookie management
-    if st.session_state.get("auth_logged_out"):
-        components.html("""
-        <script>
-        (function() {
-            var sec = window.location.protocol === "https:" ? "; Secure" : "";
-            try {
-                parent.document.cookie = "tp_sid=; path=/" + sec + "; Max-Age=0; SameSite=Lax";
-                parent.document.cookie = "kaif_auth_token=; path=/" + sec + "; Max-Age=0; SameSite=Lax";
-            } catch(e) {
-                document.cookie = "tp_sid=; path=/" + sec + "; Max-Age=0; SameSite=Lax";
-                document.cookie = "kaif_auth_token=; path=/" + sec + "; Max-Age=0; SameSite=Lax";
-            }
-            try {
-                parent.sessionStorage.removeItem("tp_sid");
-                parent.sessionStorage.removeItem("kaif_auth_token");
-            } catch(e) {}
-            try {
-                if (parent.location.search) {
-                    parent.history.replaceState({}, '', parent.location.pathname);
-                }
-            } catch(e) {}
-        })();
-        </script>
-        """, height=0)
-        st.session_state.auth_logged_out = False
 
-    # Render Login Page (Centered Box)
+def _render_login_box():
+    """Renders existing Password + Authy 2FA Login UI. Returns (user_dict, new_token) upon passing 2FA."""
     login_c1, login_c2, login_c3 = st.columns([1, 1.8, 1])
     with login_c2:
         st.markdown("""
@@ -1069,13 +902,13 @@ if st.session_state.user is None:
             c_btn1, c_btn2 = st.columns([1.5, 1])
             if c_btn1.button("🚀 Verify & Log In", type="primary", use_container_width=True):
                 if totp_input and len(totp_input.strip()) == 6:
-                    ok_t, session_data = am.complete_totp_login(pending, totp_input)
+                    ok_t, session_data = am.complete_totp_login(pending, totp_input, user_agent=_current_request_ua())
                     if ok_t:
-                        new_sid = session_data["token"]
-                        set_login_session(session_data)
+                        new_tok = auth_gate.create_session(session_data)
+                        session_data["token"] = new_tok
                         st.session_state.pending_totp_user = None
-                        st.session_state.auth_logged_out = False
-                        st.rerun()
+                        st.markdown("</div>", unsafe_allow_html=True)
+                        return session_data, new_tok
                     else:
                         st.error(session_data)
                 else:
@@ -1161,7 +994,10 @@ if st.session_state.user is None:
                                 st.warning("Both OTP and New Password are required.")
 
         st.markdown("</div>", unsafe_allow_html=True)
-    st.stop()
+    return None, None
+
+
+st.session_state.user = auth_gate.auth_gate(_render_login_box)
 
 # User is authenticated — refresh role, name, avatar & active status live from users_db.json
 def _load_users_db_safe():
@@ -1235,6 +1071,138 @@ STALE_SESSION_RESULT_KEYS = (
 )
 
 
+def _get_secret(name, default=None):
+    val = os.environ.get(name, "").strip()
+    if not val:
+        try:
+            val = str(st.secrets.get(name, "")).strip()
+        except Exception:
+            val = ""
+    return val if val else default
+
+
+def github_configured():
+    return bool(_get_secret("GITHUB_TOKEN"))
+
+
+def _gh_api(method, url, token, json_body=None):
+    import urllib.request, urllib.error, json as _json
+    data = _json.dumps(json_body).encode("utf-8") if json_body is not None else None
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "Kaif-Telecom-Portal",
+    }
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read().decode("utf-8")
+            return _json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as he:
+        err_txt = ""
+        try:
+            err_txt = he.read().decode("utf-8", errors="replace")[:300]
+        except Exception:
+            pass
+        raise RuntimeError(f"GitHub HTTP {he.code} on {method} {url.split('/repos/')[-1]}: {err_txt}")
+
+
+def _ensure_github_branch(base, token, target_branch, fallback_branch="main"):
+    try:
+        return _gh_api("GET", f"{base}/git/ref/heads/{target_branch}", token)
+    except RuntimeError as ex:
+        if "HTTP 404" not in str(ex) or target_branch == fallback_branch:
+            raise
+        src_ref = _gh_api("GET", f"{base}/git/ref/heads/{fallback_branch}", token)
+        src_sha = src_ref["object"]["sha"]
+        return _gh_api("POST", f"{base}/git/refs", token, {"ref": f"refs/heads/{target_branch}", "sha": src_sha})
+
+
+def sync_to_github(paths, message, branch=None):
+    """Pushes changed files in ONE atomic GitHub commit (uses branch='data' for profiles to avoid main redeploy)."""
+    token = _get_secret("GITHUB_TOKEN")
+    if not token:
+        return {"status": "missing_token", "detail": "GITHUB_TOKEN not found in st.secrets or environment."}
+    repo = _get_secret("GITHUB_REPO", "KAIF431/telecom-rate-portal")
+    main_branch = _get_secret("GITHUB_BRANCH", "main")
+    target_branch = branch or main_branch
+    base = f"https://api.github.com/repos/{repo}"
+    root = os.path.dirname(os.path.abspath(__file__))
+    try:
+        for attempt in (1, 2):
+            ref = _ensure_github_branch(base, token, target_branch, main_branch)
+            head = ref["object"]["sha"]
+            tree_sha = _gh_api("GET", f"{base}/git/commits/{head}", token)["tree"]["sha"]
+            entries = []
+            for p in paths:
+                if not p or not os.path.exists(p):
+                    continue
+                with open(p, "rb") as f:
+                    b64 = base64.b64encode(f.read()).decode("ascii")
+                blob = _gh_api("POST", f"{base}/git/blobs", token, {"content": b64, "encoding": "base64"})
+                rel = os.path.relpath(p, root).replace(os.sep, "/")
+                entries.append({"path": rel, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+            if not entries:
+                return {"status": "failed", "detail": "No valid files found to push."}
+            tree = _gh_api("POST", f"{base}/git/trees", token, {"base_tree": tree_sha, "tree": entries})
+            commit = _gh_api("POST", f"{base}/git/commits", token, {
+                "message": message,
+                "tree": tree["sha"],
+                "parents": [head],
+            })
+            try:
+                _gh_api("PATCH", f"{base}/git/refs/heads/{target_branch}", token, {"sha": commit["sha"]})
+                return {"status": "ok", "detail": f"Saved to {repo}@{target_branch} ({commit['sha'][:7]})."}
+            except RuntimeError:
+                if attempt == 2:
+                    raise
+    except Exception as ex:
+        return {"status": "failed", "detail": str(ex).replace(token, "***")}
+    return {"status": "failed", "detail": "Unknown GitHub sync error."}
+
+
+def merge_users_db_non_destructive(local_db: dict, remote_db: dict) -> dict:
+    """Merges remote profile state onto local DB so saved avatars/roles never revert to code defaults."""
+    out = dict(local_db) if isinstance(local_db, dict) else {"users": {}, "reset_requests": []}
+    l_users = dict(out.get("users") or {})
+    r_users = (remote_db.get("users") or {}) if isinstance(remote_db, dict) else {}
+    for uname, r_rec in r_users.items():
+        if not isinstance(r_rec, dict):
+            continue
+        base_rec = l_users.get(uname, {})
+        merged = {**base_rec, **r_rec}
+        if str(uname).strip().lower() == "kaif":
+            merged["role"] = "super_admin"
+        l_users[uname] = merged
+    out["users"] = l_users
+    return out
+
+
+@st.cache_resource
+def bootstrap_users_db_from_data_branch():
+    """Fetches saved users_db.json (avatars, roles, accounts) from GitHub data branch once per server boot."""
+    token = _get_secret("GITHUB_TOKEN")
+    if not token:
+        return False
+    repo = _get_secret("GITHUB_REPO", "KAIF431/telecom-rate-portal")
+    url = f"https://api.github.com/repos/{repo}/contents/users_db.json?ref=data"
+    try:
+        res = _gh_api("GET", url, token)
+        content_b64 = res.get("content", "")
+        if not content_b64:
+            return False
+        remote_db = json.loads(base64.b64decode(content_b64).decode("utf-8"))
+        local_db = _load_users_db_safe() or {"users": {}, "reset_requests": []}
+        merged = merge_users_db_non_destructive(local_db, remote_db)
+        am.save_db(merged)
+        return True
+    except Exception:
+        return False
+
+
 def refresh_current_user_role():
     """Live-syncs current user's role/name/avatar from users_db.json on every rerun."""
     cu = st.session_state.get("user")
@@ -1249,12 +1217,15 @@ def refresh_current_user_role():
             st.stop()
         return cu
     fresh_role = "super_admin" if uname == "kaif" else str(rec.get("role") or "user").strip().lower()
-    cu["role"] = fresh_role
+    updates = {"role": fresh_role}
     if rec.get("name"):
-        cu["name"] = rec["name"]
+        updates["name"] = rec["name"]
     if rec.get("avatar"):
-        cu["avatar"] = rec["avatar"]
+        updates["avatar"] = rec["avatar"]
+    cu.update(updates)
+    auth_gate.update_user_in_store(uname, updates)
     st.session_state["user"] = cu
+    st.session_state["tp_user"] = cu
     return cu
 
 
@@ -1321,6 +1292,9 @@ def global_sync_guard():
         st.info(f"🔄 {notice}")
 
 
+if hasattr(bm, "file_signature"):
+    bootstrap_users_db_from_data_branch()
+
 current_user = refresh_current_user_role() or {}
 u_name = (current_user.get("username") or "kaif").strip().lower()
 user_role = (current_user.get("role") or "user").strip().lower()
@@ -1331,26 +1305,10 @@ is_user = True
 active_member = current_user.get("name", "Kaif")
 global_sync_guard()
 
-# Ensure persistent session cookie is saved in browser for F5 reload persistence (run ONCE per login)
-active_tok = st.session_state.get("active_token")
-if active_tok and not st.session_state.get("cookie_synced"):
-    # Bind F5 cookie to short 90-min window + UA verification (works on localhost & Streamlit Cloud HTTPS)
-    try:
-        exp_sid = datetime.datetime.now() + datetime.timedelta(minutes=90)
-        controller.set("tp_sid", active_tok, expires=exp_sid, max_age=5400, path="/", same_site="lax")
-    except Exception:
-        pass
-    components.html(f"""
-    <script>
-    (function() {{
-        var isHttps = window.location.protocol === "https:";
-        var cVal = "tp_sid={active_tok}; path=/; max-age=5400; SameSite=Lax" + (isHttps ? "; Secure" : "");
-        try {{ parent.document.cookie = cVal; }} catch(e) {{ document.cookie = cVal; }}
-        try {{ parent.sessionStorage.setItem("tp_sid", "{active_tok}"); }} catch(e) {{}}
-    }})();
-    </script>
-    """, height=0)
-    st.session_state["cookie_synced"] = True
+# Restore active portal strictly from this tab's validated token in auth_gate._store()
+active_tok = st.session_state.get("tp_tok") or st.session_state.get("active_token")
+if active_tok and "current_portal_choice" not in st.session_state:
+    st.session_state["current_portal_choice"] = _restore_saved_portal_for_token(active_tok)
 
 def get_avatar_base64(filename):
     if not filename:
@@ -1560,15 +1518,6 @@ with st.sidebar:
     with col_sb_act2:
         if st.button("Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
             clear_current_session()
-            components.html("""
-            <script>
-            setTimeout(function() {
-                try { parent.window.location.reload(); } catch(e) { window.location.reload(); }
-            }, 150);
-            </script>
-            <div style="font-family: sans-serif; color: #0E7490; padding: 10px; text-align: center;">Logging out...</div>
-            """, height=50)
-            st.stop()
 
     if hasattr(st, "fragment"):
         @st.fragment(run_every="10s")
@@ -1600,18 +1549,14 @@ def _apply_avatar_selection(curr_u, av_obj):
             current_user["avatar"] = av_obj["id"]
         if "user" in st.session_state and isinstance(st.session_state.user, dict):
             st.session_state.user["avatar"] = av_obj["id"]
-        try:
-            for _th, _cent in get_session_cache().items():
-                _cu = _cent.get("user") if isinstance(_cent, dict) else None
-                if _cu and str(_cu.get("username", "")).strip().lower() == str(curr_u).strip().lower():
-                    _cu["avatar"] = av_obj["id"]
-        except Exception:
-            pass
-        gh_av = sync_to_github([am.DB_FILE], f"Update avatar '{curr_u}' -> {av_obj['id']}")
+        if "tp_user" in st.session_state and isinstance(st.session_state.tp_user, dict):
+            st.session_state.tp_user["avatar"] = av_obj["id"]
+        auth_gate.update_user_in_store(curr_u, {"avatar": av_obj["id"]})
+        gh_av = sync_to_github([am.DB_FILE], f"Update avatar '{curr_u}' -> {av_obj['id']}", branch="data")
         if gh_av.get("status") == "ok":
-            st.toast(f"✅ Avatar saved permanently ({av_obj['title']})!")
+            st.toast(f"✅ Avatar saved permanently to GitHub data branch ({av_obj['title']})!")
         else:
-            st.toast(f"✅ Avatar updated locally ({av_obj['title']}). Add GITHUB_TOKEN in Secrets for restart persistence.")
+            st.toast(f"✅ Avatar updated ({av_obj['title']}). Note: {gh_av.get('detail', 'GITHUB_TOKEN missing')}.")
         st.session_state["show_avatar_picker"] = False
         st.rerun()
     else:
@@ -1970,87 +1915,6 @@ def render_activity_history_tab(prefix="vend"):
             key=f"{prefix}_btn_download_audit_csv"
         )
 
-def _get_secret(name, default=None):
-    val = os.environ.get(name, "").strip()
-    if not val:
-        try:
-            val = str(st.secrets.get(name, "")).strip()
-        except Exception:
-            val = ""
-    return val if val else default
-
-
-def github_configured():
-    return bool(_get_secret("GITHUB_TOKEN"))
-
-
-def _gh_api(method, url, token, json_body=None):
-    import urllib.request, urllib.error, json as _json
-    data = _json.dumps(json_body).encode("utf-8") if json_body is not None else None
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "Kaif-Telecom-Portal",
-    }
-    if data is not None:
-        headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            raw = resp.read().decode("utf-8")
-            return _json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as he:
-        err_txt = ""
-        try:
-            err_txt = he.read().decode("utf-8", errors="replace")[:300]
-        except Exception:
-            pass
-        raise RuntimeError(f"GitHub HTTP {he.code} on {method} {url.split('/repos/')[-1]}: {err_txt}")
-
-
-def sync_to_github(paths, message):
-    """Pushes all changed template & derived files in ONE atomic GitHub commit."""
-    token = _get_secret("GITHUB_TOKEN")
-    if not token:
-        return {"status": "missing_token", "detail": "GITHUB_TOKEN not found in st.secrets or environment."}
-    repo = _get_secret("GITHUB_REPO", "KAIF431/telecom-rate-portal")
-    branch = _get_secret("GITHUB_BRANCH", "main")
-    base = f"https://api.github.com/repos/{repo}"
-    root = os.path.dirname(os.path.abspath(__file__))
-    try:
-        for attempt in (1, 2):
-            ref = _gh_api("GET", f"{base}/git/ref/heads/{branch}", token)
-            head = ref["object"]["sha"]
-            tree_sha = _gh_api("GET", f"{base}/git/commits/{head}", token)["tree"]["sha"]
-            entries = []
-            for p in paths:
-                if not p or not os.path.exists(p):
-                    continue
-                with open(p, "rb") as f:
-                    b64 = base64.b64encode(f.read()).decode("ascii")
-                blob = _gh_api("POST", f"{base}/git/blobs", token, {"content": b64, "encoding": "base64"})
-                rel = os.path.relpath(p, root).replace(os.sep, "/")
-                entries.append({"path": rel, "mode": "100644", "type": "blob", "sha": blob["sha"]})
-            if not entries:
-                return {"status": "failed", "detail": "No valid files found to push."}
-            tree = _gh_api("POST", f"{base}/git/trees", token, {"base_tree": tree_sha, "tree": entries})
-            commit = _gh_api("POST", f"{base}/git/commits", token, {
-                "message": message,
-                "tree": tree["sha"],
-                "parents": [head],
-            })
-            try:
-                _gh_api("PATCH", f"{base}/git/refs/heads/{branch}", token, {"sha": commit["sha"]})
-                return {"status": "ok", "detail": f"Committed {len(entries)} file(s) to {repo}@{branch} ({commit['sha'][:7]})."}
-            except RuntimeError:
-                if attempt == 2:
-                    raise
-    except Exception as ex:
-        return {"status": "failed", "detail": str(ex).replace(token, "***")}
-    return {"status": "failed", "detail": "Unknown GitHub sync error."}
-
-
 def show_persistence_status(gh):
     if not isinstance(gh, dict):
         return
@@ -2270,14 +2134,11 @@ def render_super_admin_accounts_tabs():
         with sa_c1:
             st.caption(f"🔑 **Shared Master Authy Key:** `{am.get_master_totp_secret()}` (All accounts authenticate using this key on Admin's device)")
         with sa_c2:
-            if st.button("🔒 Force Logout All Devices", key="sa_btn_revoke_all_sess", use_container_width=True, help="Immediately invalidate all active browser/Incognito sessions across everyone"):
-                get_session_cache().clear()
+            if st.button("🔒 Force Logout All Devices", key="sa_btn_revoke_all_sess", use_container_width=True, help="Immediately invalidate all active sessions across everyone"):
+                auth_gate.revoke_all()
                 if hasattr(am, "revoke_all_sessions"):
                     am.revoke_all_sessions()
                 clear_current_session()
-                st.success("✅ All active browser & Incognito sessions revoked! Reloading...")
-                time.sleep(0.5)
-                st.rerun()
         all_u = am.get_all_users()
         u_data = [
             {
@@ -2331,18 +2192,13 @@ def render_super_admin_accounts_tabs():
                         ok_a, msg_a = save_user_avatar_choice(selected_edit_u, new_av_val)
                         if hasattr(am, "update_user_role"):
                             am.update_user_role(selected_edit_u, new_role_val)
-                        # Sync live session cache for target user immediately
-                        try:
-                            for _th, _cent in get_session_cache().items():
-                                _cu = _cent.get("user") if isinstance(_cent, dict) else None
-                                if _cu and str(_cu.get("username", "")).strip().lower() == selected_edit_u.strip().lower():
-                                    _cu.update({"name": new_name_val.strip(), "avatar": new_av_val, "role": new_role_val})
-                        except Exception:
-                            pass
+                        # Sync live session store for target user immediately
+                        auth_gate.update_user_in_store(selected_edit_u, {"name": new_name_val.strip(), "avatar": new_av_val, "role": new_role_val})
                         if ok_n and ok_a:
                             st.session_state["_sa_gh_status"] = sync_to_github(
                                 [am.DB_FILE],
                                 f"Update user '{selected_edit_u}' (role={new_role_val}) by {active_member}",
+                                branch="data",
                             )
                             if selected_edit_u == current_user.get("username"):
                                 current_user["name"] = new_name_val.strip()
@@ -2377,7 +2233,7 @@ def render_super_admin_accounts_tabs():
                             ok_cu, msg_cu = am.create_user(clean_u, clean_n, clean_p, nu_role, nu_email.strip())
                             if ok_cu:
                                 save_user_avatar_choice(clean_u, nu_avatar)
-                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Create user '{clean_u}' by {active_member}")
+                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Create user '{clean_u}' by {active_member}", branch="data")
                                 st.success(f"✅ User '{clean_u}' created ({nu_role})!")
                                 time.sleep(0.7)
                                 st.rerun()
@@ -2397,7 +2253,7 @@ def render_super_admin_accounts_tabs():
                     if new_pw_main:
                         ok_up, msg_up = am.update_password(sel_u, new_pw_main)
                         if ok_up:
-                            st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Reset password for '{sel_u}' by {active_member}")
+                            st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Reset password for '{sel_u}' by {active_member}", branch="data")
                             st.success(msg_up)
                             time.sleep(0.7)
                             st.rerun()
@@ -2420,7 +2276,7 @@ def render_super_admin_accounts_tabs():
                         if st.button(f"🗑️ Delete '{sel_del_u}'", type="secondary", use_container_width=True, key=f"sa_btn_exec_del_{sel_del_u}"):
                             ok_del, msg_del = am.delete_user(sel_del_u)
                             if ok_del:
-                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Delete user '{sel_del_u}' by {active_member}")
+                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Delete user '{sel_del_u}' by {active_member}", branch="data")
                                 st.success(msg_del)
                                 time.sleep(0.7)
                                 st.rerun()
