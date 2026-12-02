@@ -1112,7 +1112,7 @@ def clear_all_caches():
 def purge_stale_session_results():
     # Clean any temporary disk outputs from Billing Portal before dropping results
     for res_item in (st.session_state.get("billing_portal_results") or []):
-        for p_k in ("xl_disk_p", "csv_disk_p"):
+        for p_k in ("xl_disk_p", "csv_disk_p", "base_disk_p"):
             dp = res_item.get(p_k) if isinstance(res_item, dict) else None
             if dp and os.path.exists(dp):
                 try:
@@ -2573,27 +2573,78 @@ def match_parent_destination_mask(df, target_dest, matched_mask=None):
     return parent_mask
 
 
-def _apply_country_billing_to_customer_df(df, manual_override_codes=None):
+def _audit_mismatches_filtered(df, manual_override_codes=None):
     """
-    Enforces standard billing strictly from templates/Country Billing.xlsx across the
-    Customer rate deck (respecting protected countries built into bm.audit_dataframe_billing
-    and any dial codes explicitly overridden with a custom pulse by the user).
-    Returns (updated_df, applied_rows_count).
+    Audits any rate dataframe strictly against templates/Country Billing.xlsx
+    (protected countries auto-skipped inside bm.audit_dataframe_billing),
+    excluding only rows explicitly given a custom pulse override by the user.
     """
     if df is None or len(df) == 0 or not hasattr(bm, "audit_dataframe_billing"):
-        return df, 0
+        return []
     try:
         audit_res = bm.audit_dataframe_billing(df)
-        mm_list = audit_res[1] if (isinstance(audit_res, tuple) and len(audit_res) >= 2) else []
+        mm_list = audit_res[1] if (isinstance(audit_res, tuple) and len(audit_res) >= 2) else (audit_res if isinstance(audit_res, list) else [])
     except Exception:
         mm_list = []
     if manual_override_codes and mm_list:
         ov_set = {str(c).strip() for c in manual_override_codes}
         mm_list = [m for m in mm_list if str(m.get("dial_code", "")).strip() not in ov_set]
-    if mm_list and hasattr(bm, "apply_standard_billing_to_dataframe"):
-        df_updated = bm.apply_standard_billing_to_dataframe(df, mm_list, new_effective_date=None)
-        return df_updated, len(mm_list)
-    return df, 0
+    return mm_list
+
+
+def _group_mismatches_by_country(mm_list):
+    """
+    Groups mismatch rows cleanly by parent country/destination root so admins/users
+    can fix all or select a single country (e.g. 'Belgium (1/1 -> 60/60 • 1,519 codes)').
+    Returns (ordered_labels, label_to_items_dict).
+    """
+    groups = {}
+    for mm in (mm_list or []):
+        if not isinstance(mm, dict):
+            continue
+        raw_d = str(mm.get("canonical_destination") or mm.get("destination") or "").strip()
+        country = _extract_parent_country_name(raw_d) or raw_d or "Other"
+        c_key = country.title() if country.islower() or country.isupper() else country
+        groups.setdefault(c_key, []).append(mm)
+
+    ordered_labels = []
+    label_map = {}
+    for c_name in sorted(groups.keys()):
+        items = groups[c_name]
+        transitions = []
+        for it in items:
+            t = f"{it.get('vendor_pulse', '?')}→{it.get('standard_pulse', '?')}"
+            if t not in transitions:
+                transitions.append(t)
+        trans_txt = ", ".join(transitions[:2]) + ("..." if len(transitions) > 2 else "")
+        lbl = f"{c_name} ({trans_txt} • {len(items):,} code{'s' if len(items) != 1 else ''})"
+        ordered_labels.append(lbl)
+        label_map[lbl] = items
+    return ordered_labels, label_map
+
+
+def _apply_selective_mismatches(df_curr, selected_mm, all_mm, new_eff_date=None, is_customer=False, manual_override_codes=None):
+    """
+    Applies Country Billing ONLY for selected_mm rows, recomputes remaining mismatches,
+    and returns (df_fixed, remaining_mm, xl_bytes, csv_bytes).
+    """
+    df_fixed = (
+        bm.apply_standard_billing_to_dataframe(df_curr, selected_mm, new_effective_date=new_eff_date)
+        if (selected_mm and hasattr(bm, "apply_standard_billing_to_dataframe"))
+        else df_curr.copy()
+    )
+    selected_codes = {str(m.get("dial_code", "")).strip() for m in (selected_mm or [])}
+    selected_rows = {m.get("row_idx") for m in (selected_mm or []) if m.get("row_idx") is not None}
+    remaining = [
+        m for m in (all_mm or [])
+        if (m.get("row_idx") not in selected_rows) and (str(m.get("dial_code", "")).strip() not in selected_codes)
+    ]
+    if is_customer:
+        xl_bytes = generate_customer_excel_bytes(df_fixed, sheet_name="Rate_Amendment")
+    else:
+        xl_bytes = core_engine.generate_target_excel_bytes(df_fixed)
+    csv_bytes = core_engine.generate_target_csv_bytes(df_fixed)
+    return df_fixed, remaining, xl_bytes, csv_bytes
 
 
 def import_destination_from_master(target_dest, scope="All", new_rate_str="0.0", source="CC", eff_date_str="2026-02-01", existing_dial_codes=None, pulse_min=None, pulse_inc=None):
@@ -2626,7 +2677,6 @@ def import_destination_from_master(target_dest, scope="All", new_rate_str="0.0",
     else:
         res_df['Minimum'] = df_sub['Minimum'].astype(str).str.strip() if 'Minimum' in df_sub.columns else '1'
         res_df['Increment'] = df_sub['Increment'].astype(str).str.strip() if 'Increment' in df_sub.columns else '1'
-        res_df, _ = _apply_country_billing_to_customer_df(res_df)
     res_df['Effective Date'] = str(eff_date_str)
 
     # STRICT DEDUPLICATION: Exclude any dial code already present in customer sheet!
@@ -3198,9 +3248,8 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     # FINAL STRICT DEDUPLICATION: Guarantees 0 duplicate dial codes in entire deck!
     df = df.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
 
-    # 6. Enforce standard billing strictly from Country Billing.xlsx across the entire Customer deck!
-    df, billing_rows_fixed = _apply_country_billing_to_customer_df(df, manual_override_codes=manual_override_codes)
-    mismatches = []
+    # 6. Audit entire deck against Country Billing.xlsx for interactive review + Fix All / Fix Selected
+    mismatches = _audit_mismatches_filtered(df, manual_override_codes=manual_override_codes)
 
     # 7. Build smart filename preserving original customer sheet base or custom deck name
     if custom_deck_name and str(custom_deck_name).strip():
@@ -3391,9 +3440,8 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     # FINAL STRICT DEDUPLICATION: Guarantees 0 duplicate dial codes in entire deck!
     df = df.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
 
-    # Enforce billing strictly from Country Billing.xlsx across the entire generated A-Z deck!
-    df, _ = _apply_country_billing_to_customer_df(df, manual_override_codes=manual_override_codes_new)
-    mismatches = []
+    # Audit entire generated deck against Country Billing.xlsx so mismatches can be reviewed & fixed (All or Selected)
+    mismatches = _audit_mismatches_filtered(df, manual_override_codes=manual_override_codes_new)
 
     # Build clean filename following Kaif's exact formula:
     # 1 dest: {Customer} {Dest1} new with A-Z {username}
@@ -3469,6 +3517,80 @@ def on_pick_master_destination(sugg_val, is_new=False):
     if items_key in st.session_state and len(st.session_state[items_key]) > 0:
         st.session_state[items_key][0]["dest"] = sugg_val
     st.session_state[f"{prefix}_0"] = sugg_val
+
+def _commit_portal_billing_fix(item, df_curr, chosen_mm, all_mm, is_customer=False):
+    ist_fallback = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date().strftime("%Y-%m-%d")
+    eff_d = item.get("effective_date", ist_fallback)
+    df_fixed, remaining, new_xl_bytes, new_csv_bytes = _apply_selective_mismatches(
+        df_curr, chosen_mm, all_mm, new_eff_date=eff_d, is_customer=is_customer
+    )
+    if is_customer:
+        item["xl_bytes"] = new_xl_bytes
+        item["csv_bytes"] = new_csv_bytes
+    else:
+        cp = item.get("cached_path")
+        if cp:
+            with open(cp, "wb") as f_x:
+                f_x.write(new_xl_bytes)
+        cp_csv = item.get("cached_csv_path")
+        if cp_csv:
+            with open(cp_csv, "wb") as f_c:
+                f_c.write(new_csv_bytes)
+    item["df_clean"] = df_fixed
+    item["mismatches"] = remaining
+    item["has_mismatch"] = len(remaining) > 0
+
+
+def _render_mismatch_popover_and_fix_all(item, mismatches, c_mm, c_fix, key_prefix, is_customer=False, pop_key=None, fix_key=None):
+    """Shared Mismatch Review & Selective/Bulk Fix control for Customer & Vendor portals."""
+    df_curr = item.get("df_clean")
+    pop_k = pop_key or f"{key_prefix}_popover_mm"
+    fix_k = fix_key or f"{key_prefix}_btn_fix_std"
+    with c_mm:
+        with st.popover(f"⚠️ {len(mismatches)} Mismatch ▾", use_container_width=True, key=pop_k):
+            st.markdown(f"**⚠️ {len(mismatches):,} Billing Mismatches Found:**")
+            st.caption("Sheet pulse differs from Country Billing.xlsx (Dial Code LPM)")
+            lbls, lbl_map = _group_mismatches_by_country(mismatches)
+            if lbls:
+                picked = st.multiselect(
+                    "🎯 Fix Specific Country / Destination(s) Only:",
+                    options=lbls,
+                    key=f"{key_prefix}_sel_mm_{len(mismatches)}",
+                    placeholder="Choose 1 or more countries to fix selectively..."
+                )
+                if st.button(
+                    f"⚡ Fix Selected ({len(picked)})" if picked else "⚡ Fix Selected Only",
+                    key=f"{key_prefix}_btn_fix_sel_{len(mismatches)}",
+                    type="primary",
+                    disabled=(not picked or df_curr is None),
+                    use_container_width=True
+                ):
+                    chosen_mm = [m for l in picked for m in lbl_map.get(l, [])]
+                    _commit_portal_billing_fix(item, df_curr, chosen_mm, mismatches, is_customer=is_customer)
+                    st.success(f"✅ Applied Country Billing to {len(picked)} selected destination(s)!")
+                    time.sleep(0.5)
+                    st.rerun()
+            mm_table = []
+            for mm in mismatches[:100]:
+                if isinstance(mm, dict):
+                    raw_dest = str(mm.get("destination", "")).strip()
+                    canon_dest = str(mm.get("canonical_destination", "")).strip()
+                    display_dest = f"{raw_dest} ({canon_dest})" if (canon_dest and raw_dest.lower() != canon_dest.lower()) else raw_dest
+                    mm_table.append({
+                        "Destination": display_dest,
+                        "Dial Code": mm.get("dial_code", ""),
+                        "Sheet Pulse": mm.get("vendor_pulse", ""),
+                        "Standard Master": mm.get("standard_pulse", "")
+                    })
+            st.dataframe(pd.DataFrame(mm_table), use_container_width=True, hide_index=True)
+    with c_fix:
+        if st.button("⚡ Fix All Standard", key=fix_k, type="primary", use_container_width=True):
+            if df_curr is not None:
+                _commit_portal_billing_fix(item, df_curr, mismatches, mismatches, is_customer=is_customer)
+                st.success("✅ All billing mismatches fixed from Country Billing!")
+                time.sleep(0.6)
+                st.rerun()
+
 
 def render_customer_standardizer_view():
     import datetime, time, io, base64
@@ -3563,37 +3685,16 @@ def render_customer_standardizer_view():
                         f'</div>',
                         unsafe_allow_html=True
                     )
-                with c_mm:
-                    with st.popover(f"⚠️ {len(mismatches)} Mismatch ▾", use_container_width=True, key="cust_popover_mm"):
-                        st.markdown(f"**⚠️ {len(mismatches)} Billing Mismatches Found:**")
-                        st.caption("Customer pulse differs from Country Billing.xlsx (Dial Code LPM)")
-                        mm_table = []
-                        for mm in mismatches[:100]:
-                            if isinstance(mm, dict):
-                                raw_dest = str(mm.get("destination", "")).strip()
-                                canon_dest = str(mm.get("canonical_destination", "")).strip()
-                                display_dest = f"{raw_dest} ({canon_dest})" if (canon_dest and raw_dest.lower() != canon_dest.lower()) else raw_dest
-                                mm_table.append({
-                                    "Destination": display_dest,
-                                    "Dial Code": mm.get("dial_code", ""),
-                                    "Sheet Pulse": mm.get("vendor_pulse", ""),
-                                    "Standard Master": mm.get("standard_pulse", "")
-                                })
-                        st.dataframe(pd.DataFrame(mm_table), use_container_width=True, hide_index=True)
-                with c_fix:
-                    if st.button("⚡ Fix Standard", key="cust_btn_fix_std", type="primary", use_container_width=True):
-                        df_curr = item.get("df_clean")
-                        if df_curr is not None:
-                            eff_d = item.get("effective_date", str(datetime.date.today()))
-                            df_fixed = bm.apply_standard_billing_to_dataframe(df_curr, mismatches, new_effective_date=eff_d) if hasattr(bm, "apply_standard_billing_to_dataframe") else df_curr
-                            item["xl_bytes"] = generate_customer_excel_bytes(df_fixed, sheet_name="Rate_Amendment")
-                            item["df_clean"] = df_fixed
-                            item["csv_bytes"] = core_engine.generate_target_csv_bytes(df_fixed)
-                            item["mismatches"] = []
-                            item["has_mismatch"] = False
-                            st.success("✅ Standard billing applied successfully!")
-                            time.sleep(0.8)
-                            st.rerun()
+                _render_mismatch_popover_and_fix_all(
+                    item,
+                    mismatches,
+                    c_mm,
+                    c_fix,
+                    key_prefix="cust",
+                    is_customer=True,
+                    pop_key="cust_popover_mm",
+                    fix_key="cust_btn_fix_std"
+                )
                 with c_stats:
                     with st.popover("📊 Stats ▾", use_container_width=True, key="cust_popover_stats"):
                         st.markdown(
@@ -4658,21 +4759,26 @@ def render_billing_portal_view():
                 eff_arg = chosen_date_val if update_date_flag else None
                 df_final = bm.apply_standard_billing_to_dataframe(df_clean, mm_list, new_effective_date=eff_arg) if mm_list else df_clean.copy()
 
-                # Keep lightweight preview rows (cap 200) to avoid bloating session memory
-                changed_preview = []
-                for mm in mm_list[:200]:
-                    r_i = mm.get("row_idx", -1)
-                    raw_d = str(mm.get("destination", "")).strip()
-                    can_d = str(mm.get("canonical_destination", "")).strip()
-                    d_disp = f"{raw_d} ({can_d})" if (can_d and raw_d.lower() != can_d.lower()) else raw_d
-                    changed_preview.append({
-                        "Dial Code": mm.get("dial_code", ""),
-                        "Destination": d_disp,
-                        "Old Billing": mm.get("vendor_pulse", ""),
-                        "New Billing": mm.get("standard_pulse", ""),
-                        "Old Date": (str(df_clean.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_clean)) else "-",
-                        "New Date": (str(df_final.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_final)) else "-",
-                    })
+                country_labels, _ = _group_mismatches_by_country(mm_list)
+
+                def _build_bp_preview(base_df, final_df, mm_rows):
+                    pv = []
+                    for mm in (mm_rows or [])[:200]:
+                        r_i = mm.get("row_idx", -1)
+                        raw_d = str(mm.get("destination", "")).strip()
+                        can_d = str(mm.get("canonical_destination", "")).strip()
+                        d_disp = f"{raw_d} ({can_d})" if (can_d and raw_d.lower() != can_d.lower()) else raw_d
+                        pv.append({
+                            "Dial Code": mm.get("dial_code", ""),
+                            "Destination": d_disp,
+                            "Old Billing": mm.get("vendor_pulse", ""),
+                            "New Billing": mm.get("standard_pulse", ""),
+                            "Old Date": (str(base_df.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(base_df)) else "-",
+                            "New Date": (str(final_df.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(final_df)) else "-",
+                        })
+                    return pv
+
+                changed_preview = _build_bp_preview(df_clean, df_final, mm_list)
 
                 xl_bytes = core_engine.generate_target_excel_bytes(df_final)
                 csv_bytes = core_engine.generate_target_csv_bytes(df_final)
@@ -4689,13 +4795,20 @@ def render_billing_portal_view():
                 xl_filename = f"{out_stem}.xlsx"
                 csv_filename = core_engine.build_csv_output_filename(out_stem)
 
-                # Store outputs on disk instead of RAM for low memory footprint on multi-file batches
+                # Store outputs + pre-fix base snapshot on disk for low memory footprint & selective re-apply
                 xl_disk_p = os.path.join(OUTPUT_DIR, f"bp_{ts_tag}_{f_i}.xlsx")
                 csv_disk_p = os.path.join(OUTPUT_DIR, f"bp_{ts_tag}_{f_i}.csv")
+                base_disk_p = os.path.join(OUTPUT_DIR, f"bp_{ts_tag}_{f_i}_base.pkl")
                 with open(xl_disk_p, "wb") as fx:
                     fx.write(xl_bytes)
                 with open(csv_disk_p, "wb") as fc:
                     fc.write(csv_bytes)
+                try:
+                    import pickle as _pkl
+                    with open(base_disk_p, "wb") as fp:
+                        _pkl.dump({"df_base": df_clean, "mm_list": mm_list, "eff_arg": eff_arg}, fp)
+                except Exception:
+                    base_disk_p = None
 
                 n_tot = len(df_final)
                 del df_clean, df_final, xl_bytes, csv_bytes
@@ -4707,11 +4820,15 @@ def render_billing_portal_view():
                     "csv_filename": csv_filename,
                     "xl_disk_p": xl_disk_p,
                     "csv_disk_p": csv_disk_p,
+                    "base_disk_p": base_disk_p,
                     "total_rows": n_tot,
                     "protected_count": prot_count,
                     "changed_count": len(mm_list),
                     "changed_preview": changed_preview,
                     "summary_map": [(f"{k[0]} → {k[1]}", v) for k, v in mm_summary.items()] if mm_summary else [],
+                    "country_labels": country_labels,
+                    "selected_labels": list(country_labels),
+                    "rev": 0,
                     "date_applied_label": chosen_date_val.strftime("%m/%d/%Y") if update_date_flag else "Original Dates Kept",
                     "elapsed": time.time() - t_s
                 })
@@ -4732,7 +4849,7 @@ def render_billing_portal_view():
         with c_hdr_r:
             if st.button("🗑️ Clear", key="bp_clear_results", use_container_width=True):
                 for r_old in results_bp:
-                    for pk in ("xl_disk_p", "csv_disk_p"):
+                    for pk in ("xl_disk_p", "csv_disk_p", "base_disk_p"):
                         try:
                             if r_old.get(pk) and os.path.exists(r_old[pk]):
                                 os.remove(r_old[pk])
@@ -4747,6 +4864,7 @@ def render_billing_portal_view():
             n_changed = item.get("changed_count", 0)
             n_total = item.get("total_rows", 0)
             n_prot = item.get("protected_count", 0)
+            rev_n = item.get("rev", 0)
             xl_name = item.get("xl_filename", "Billing change Kaif.xlsx")
             csv_name = item.get("csv_filename", "rate_deck_Billing_change_Kaif.csv")
             sum_badges = " • ".join([f"{lbl} ({cnt:,})" for lbl, cnt in item.get("summary_map", [])])
@@ -4778,7 +4896,7 @@ def render_billing_portal_view():
                     data=read_disk_bytes(item.get("xl_disk_p")),
                     file_name=xl_name,
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key=f"bp_dl_xl_{idx}",
+                    key=f"bp_dl_xl_{idx}_{rev_n}",
                     type="primary",
                     use_container_width=True
                 )
@@ -4788,16 +4906,69 @@ def render_billing_portal_view():
                     data=read_disk_bytes(item.get("csv_disk_p")),
                     file_name=csv_name,
                     mime="text/csv",
-                    key=f"bp_dl_csv_{idx}",
+                    key=f"bp_dl_csv_{idx}_{rev_n}",
                     use_container_width=True
                 )
 
             preview_rows = item.get("changed_preview", [])
-            if preview_rows:
-                with st.expander(f"📋 View Changed Billings & Dates ({n_changed:,} rows)", expanded=auto_expand_one):
-                    st.dataframe(pd.DataFrame(preview_rows), use_container_width=True, hide_index=True)
-                    if n_changed > 200:
-                        st.caption(f"Showing first 200 of {n_changed:,} changed rows (all {n_changed:,} saved in Excel & CSV).")
+            country_opts = item.get("country_labels", [])
+            if preview_rows or country_opts:
+                with st.expander(f"📋 View & Customize Billing Changes ({n_changed:,} rows)", expanded=auto_expand_one):
+                    base_dp = item.get("base_disk_p")
+                    if country_opts and base_dp and os.path.exists(base_dp):
+                        c_bp_sel, c_bp_btn = st.columns([3.2, 1.2])
+                        with c_bp_sel:
+                            chosen_lbls = st.multiselect(
+                                "🎯 Destinations Applied (All Selected by Default — Remove any to keep original):",
+                                options=country_opts,
+                                default=item.get("selected_labels", country_opts),
+                                key=f"bp_sel_cntry_{idx}_{rev_n}"
+                            )
+                        with c_bp_btn:
+                            st.write("")
+                            st.write("")
+                            if st.button("🔄 Apply Selected Only", key=f"bp_reapply_btn_{idx}_{rev_n}", type="primary", use_container_width=True):
+                                import pickle as _pkl
+                                with open(base_dp, "rb") as fp:
+                                    snap = _pkl.load(fp)
+                                df_base = snap["df_base"]
+                                all_mm_snap = snap["mm_list"]
+                                eff_snap = snap["eff_arg"]
+                                _, lbl_map_snap = _group_mismatches_by_country(all_mm_snap)
+                                chosen_mm = [m for l in chosen_lbls for m in lbl_map_snap.get(l, [])]
+                                df_new = bm.apply_standard_billing_to_dataframe(df_base, chosen_mm, new_effective_date=eff_snap) if chosen_mm else df_base.copy()
+                                with open(item["xl_disk_p"], "wb") as fx:
+                                    fx.write(core_engine.generate_target_excel_bytes(df_new))
+                                with open(item["csv_disk_p"], "wb") as fc:
+                                    fc.write(core_engine.generate_target_csv_bytes(df_new))
+                                new_sum = {}
+                                new_pv = []
+                                for mm in chosen_mm:
+                                    k_s = (mm.get("vendor_pulse", ""), mm.get("standard_pulse", ""))
+                                    new_sum[k_s] = new_sum.get(k_s, 0) + 1
+                                for mm in chosen_mm[:200]:
+                                    r_i = mm.get("row_idx", -1)
+                                    raw_d = str(mm.get("destination", "")).strip()
+                                    can_d = str(mm.get("canonical_destination", "")).strip()
+                                    d_disp = f"{raw_d} ({can_d})" if (can_d and raw_d.lower() != can_d.lower()) else raw_d
+                                    new_pv.append({
+                                        "Dial Code": mm.get("dial_code", ""),
+                                        "Destination": d_disp,
+                                        "Old Billing": mm.get("vendor_pulse", ""),
+                                        "New Billing": mm.get("standard_pulse", ""),
+                                        "Old Date": (str(df_base.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_base)) else "-",
+                                        "New Date": (str(df_new.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_new)) else "-",
+                                    })
+                                item["changed_count"] = len(chosen_mm)
+                                item["changed_preview"] = new_pv
+                                item["summary_map"] = [(f"{k[0]} → {k[1]}", v) for k, v in new_sum.items()]
+                                item["selected_labels"] = list(chosen_lbls)
+                                item["rev"] = rev_n + 1
+                                st.rerun()
+                    if preview_rows:
+                        st.dataframe(pd.DataFrame(preview_rows), use_container_width=True, hide_index=True)
+                        if n_changed > 200:
+                            st.caption(f"Showing first 200 of {n_changed:,} changed rows (all {n_changed:,} saved in Excel & CSV).")
 
 
 # Sidebar already mounted at top
@@ -4943,49 +5114,16 @@ def render_executive_deck_card(idx, item, is_single=False):
                     f'</div>',
                     unsafe_allow_html=True
                 )
-            with c_mm:
-                with st.popover(f"⚠️ {len(mismatches)} Mismatch ▾", use_container_width=True, key=f"popover_mm_{idx}_{is_single}"):
-                    st.markdown(f"**⚠️ {len(mismatches)} Billing Mismatches Found:**")
-                    st.caption("Vendor pulse differs from Country Billing.xlsx (Dial Code LPM)")
-                    mm_table = []
-                    for mm in mismatches[:100]:
-                        if isinstance(mm, dict):
-                            raw_dest = str(mm.get("destination", "")).strip()
-                            canon_dest = str(mm.get("canonical_destination", "")).strip()
-                            display_dest = f"{raw_dest} ({canon_dest})" if (canon_dest and raw_dest.lower() != canon_dest.lower()) else raw_dest
-                            mm_table.append({
-                                "Destination": display_dest,
-                                "Dial Code": mm.get("dial_code", ""),
-                                "Vendor": mm.get("vendor_pulse", ""),
-                                "Standard": mm.get("standard_pulse", "")
-                            })
-                    st.dataframe(pd.DataFrame(mm_table), use_container_width=True, hide_index=True)
-            with c_fix:
-                btn_fix_label = "⚡ Fix Standard"
-                if st.button(btn_fix_label, key=f"btn_apply_std_billing_{idx}_{is_single}", type="primary", use_container_width=True):
-                    df_curr = item.get("df_clean")
-                    if df_curr is not None:
-                        eff_d = item.get("effective_date", str(datetime.date.today()))
-                        df_fixed = bm.apply_standard_billing_to_dataframe(df_curr, mismatches, new_effective_date=eff_d) if hasattr(bm, "apply_standard_billing_to_dataframe") else df_curr
-                        new_xl_bytes = core_engine.generate_target_excel_bytes(df_fixed)
-                        new_csv_bytes = core_engine.generate_target_csv_bytes(df_fixed)
-                        
-                        cp = item.get("cached_path")
-                        if cp:
-                            with open(cp, "wb") as f_x:
-                                f_x.write(new_xl_bytes)
-                        cp_csv = item.get("cached_csv_path")
-                        if cp_csv:
-                            with open(cp_csv, "wb") as f_c:
-                                f_c.write(new_csv_bytes)
-                        
-                        item["df_clean"] = df_fixed
-                        item["mismatches"] = []
-                        item["has_mismatch"] = False
-
-                        st.success("✅ Standard billing applied successfully!")
-                        time.sleep(0.8)
-                        st.rerun()
+            _render_mismatch_popover_and_fix_all(
+                item,
+                mismatches,
+                c_mm,
+                c_fix,
+                key_prefix=f"vend_{idx}_{is_single}",
+                is_customer=False,
+                pop_key=f"popover_mm_{idx}_{is_single}",
+                fix_key=f"btn_apply_std_billing_{idx}_{is_single}"
+            )
             with c_stats:
                 with st.popover("📊 Stats ▾", use_container_width=True, key=f"popover_stats_{idx}_{is_single}"):
                     st.markdown(
