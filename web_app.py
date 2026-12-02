@@ -3619,16 +3619,27 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
     """
     prefix = "cust_new" if is_new else "cust"
     rate_placeholder = "e.g. 0.015" if is_new else "e.g. 0.045"
-    dest_placeholder = "e.g. France or 33" if is_new else "e.g. Ghana or 233"
+    dest_placeholder = "e.g. Ghana or 233 (type & press Enter)" if not is_new else "e.g. France or 33 (type & press Enter)"
+
+    def _finish_dest_edit(item_ref, w_key):
+        item_ref["dest"] = str(st.session_state.get(w_key, "") or "").strip()
 
     def _finish_rate_edit(item_ref, w_key):
-        val = str(st.session_state.get(w_key, "")).strip()
+        val = str(st.session_state.get(w_key, "") or "").strip()
         item_ref["rate"] = val
         if val:
             item_ref["rate_editing"] = False
 
     for idx, d_item in enumerate(items_list):
         with st.container(border=True):
+            # Sync live widget session_state FIRST so pressing Enter/blur immediately reveals next cell!
+            w_dest_key = f"{prefix}_dest_in_{idx}"
+            if w_dest_key in st.session_state:
+                d_item["dest"] = str(st.session_state[w_dest_key] or "")
+            w_rate_key_pre = f"{prefix}_rate_in_{idx}"
+            if w_rate_key_pre in st.session_state and d_item.get("dest", "").strip():
+                d_item["rate"] = str(st.session_state[w_rate_key_pre] or "")
+
             dest_val = d_item.get("dest", "").strip()
             rate_val = d_item.get("rate", "").strip()
 
@@ -3638,9 +3649,11 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                 with c_d:
                     d_item["dest"] = st.text_input(
                         f"Destination #{idx+1}:",
-                        value="",
+                        value=d_item.get("dest", ""),
                         placeholder=dest_placeholder,
-                        key=f"{prefix}_dest_in_{idx}"
+                        key=w_dest_key,
+                        on_change=_finish_dest_edit,
+                        args=(d_item, w_dest_key),
                     )
                 with c_del:
                     if len(items_list) > 1:
@@ -3666,7 +3679,9 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     f"Destination #{idx+1}:",
                     value=d_item.get("dest", ""),
                     placeholder=dest_placeholder,
-                    key=f"{prefix}_dest_in_{idx}"
+                    key=w_dest_key,
+                    on_change=_finish_dest_edit,
+                    args=(d_item, w_dest_key),
                 )
                 dest_val = d_item.get("dest", "").strip()
                 if dest_val and len(dest_val) >= 2:
