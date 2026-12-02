@@ -2527,6 +2527,73 @@ def match_destination_rows(df, target_dest, scope="All"):
 
     return match_mask, clean_dest, eff_scope
 
+def _extract_parent_country_name(target_dest, matched_summaries=None):
+    """
+    Extracts the parent country/destination root (e.g. 'Ghana' from 'Ghana Mobile MTN'
+    or 'Ghana MTN', preserving multi-word countries like 'United Kingdom' or 'South Africa').
+    """
+    breakout_kw_re = re.compile(
+        r'\s+\b(?:fixed|fix|mobile|mob|cellular|cell|landline|proper|local|national|special|roaming|other|others|services?|access)\b.*$',
+        re.I
+    )
+    if matched_summaries:
+        roots = []
+        for s in matched_summaries[:15]:
+            s_str = str(s or "").strip()
+            if s_str:
+                r = breakout_kw_re.sub('', s_str).strip(" -_,/")
+                if r:
+                    roots.append(r)
+        if roots:
+            # Prefer shortest clean country root shared across matched rows
+            return min(roots, key=len)
+    clean_q, _ = resolve_destination_and_scope(target_dest, "All")
+    r_q = breakout_kw_re.sub('', clean_q).strip(" -_,/")
+    return r_q or clean_q
+
+
+def match_parent_destination_mask(df, target_dest, matched_mask=None):
+    """
+    Returns boolean mask covering the ENTIRE parent destination (e.g. all Ghana Fixed +
+    Ghana Mobile + all Ghana breakouts) so Effective Date updates across the whole destination
+    even when rate/pulse is changed for a single breakout like Ghana MTN.
+    """
+    matched_summaries = []
+    if matched_mask is not None and int(matched_mask.sum()) > 0:
+        matched_summaries = df.loc[matched_mask, 'Summary'].dropna().astype(str).tolist()
+    parent_root = _extract_parent_country_name(target_dest, matched_summaries=matched_summaries)
+    pat = rf'^{re.escape(parent_root)}(?:\s|$|[-_,/(])'
+    parent_mask = df['Summary'].astype(str).str.strip().str.contains(pat, case=False, na=False, regex=True)
+    if int(parent_mask.sum()) == 0:
+        parent_mask, _, _ = match_destination_rows(df, parent_root, "All")
+    if matched_mask is not None:
+        parent_mask = parent_mask | matched_mask
+    return parent_mask
+
+
+def _apply_country_billing_to_customer_df(df, manual_override_codes=None):
+    """
+    Enforces standard billing strictly from templates/Country Billing.xlsx across the
+    Customer rate deck (respecting protected countries built into bm.audit_dataframe_billing
+    and any dial codes explicitly overridden with a custom pulse by the user).
+    Returns (updated_df, applied_rows_count).
+    """
+    if df is None or len(df) == 0 or not hasattr(bm, "audit_dataframe_billing"):
+        return df, 0
+    try:
+        audit_res = bm.audit_dataframe_billing(df)
+        mm_list = audit_res[1] if (isinstance(audit_res, tuple) and len(audit_res) >= 2) else []
+    except Exception:
+        mm_list = []
+    if manual_override_codes and mm_list:
+        ov_set = {str(c).strip() for c in manual_override_codes}
+        mm_list = [m for m in mm_list if str(m.get("dial_code", "")).strip() not in ov_set]
+    if mm_list and hasattr(bm, "apply_standard_billing_to_dataframe"):
+        df_updated = bm.apply_standard_billing_to_dataframe(df, mm_list, new_effective_date=None)
+        return df_updated, len(mm_list)
+    return df, 0
+
+
 def import_destination_from_master(target_dest, scope="All", new_rate_str="0.0", source="CC", eff_date_str="2026-02-01", existing_dial_codes=None, pulse_min=None, pulse_inc=None):
     import re
     import pandas as pd
@@ -2557,6 +2624,7 @@ def import_destination_from_master(target_dest, scope="All", new_rate_str="0.0",
     else:
         res_df['Minimum'] = df_sub['Minimum'].astype(str).str.strip() if 'Minimum' in df_sub.columns else '1'
         res_df['Increment'] = df_sub['Increment'].astype(str).str.strip() if 'Increment' in df_sub.columns else '1'
+        res_df, _ = _apply_country_billing_to_customer_df(res_df)
     res_df['Effective Date'] = str(eff_date_str)
 
     # STRICT DEDUPLICATION: Exclude any dial code already present in customer sheet!
@@ -2996,6 +3064,7 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     eff_date_str = str(effective_date_val)
 
     touched_dial_codes = set()
+    manual_override_codes = set()
     if dest_updates:
         for item in dest_updates:
             target_dest = str(item.get("destination", "")).strip()
@@ -3034,9 +3103,11 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
                 matched_count = int(match_mask.sum())
 
             if matched_count > 0:
-                # Add all matched dial codes so they are completely excluded from mismatches
                 for c_code in df.loc[match_mask, 'Dial Code'].dropna():
-                    touched_dial_codes.add(str(c_code).strip())
+                    c_str = str(c_code).strip()
+                    touched_dial_codes.add(c_str)
+                    if min_val is not None and inc_val is not None:
+                        manual_override_codes.add(c_str)
 
                 existing_rates_series = pd.to_numeric(df.loc[match_mask, 'New Rate'], errors='coerce')
                 old_avg_rate = existing_rates_series.dropna().mean()
@@ -3046,17 +3117,19 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
                 trend = "inc" if new_rate_float >= old_avg_rate else "dec"
                 rate_diff = new_rate_float - old_avg_rate
 
+                # Update Rate ONLY on selected breakout/scope, but update Effective Date on ENTIRE parent destination!
                 df.loc[match_mask, 'New Rate'] = formatted_new_rate
-                df.loc[match_mask, 'Effective Date'] = eff_date_str
+                date_mask = match_parent_destination_mask(df, target_dest, matched_mask=match_mask)
+                df.loc[date_mask, 'Effective Date'] = eff_date_str
 
-                # Apply billing pulse override if explicitly selected (e.g. 1/1 for Indonesia or Russia)
+                # Apply manual billing pulse override only when explicitly requested
                 if min_val is not None and inc_val is not None:
                     df.loc[match_mask, 'Minimum'] = str(min_val)
                     df.loc[match_mask, 'Increment'] = str(inc_val)
 
                 total_rows_updated += matched_count
                 dest_labels_for_name.append(f"{clean_dest} {trend}")
-                pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Kept Existing"
+                pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Country Billing"
                 change_summary.append({
                     "destination": clean_dest,
                     "scope": eff_scope,
@@ -3066,6 +3139,7 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
                     "trend": trend.upper(),
                     "diff": rate_diff,
                     "rows_updated": matched_count,
+                    "date_rows_updated": int(date_mask.sum()),
                     "status": "Updated Existing"
                 })
             else:
@@ -3084,11 +3158,18 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
                     )
                     if count_added > 0:
                         df = pd.concat([df, df_new_rows], ignore_index=True)
+                        # Propagate Effective Date across any existing parent destination rows too
+                        new_codes_set = set(df_new_rows['Dial Code'].dropna().astype(str).str.strip())
+                        added_mask = df['Dial Code'].astype(str).str.strip().isin(new_codes_set)
+                        date_mask = match_parent_destination_mask(df, target_dest, matched_mask=added_mask)
+                        df.loc[date_mask, 'Effective Date'] = eff_date_str
                         total_new_rows_added += count_added
                         dest_labels_for_name.append(f"{clean_dest} new")
-                        for c_code in df_new_rows['Dial Code'].dropna():
-                            touched_dial_codes.add(str(c_code).strip())
-                        pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Standard"
+                        for c_code in new_codes_set:
+                            touched_dial_codes.add(c_code)
+                            if min_val is not None and inc_val is not None:
+                                manual_override_codes.add(c_code)
+                        pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Country Billing"
                         added_from_master_summary.append({
                             "destination": clean_dest,
                             "scope": eff_scope,
@@ -3115,22 +3196,9 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     # FINAL STRICT DEDUPLICATION: Guarantees 0 duplicate dial codes in entire deck!
     df = df.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
 
-    # 6. Check mismatches against Country Master Billing (FIX TUPLE UNPACK!)
+    # 6. Enforce standard billing strictly from Country Billing.xlsx across the entire Customer deck!
+    df, billing_rows_fixed = _apply_country_billing_to_customer_df(df, manual_override_codes=manual_override_codes)
     mismatches = []
-    if hasattr(bm, "audit_dataframe_billing"):
-        try:
-            audit_res = bm.audit_dataframe_billing(df)
-            if isinstance(audit_res, tuple) and len(audit_res) >= 2:
-                mismatches = audit_res[1]
-            elif isinstance(audit_res, list):
-                mismatches = audit_res
-        except Exception:
-            mismatches = []
-
-    # USER'S CORE RULE: Exclude ALL destinations updated by sales from mismatches!
-    # "jitni bhi destinations mention ho jinka rate change karna hai woh chor kar mismatch billing aaye"
-    if touched_dial_codes and mismatches:
-        mismatches = [m for m in mismatches if str(m.get("dial_code", "")).strip() not in touched_dial_codes]
 
     # 7. Build smart filename preserving original customer sheet base or custom deck name
     if custom_deck_name and str(custom_deck_name).strip():
@@ -3246,6 +3314,7 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     change_summary = []
     dest_labels_for_name = []
     total_rows_updated = 0
+    manual_override_codes_new = set()
 
     if dest_updates:
         for item in dest_updates:
@@ -3283,6 +3352,10 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
                 matched_count = int(match_mask.sum())
 
             if matched_count > 0:
+                if min_val is not None and inc_val is not None:
+                    for c_code in df.loc[match_mask, 'Dial Code'].dropna():
+                        manual_override_codes_new.add(str(c_code).strip())
+
                 existing_rates_series = pd.to_numeric(df.loc[match_mask, 'New Rate'], errors='coerce')
                 old_avg_rate = existing_rates_series.dropna().mean()
                 if pd.isna(old_avg_rate) or old_avg_rate == 0:
@@ -3291,8 +3364,10 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
                 trend = "inc" if new_rate_float >= old_avg_rate else "dec"
                 rate_diff = new_rate_float - old_avg_rate
 
+                # Update Rate ONLY on selected breakout/scope, but update Effective Date on ENTIRE parent destination!
                 df.loc[match_mask, 'New Rate'] = formatted_new_rate
-                df.loc[match_mask, 'Effective Date'] = eff_date_str
+                date_mask = match_parent_destination_mask(df, target_dest, matched_mask=match_mask)
+                df.loc[date_mask, 'Effective Date'] = eff_date_str
 
                 if min_val is not None and inc_val is not None:
                     df.loc[match_mask, 'Minimum'] = str(min_val)
@@ -3300,20 +3375,22 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
 
                 total_rows_updated += matched_count
                 dest_labels_for_name.append(f"{clean_dest} {trend}")
-                pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Standard"
+                pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Country Billing"
                 change_summary.append({
                     "destination": clean_dest,
                     "scope": eff_scope,
                     "new_rate": formatted_new_rate,
                     "pulse": pulse_disp,
                     "rows_updated": matched_count,
+                    "date_rows_updated": int(date_mask.sum()),
                     "is_new_deck": True
                 })
 
     # FINAL STRICT DEDUPLICATION: Guarantees 0 duplicate dial codes in entire deck!
     df = df.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
 
-    # For NEW Customer Deck from Master A-Z, no mismatches (pulses are already master standard!)
+    # Enforce billing strictly from Country Billing.xlsx across the entire generated A-Z deck!
+    df, _ = _apply_country_billing_to_customer_df(df, manual_override_codes=manual_override_codes_new)
     mismatches = []
 
     # Build clean filename following Kaif's exact formula:
