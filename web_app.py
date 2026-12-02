@@ -2740,12 +2740,19 @@ def generate_customer_excel_bytes(df_clean, sheet_name="Rate_Amendment"):
     out_df['Summary'] = df_clean['Summary'].astype(str).str.strip() if 'Summary' in df_clean.columns else ''
     out_df['New Rate'] = pd.to_numeric(df_clean['New Rate'], errors='coerce').fillna(0.0)
     
+    ist_today = core_engine.get_ist_today() if hasattr(core_engine, "get_ist_today") else (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
     date_col = 'Eff. Date' if 'Eff. Date' in df_clean.columns else ('Effective Date' if 'Effective Date' in df_clean.columns else None)
-    if date_col:
-        parsed_dates = pd.to_datetime(df_clean[date_col], errors='coerce').dt.date
-        out_df['Eff. Date'] = parsed_dates.fillna(datetime.date.today())
+    if '_dt_obj' in df_clean.columns:
+        parsed_objs = [d if isinstance(d, datetime.date) and not isinstance(d, datetime.datetime) else (d.date() if hasattr(d, 'date') else None) for d in df_clean['_dt_obj'].tolist()]
+        if date_col and any(x is None for x in parsed_objs):
+            fb_objs, _ = core_engine.parse_date_series_smart(df_clean[date_col])
+            parsed_objs = [o if o is not None else fb for o, fb in zip(parsed_objs, fb_objs)]
+        out_df['Eff. Date'] = [o if o is not None else ist_today for o in parsed_objs]
+    elif date_col:
+        parsed_objs, _ = core_engine.parse_date_series_smart(df_clean[date_col])
+        out_df['Eff. Date'] = [o if o is not None else ist_today for o in parsed_objs]
     else:
-        out_df['Eff. Date'] = datetime.date.today()
+        out_df['Eff. Date'] = ist_today
         
     out_df['Minimum'] = pd.to_numeric(df_clean['Minimum'], errors='coerce').fillna(1).astype(int) if 'Minimum' in df_clean.columns else 1
     out_df['Increment'] = pd.to_numeric(df_clean['Increment'], errors='coerce').fillna(1).astype(int) if 'Increment' in df_clean.columns else 1
@@ -4095,7 +4102,8 @@ def render_customer_standardizer_view():
                         key="cust_missing_fb_sel"
                     )
                 with col_date:
-                    sel_eff_date = st.date_input("Effective Date (Default Today):", value=datetime.date.today(), format="MM/DD/YYYY", key="cust_date_selector")
+                    ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                    sel_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
                     
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
@@ -4359,7 +4367,8 @@ def render_customer_standardizer_view():
                     )
                     st.caption(f"<span style='color: #B45309; font-size: 0.76rem; font-weight: 600;'>🔒 Complete Override #{missing_n_num} (Dest + Rate) first</span>", unsafe_allow_html=True)
             with col_n_date:
-                sel_n_eff_date = st.date_input("Effective Date (Default Today):", value=datetime.date.today(), format="MM/DD/YYYY", key="cust_new_date_selector")
+                ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                sel_n_eff_date = st.date_input("Effective Date (Default Today):", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
 
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             if st.button("⚡ Generate Customer Rate Deck (From Master)", type="primary", use_container_width=True, key="cust_btn_generate_new"):

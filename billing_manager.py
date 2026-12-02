@@ -665,7 +665,24 @@ def apply_standard_billing_to_dataframe(df_clean, mismatch_list=None, new_effect
             new_dt_obj = new_effective_date
         else:
             try:
-                parsed = pd.to_datetime(str(new_effective_date).strip(), errors='coerce')
+                raw_s = str(new_effective_date).strip()
+                if re.match(r'^\d{4}[-/]', raw_s):
+                    parsed = pd.to_datetime(raw_s, dayfirst=False, errors='coerce')
+                elif re.match(r'^\d{1,2}\.\d{1,2}\.\d{2,4}', raw_s):
+                    parsed = pd.to_datetime(raw_s, dayfirst=True, errors='coerce')
+                else:
+                    p_df = pd.to_datetime(raw_s, format='mixed', dayfirst=True, errors='coerce')
+                    p_us = pd.to_datetime(raw_s, format='mixed', dayfirst=False, errors='coerce')
+                    ist_today = (_dt.datetime.utcnow() + _dt.timedelta(hours=5, minutes=30)).date()
+                    if pd.notna(p_df) and pd.notna(p_us) and p_df.date() != p_us.date():
+                        d_df = (p_df.date() - ist_today).days
+                        d_us = (p_us.date() - ist_today).days
+                        if (d_us >= 0) != (d_df >= 0):
+                            parsed = p_us if d_us >= 0 else p_df
+                        else:
+                            parsed = p_us if abs(d_us) + 15 < abs(d_df) else p_df
+                    else:
+                        parsed = p_df if pd.notna(p_df) else p_us
                 if pd.notna(parsed):
                     new_dt_obj = parsed.date()
             except Exception:

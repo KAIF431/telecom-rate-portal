@@ -740,19 +740,24 @@ def analyze_vendor_comments(df_slice, status_col_idx):
     tag_str = ", ".join(ordered_tags)
     return True, f"Various {tag_str}"
 
-def should_use_dayfirst(series, today=None):
+def get_ist_today():
+    """Returns current calendar date in IST (UTC+5:30)."""
+    return (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+
+
+def should_use_dayfirst(series, today=None, source_filename="", header_names=None):
     """
     Intelligently determines if date parsing should use dayfirst=True:
     - Dot-separated dates (e.g. 04.11.2026) are European DD.MM.YYYY standard
     - Dates where the first integer is > 12 (e.g. 21.09.2026, 25/11/2026) indicate DD/MM/YYYY
     - Dates where the second integer is > 12 (e.g. 11/25/2026) indicate MM/DD/YYYY
     - ISO formats (YYYY-MM-DD) default to dayfirst=False
-    - Ambiguous dates (e.g. 01/12/2026, 05/12/2026):
-      Default to dayfirst=True (standard in India, UK, Europe, UAE, and wholesale telecom).
-      Plus, cross-validates against current date to ensure upcoming future rate notices are never turned into ancient past dates!
+    - Switch rate_deck CSV exports (rate_deck_* or rate_intl/effective_date headers) are MM/DD/YYYY (dayfirst=False)
+    - Ambiguous dates (e.g. 01/12/2026 vs 12/01/2026): compares active/upcoming (>= today) and
+      proximity to IST today so today's date (e.g. Dec 1) is never flipped to Jan 12.
     """
     if today is None:
-        today = datetime.date.today()
+        today = get_ist_today()
 
     has_dot_date = False
     has_first_gt_12 = False
@@ -792,32 +797,90 @@ def should_use_dayfirst(series, today=None):
     if has_first_gt_12 or has_dot_date:
         return True
 
-    # Ambiguous date (e.g. 01/12/2026, 05/12/2026, 12/01/2026, 12/05/2026):
-    # Cross-validate unique date values across the column to ensure upcoming future rate notices are never turned into ancient past dates!
+    # Switch rate_deck CSV files (MM/DD/YYYY) exported from Billing/Vendor/Customer portals
+    hdr_seq = [] if header_names is None else list(header_names)
+    hdr_low = {str(h).strip().lower() for h in hdr_seq if pd.notna(h)}
+    is_switch_deck = (
+        str(source_filename or "").strip().lower().startswith("rate_deck_")
+        or ("effective_date" in hdr_low and ("rate_intl" in hdr_low or "initial_increment" in hdr_low))
+    )
+    if is_switch_deck:
+        return False
+
+    # Ambiguous dates (e.g. 12/01/2026 vs 01/12/2026): evaluate against IST today (inclusive!)
     try:
         raw_unique = pd.Series(series.dropna().astype(str).unique()).head(100)
         p_df = pd.to_datetime(raw_unique, format='mixed', dayfirst=True, errors='coerce').dropna()
-        p_non_df = pd.to_datetime(raw_unique, format='mixed', dayfirst=False, errors='coerce').dropna()
-        
-        future_df = sum(1 for dt in p_df if dt.date() > today)
-        future_non = sum(1 for dt in p_non_df if dt.date() > today)
-        
-        if future_non > 0 and future_df == 0:
+        p_non = pd.to_datetime(raw_unique, format='mixed', dayfirst=False, errors='coerce').dropna()
+
+        cur_fut_df = sum(1 for dt in p_df if 0 <= (dt.date() - today).days <= 365)
+        cur_fut_non = sum(1 for dt in p_non if 0 <= (dt.date() - today).days <= 365)
+        if cur_fut_non > cur_fut_df:
             return False
-        if future_df > 0 and future_non == 0:
+        if cur_fut_df > cur_fut_non:
             return True
-        if future_df > 0 and future_non > 0:
-            near_df = sum(1 for dt in p_df if 0 < (dt.date() - today).days <= 90)
-            near_non = sum(1 for dt in p_non_df if 0 < (dt.date() - today).days <= 90)
-            if near_df > near_non:
-                return True
-            elif near_non > near_df:
+
+        recent_df = sum(1 for dt in p_df if -14 <= (dt.date() - today).days <= 365)
+        recent_non = sum(1 for dt in p_non if -14 <= (dt.date() - today).days <= 365)
+        if recent_non > recent_df:
+            return False
+        if recent_df > recent_non:
+            return True
+
+        if len(p_df) > 0 and len(p_non) > 0:
+            dist_df = sum(abs((dt.date() - today).days) for dt in p_df) / len(p_df)
+            dist_non = sum(abs((dt.date() - today).days) for dt in p_non) / len(p_non)
+            if dist_non + 15 < dist_df:
                 return False
+            if dist_df + 15 < dist_non:
+                return True
     except Exception:
         pass
 
-    # Default to DD/MM/YYYY (Indian & ITU wholesale telecom standard)
     return True
+
+
+def parse_date_series_smart(series, source_filename="", header_names=None):
+    """
+    Parses a mixed date/string series into (date_objs, mm_dd_yyyy_strs) cleanly without
+    flipping today's MM/DD/YYYY vs DD/MM/YYYY ambiguous dates.
+    """
+    if series is None or len(series) == 0:
+        return [], []
+    str_vals = [
+        v for v in series
+        if pd.notna(v) and not isinstance(v, (datetime.date, datetime.datetime, pd.Timestamp))
+        and str(v).strip() not in ("", "-", "nan", "NaT", "None")
+    ]
+    use_df = should_use_dayfirst(
+        pd.Series(str_vals, dtype=object) if str_vals else series,
+        today=get_ist_today(),
+        source_filename=source_filename,
+        header_names=header_names,
+    )
+    date_objs = []
+    date_strs = []
+    for val in series:
+        d_val = None
+        if pd.notna(val):
+            if isinstance(val, (datetime.datetime, pd.Timestamp)):
+                d_val = val.date()
+            elif isinstance(val, datetime.date):
+                d_val = val
+            else:
+                s = str(val).strip()
+                if s and s.lower() not in ("nan", "nat", "none", "-"):
+                    try:
+                        # Respect explicit ISO YYYY-MM-DD directly
+                        row_df = False if re.match(r'^\d{4}[-/]', s) else use_df
+                        dt = pd.to_datetime(s, format='mixed', dayfirst=row_df, errors='coerce')
+                        if pd.notna(dt):
+                            d_val = dt.date()
+                    except Exception:
+                        d_val = None
+        date_objs.append(d_val)
+        date_strs.append(d_val.strftime('%m/%d/%Y') if d_val else '')
+    return date_objs, date_strs
 
 def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
     """
@@ -1132,39 +1195,12 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
     final_rates = np.where(is_minus_1, -1.0, clean_nums)
 
     # 6. Date Logic (Strict: Never invent today's date!)
-    date_objs = []
-    date_strs = []
     if date_idx is not None:
-        date_col = df_valid.iloc[:, date_idx]
-        first_valid = date_col.dropna().iloc[0] if len(date_col.dropna()) > 0 else None
-        if isinstance(first_valid, (datetime.date, datetime.datetime, pd.Timestamp)):
-            for val in date_col:
-                if pd.notna(val):
-                    if isinstance(val, (datetime.datetime, pd.Timestamp)):
-                        d_val = val.date()
-                    elif isinstance(val, datetime.date):
-                        d_val = val
-                    else:
-                        try:
-                            d_val = pd.to_datetime(val, dayfirst=True, errors='coerce').date()
-                        except Exception:
-                            d_val = None
-                    date_objs.append(d_val)
-                    date_strs.append(d_val.strftime('%m/%d/%Y') if d_val else '')
-                else:
-                    date_objs.append(None)
-                    date_strs.append('')
-        else:
-            use_df = should_use_dayfirst(date_col, today=datetime.date.today())
-            parsed_dates = pd.to_datetime(date_col, format='mixed', dayfirst=use_df, errors='coerce')
-            for dt in parsed_dates:
-                if pd.notna(dt):
-                    d_val = dt.date()
-                    date_objs.append(d_val)
-                    date_strs.append(d_val.strftime('%m/%d/%Y'))
-                else:
-                    date_objs.append(None)
-                    date_strs.append('')
+        date_objs, date_strs = parse_date_series_smart(
+            df_valid.iloc[:, date_idx],
+            source_filename=source_filename,
+            header_names=header_names,
+        )
     else:
         date_objs = [None] * len(df_valid)
         date_strs = [''] * len(df_valid)
@@ -1487,7 +1523,8 @@ def generate_target_csv_bytes(df_clean):
     summaries = df_clean['Summary'].tolist() if 'Summary' in df_clean.columns else []
     codes = df_clean['Dial Code'].tolist() if 'Dial Code' in df_clean.columns else []
     rates = df_clean['New Rate'].tolist() if 'New Rate' in df_clean.columns else []
-    dt_col = df_clean['_dt_obj'].tolist() if '_dt_obj' in df_clean.columns else (df_clean['Eff. Date'].tolist() if 'Eff. Date' in df_clean.columns else (df_clean['Effective Date'].tolist() if 'Effective Date' in df_clean.columns else [None] * len(df_clean)))
+    dt_raw = df_clean['_dt_obj'].tolist() if '_dt_obj' in df_clean.columns else (df_clean['Eff. Date'].tolist() if 'Eff. Date' in df_clean.columns else (df_clean['Effective Date'].tolist() if 'Effective Date' in df_clean.columns else [None] * len(df_clean)))
+    dt_col, _ = parse_date_series_smart(pd.Series(dt_raw, dtype=object))
     mins = df_clean['Minimum'].tolist() if 'Minimum' in df_clean.columns else [None] * len(df_clean)
     incs = df_clean['Increment'].tolist() if 'Increment' in df_clean.columns else [None] * len(df_clean)
 
