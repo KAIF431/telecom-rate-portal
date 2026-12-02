@@ -11,6 +11,7 @@ Run before every push (`python verify_portal_rules.py`) to guarantee zero regres
 import ast
 import datetime
 import io
+import json
 import os
 import py_compile
 import re
@@ -171,6 +172,115 @@ def test_selective_and_breakout_rules():
     print("[PASS] 6. Country Billing (Belgium 60/60, Colombia protected) & Customer breakout date propagation verified.")
 
 
+def _mk_xlsx_bytes(df_map):
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as w:
+        for sheet_name, df_obj in df_map.items():
+            df_obj.to_excel(w, sheet_name=sheet_name, index=False)
+    return buf.getvalue()
+
+
+def test_all_6_sheet_replacements_propagate():
+    """
+    Replaces every official sheet (CC, CLI, Country Billing, QC Exception, Vendor Sample, Separate Codes)
+    via bm.install_official_sheet, proves all caches/tokens/JSONs/sidebar/lookups update live,
+    and atomically restores original bytes afterwards.
+    """
+    tracked_files = [bm.path_for(k) for k in bm.SHEET_REGISTRY] + [
+        bm.MASTER_JSON_PATH,
+        bm.MASTER_DEST_JSON,
+        bm.MASTER_CODE_MAP_JSON,
+        bm.MANIFEST_PATH,
+    ]
+    backups = {}
+    for p in tracked_files:
+        backups[p] = open(p, "rb").read() if os.path.exists(p) else None
+
+    try:
+        tok0 = bm.global_token()
+
+        # 1. Replace CC Rates -> check token, manifest, master_destinations, master_code_map, get_master_reference_df cache
+        cc_df = pd.DataFrame([
+            {"Dial Code": "999771", "Summary": "ZzzProofTestCC", "New Rate": "0.1234", "Minimum": "1", "Increment": "1"},
+        ])
+        cc_bytes = _mk_xlsx_bytes({"Sheet1": cc_df})
+        bm.install_official_sheet("cc_rates", cc_bytes, "CC_Rates_Sheet_2026_02_01.xlsx", "proof_test")
+        tok1 = bm.global_token()
+        assert tok1 != tok0, "global_token must change on CC replacement"
+        assert open(bm.path_for("cc_rates"), "rb").read() == cc_bytes, "CC file bytes mismatch"
+        assert "ZzzProofTestCC" in ce.load_master_destinations()["destinations"], "CC dest missing from load_master_destinations()"
+        with open(bm.MASTER_CODE_MAP_JSON, "r", encoding="utf-8") as f_cm:
+            cmap = json.load(f_cm)
+        assert cmap.get("999771") == "ZzzProofTestCC", "master_code_map.json did not rebuild on CC replacement"
+        # Extract get_master_reference_df & get_master_code_map from web_app AST and verify live reload
+        src = open("web_app.py", encoding="utf-8").read()
+        mod = ast.parse(src)
+        ns = {"__file__": os.path.abspath("web_app.py"), "os": os, "pd": pd, "bm": bm, "_MASTER_SHEETS_CACHE": {}, "_master_code_map_cache": None, "_master_code_map_sig": None}
+        for n in mod.body:
+            if isinstance(n, ast.FunctionDef) and n.name in ("get_master_reference_df", "get_master_code_map"):
+                exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+        assert "ZzzProofTestCC" in ns["get_master_reference_df"]("CC")["Summary"].values
+        assert ns["get_master_code_map"]().get("999771") == "ZzzProofTestCC"
+
+        # 2. Replace CLI Rates -> check token, master_destinations, master_code_map, get_master_reference_df("CLI")
+        cli_df = pd.DataFrame([
+            {"Dial Code": "999772", "Summary": "ZzzProofTestCLI", "New Rate": "0.2345", "Minimum": "1", "Increment": "1"},
+        ])
+        cli_bytes = _mk_xlsx_bytes({"Sheet1": cli_df})
+        bm.install_official_sheet("cli_rates", cli_bytes, "CLI_Rate_sheet_2026_02_01.xlsx", "proof_test")
+        tok2 = bm.global_token()
+        assert tok2 != tok1, "global_token must change on CLI replacement"
+        assert "ZzzProofTestCLI" in ce.load_master_destinations()["destinations"], "CLI dest missing from load_master_destinations()"
+        assert ns["get_master_code_map"]().get("999772") == "ZzzProofTestCLI"
+        assert "ZzzProofTestCLI" in ns["get_master_reference_df"]("CLI")["Summary"].values
+
+        # 3. Replace Country Billing -> check resolution changes live from Belgium 60/60 to 30/6
+        cb_df = pd.DataFrame([
+            {"Destination": "Belgium", "Minimum": 30, "Increment": 6},
+        ])
+        cb_bytes = _mk_xlsx_bytes({"Billing": cb_df})
+        bm.install_official_sheet("country_billing", cb_bytes, "Country Billing.xlsx", "proof_test")
+        tok3 = bm.global_token()
+        assert tok3 != tok2, "global_token must change on Country Billing replacement"
+        assert bm.resolve_standard_billing("324", "Belgium Mobile")[0] == (30, 6), "Country Billing cache did not reload!"
+
+        # 4. Replace QC Exception Vlookup -> check core_engine.load_qc_exception_codes() reloads live
+        qc_df = pd.DataFrame([{"Dial Code": "999773", "Note": "Protected Proof"}])
+        qc_bytes = _mk_xlsx_bytes({"Sheet1": qc_df})
+        bm.install_official_sheet("qc_exception", qc_bytes, "QC exception Vlookup.xlsx", "proof_test")
+        tok4 = bm.global_token()
+        assert tok4 != tok3, "global_token must change on QC Exception replacement"
+        assert "999773" in ce.load_qc_exception_codes(), "QC exception cache did not reload!"
+
+        # 5. Replace Vendor Sample -> check token, manifest & disk bytes
+        vs_df = pd.DataFrame([{"Dial Code": "91", "Summary": "India", "New Rate": "0.015"}])
+        vs_bytes = _mk_xlsx_bytes({"Rate_Amendment": vs_df})
+        bm.install_official_sheet("vendor_sample", vs_bytes, "Vendor Sample sheet.xlsx", "proof_test")
+        tok5 = bm.global_token()
+        assert tok5 != tok4, "global_token must change on Vendor Sample replacement"
+        assert open(bm.path_for("vendor_sample"), "rb").read() == vs_bytes
+
+        # 6. Replace Separate Codes (.xls) -> validate & install .xls bytes, check token, manifest & bytes
+        orig_sep = backups[bm.path_for("separate_codes")]
+        assert orig_sep is not None, "Separate_codes_sample_ratesheet.xls missing"
+        bm.install_official_sheet("separate_codes", orig_sep, "Separate_codes_sample_ratesheet.xls", "proof_test")
+        assert bm.read_manifest().get("last_changed") == "separate_codes"
+        assert open(bm.path_for("separate_codes"), "rb").read() == orig_sep
+
+        print("[PASS] 7. All 6 official sheet replacements propagate across tokens, manifests, JSONs & caches (and cleanly restore).")
+    finally:
+        for p, orig_bytes in backups.items():
+            if orig_bytes is not None:
+                bm._atomic_write_bytes(p, orig_bytes)
+            elif os.path.exists(p):
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+        bm.clear_all_module_caches()
+        ce.invalidate_core_caches()
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -178,4 +288,5 @@ if __name__ == "__main__":
     test_date_parsing_dec1()
     test_real_downloads_if_present()
     test_selective_and_breakout_rules()
+    test_all_6_sheet_replacements_propagate()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

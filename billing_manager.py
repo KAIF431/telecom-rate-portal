@@ -21,6 +21,7 @@ VENDOR_RATES_EXCEL_PATH = r"C:\vendor Rates\Country Billing.xlsx"
 MASTER_JSON_PATH = os.path.join(APP_DIR, "billing_master.json")
 BILLING_MASTER_JSON = MASTER_JSON_PATH
 MASTER_DEST_JSON = os.path.join(TEMPLATES_DIR, "master_destinations.json")
+MASTER_CODE_MAP_JSON = os.path.join(TEMPLATES_DIR, "master_code_map.json")
 MANIFEST_PATH = os.path.join(TEMPLATES_DIR, "templates_manifest.json")
 
 # Official 6-sheet registry: key -> {file, label, group}
@@ -83,6 +84,7 @@ def global_token():
     parts = {k: v["sha256"] for k, v in live_fingerprints().items()}
     parts["_billing_json"] = file_signature(MASTER_JSON_PATH)["sha256"]
     parts["_dest_json"] = file_signature(MASTER_DEST_JSON)["sha256"]
+    parts["_code_map_json"] = file_signature(MASTER_CODE_MAP_JSON)["sha256"]
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
@@ -382,13 +384,14 @@ def rebuild_master_from_disk():
 
 
 def rebuild_master_destinations_json():
-    """Rebuilds templates/master_destinations.json in {destinations, details, cc_sig, cli_sig} format."""
+    """Rebuilds templates/master_destinations.json and templates/master_code_map.json from CC & CLI sheets."""
     cc_path = path_for("cc_rates")
     cli_path = path_for("cli_rates")
     cc_sig = file_signature(cc_path)["sha256"]
     cli_sig = file_signature(cli_path)["sha256"]
     dests_set = set()
     details_map = {}
+    code_map = {}
     for p_ref in (cc_path, cli_path):
         if not os.path.exists(p_ref):
             continue
@@ -406,7 +409,10 @@ def rebuild_master_destinations_json():
                     if d_v and d_v.lower() not in ("nan", "none", ""):
                         dests_set.add(d_v)
                         if code_col is not None and pd.notna(rr[code_col]):
-                            details_map.setdefault(d_v, []).append(str(rr[code_col]).split(".")[0].strip())
+                            c_val = str(rr[code_col]).split(".")[0].strip()
+                            if c_val and c_val.lower() not in ("nan", "none", ""):
+                                details_map.setdefault(d_v, []).append(c_val)
+                                code_map.setdefault(c_val, d_v)
         except Exception:
             pass
     payload = {
@@ -417,6 +423,7 @@ def rebuild_master_destinations_json():
         "details": details_map,
     }
     _atomic_write_json(MASTER_DEST_JSON, payload)
+    _atomic_write_json(MASTER_CODE_MAP_JSON, code_map)
     return payload
 
 
@@ -949,6 +956,7 @@ def reconcile_if_needed():
             or dest_data.get("cc_sig") != cc_sha
             or dest_data.get("cli_sig") != cli_sha
             or "destinations" not in dest_data
+            or not os.path.exists(MASTER_CODE_MAP_JSON)
         ):
             try:
                 rebuild_master_destinations_json()
@@ -996,7 +1004,7 @@ def install_official_sheet(key, data: bytes, filename: str, updated_by: str):
             _atomic_write_bytes(target_path, data)
             if key in ("cc_rates", "cli_rates"):
                 dest_payload = rebuild_master_destinations_json()
-                changed_paths.append(MASTER_DEST_JSON)
+                changed_paths.extend([MASTER_DEST_JSON, MASTER_CODE_MAP_JSON])
                 info = {"destinations_count": len(dest_payload.get("destinations", []))}
             else:
                 info = {}

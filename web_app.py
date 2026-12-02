@@ -1107,6 +1107,10 @@ def clear_all_caches():
         g["_MASTER_SHEETS_CACHE"].clear()
     if "_master_dest_cache" in g:
         g["_master_dest_cache"] = None
+    if "_master_code_map_cache" in g:
+        g["_master_code_map_cache"] = None
+    if "_master_code_map_sig" in g:
+        g["_master_code_map_sig"] = None
 
 
 def purge_stale_session_results():
@@ -2703,20 +2707,29 @@ def import_destination_from_master(target_dest, scope="All", new_rate_str="0.0",
     return res_df, len(res_df)
 
 _master_code_map_cache = None
+_master_code_map_sig = None
 def get_master_code_map():
-    global _master_code_map_cache
-    if _master_code_map_cache is not None:
-        return _master_code_map_cache
+    global _master_code_map_cache, _master_code_map_sig
     import json
     json_path = os.path.join(os.path.dirname(__file__), "templates", "master_code_map.json")
+    cur_sig = ""
+    try:
+        import billing_manager as bm
+        cur_sig = bm.file_signature(json_path).get("sha256", "")
+    except Exception:
+        cur_sig = str(os.path.getmtime(json_path)) if os.path.exists(json_path) else ""
+    if _master_code_map_cache is not None and _master_code_map_sig == cur_sig:
+        return _master_code_map_cache
     if os.path.exists(json_path):
         try:
             with open(json_path, "r", encoding="utf-8") as f:
                 _master_code_map_cache = json.load(f)
+                _master_code_map_sig = cur_sig
                 return _master_code_map_cache
         except Exception:
             pass
     _master_code_map_cache = {}
+    _master_code_map_sig = cur_sig
     return _master_code_map_cache
 
 def get_country_breakouts_from_df(df, query):
@@ -4823,7 +4836,6 @@ def render_billing_portal_view():
                 st.session_state["bp_uploader_key"] += 1
                 st.rerun()
 
-        auto_expand_one = (len(results_bp) == 1)
         for idx, item in enumerate(results_bp):
             n_changed = item.get("changed_count", 0)
             n_total = item.get("total_rows", 0)
@@ -4853,7 +4865,7 @@ def render_billing_portal_view():
             </div>
             """, unsafe_allow_html=True)
 
-            c_dl1, c_dl2 = st.columns(2)
+            c_dl1, c_dl2, c_pop = st.columns([1.3, 1.3, 1.1])
             with c_dl1:
                 st.download_button(
                     label="📥 Excel (.xlsx)",
@@ -4873,66 +4885,67 @@ def render_billing_portal_view():
                     key=f"bp_dl_csv_{idx}_{rev_n}",
                     use_container_width=True
                 )
-
-            preview_rows = item.get("changed_preview", [])
-            country_opts = item.get("country_labels", [])
-            if preview_rows or country_opts:
-                with st.expander(f"📋 View & Customize Billing Changes ({n_changed:,} rows)", expanded=auto_expand_one):
+            with c_pop:
+                preview_rows = item.get("changed_preview", [])
+                country_opts = item.get("country_labels", [])
+                pop_lbl = f"📋 {n_changed:,} Changes ▾" if n_changed > 0 else "📋 0 Changes ▾"
+                with st.popover(pop_lbl, use_container_width=True):
+                    st.caption(
+                        f"**{item.get('source_name', '')}** • Date: **{item.get('date_applied_label', 'Kept')}**"
+                        + (f" • {sum_badges}" if sum_badges else "")
+                    )
                     base_dp = item.get("base_disk_p")
                     if country_opts and base_dp and os.path.exists(base_dp):
-                        c_bp_sel, c_bp_btn = st.columns([3.2, 1.2])
-                        with c_bp_sel:
-                            chosen_lbls = st.multiselect(
-                                "🎯 Destinations Applied (All Selected by Default — Remove any to keep original):",
-                                options=country_opts,
-                                default=item.get("selected_labels", country_opts),
-                                key=f"bp_sel_cntry_{idx}_{rev_n}"
-                            )
-                        with c_bp_btn:
-                            st.write("")
-                            st.write("")
-                            if st.button("🔄 Apply Selected Only", key=f"bp_reapply_btn_{idx}_{rev_n}", type="primary", use_container_width=True):
-                                import pickle as _pkl
-                                with open(base_dp, "rb") as fp:
-                                    snap = _pkl.load(fp)
-                                df_base = snap["df_base"]
-                                all_mm_snap = snap["mm_list"]
-                                eff_snap = snap["eff_arg"]
-                                _, lbl_map_snap = _group_mismatches_by_country(all_mm_snap)
-                                chosen_mm = [m for l in chosen_lbls for m in lbl_map_snap.get(l, [])]
-                                df_new = bm.apply_standard_billing_to_dataframe(df_base, chosen_mm, new_effective_date=eff_snap) if chosen_mm else df_base.copy()
-                                with open(item["xl_disk_p"], "wb") as fx:
-                                    fx.write(core_engine.generate_target_excel_bytes(df_new))
-                                with open(item["csv_disk_p"], "wb") as fc:
-                                    fc.write(core_engine.generate_target_csv_bytes(df_new))
-                                new_sum = {}
-                                new_pv = []
-                                for mm in chosen_mm:
-                                    k_s = (mm.get("vendor_pulse", ""), mm.get("standard_pulse", ""))
-                                    new_sum[k_s] = new_sum.get(k_s, 0) + 1
-                                for mm in chosen_mm[:200]:
-                                    r_i = mm.get("row_idx", -1)
-                                    raw_d = str(mm.get("destination", "")).strip()
-                                    can_d = str(mm.get("canonical_destination", "")).strip()
-                                    d_disp = f"{raw_d} ({can_d})" if (can_d and raw_d.lower() != can_d.lower()) else raw_d
-                                    new_pv.append({
-                                        "Dial Code": mm.get("dial_code", ""),
-                                        "Destination": d_disp,
-                                        "Old Billing": mm.get("vendor_pulse", ""),
-                                        "New Billing": mm.get("standard_pulse", ""),
-                                        "Old Date": (str(df_base.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_base)) else "-",
-                                        "New Date": (str(df_new.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_new)) else "-",
-                                    })
-                                item["changed_count"] = len(chosen_mm)
-                                item["changed_preview"] = new_pv
-                                item["summary_map"] = [(f"{k[0]} → {k[1]}", v) for k, v in new_sum.items()]
-                                item["selected_labels"] = list(chosen_lbls)
-                                item["rev"] = rev_n + 1
-                                st.rerun()
+                        chosen_lbls = st.multiselect(
+                            "🎯 Destinations Applied (unselect to keep original billing):",
+                            options=country_opts,
+                            default=item.get("selected_labels", country_opts),
+                            key=f"bp_sel_cntry_{idx}_{rev_n}"
+                        )
+                        if st.button("🔄 Apply Selected Only", key=f"bp_reapply_btn_{idx}_{rev_n}", type="primary", use_container_width=True):
+                            import pickle as _pkl
+                            with open(base_dp, "rb") as fp:
+                                snap = _pkl.load(fp)
+                            df_base = snap["df_base"]
+                            all_mm_snap = snap["mm_list"]
+                            eff_snap = snap["eff_arg"]
+                            _, lbl_map_snap = _group_mismatches_by_country(all_mm_snap)
+                            chosen_mm = [m for l in chosen_lbls for m in lbl_map_snap.get(l, [])]
+                            df_new = bm.apply_standard_billing_to_dataframe(df_base, chosen_mm, new_effective_date=eff_snap) if chosen_mm else df_base.copy()
+                            with open(item["xl_disk_p"], "wb") as fx:
+                                fx.write(core_engine.generate_target_excel_bytes(df_new))
+                            with open(item["csv_disk_p"], "wb") as fc:
+                                fc.write(core_engine.generate_target_csv_bytes(df_new))
+                            new_sum = {}
+                            new_pv = []
+                            for mm in chosen_mm:
+                                k_s = (mm.get("vendor_pulse", ""), mm.get("standard_pulse", ""))
+                                new_sum[k_s] = new_sum.get(k_s, 0) + 1
+                            for mm in chosen_mm[:200]:
+                                r_i = mm.get("row_idx", -1)
+                                raw_d = str(mm.get("destination", "")).strip()
+                                can_d = str(mm.get("canonical_destination", "")).strip()
+                                d_disp = f"{raw_d} ({can_d})" if (can_d and raw_d.lower() != can_d.lower()) else raw_d
+                                new_pv.append({
+                                    "Dial Code": mm.get("dial_code", ""),
+                                    "Destination": d_disp,
+                                    "Old Billing": mm.get("vendor_pulse", ""),
+                                    "New Billing": mm.get("standard_pulse", ""),
+                                    "Old Date": (str(df_base.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_base)) else "-",
+                                    "New Date": (str(df_new.iloc[r_i].get("Eff. Date", "")).strip() or "-") if (0 <= r_i < len(df_new)) else "-",
+                                })
+                            item["changed_count"] = len(chosen_mm)
+                            item["changed_preview"] = new_pv
+                            item["summary_map"] = [(f"{k[0]} → {k[1]}", v) for k, v in new_sum.items()]
+                            item["selected_labels"] = list(chosen_lbls)
+                            item["rev"] = rev_n + 1
+                            st.rerun()
                     if preview_rows:
-                        st.dataframe(pd.DataFrame(preview_rows), use_container_width=True, hide_index=True)
+                        st.dataframe(pd.DataFrame(preview_rows), use_container_width=True, hide_index=True, height=260)
                         if n_changed > 200:
-                            st.caption(f"Showing first 200 of {n_changed:,} changed rows (all {n_changed:,} saved in Excel & CSV).")
+                            st.caption(f"Showing first 200 of {n_changed:,} changed rows (all {n_changed:,} in Excel & CSV).")
+                    elif not country_opts:
+                        st.info("All rows already matched Country Billing standard — original billing kept.")
 
 
 # Sidebar already mounted at top
