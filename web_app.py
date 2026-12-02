@@ -265,9 +265,18 @@ def _persist_active_portal(portal_label):
     if st.session_state.get("_saved_portal_slug") != slug:
         st.session_state["_saved_portal_slug"] = slug
         try:
-            controller.set("tp_portal", slug, max_age=28800, path="/", same_site="lax")
+            exp_dt = datetime.datetime.now() + datetime.timedelta(minutes=90)
+            controller.set("tp_portal", slug, expires=exp_dt, max_age=5400, path="/", same_site="lax")
         except Exception:
             pass
+
+def _current_request_ua() -> str:
+    try:
+        if hasattr(st, "context") and hasattr(st.context, "headers") and st.context.headers:
+            return str(st.context.headers.get("User-Agent") or "")
+    except Exception:
+        pass
+    return ""
 
 # Strictly enforce authentication: session cookie + server store (no URL tokens)
 def authenticate_current_session():
@@ -296,19 +305,28 @@ def authenticate_current_session():
 
     if token:
         token_str = str(token).strip()
+        if am.is_token_revoked(token_str):
+            return None
         cache = get_session_cache()
         th = am.hash_token(token_str)
         now = time.time()
+        req_ua = _current_request_ua()
+        req_ua_fp = am._ua_fingerprint(req_ua) if hasattr(am, "_ua_fingerprint") else ""
         
         valid_user = None
-        # Check fast in-memory cache
+        # Check fast in-memory cache with UA validation
         if th in cache and cache[th].get("exp", 0) > now:
-            valid_user = cache[th].get("user")
+            stored_ua_fp = cache[th].get("ua_fp", "")
+            if not (stored_ua_fp and req_ua_fp and stored_ua_fp != req_ua_fp):
+                valid_user = cache[th].get("user")
         else:
-            # Fallback to server store
-            valid_user = am.get_server_session_user(token_str)
+            # Fallback to server store with UA validation
+            try:
+                valid_user = am.get_server_session_user(token_str, user_agent=req_ua)
+            except TypeError:
+                valid_user = am.get_server_session_user(token_str)
             if valid_user:
-                cache[th] = {"user": valid_user, "exp": now + 8 * 3600}
+                cache[th] = {"user": valid_user, "exp": now + 8 * 3600, "ua_fp": req_ua_fp}
 
         if valid_user:
             st.session_state.user = valid_user
@@ -336,7 +354,14 @@ def set_login_session(session_data):
     st.session_state.auth_logged_out = False
     cache = get_session_cache()
     if token:
-        cache[am.hash_token(token)] = {"user": session_data, "exp": time.time() + 8 * 3600}
+        req_ua = _current_request_ua()
+        ua_fp = am._ua_fingerprint(req_ua) if hasattr(am, "_ua_fingerprint") else ""
+        cache[am.hash_token(token)] = {"user": session_data, "exp": time.time() + 8 * 3600, "ua_fp": ua_fp}
+        if hasattr(am, "save_server_session"):
+            try:
+                am.save_server_session(token, session_data, ttl_seconds=8*3600, user_agent=req_ua)
+            except TypeError:
+                pass
 
 def clear_current_session():
     tok = st.session_state.get("active_token")
@@ -1309,15 +1334,17 @@ global_sync_guard()
 # Ensure persistent session cookie is saved in browser for F5 reload persistence (run ONCE per login)
 active_tok = st.session_state.get("active_token")
 if active_tok and not st.session_state.get("cookie_synced"):
+    # Bind F5 cookie to short 90-min window + UA verification (works on localhost & Streamlit Cloud HTTPS)
     try:
-        controller.set("tp_sid", active_tok, max_age=28800, path="/", same_site="lax")
+        exp_sid = datetime.datetime.now() + datetime.timedelta(minutes=90)
+        controller.set("tp_sid", active_tok, expires=exp_sid, max_age=5400, path="/", same_site="lax")
     except Exception:
         pass
     components.html(f"""
     <script>
     (function() {{
         var isHttps = window.location.protocol === "https:";
-        var cVal = "tp_sid={active_tok}; path=/; max-age=28800; SameSite=Lax" + (isHttps ? "; Secure" : "");
+        var cVal = "tp_sid={active_tok}; path=/; max-age=5400; SameSite=Lax" + (isHttps ? "; Secure" : "");
         try {{ parent.document.cookie = cVal; }} catch(e) {{ document.cookie = cVal; }}
         try {{ parent.sessionStorage.setItem("tp_sid", "{active_tok}"); }} catch(e) {{}}
     }})();
@@ -1566,6 +1593,31 @@ else:
     st.markdown('<div class="main-title">⚡ Vendor Rate Sheet Standardizer</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-title">High-speed wholesale rate deck standardization, zero data loss, exact sample formatting.</div>', unsafe_allow_html=True)
 
+def _apply_avatar_selection(curr_u, av_obj):
+    ok, msg = save_user_avatar_choice(curr_u, av_obj["id"])
+    if ok:
+        if isinstance(current_user, dict):
+            current_user["avatar"] = av_obj["id"]
+        if "user" in st.session_state and isinstance(st.session_state.user, dict):
+            st.session_state.user["avatar"] = av_obj["id"]
+        try:
+            for _th, _cent in get_session_cache().items():
+                _cu = _cent.get("user") if isinstance(_cent, dict) else None
+                if _cu and str(_cu.get("username", "")).strip().lower() == str(curr_u).strip().lower():
+                    _cu["avatar"] = av_obj["id"]
+        except Exception:
+            pass
+        gh_av = sync_to_github([am.DB_FILE], f"Update avatar '{curr_u}' -> {av_obj['id']}")
+        if gh_av.get("status") == "ok":
+            st.toast(f"✅ Avatar saved permanently ({av_obj['title']})!")
+        else:
+            st.toast(f"✅ Avatar updated locally ({av_obj['title']}). Add GITHUB_TOKEN in Secrets for restart persistence.")
+        st.session_state["show_avatar_picker"] = False
+        st.rerun()
+    else:
+        st.error(msg)
+
+
 # Expandable Profile Avatar Selector
 if st.session_state.get("show_avatar_picker", False):
     with st.container():
@@ -1614,15 +1666,7 @@ if st.session_state.get("show_avatar_picker", False):
                         </div>
                         """, unsafe_allow_html=True)
                         if st.button("Select", key=f"sel_f_av_{av['id']}", use_container_width=True, type="primary" if is_active else "secondary"):
-                            ok, msg = save_user_avatar_choice(curr_u, av["id"])
-                            if ok:
-                                if isinstance(current_user, dict):
-                                    current_user["avatar"] = av["id"]
-                                if "user" in st.session_state and isinstance(st.session_state.user, dict):
-                                    st.session_state.user["avatar"] = av["id"]
-                                st.toast(f"✅ Avatar updated to {av['title']}!")
-                                st.session_state["show_avatar_picker"] = False
-                                st.rerun()
+                            _apply_avatar_selection(curr_u, av)
 
         with av_tab2:
             male_avatars = [a for a in SAFE_AVAILABLE_AVATARS if a["category"] == "Male & Executive"]
@@ -1647,15 +1691,7 @@ if st.session_state.get("show_avatar_picker", False):
                         </div>
                         """, unsafe_allow_html=True)
                         if st.button("Select", key=f"sel_m_av_{av['id']}", use_container_width=True, type="primary" if is_active else "secondary"):
-                            ok, msg = save_user_avatar_choice(curr_u, av["id"])
-                            if ok:
-                                if isinstance(current_user, dict):
-                                    current_user["avatar"] = av["id"]
-                                if "user" in st.session_state and isinstance(st.session_state.user, dict):
-                                    st.session_state.user["avatar"] = av["id"]
-                                st.toast(f"✅ Avatar updated to {av['title']}!")
-                                st.session_state["show_avatar_picker"] = False
-                                st.rerun()
+                            _apply_avatar_selection(curr_u, av)
 
         with av_tab3:
             st.caption("Showing all 21 avatars together:")
@@ -1678,15 +1714,7 @@ if st.session_state.get("show_avatar_picker", False):
                         </div>
                         """, unsafe_allow_html=True)
                         if st.button("Select", key=f"sel_all_av_{av['id']}", use_container_width=True, type="primary" if is_active else "secondary"):
-                            ok, msg = save_user_avatar_choice(curr_u, av["id"])
-                            if ok:
-                                if isinstance(current_user, dict):
-                                    current_user["avatar"] = av["id"]
-                                if "user" in st.session_state and isinstance(st.session_state.user, dict):
-                                    st.session_state.user["avatar"] = av["id"]
-                                st.toast(f"✅ Avatar updated to {av['title']}!")
-                                st.session_state["show_avatar_picker"] = False
-                                st.rerun()
+                            _apply_avatar_selection(curr_u, av)
 
         col_cls1, col_cls2 = st.columns([4, 1])
         with col_cls2:
@@ -2238,7 +2266,18 @@ def render_super_admin_accounts_tabs():
     with sa_tab_users:
         if "_sa_gh_status" in st.session_state:
             show_persistence_status(st.session_state.pop("_sa_gh_status", None))
-        st.caption(f"🔑 **Shared Master Authy Key:** `{am.get_master_totp_secret()}` (All accounts authenticate using this key on Admin's device)")
+        sa_c1, sa_c2 = st.columns([3.2, 1.3], vertical_alignment="center")
+        with sa_c1:
+            st.caption(f"🔑 **Shared Master Authy Key:** `{am.get_master_totp_secret()}` (All accounts authenticate using this key on Admin's device)")
+        with sa_c2:
+            if st.button("🔒 Force Logout All Devices", key="sa_btn_revoke_all_sess", use_container_width=True, help="Immediately invalidate all active browser/Incognito sessions across everyone"):
+                get_session_cache().clear()
+                if hasattr(am, "revoke_all_sessions"):
+                    am.revoke_all_sessions()
+                clear_current_session()
+                st.success("✅ All active browser & Incognito sessions revoked! Reloading...")
+                time.sleep(0.5)
+                st.rerun()
         all_u = am.get_all_users()
         u_data = [
             {

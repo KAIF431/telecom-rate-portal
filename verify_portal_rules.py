@@ -23,6 +23,7 @@ import pandas as pd
 import billing_manager as bm
 import core_engine as ce
 import base_rate_manager as brm
+import auth_manager as am
 
 
 def test_compile_all():
@@ -344,6 +345,43 @@ def test_base_rate_strict_rules():
         ce.invalidate_core_caches()
 
 
+def test_session_security_and_avatar_persistence():
+    tracked = [am.DB_FILE, am.SERVER_SESSION_FILE, am.TOKEN_STORE_FILE]
+    orig = {p: open(p, "rb").read() if os.path.exists(p) else None for p in tracked}
+    try:
+        tok = "proof_tok_" + str(os.getpid())
+        ua_chrome = "Mozilla/5.0 Chrome/131.0"
+        ua_other = "Mozilla/5.0 Edge/130.0"
+        am.save_server_session(tok, {"username": "kaif", "role": "super_admin", "avatar": "avatar_man_glasses.png"}, user_agent=ua_chrome)
+
+        # Same UA passes; different UA is rejected
+        u_ok = am.get_server_session_user(tok, user_agent=ua_chrome)
+        assert u_ok and u_ok["username"] == "kaif"
+        assert am.get_server_session_user(tok, user_agent=ua_other) is None, "Different browser UA must be rejected!"
+
+        # Avatar update persists across users_db AND active server_sessions.json
+        ok_a, _ = am.update_user_avatar("kaif", "avatar_cartoon_beard_suit.png")
+        assert ok_a
+        assert am.get_all_users()["kaif"]["avatar"] == "avatar_cartoon_beard_suit.png"
+        u_after = am.get_server_session_user(tok, user_agent=ua_chrome)
+        assert u_after and u_after["avatar"] == "avatar_cartoon_beard_suit.png", "Server session avatar stayed stale!"
+
+        # Force-revoke clears all active sessions immediately
+        am.revoke_all_sessions()
+        assert am.get_server_session_user(tok, user_agent=ua_chrome) is None, "Revoke all must invalidate tokens!"
+
+        print("[PASS] 9. Session UA-binding, global revoke, and persistent avatar sync verified.")
+    finally:
+        for p, b in orig.items():
+            if b is not None:
+                bm._atomic_write_bytes(p, b)
+            elif os.path.exists(p):
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -353,4 +391,5 @@ if __name__ == "__main__":
     test_selective_and_breakout_rules()
     test_all_6_sheet_replacements_propagate()
     test_base_rate_strict_rules()
+    test_session_security_and_avatar_persistence()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

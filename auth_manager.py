@@ -23,11 +23,17 @@ USED_TOTP_FILE = os.path.join(os.path.dirname(__file__), "used_totp.json")
 def hash_token(token):
     return hashlib.sha256(str(token).strip().encode("utf-8")).hexdigest()
 
-def save_server_session(token, user_info, ttl_seconds=8*3600):
+def _ua_fingerprint(user_agent: str) -> str:
+    ua = str(user_agent or "").strip().lower()
+    return hashlib.sha256(ua.encode("utf-8")).hexdigest()[:16] if ua else ""
+
+
+def save_server_session(token, user_info, ttl_seconds=8*3600, user_agent=""):
     if not token or not user_info:
         return
     th = hash_token(token)
     exp = time.time() + ttl_seconds
+    ua_fp = _ua_fingerprint(user_agent)
     try:
         data = {}
         if os.path.exists(SERVER_SESSION_FILE):
@@ -36,16 +42,19 @@ def save_server_session(token, user_info, ttl_seconds=8*3600):
         now = time.time()
         # Clean expired sessions
         data = {k: v for k, v in data.items() if v.get("exp", 0) > now}
-        data[th] = {"user": user_info, "exp": exp}
+        data[th] = {"user": user_info, "exp": exp, "ua_fp": ua_fp}
         with open(SERVER_SESSION_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
     except Exception:
         pass
 
-def get_server_session_user(token):
+def get_server_session_user(token, user_agent=""):
     if not token:
         return None
+    if is_token_revoked(token):
+        return None
     th = hash_token(token)
+    req_ua_fp = _ua_fingerprint(user_agent)
     try:
         if os.path.exists(SERVER_SESSION_FILE):
             with open(SERVER_SESSION_FILE, "r", encoding="utf-8") as f:
@@ -53,6 +62,9 @@ def get_server_session_user(token):
             entry = data.get(th)
             if entry:
                 if time.time() < entry.get("exp", 0):
+                    stored_ua = entry.get("ua_fp", "")
+                    if stored_ua and req_ua_fp and stored_ua != req_ua_fp:
+                        return None
                     return entry.get("user")
                 else:
                     del data[th]
@@ -61,7 +73,18 @@ def get_server_session_user(token):
     except Exception:
         pass
     # Fallback to stateless HMAC verification if legacy token
-    return verify_session_token(token)
+    return verify_session_token(token, user_agent=user_agent)
+
+
+def revoke_all_sessions():
+    """Revokes all active server & file-based sessions across all users immediately."""
+    for p in (SERVER_SESSION_FILE, TOKEN_STORE_FILE):
+        try:
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump({}, f)
+        except Exception:
+            pass
+    return True
 
 def delete_server_session(token):
     if not token:
@@ -459,10 +482,11 @@ def complete_totp_login(user_info, totp_code, client_ip="", user_agent=""):
             "name": user_info["name"],
             "role": user_info["role"],
             "email": user_info.get("email", ""),
+            "avatar": user_info.get("avatar", ""),
             "session_expiry": expiry
         }
-        # Store in server store: sha256(token) -> {user, exp} TTL 8h
-        save_server_session(token, session_data, ttl_seconds=8*3600)
+        # Store in server store: sha256(token) -> {user, exp, ua_fp} TTL 8h
+        save_server_session(token, session_data, ttl_seconds=8*3600, user_agent=user_agent)
         return True, session_data
     else:
         return False, "Invalid 6-digit Authy code. Please check Admin's Authy app."
@@ -637,17 +661,25 @@ def update_user_avatar(username, avatar_filename):
     db["users"][u]["avatar"] = avatar_filename
     save_db(db)
     
-    try:
-        if os.path.exists(TOKEN_STORE_FILE):
-            with open(TOKEN_STORE_FILE, "r", encoding="utf-8") as f:
-                store = json.load(f)
-            for tok, uinfo in store.items():
-                if uinfo.get("username") == u:
-                    uinfo["avatar"] = avatar_filename
-            with open(TOKEN_STORE_FILE, "w", encoding="utf-8") as f:
-                json.dump(store, f, indent=2)
-    except Exception:
-        pass
+    for store_file in (TOKEN_STORE_FILE, SERVER_SESSION_FILE):
+        try:
+            if os.path.exists(store_file):
+                with open(store_file, "r", encoding="utf-8") as f:
+                    store = json.load(f)
+                changed = False
+                for tok, entry in store.items():
+                    if isinstance(entry, dict) and "user" in entry and isinstance(entry["user"], dict):
+                        if str(entry["user"].get("username", "")).strip().lower() == u:
+                            entry["user"]["avatar"] = avatar_filename
+                            changed = True
+                    elif isinstance(entry, dict) and str(entry.get("username", "")).strip().lower() == u:
+                        entry["avatar"] = avatar_filename
+                        changed = True
+                if changed:
+                    with open(store_file, "w", encoding="utf-8") as f:
+                        json.dump(store, f, indent=2)
+        except Exception:
+            pass
     return True, f"Avatar updated successfully for '{u}'."
 
 # --- Password Reset Option 1: Request to Admin ---
