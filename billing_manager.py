@@ -544,11 +544,12 @@ def learn_new_dial_codes(*args, **kwargs):
     """
     return 0
 
-def audit_dataframe_billing(df_clean):
+def audit_dataframe_billing(df_clean, include_missing=False):
     """
     Audits a standardized DataFrame against Kaif's master billing database.
     Matches primarily by Dial Code (with LPM), with fallback to Destination name.
-    Automatically discovers and learns brand-new dial codes into the Master Database!
+    When include_missing=False (Vendor/Customer review), rows with NO billing/pulse
+    provided (Minimum=None and Increment=None) are NOT flagged as fake mismatches.
     """
     if df_clean is None or len(df_clean) == 0:
         return False, [], {}, 0
@@ -574,6 +575,9 @@ def audit_dataframe_billing(df_clean):
         c_clean = clean_dial_code_str(c_code)
         v_m_val = int(v_m) if pd.notna(v_m) and str(v_m).isdigit() else (None if pd.isna(v_m) else v_m)
         v_i_val = int(v_inc) if pd.notna(v_inc) and str(v_inc).isdigit() else (None if pd.isna(v_inc) else v_inc)
+
+        if not include_missing and v_m_val is None and v_i_val is None:
+            continue
 
         # Telecommunication custom deal exemption: Colombia, Philippines, Indonesia, Russia, China
         # "inn destinations ki billing agar jis file me jaise hi waise hi rehne dena hai in me changes nahi karna hai kyuki mostly inko hi 1/1 dete hai"

@@ -4723,22 +4723,7 @@ def render_billing_portal_view():
                         df_raw = load_csv_safely(buf)
                     else:
                         xl = load_excel_safely(buf, fname)
-                        target_sheet = xl.sheet_names[0]
-                        if len(xl.sheet_names) > 1:
-                            best_s, best_sc = xl.sheet_names[0], -9999
-                            for s_nm in xl.sheet_names:
-                                try:
-                                    tmp_s = xl.parse(s_nm, header=None, nrows=40)
-                                    if len(tmp_s) < 2:
-                                        continue
-                                    _, cm_s = core_engine.detect_header_row_and_columns(tmp_s)
-                                    sc = len(cm_s) + (25 if ('dial_code' in cm_s or 'dial_code_split' in cm_s) and 'rate' in cm_s else 0)
-                                    if sc > best_sc:
-                                        best_sc = sc
-                                        best_s = s_nm
-                                except Exception:
-                                    pass
-                            target_sheet = best_s
+                        target_sheet = core_engine.select_best_excel_sheet(xl)
                         df_raw = xl.parse(target_sheet, header=None)
                         try:
                             xl.close()
@@ -4758,8 +4743,8 @@ def render_billing_portal_view():
                     st.warning(f"No valid rate rows extracted from '{fname}'.")
                     continue
 
-                # Audit strictly against Country Billing.xlsx (protected countries auto-skipped)
-                has_mm, mm_list, mm_summary, _ = bm.audit_dataframe_billing(df_clean) if hasattr(bm, "audit_dataframe_billing") else (False, [], {}, 0)
+                # Billing Portal applies Country Billing.xlsx (including missing pulses; protected countries skipped)
+                has_mm, mm_list, mm_summary, _ = bm.audit_dataframe_billing(df_clean, include_missing=True) if hasattr(bm, "audit_dataframe_billing") else (False, [], {}, 0)
 
                 prot_count = 0
                 for d_v, c_v in zip(df_clean['Summary'].tolist(), df_clean['Dial Code'].tolist()):
@@ -5098,6 +5083,56 @@ def render_executive_deck_card(idx, item, is_single=False):
         f'</div>'
     ) if dedup_ex > 0 else ""
 
+    sheet_tag = stats.get('selected_sheet')
+    billing_tag = stats.get('billing_mode')
+    meta_chips = ""
+    if sheet_tag:
+        meta_chips += (
+            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px;">'
+            f'<span style="color: #1D4ED8; font-weight: 700;">📑 SHEET TAB</span>'
+            f'<span style="color: #1E3A8A; font-weight: 800; font-size: 0.85rem;">{sheet_tag}</span>'
+            f'</div>'
+        )
+    if billing_tag:
+        meta_chips += (
+            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 6px;">'
+            f'<span style="color: #047857; font-weight: 700;">⏱️ BILLING MODE</span>'
+            f'<span style="color: #065F46; font-weight: 800; font-size: 0.85rem;">{billing_tag}</span>'
+            f'</div>'
+        )
+
+    stats_html = (
+        f'<div style="min-width: 260px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">'
+        f'<div style="font-weight: 700; color: #0C4A6E; font-size: 0.88rem; margin-bottom: 8px; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px;">'
+        f'📊 Row Breakdown & QC Stats'
+        f'</div>'
+        f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
+        f'{meta_chips}'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 6px;">'
+        f'<span style="color: #0369A1; font-weight: 700;">📥 VENDOR INPUT</span>'
+        f'<span style="color: #0C4A6E; font-weight: 800; font-size: 0.95rem;">{initial_rows:,}</span>'
+        f'</div>'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
+        f'<span style="color: #15803D; font-weight: 700;">✅ CLEAN OUTPUT</span>'
+        f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{clean_rows_display:,}</span>'
+        f'</div>'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px;">'
+        f'<span style="color: #92400E; font-weight: 700;">🚫 BLOCKED CODES</span>'
+        f'<span style="color: #B45309; font-weight: 800; font-size: 0.95rem;">{qc_ex:,}</span>'
+        f'</div>'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
+        f'<span style="color: #475569; font-weight: 700;">🚫 NANP (+1)</span>'
+        f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{nanp_ex:,}</span>'
+        f'</div>'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
+        f'<span style="color: #475569; font-weight: 700;">🚫 RATES TO -1</span>'
+        f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{minus1_ex:,}</span>'
+        f'</div>'
+        f'{dedup_chip}'
+        f'</div>'
+        f'</div>'
+    )
+
     prefix_tag = f'<span style="background: #E2E8F0; color: #475569; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-right: 4px;">#{idx+1}</span>' if not is_single else ""
     orig_name = item.get("original_filename") or item.get("vendor_name") or out_name
 
@@ -5140,37 +5175,7 @@ def render_executive_deck_card(idx, item, is_single=False):
             )
             with c_stats:
                 with st.popover("📊 Stats ▾", use_container_width=True, key=f"popover_stats_{idx}_{is_single}"):
-                    st.markdown(
-                        f'<div style="min-width: 250px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">'
-                        f'<div style="font-weight: 700; color: #0C4A6E; font-size: 0.88rem; margin-bottom: 8px; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px;">'
-                        f'📊 Row Breakdown & QC Stats'
-                        f'</div>'
-                        f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 6px;">'
-                        f'<span style="color: #0369A1; font-weight: 700;">📥 VENDOR INPUT</span>'
-                        f'<span style="color: #0C4A6E; font-weight: 800; font-size: 0.95rem;">{initial_rows:,}</span>'
-                        f'</div>'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
-                        f'<span style="color: #15803D; font-weight: 700;">✅ CLEAN OUTPUT</span>'
-                        f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{clean_rows_display:,}</span>'
-                        f'</div>'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px;">'
-                        f'<span style="color: #92400E; font-weight: 700;">🚫 BLOCKED CODES</span>'
-                        f'<span style="color: #B45309; font-weight: 800; font-size: 0.95rem;">{qc_ex:,}</span>'
-                        f'</div>'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
-                        f'<span style="color: #475569; font-weight: 700;">🚫 NANP (+1)</span>'
-                        f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{nanp_ex:,}</span>'
-                        f'</div>'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
-                        f'<span style="color: #475569; font-weight: 700;">🚫 RATES TO -1</span>'
-                        f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{minus1_ex:,}</span>'
-                        f'</div>'
-                        f'{dedup_chip}'
-                        f'</div>'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
+                    st.markdown(stats_html, unsafe_allow_html=True)
             with c_date:
                 st.markdown(
                     f'<div style="display: flex; align-items: center; justify-content: flex-end; min-height: 38px;">'
@@ -5189,37 +5194,7 @@ def render_executive_deck_card(idx, item, is_single=False):
                 )
             with c_stats:
                 with st.popover("📊 Stats ▾", use_container_width=True, key=f"popover_stats_{idx}_{is_single}"):
-                    st.markdown(
-                        f'<div style="min-width: 250px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">'
-                        f'<div style="font-weight: 700; color: #0C4A6E; font-size: 0.88rem; margin-bottom: 8px; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px;">'
-                        f'📊 Row Breakdown & QC Stats'
-                        f'</div>'
-                        f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 6px;">'
-                        f'<span style="color: #0369A1; font-weight: 700;">📥 VENDOR INPUT</span>'
-                        f'<span style="color: #0C4A6E; font-weight: 800; font-size: 0.95rem;">{initial_rows:,}</span>'
-                        f'</div>'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
-                        f'<span style="color: #15803D; font-weight: 700;">✅ CLEAN OUTPUT</span>'
-                        f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{clean_rows_display:,}</span>'
-                        f'</div>'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px;">'
-                        f'<span style="color: #92400E; font-weight: 700;">🚫 BLOCKED CODES</span>'
-                        f'<span style="color: #B45309; font-weight: 800; font-size: 0.95rem;">{qc_ex:,}</span>'
-                        f'</div>'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
-                        f'<span style="color: #475569; font-weight: 700;">🚫 NANP (+1)</span>'
-                        f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{nanp_ex:,}</span>'
-                        f'</div>'
-                        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
-                        f'<span style="color: #475569; font-weight: 700;">🚫 RATES TO -1</span>'
-                        f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{minus1_ex:,}</span>'
-                        f'</div>'
-                        f'{dedup_chip}'
-                        f'</div>'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
+                    st.markdown(stats_html, unsafe_allow_html=True)
             with c_date:
                 st.markdown(
                     f'<div style="display: flex; align-items: center; justify-content: flex-end; min-height: 38px;">'
@@ -5447,37 +5422,10 @@ if uploaded_files:
                 try:
                     if fname.lower().endswith(('.xlsx', '.xlsm', '.xls', '.xlsb')):
                         xl = load_excel_safely(f_content, fname)
-                        if len(xl.sheet_names) == 1:
-                            target_sheet = xl.sheet_names[0]
-                        else:
-                            best_sheet = None
-                            best_score = -9999
-                            for s_name in xl.sheet_names:
-                                try:
-                                    temp_sample = xl.parse(s_name, header=None, nrows=40)
-                                    if len(temp_sample) < 2:
-                                        continue
-                                    _, col_map = core_engine.detect_header_row_and_columns(temp_sample)
-                                    score = len(col_map)
-                                    if ('dial_code' in col_map or 'dial_code_split' in col_map) and 'rate' in col_map:
-                                        score += 25
-                                    if 'destination' in col_map:
-                                        score += 5
-                                    if 'effective_date' in col_map:
-                                        score += 5
-                                    s_clean = str(s_name).strip().lower()
-                                    if any(bad in s_clean for bad in ['a num', 'a-num', 'a_num', 'a number', 'orig', 'cover', 'disclaimer', 'note', 'terms', 'instruction', 'faq', 'log']):
-                                        score -= 40
-                                    if any(good in s_clean for good in ['pricing', 'rate', 'rates', 'standard', 'prm', 'premium', 'wholesale', 'amendment', 'a to z', 'tariff', 'deck']):
-                                        score += 15
-                                    if score > best_score:
-                                        best_score = score
-                                        best_sheet = s_name
-                                except Exception:
-                                    pass
-                            target_sheet = best_sheet if best_sheet is not None else 0
+                        target_sheet = core_engine.select_best_excel_sheet(xl)
                         df_raw = xl.parse(target_sheet, header=None)
                     elif fname.lower().endswith('.csv'):
+                        target_sheet = 'CSV'
                         df_raw = load_csv_safely(f_content)
                 except Exception as e:
                     st.error(f"Could not parse file '{fname}': {e}")
@@ -5495,6 +5443,7 @@ if uploaded_files:
                     continue
 
                 df_clean, df_excluded, stats = core_engine.fast_process_dataframe(df_raw, qc_codes, fname)
+                stats['selected_sheet'] = target_sheet
                 del df_raw, df_excluded
                 gc.collect()
 

@@ -1006,6 +1006,10 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         # If both min and inc exist, clear single pulse_idx so separate pair is used
         if min_col_idx is not None and inc_col_idx is not None:
             pulse_idx = None
+        # If Billing/Pulse is paired with a separate Increment/Inc column (e.g. Whisl: Billing=30, Increment=6)
+        elif min_col_idx is None and inc_col_idx is not None and pulse_idx is not None and pulse_idx != inc_col_idx:
+            min_col_idx = pulse_idx
+            pulse_idx = None
         # If only one increment or minimum column exists without separate pair, treat as combined pulse column
         elif min_col_idx is None and inc_col_idx is not None and pulse_idx is None:
             pulse_idx = inc_col_idx
@@ -1291,10 +1295,9 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
             mins = [default_header_min] * len(df_valid)
             incs = [default_header_inc] * len(df_valid)
         else:
-            # Universal Wholesale Telecom Default is 1/1 (Minimum: 1, Increment: 1)
-            # Never leave pulses as None, ensuring standard 6 columns in every output!
-            mins = [1] * len(df_valid)
-            incs = [1] * len(df_valid)
+            # STRICT RULE: Never invent 1/1 if vendor did not provide billing/pulse!
+            mins = [None] * len(df_valid)
+            incs = [None] * len(df_valid)
 
     # 8. Clean Dial Codes
     clean_codes = []
@@ -1364,6 +1367,16 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
     last_future_date = max(future_dates) if future_dates else None
     future_eff_date_str = last_future_date.strftime('%m-%d-%y') if last_future_date else None
 
+    has_billing_col = any(pd.notna(x) for x in df_clean['Minimum']) or any(pd.notna(x) for x in df_clean['Increment'])
+    if min_col_idx is not None and inc_col_idx is not None:
+        billing_mode = "Paired Min + Inc"
+    elif pulse_idx is not None:
+        billing_mode = "Combined Pulse"
+    elif default_header_min is not None and default_header_inc is not None:
+        billing_mode = "Header Note"
+    else:
+        billing_mode = "None (4 Cols)" if not has_billing_col else "Detected"
+
     summary_stats = {
         'source_file': source_filename,
         'initial_rows': initial_row_count,
@@ -1375,31 +1388,89 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         'verification_passed': verification_passed,
         'has_comments': has_comments,
         'comments_tag': comments_tag,
-        'future_eff_date': future_eff_date_str
+        'future_eff_date': future_eff_date_str,
+        'has_billing': has_billing_col,
+        'billing_mode': billing_mode,
     }
 
     return df_clean, df_excluded, summary_stats
 
+
+def select_best_excel_sheet(xl):
+    """
+    Scores all worksheets in an ExcelFile cleanly and picks the real rate/codes data sheet
+    instead of summary/notification/cover sheets (e.g. picks Gazeti 'Codes' over 1-code 'Contracted rates').
+    """
+    sheet_names = list(getattr(xl, "sheet_names", []) or [])
+    if len(sheet_names) <= 1:
+        return sheet_names[0] if sheet_names else 0
+
+    best_sheet = sheet_names[0]
+    best_score = -999999
+    for s_name in sheet_names:
+        try:
+            temp_sample = xl.parse(s_name, header=None, nrows=150)
+            if temp_sample is None or len(temp_sample) < 2:
+                continue
+            hdr_idx, col_map = detect_header_row_and_columns(temp_sample)
+            score = len(col_map)
+            has_code = ('dial_code' in col_map or 'dial_code_split' in col_map or 'country_code' in col_map)
+            if has_code and 'rate' in col_map:
+                score += 25
+            if 'destination' in col_map:
+                score += 5
+            if 'effective_date' in col_map:
+                score += 5
+
+            # Measure unique dial-code richness below header so summary tabs with repeated country codes lose to real dial-code tabs
+            data_slice = temp_sample.iloc[max(hdr_idx + 1, 0):]
+            c_idx = col_map.get('dial_code') if 'dial_code' in col_map else col_map.get('area_code', col_map.get('country_code'))
+            unique_codes = 0
+            if c_idx is not None and c_idx < data_slice.shape[1]:
+                raw_codes = data_slice.iloc[:, c_idx].dropna().astype(str).str.split('.').str[0].str.strip()
+                digs = {re.sub(r'\D', '', x) for x in raw_codes}
+                digs.discard('')
+                unique_codes = len(digs)
+            score += min(60, unique_codes)
+            if unique_codes <= 2:
+                score -= 35
+
+            s_clean = str(s_name).strip().lower()
+            if any(bad in s_clean for bad in ['a num', 'a-num', 'a_num', 'a number', 'orig', 'cover', 'disclaimer', 'note', 'terms', 'instruction', 'faq', 'log']):
+                score -= 40
+            if any(good in s_clean for good in ['codes', 'pricing', 'rate', 'rates', 'standard', 'prm', 'premium', 'wholesale', 'amendment', 'a to z', 'tariff', 'deck']):
+                score += 15
+            if 'contracted' in s_clean or 'summary' in s_clean:
+                score -= 10
+
+            if score > best_score:
+                best_score = score
+                best_sheet = s_name
+        except Exception:
+            pass
+    return best_sheet
+
+
 def generate_target_excel_bytes(df_clean):
     """
-    Generates target Excel file matching 'Vendor Sample sheet.xlsx' exactly:
+    Generates target Excel file matching 'Vendor Sample sheet.xlsx':
     - Sheet Name: 'Rate_Amendment'
-    - Header fill: openpyxl indexed 22 (Silver/Grey)
-    - Header font: Calibri, 11pt, Bold, black (indexed 8)
-    - Alignment: Center, Center
-    - Eff. Date: Native datetime.date with number_format = 'mm-dd-yy'
-    - Exact column widths matching Kaif's template
+    - If billing is present on any row -> 6 columns: ['Dial Code', 'Summary', 'New Rate', 'Eff. Date', 'Minimum', 'Increment']
+    - If vendor provided NO billing/pulse at all -> STRICT 4 columns ONLY: ['Dial Code', 'Summary', 'New Rate', 'Eff. Date'] (no Minimum/Increment columns!)
     """
     output = io.BytesIO()
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Rate_Amendment"
 
+    has_min = 'Minimum' in df_clean.columns and df_clean['Minimum'].notna().any()
+    has_inc = 'Increment' in df_clean.columns and df_clean['Increment'].notna().any()
+    include_billing = bool(has_min or has_inc)
+
     mins = df_clean['Minimum'].tolist() if 'Minimum' in df_clean.columns else [None] * len(df_clean)
     incs = df_clean['Increment'].tolist() if 'Increment' in df_clean.columns else [None] * len(df_clean)
 
-    # Target standard always has all 6 columns: Dial Code, Summary, New Rate, Eff. Date, Minimum, Increment
-    headers = ['Dial Code', 'Summary', 'New Rate', 'Eff. Date', 'Minimum', 'Increment']
+    headers = ['Dial Code', 'Summary', 'New Rate', 'Eff. Date', 'Minimum', 'Increment'] if include_billing else ['Dial Code', 'Summary', 'New Rate', 'Eff. Date']
     ws.append(headers)
 
     fill_22 = PatternFill(fill_type='solid', start_color=Color(indexed=22), end_color=Color(indexed=22))
@@ -1412,7 +1483,6 @@ def generate_target_excel_bytes(df_clean):
         cell.font = font_hdr
         cell.alignment = align_hdr
 
-    # Fast row appending
     dt_list = df_clean['_dt_obj'].tolist() if '_dt_obj' in df_clean.columns else [None] * len(df_clean)
     codes = df_clean['Dial Code'].tolist()
     sums = df_clean['Summary'].tolist()
@@ -1423,20 +1493,23 @@ def generate_target_excel_bytes(df_clean):
         s = sums[i]
         r = float(rates[i])
         d = dt_list[i] if (i < len(dt_list) and dt_list[i] is not None) else None
-        m = mins[i] if (i < len(mins) and mins[i] is not None and pd.notna(mins[i])) else 1
-        inc = incs[i] if (i < len(incs) and incs[i] is not None and pd.notna(incs[i])) else 1
-        ws.append([c, s, r, d, m, inc])
+        if include_billing:
+            m = int(float(mins[i])) if (i < len(mins) and mins[i] is not None and pd.notna(mins[i])) else None
+            inc = int(float(incs[i])) if (i < len(incs) and incs[i] is not None and pd.notna(incs[i])) else None
+            ws.append([c, s, r, d, m, inc])
+        else:
+            ws.append([c, s, r, d])
 
         if d is not None:
             ws.cell(row=i + 2, column=4).number_format = 'mm-dd-yy'
 
-    # Column widths matching template
     ws.column_dimensions['A'].width = 11.0
     ws.column_dimensions['B'].width = 44.0
     ws.column_dimensions['C'].width = 14.5
     ws.column_dimensions['D'].width = 13.0
-    ws.column_dimensions['E'].width = 10.0
-    ws.column_dimensions['F'].width = 10.5
+    if include_billing:
+        ws.column_dimensions['E'].width = 10.0
+        ws.column_dimensions['F'].width = 10.5
 
     wb.save(output)
     output.seek(0)
