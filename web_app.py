@@ -2382,6 +2382,18 @@ def render_super_admin_accounts_tabs():
                     key="sa_em_daily_v2",
                 )
 
+            _cur_recips_parsed = em.parse_email_list(sa_recips_in)
+            _cur_cc_parsed = em.parse_email_list(sa_cc_in)
+            _unsaved_banner = st.empty()
+            _has_unsaved_em = (
+                sa_sender_in.strip() != em_cfg.get("sender_email", em.DEFAULT_SENDER_EMAIL)
+                or _cur_recips_parsed != (em_cfg.get("recipients") or [])
+                or _cur_cc_parsed != (em_cfg.get("cc") or [])
+                or bool(sa_auto_dl) != bool(em_cfg.get("auto_email_on_download", True))
+                or bool(sa_daily_on) != bool(em_cfg.get("daily_summary_enabled", True))
+                or sa_daily_time_hhmm != cur_sum_hhmm
+            )
+
             c_eb1, c_eb2, c_eb3 = st.columns(3)
             with c_eb1:
                 if st.button("💾 Save Email Settings", type="primary", use_container_width=True, key="sa_btn_save_email_cfg"):
@@ -2395,6 +2407,7 @@ def render_super_admin_accounts_tabs():
                             daily_summary_time_ist=sa_daily_time_hhmm,
                             updated_by=active_member,
                         )
+                        _has_unsaved_em = False
                         gh_em = sync_to_github([em.EMAIL_CONFIG_JSON], f"Update email config by {active_member}", branch="data")
                         st.success(
                             f"✅ Saved! Receiver(s): `{', '.join(saved_cfg['recipients'])}` | Daily Time: `{em.format_time_12h_ist(saved_cfg['daily_summary_time_ist'])}`"
@@ -2402,12 +2415,22 @@ def render_super_admin_accounts_tabs():
                         )
                     except Exception as ex:
                         st.error(str(ex))
+            if _has_unsaved_em:
+                _unsaved_banner.warning(
+                    f"⚠️ Unsaved changes! Click **💾 Save Email Settings** first — abhi saved receiver `{', '.join(em_cfg.get('recipients') or [])}` hai."
+                )
             with c_eb2:
                 if st.button("📧 Send Test Email", use_container_width=True, key="sa_btn_test_email"):
+                    live_test_cfg = dict(em_cfg)
+                    if "@" in sa_sender_in.strip():
+                        live_test_cfg["sender_email"] = sa_sender_in.strip()
+                    if _cur_recips_parsed:
+                        live_test_cfg["recipients"] = _cur_recips_parsed
+                    live_test_cfg["cc"] = _cur_cc_parsed
                     ok_t, msg_t = em.send_html_email(
                         f"Telecom Hub Test Email - {em.ist_now().strftime('%d-%b-%Y %I:%M %p IST')}",
                         "<div style='font-family:Arial,sans-serif;'><p>Hello Team,</p><p>This is a test email from Telecom Hub Auto-Email Portal.</p></div>",
-                        cfg=em.load_email_config(),
+                        cfg=live_test_cfg,
                     )
                     if ok_t:
                         st.success(f"✅ {msg_t}")
