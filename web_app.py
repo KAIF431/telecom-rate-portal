@@ -1121,14 +1121,63 @@ def _ensure_github_branch(base, token, target_branch, fallback_branch="main"):
         return _gh_api("POST", f"{base}/git/refs", token, {"ref": f"refs/heads/{target_branch}", "sha": src_sha})
 
 
+import logging
+
+_AUTH_SECURITY_LOG = logging.getLogger("telecom_portal.security")
+COSMETIC_KEYS_WHITELIST = frozenset({"avatar", "name", "display_name"})
+DATA_BRANCH_ALLOWED_BASENAMES = frozenset({"user_cosmetics.json"})
+USER_COSMETICS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "user_cosmetics.json")
+
+
+def _write_sanitized_cosmetics_file() -> str:
+    """Writes ONLY cosmetic keys (avatar, display_name) for known users to templates/user_cosmetics.json."""
+    db = _load_users_db_safe() or {}
+    payload = {"users": {}}
+    for uname, rec in (db.get("users") or {}).items():
+        if isinstance(rec, dict):
+            entry = {}
+            if rec.get("avatar"):
+                entry["avatar"] = str(rec["avatar"]).strip()
+            disp = rec.get("display_name") or rec.get("name")
+            if disp:
+                entry["display_name"] = str(disp).strip()
+            if entry:
+                payload["users"][str(uname).strip().lower()] = entry
+    bm._atomic_write_json(USER_COSMETICS_JSON, payload)
+    return USER_COSMETICS_JSON
+
+
+def _validate_data_branch_payload_safe(paths):
+    """Hard security barrier: blocks users_db.json or any secret/role field from ever reaching branch='data'."""
+    for p in paths:
+        if not p:
+            continue
+        bname = os.path.basename(str(p)).lower()
+        if bname not in DATA_BRANCH_ALLOWED_BASENAMES:
+            raise PermissionError(f"Blocked push of non-cosmetic file '{bname}' to data branch.")
+        if os.path.exists(p):
+            try:
+                raw_obj = json.loads(open(p, "r", encoding="utf-8").read())
+            except Exception as ex:
+                raise PermissionError(f"Blocked unreadable data-branch file '{bname}': {ex}")
+            for uname, rec in (raw_obj.get("users") or {}).items():
+                if not isinstance(rec, dict):
+                    raise PermissionError(f"Invalid record structure for '{uname}' on data branch.")
+                bad_keys = set(rec.keys()) - COSMETIC_KEYS_WHITELIST
+                if bad_keys:
+                    raise PermissionError(f"Blocked non-whitelisted keys {sorted(bad_keys)} for '{uname}' on data branch.")
+
+
 def sync_to_github(paths, message, branch=None):
-    """Pushes changed files in ONE atomic GitHub commit (uses branch='data' for profiles to avoid main redeploy)."""
+    """Pushes changed files in ONE atomic GitHub commit (data branch strictly accepts cosmetic JSON only)."""
     token = _get_secret("GITHUB_TOKEN")
     if not token:
         return {"status": "missing_token", "detail": "GITHUB_TOKEN not found in st.secrets or environment."}
     repo = _get_secret("GITHUB_REPO", "KAIF431/telecom-rate-portal")
     main_branch = _get_secret("GITHUB_BRANCH", "main")
     target_branch = branch or main_branch
+    if target_branch == "data":
+        _validate_data_branch_payload_safe(paths)
     base = f"https://api.github.com/repos/{repo}"
     root = os.path.dirname(os.path.abspath(__file__))
     try:
@@ -1164,43 +1213,60 @@ def sync_to_github(paths, message, branch=None):
     return {"status": "failed", "detail": "Unknown GitHub sync error."}
 
 
-def merge_users_db_non_destructive(local_db: dict, remote_db: dict) -> dict:
-    """Merges remote profile state onto local DB so saved avatars/roles never revert to code defaults."""
+def merge_cosmetics_whitelisted(local_db: dict, remote_payload: dict) -> dict:
+    """
+    Strictly whitelisted merge from GitHub `data` branch:
+    - Merges ONLY cosmetic keys (avatar, display_name, name) for EXISTING users in local_db.
+    - NEVER accepts role, password, password_hash, totp_secret, username, or new user creation from data branch.
+    - Logs warnings and ignores unknown users or unwhitelisted keys.
+    """
     out = dict(local_db) if isinstance(local_db, dict) else {"users": {}, "reset_requests": []}
-    l_users = dict(out.get("users") or {})
-    r_users = (remote_db.get("users") or {}) if isinstance(remote_db, dict) else {}
+    l_users = {k: dict(v) for k, v in (out.get("users") or {}).items() if isinstance(v, dict)}
+    r_users = (remote_payload.get("users") or {}) if isinstance(remote_payload, dict) else {}
+
     for uname, r_rec in r_users.items():
-        if not isinstance(r_rec, dict):
+        uk = str(uname or "").strip().lower()
+        if uk not in l_users:
+            _AUTH_SECURITY_LOG.warning("Security: ignoring unknown user '%s' from data branch", uname)
             continue
-        base_rec = l_users.get(uname, {})
-        merged = {**base_rec, **r_rec}
-        if str(uname).strip().lower() == "kaif":
-            merged["role"] = "super_admin"
-        l_users[uname] = merged
+        if not isinstance(r_rec, dict):
+            _AUTH_SECURITY_LOG.warning("Security: ignoring malformed record for '%s' on data branch", uname)
+            continue
+        for k, v in r_rec.items():
+            if k not in COSMETIC_KEYS_WHITELIST:
+                _AUTH_SECURITY_LOG.warning("Security: ignoring non-whitelisted key '%s' for user '%s' from data branch", k, uname)
+                continue
+            if k == "avatar" and v:
+                l_users[uk]["avatar"] = str(v).strip()
+            elif k in ("display_name", "name") and v:
+                l_users[uk]["name"] = str(v).strip()
+
     out["users"] = l_users
     return out
 
 
 @st.cache_resource
 def bootstrap_users_db_from_data_branch():
-    """Fetches saved users_db.json (avatars, roles, accounts) from GitHub data branch once per server boot."""
+    """Fetches ONLY cosmetic profile data (avatar/display_name) from GitHub data branch once per server boot."""
     token = _get_secret("GITHUB_TOKEN")
     if not token:
         return False
     repo = _get_secret("GITHUB_REPO", "KAIF431/telecom-rate-portal")
-    url = f"https://api.github.com/repos/{repo}/contents/users_db.json?ref=data"
-    try:
-        res = _gh_api("GET", url, token)
-        content_b64 = res.get("content", "")
-        if not content_b64:
-            return False
-        remote_db = json.loads(base64.b64decode(content_b64).decode("utf-8"))
-        local_db = _load_users_db_safe() or {"users": {}, "reset_requests": []}
-        merged = merge_users_db_non_destructive(local_db, remote_db)
-        am.save_db(merged)
-        return True
-    except Exception:
-        return False
+    for candidate_path in ("templates/user_cosmetics.json", "users_db.json"):
+        url = f"https://api.github.com/repos/{repo}/contents/{candidate_path}?ref=data"
+        try:
+            res = _gh_api("GET", url, token)
+            content_b64 = res.get("content", "")
+            if not content_b64:
+                continue
+            remote_payload = json.loads(base64.b64decode(content_b64).decode("utf-8"))
+            local_db = _load_users_db_safe() or {"users": {}, "reset_requests": []}
+            merged = merge_cosmetics_whitelisted(local_db, remote_payload)
+            am.save_db(merged)
+            return True
+        except Exception:
+            continue
+    return False
 
 
 def refresh_current_user_role():
@@ -1552,9 +1618,10 @@ def _apply_avatar_selection(curr_u, av_obj):
         if "tp_user" in st.session_state and isinstance(st.session_state.tp_user, dict):
             st.session_state.tp_user["avatar"] = av_obj["id"]
         auth_gate.update_user_in_store(curr_u, {"avatar": av_obj["id"]})
-        gh_av = sync_to_github([am.DB_FILE], f"Update avatar '{curr_u}' -> {av_obj['id']}", branch="data")
+        cosmetic_path = _write_sanitized_cosmetics_file()
+        gh_av = sync_to_github([cosmetic_path], f"Update avatar cosmetic '{curr_u}' -> {av_obj['id']}", branch="data")
         if gh_av.get("status") == "ok":
-            st.toast(f"✅ Avatar saved permanently to GitHub data branch ({av_obj['title']})!")
+            st.toast(f"✅ Avatar saved permanently ({av_obj['title']})!")
         else:
             st.toast(f"✅ Avatar updated ({av_obj['title']}). Note: {gh_av.get('detail', 'GITHUB_TOKEN missing')}.")
         st.session_state["show_avatar_picker"] = False
@@ -2132,7 +2199,7 @@ def render_super_admin_accounts_tabs():
             show_persistence_status(st.session_state.pop("_sa_gh_status", None))
         sa_c1, sa_c2 = st.columns([3.2, 1.3], vertical_alignment="center")
         with sa_c1:
-            st.caption(f"🔑 **Shared Master Authy Key:** `{am.get_master_totp_secret()}` (All accounts authenticate using this key on Admin's device)")
+            st.caption("🔐 **Authy 2FA:** Secured via Server Secrets (Master Authy TOTP is never stored in plain DB).")
         with sa_c2:
             if st.button("🔒 Force Logout All Devices", key="sa_btn_revoke_all_sess", use_container_width=True, help="Immediately invalidate all active sessions across everyone"):
                 auth_gate.revoke_all()
@@ -2144,9 +2211,9 @@ def render_super_admin_accounts_tabs():
             {
                 "Username": uk,
                 "Name": uv.get("name"),
-                "Password": uv.get("password"),
+                "Password": "🔒 PBKDF2-SHA256",
                 "Role": uv.get("role", "user").upper(),
-                "Authy Key": uv.get("totp_secret", am.get_master_totp_secret()),
+                "2FA": "Authy Master (Secrets)",
                 "Created At": uv.get("created_at"),
             }
             for uk, uv in all_u.items()
@@ -2192,13 +2259,15 @@ def render_super_admin_accounts_tabs():
                         ok_a, msg_a = save_user_avatar_choice(selected_edit_u, new_av_val)
                         if hasattr(am, "update_user_role"):
                             am.update_user_role(selected_edit_u, new_role_val)
-                        # Sync live session store for target user immediately
+                        # Sync authoritative user CRUD to main branch (zero plaintext secrets) + cosmetics to data branch
                         auth_gate.update_user_in_store(selected_edit_u, {"name": new_name_val.strip(), "avatar": new_av_val, "role": new_role_val})
                         if ok_n and ok_a:
+                            cosmetic_path = _write_sanitized_cosmetics_file()
+                            sync_to_github([cosmetic_path], f"Sync cosmetic profile '{selected_edit_u}'", branch="data")
                             st.session_state["_sa_gh_status"] = sync_to_github(
                                 [am.DB_FILE],
                                 f"Update user '{selected_edit_u}' (role={new_role_val}) by {active_member}",
-                                branch="data",
+                                branch="main",
                             )
                             if selected_edit_u == current_user.get("username"):
                                 current_user["name"] = new_name_val.strip()
@@ -2233,7 +2302,9 @@ def render_super_admin_accounts_tabs():
                             ok_cu, msg_cu = am.create_user(clean_u, clean_n, clean_p, nu_role, nu_email.strip())
                             if ok_cu:
                                 save_user_avatar_choice(clean_u, nu_avatar)
-                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Create user '{clean_u}' by {active_member}", branch="data")
+                                cosmetic_path = _write_sanitized_cosmetics_file()
+                                sync_to_github([cosmetic_path], f"Sync cosmetic profile '{clean_u}'", branch="data")
+                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Create user '{clean_u}' by {active_member}", branch="main")
                                 st.success(f"✅ User '{clean_u}' created ({nu_role})!")
                                 time.sleep(0.7)
                                 st.rerun()
@@ -2246,14 +2317,14 @@ def render_super_admin_accounts_tabs():
                 rp_c1, rp_c2 = st.columns([1.2, 1.5])
                 with rp_c1:
                     sel_u = st.selectbox("Select User:", list(all_u.keys()), key="sa_sel_reset_u")
-                    st.caption(f"Current Password: `{all_u[sel_u].get('password', '')}`")
+                    st.caption("Password Storage: `🔒 PBKDF2-SHA256 Secured`")
                 with rp_c2:
                     new_pw_main = st.text_input("New Password:", key=f"sa_new_pw_input_{sel_u}")
                 if st.button("💾 Save New Password", type="primary", use_container_width=True, key=f"sa_btn_save_pw_{sel_u}"):
                     if new_pw_main:
                         ok_up, msg_up = am.update_password(sel_u, new_pw_main)
                         if ok_up:
-                            st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Reset password for '{sel_u}' by {active_member}", branch="data")
+                            st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Reset password for '{sel_u}' by {active_member}", branch="main")
                             st.success(msg_up)
                             time.sleep(0.7)
                             st.rerun()
@@ -2276,7 +2347,9 @@ def render_super_admin_accounts_tabs():
                         if st.button(f"🗑️ Delete '{sel_del_u}'", type="secondary", use_container_width=True, key=f"sa_btn_exec_del_{sel_del_u}"):
                             ok_del, msg_del = am.delete_user(sel_del_u)
                             if ok_del:
-                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Delete user '{sel_del_u}' by {active_member}", branch="data")
+                                cosmetic_path = _write_sanitized_cosmetics_file()
+                                sync_to_github([cosmetic_path], f"Remove cosmetic profile '{sel_del_u}'", branch="data")
+                                st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Delete user '{sel_del_u}' by {active_member}", branch="main")
                                 st.success(msg_del)
                                 time.sleep(0.7)
                                 st.rerun()

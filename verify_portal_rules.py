@@ -407,22 +407,68 @@ def test_auth_gate_strict_session_and_data_merge():
     expired = ag.validate(tok, user_agent="Mozilla/5.0 Chrome/131", now_ts=_time.time() + ag.IDLE_TTL + 10)
     assert expired is None, "Idle session must expire!"
 
-    # Test non-destructive profile merge (saved remote avatar/role survives defaults)
+    # Test strictly whitelisted cosmetic-only merge from data branch + data-branch payload blocker
+    import json as _json, logging as _logging, tempfile as _tf
     src = open("web_app.py", encoding="utf-8").read()
     mod = ast.parse(src)
-    ns = {}
+    ns = {
+        "os": os, "json": _json, "logging": _logging, "bm": bm,
+        "_AUTH_SECURITY_LOG": _logging.getLogger("telecom_portal.security"),
+        "COSMETIC_KEYS_WHITELIST": frozenset({"avatar", "name", "display_name"}),
+        "DATA_BRANCH_ALLOWED_BASENAMES": frozenset({"user_cosmetics.json"}),
+    }
+    wanted_fns = ("merge_cosmetics_whitelisted", "_validate_data_branch_payload_safe")
     for n in mod.body:
-        if isinstance(n, ast.FunctionDef) and n.name == "merge_users_db_non_destructive":
+        if isinstance(n, ast.FunctionDef) and n.name in wanted_fns:
             exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
-    merged = ns["merge_users_db_non_destructive"](
-        {"users": {"kaif": {"role": "super_admin", "avatar": "default.png"}, "arhama": {"role": "user"}}},
-        {"users": {"kaif": {"avatar": "custom_new.png"}, "arhama": {"role": "admin"}}},
+
+    # Attempted privilege escalation / secret overwrite / unknown user injection from data branch MUST be ignored!
+    merged = ns["merge_cosmetics_whitelisted"](
+        {"users": {"kaif": {"role": "super_admin", "avatar": "default.png", "password_hash": "h1"}, "arhama": {"role": "admin", "name": "Arhama"}}},
+        {"users": {
+            "kaif": {"avatar": "custom_new.png", "role": "user", "password_hash": "evil"},
+            "arhama": {"display_name": "Arhama Pro", "role": "super_admin", "totp_secret": "EVILSECRET"},
+            "evil_hacker": {"role": "super_admin", "avatar": "x.png"},
+        }},
     )
     assert merged["users"]["kaif"]["avatar"] == "custom_new.png"
-    assert merged["users"]["kaif"]["role"] == "super_admin"
-    assert merged["users"]["arhama"]["role"] == "admin"
+    assert merged["users"]["kaif"]["role"] == "super_admin" and merged["users"]["kaif"]["password_hash"] == "h1"
+    assert merged["users"]["arhama"]["name"] == "Arhama Pro" and merged["users"]["arhama"]["role"] == "admin"
+    assert "totp_secret" not in merged["users"]["arhama"]
+    assert "evil_hacker" not in merged["users"]
+
+    # Hard guard MUST reject pushing users_db.json or privileged fields to branch="data"
+    blocked_db = False
+    try:
+        ns["_validate_data_branch_payload_safe"]([am.DB_FILE])
+    except PermissionError:
+        blocked_db = True
+    assert blocked_db, "users_db.json MUST be blocked from data branch!"
+
+    with _tf.NamedTemporaryFile("w", suffix="_user_cosmetics.json", delete=False) as tfp:
+        _json.dump({"users": {"kaif": {"avatar": "a.png", "role": "super_admin"}}}, tfp)
+        bad_cos_p = tfp.name
+    try:
+        bad_renamed = os.path.join(os.path.dirname(bad_cos_p), "user_cosmetics.json")
+        os.replace(bad_cos_p, bad_renamed)
+        blocked_role = False
+        try:
+            ns["_validate_data_branch_payload_safe"]([bad_renamed])
+        except PermissionError:
+            blocked_role = True
+        assert blocked_role, "Cosmetics payload containing 'role' MUST be blocked!"
+    finally:
+        if os.path.exists(bad_renamed):
+            os.remove(bad_renamed)
+
+    # Verify users_db.json on disk has ZERO plaintext password or totp_secret
+    disk_db = _json.load(open(am.DB_FILE, "r", encoding="utf-8"))
+    for _uk, _uv in disk_db["users"].items():
+        assert "password" not in _uv and "totp_secret" not in _uv, f"Plaintext secret found in users_db.json for {_uk}!"
+        assert str(_uv.get("password_hash", "")).startswith("pbkdf2_sha256$"), f"Missing pbkdf2 hash for {_uk}!"
+
     ag.revoke_all()
-    print("[PASS] 10. Strict auth_gate (3-state token store, UA check, idle TTL, portal state, data-branch merge) verified.")
+    print("[PASS] 10. Strict auth_gate + whitelisted data-branch + zero-secret users_db verified.")
 
 
 if __name__ == "__main__":

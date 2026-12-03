@@ -4,35 +4,31 @@
       "username": "kaif",
       "name": "Kaif",
       "role": "super_admin",
-      "password_hash": "ed4065700662a6f22fdd4c31a440762e:150c6e513ae0b22bca397fc4d6865dd5e2bb024d00dd95066536838c719bda1e",
+      "password_hash": "pbkdf2_sha256$12c2eac79765e78f69951e89fc908576$13690b049c78c36d9b95ec6634f966fd6b218b7e020ec95a93f7dd8d3d5b002f",
       "email": "kaifofficial4@gmail.com",
       "created_at": "2026-10-16 13:21:43",
       "status": "active",
-      "totp_secret": "XCASLSAZCIRXLXFV",
-      "password": "ratesadmin@431",
       "avatar": "avatar_man_glasses.png"
     },
     "arhama": {
       "username": "arhama",
       "name": "Arhama",
-      "password": "Arhama_@431",
       "role": "admin",
-      "totp_secret": "XCASLSAZCIRXLXFV",
       "email": "",
       "created_at": "2026-10-16 15:00:19",
       "status": "active",
-      "avatar": "avatar_niqab_classic.png"
+      "avatar": "avatar_niqab_classic.png",
+      "password_hash": "pbkdf2_sha256$5258726f8ff07be32f54abdc0b1b0044$8fe0ea5978bb8c506c9001d70333f3067cd26563dc39693337df8aaa4f72d874"
     },
     "aliba": {
       "username": "aliba",
       "name": "Aliba",
-      "password": "aliba@006221",
       "role": "user",
-      "totp_secret": "XCASLSAZCIRXLXFV",
       "email": "",
       "created_at": "2026-10-16 15:22:29",
       "status": "active",
-      "avatar": "avatar_hijab_niqab_dark.png"
+      "avatar": "avatar_hijab_niqab_dark.png",
+      "password_hash": "pbkdf2_sha256$de9461e7eb44c5f5623530d46f9f358b$3817f0bd8d46cd2db51d1496aef0b7f6bccfff7abec58b89a56b481677e8e3c6"
     }
   },
   "reset_requests": []

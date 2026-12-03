@@ -303,15 +303,44 @@ def gen_totp_secret():
     b32_chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
     return ''.join(random.choice(b32_chars) for _ in range(16))
 
+def hash_password(password: str, salt: str = None) -> str:
+    """Salted PBKDF2-SHA256 password hash (120,000 iterations)."""
+    s = salt or secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", str(password).encode("utf-8"), s.encode("utf-8"), 120000).hex()
+    return f"pbkdf2_sha256${s}${dk}"
+
+
+def verify_password(password: str, user_info: dict) -> bool:
+    """Constant-time password verification supporting pbkdf2_sha256, legacy salt:sha256, or legacy plaintext."""
+    if not isinstance(user_info, dict) or not password:
+        return False
+    ph = str(user_info.get("password_hash") or "").strip()
+    if ph.startswith("pbkdf2_sha256$"):
+        parts = ph.split("$", 2)
+        if len(parts) == 3:
+            _, salt, expected_hex = parts
+            actual = hashlib.pbkdf2_hmac("sha256", str(password).encode("utf-8"), salt.encode("utf-8"), 120000).hex()
+            return hmac.compare_digest(actual, expected_hex)
+    elif ":" in ph:
+        salt, expected_hex = ph.split(":", 1)
+        actual = hashlib.sha256((salt + str(password)).encode("utf-8")).hexdigest()
+        return hmac.compare_digest(actual, expected_hex)
+    legacy_pw = user_info.get("password")
+    if legacy_pw:
+        return hmac.compare_digest(str(password), str(legacy_pw))
+    return False
+
+
 def get_master_totp_secret():
-    """Returns Admin's Master Authy secret key which is shared across all users."""
+    """Reads Master Authy TOTP secret from environment/st.secrets FIRST; never relies on users_db.json plaintext."""
+    env_val = os.environ.get("MASTER_TOTP_SECRET", "").strip()
+    if env_val:
+        return env_val
     try:
-        if os.path.exists(DB_FILE):
-            with open(DB_FILE, "r", encoding="utf-8") as f:
-                db = json.load(f)
-            kaif_info = db.get("users", {}).get(MASTER_ADMIN_USERNAME)
-            if kaif_info and kaif_info.get("totp_secret"):
-                return kaif_info["totp_secret"]
+        import streamlit as st
+        sec_val = str(st.secrets.get("MASTER_TOTP_SECRET", "")).strip()
+        if sec_val:
+            return sec_val
     except Exception:
         pass
     return MASTER_TOTP_SECRET
@@ -361,16 +390,14 @@ def is_session_expired(expiry_iso):
 
 # --- Database Initialization & Management ---
 def init_db():
-    master_secret = MASTER_TOTP_SECRET
     if not os.path.exists(DB_FILE):
         default_db = {
             "users": {
                 "kaif": {
                     "username": "kaif",
                     "name": "Kaif",
-                    "password": "admin123",
-                    "role": "admin",
-                    "totp_secret": master_secret,
+                    "password_hash": hash_password("ratesadmin@431"),
+                    "role": "super_admin",
                     "email": ADMIN_EMAIL,
                     "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                     "status": "active"
@@ -385,19 +412,26 @@ def init_db():
             with open(DB_FILE, "r", encoding="utf-8") as f:
                 db = json.load(f)
             updated = False
-            master_secret = get_master_totp_secret()
             for u, data in db.get("users", {}).items():
-                # Enforce master TOTP secret across all users
-                if data.get("totp_secret") != master_secret:
-                    data["totp_secret"] = master_secret
+                if not isinstance(data, dict):
+                    continue
+                # Migrate legacy plaintext passwords -> salted PBKDF2-SHA256 & strip plaintext secrets
+                if "password" in data:
+                    if data["password"] and not str(data.get("password_hash") or "").startswith("pbkdf2_sha256$"):
+                        data["password_hash"] = hash_password(data["password"])
+                    del data["password"]
                     updated = True
-                if "password" not in data:
-                    data["password"] = "admin123"
+                if "totp_secret" in data:
+                    del data["totp_secret"]
+                    updated = True
+                if not data.get("password_hash"):
+                    data["password_hash"] = hash_password("admin123")
                     updated = True
                 if u == "kaif":
-                    data["email"] = ADMIN_EMAIL
-                    data["role"] = "super_admin"
-                    updated = True
+                    if data.get("email") != ADMIN_EMAIL or data.get("role") != "super_admin":
+                        data["email"] = ADMIN_EMAIL
+                        data["role"] = "super_admin"
+                        updated = True
             if updated:
                 with open(DB_FILE, "w", encoding="utf-8") as f:
                     json.dump(db, f, indent=2)
@@ -415,8 +449,13 @@ def load_db():
             return json.load(f)
 
 def save_db(data):
+    clean = dict(data) if isinstance(data, dict) else {"users": {}, "reset_requests": []}
+    for _, rec in (clean.get("users") or {}).items():
+        if isinstance(rec, dict):
+            rec.pop("password", None)
+            rec.pop("totp_secret", None)
     with open(DB_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+        json.dump(clean, f, indent=2)
 
 # --- 2-Step Login Workflow ---
 def verify_credentials(username, password):
@@ -447,15 +486,13 @@ def verify_credentials(username, password):
     if user_info.get("status") != "active":
         return False, "This account is inactive. Please contact Administrator."
     
-    saved_pw = user_info.get("password", "")
-    if password == saved_pw:
+    if verify_password(password, user_info):
         return True, {
             "username": user_info.get("username", matched_key),
             "name": user_info.get("name", matched_key.capitalize()),
             "role": user_info.get("role", "user"),
             "email": user_info.get("email", ""),
             "avatar": user_info.get("avatar") or get_user_avatar(matched_key),
-            "totp_secret": user_info.get("totp_secret", get_master_totp_secret())
         }
     else:
         return False, "Incorrect password. Please try again."
@@ -469,10 +506,9 @@ def complete_totp_login(user_info, totp_code, client_ip="", user_agent=""):
         return False, "This 2FA code was already used. Please wait for the next 30-second code on Authy."
 
     master_secret = get_master_totp_secret()
-    user_secret = user_info.get("totp_secret") or master_secret
     
-    # Check against master admin secret or user secret
-    if verify_totp(master_secret, clean_code) or verify_totp(user_secret, clean_code):
+    # Verify strictly against Master Authy secret (from st.secrets / env)
+    if verify_totp(master_secret, clean_code):
         mark_totp_used(username, clean_code)
         token = secrets.token_urlsafe(32)
         expiry = (datetime.datetime.now() + datetime.timedelta(hours=8)).isoformat()
@@ -500,13 +536,11 @@ def create_user(username, name, password, role="user", email=""):
     if u in db.get("users", {}):
         return False, f"User '{u}' already exists."
     
-    master_secret = get_master_totp_secret()
     db["users"][u] = {
         "username": u,
         "name": name.strip() if name else u.capitalize(),
-        "password": password.strip(),
+        "password_hash": hash_password(password.strip()),
         "role": role if role in ["super_admin", "admin", "user"] else "user",
-        "totp_secret": master_secret,
         "email": email.strip(),
         "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "status": "active"
@@ -545,7 +579,9 @@ def update_password(username, new_password):
     if not new_password or len(new_password.strip()) < 3:
         return False, "Password must be at least 3 characters."
     
-    db["users"][u]["password"] = new_password.strip()
+    db["users"][u]["password_hash"] = hash_password(new_password.strip())
+    db["users"][u].pop("password", None)
+    db["users"][u].pop("totp_secret", None)
     # Resolve any pending reset request
     db["reset_requests"] = [r for r in db.get("reset_requests", []) if r.get("username") != u]
     save_db(db)
