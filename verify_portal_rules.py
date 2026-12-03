@@ -481,6 +481,8 @@ def test_customer_ui_and_brazil_new_filename_rules():
     assert "importlib.reload" not in src, "Unconditional importlib.reload on every rerun must stay removed!"
     assert "_rate_locked_disp_" not in src, "Two-key rate lock swap must stay removed (prevents double-stacked inputs)!"
     assert "loaded successfully" not in src, "Big green loaded banner must stay replaced with compact header pill!"
+    assert "Cloud Persistence Warning" not in src, "Always-on yellow warning banner must stay removed!"
+    assert "BATCH READY" not in src and "Batch Configuration" not in src, "Vendor batch preview bloat must stay removed!"
     assert "def _read_excel_fast(" in src, "Missing fast calamine Excel reader!"
     assert "Show Template Downloads (~6 MB)" in src, "Sidebar Official Templates must be lazy-loaded!"
 

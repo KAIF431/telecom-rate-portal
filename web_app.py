@@ -351,18 +351,35 @@ st.markdown("""
         padding-right: 2rem !important;
     }
     .stApp {
-        background-color: #F0F9FF !important;
+        background-color: #F8FAFC !important;
     }
     .main-title {
-        font-size: 1.85rem;
+        font-size: 1.55rem;
         font-weight: 700;
-        color: #0C4A6E !important;
-        margin-bottom: 0.15rem;
+        color: #0F172A !important;
+        letter-spacing: -0.015em;
+        margin-bottom: 0.45rem;
     }
     .sub-title {
-        font-size: 0.92rem;
-        color: #475569 !important;
-        margin-bottom: 0.8rem;
+        font-size: 0.85rem;
+        color: #64748B !important;
+        margin-bottom: 0.65rem;
+    }
+    /* Crisp light cards & clean compact file uploader (hide noisy 'Limit 500MB per file' line) */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #FFFFFF !important;
+        border-radius: 10px !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    }
+    [data-testid="stFileUploaderDropzone"] {
+        background-color: #F8FAFC !important;
+        border: 1px dashed #CBD5E1 !important;
+        border-radius: 8px !important;
+        padding: 0.45rem 0.75rem !important;
+        min-height: 0 !important;
+    }
+    [data-testid="stFileUploaderDropzoneInstructions"] small {
+        display: none !important;
     }
     .badge-success {
         background-color: #E0F2FE;
@@ -1587,17 +1604,13 @@ with st.sidebar:
 # ----------------- MAIN PORTAL HEADER (Clean, Full-Width, No Badges) -----------------
 _cur_slug = _portal_slug(active_portal)
 if _cur_slug == "super_admin":
-    st.markdown('<div class="main-title">👑 Super Admin Control Panel</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-title">Master user management: View all IDs & passwords, edit display names, create/delete accounts, and security controls.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-title">👑 Super Admin</div>', unsafe_allow_html=True)
 elif _cur_slug == "customer":
-    st.markdown('<div class="main-title">👥 Customer Rate Sheet Standardizer</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-title">Standardize customer rate decks against Master A-Z CC & CLI ratesheets with zero data loss.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-title">👥 Customer Rate Standardizer</div>', unsafe_allow_html=True)
 elif _cur_slug == "billing":
     st.markdown('<div class="main-title">⏱️ Billing Portal</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-title">Auto-apply standard Minimum/Increment billing by Dial Code (LPM) & update Effective Date for changed destinations.</div>', unsafe_allow_html=True)
 else:
-    st.markdown('<div class="main-title">⚡ Vendor Rate Sheet Standardizer</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-title">High-speed wholesale rate deck standardization, zero data loss, exact sample formatting.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-title">⚡ Vendor Rate Standardizer</div>', unsafe_allow_html=True)
 
 def _apply_avatar_selection(curr_u, av_obj):
     ok, msg = save_user_avatar_choice(curr_u, av_obj["id"])
@@ -1989,8 +2002,7 @@ def show_persistence_status(gh):
 
 
 def render_persistence_health():
-    if not github_configured():
-        st.warning("⚠️ Cloud Persistence Warning: `GITHUB_TOKEN` is not configured in Streamlit Secrets. Live replacements work across all users immediately, but won't persist across container restarts.")
+    return
 
 
 def replace_official_sheet(key, data: bytes, filename: str, username: str):
@@ -2018,14 +2030,9 @@ def replace_official_sheet(key, data: bytes, filename: str, username: str):
 
 
 def render_all_templates_manager(section_key="main", allowed_ids=None, title_text=None, caption_text=None):
-    """Unified Admin Sheet Manager: Download & Live-Replace official system sheets cleanly."""
-    st.subheader(title_text or "👑 Master Sheets & Templates Manager")
-    st.caption(
-        caption_text or
-        "Billing across ALL portals (Vendor, Customer & Billing Portal) reads strictly from **Country Billing.xlsx**. "
-        "Any replacement made by an Admin/Super Admin applies live to every logged-in user & portal immediately."
-    )
-    render_persistence_health()
+    """Clean, minimal Admin Sheet Manager: Download & Live-Replace official system sheets."""
+    if title_text:
+        st.markdown(f"#### {title_text}")
 
     if st.session_state.get("sheet_mgr_notice"):
         st.success(st.session_state["sheet_mgr_notice"])
@@ -2039,57 +2046,51 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
     sheet_specs = [
         {
             "id": "country_billing",
-            "title": "⏱️ Country Billing (Master Billing)",
+            "title": "⏱️ Country Billing",
             "filename": "Country Billing.xlsx",
             "types": ["xlsx"],
             "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "desc": f"Single billing source across all portals (Dial Code LPM). Active codes: {cb_rows_count:,}",
-            "bg": "#F0FDF4", "bd": "#86EFAC", "fg": "#166534",
+            "meta": f"{cb_rows_count:,} codes",
         },
         {
             "id": "qc_exception",
-            "title": "📑 QC Exception Vlookup",
+            "title": "📑 QC Exception",
             "filename": "QC exception Vlookup.xlsx",
             "types": ["xlsx"],
             "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "desc": f"Blocked Satellite/Freephone/High-Risk codes filtered automatically. Active codes: {qc_count:,}",
-            "bg": "#FEF2F2", "bd": "#FCA5A5", "fg": "#991B1B",
+            "meta": f"{qc_count:,} blocked",
         },
         {
             "id": "cc_rates",
-            "title": "📊 CC Rates Sheet",
+            "title": "📊 CC Rates",
             "filename": "CC_Rates_Sheet_2026_02_01.xlsx",
             "types": ["xlsx"],
             "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "desc": "Master A-Z Call Center (CC) deck for Customer Portal & New Deck Generator.",
-            "bg": "#F0F9FF", "bd": "#BAE6FD", "fg": "#0C4A6E",
+            "meta": "Master A-Z CC",
         },
         {
             "id": "cli_rates",
-            "title": "📊 CLI Rates Sheet",
+            "title": "📊 CLI Rates",
             "filename": "CLI_Rate_sheet_2026_02_01.xlsx",
             "types": ["xlsx"],
             "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "desc": "Master A-Z CLI / Conversational deck for Customer Portal & New Deck Generator.",
-            "bg": "#F0F9FF", "bd": "#BAE6FD", "fg": "#0C4A6E",
+            "meta": "Master A-Z CLI",
         },
         {
             "id": "vendor_sample",
-            "title": "📄 Vendor Sample Sheet",
+            "title": "📄 Vendor Sample",
             "filename": "Vendor Sample sheet.xlsx",
             "types": ["xlsx"],
             "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "desc": "Standard Vendor output format reference template.",
-            "bg": "#F8FAFC", "bd": "#CBD5E1", "fg": "#1E293B",
+            "meta": "Template",
         },
         {
             "id": "separate_codes",
-            "title": "📁 Separate Codes Sheet",
+            "title": "📁 Separate Codes",
             "filename": "Separate_codes_sample_ratesheet.xls",
             "types": ["xls"],
             "mime": "application/vnd.ms-excel",
-            "desc": "Separate-codes reference rate sheet template (.xls).",
-            "bg": "#F8FAFC", "bd": "#CBD5E1", "fg": "#1E293B",
+            "meta": "Template",
         },
     ]
 
@@ -2113,69 +2114,59 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
 
             cur_bytes, cur_sig, _ = get_signed_template_file(sid)
             sig_short = bm.sig_token(cur_sig, 8)
-            meta_txt = st.session_state.get(f"meta_{sid}", "")
+            size_kb = (len(cur_bytes) / 1024) if cur_bytes else 0
+            size_txt = f"{size_kb/1024:.1f} MB" if size_kb >= 1024 else f"{size_kb:.0f} KB"
 
             with cols_pair[col_offset]:
-                st.markdown(f"""
-                <div style="background: {cfg['bg']}; border: 1.5px solid {cfg['bd']}; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;">
-                    <div style="font-weight: 800; color: {cfg['fg']}; font-size: 0.98rem;">{cfg['title']}</div>
-                    <div style="color: #334155; font-size: 0.80rem; margin: 4px 0;">File: <code>{cfg['filename']}</code> ({len(cur_bytes)/1024 if cur_bytes else 0:.1f} KB) • ver <code>{sig_short}</code>{meta_txt}</div>
-                    <div style="color: #475569; font-size: 0.76rem;">{cfg['desc']}</div>
-                </div>
-                """, unsafe_allow_html=True)
-
-                if cur_bytes:
-                    st.download_button(
-                        label=f"📥 Download {cfg['filename']}",
-                        data=cur_bytes,
-                        file_name=cfg["filename"],
-                        mime=cfg["mime"],
-                        key=f"mgr_dl_{section_key}_{sid}_{sig_short}",
-                        use_container_width=True
-                    )
-
-                up_f = st.file_uploader(
-                    f"Replace {cfg['filename']}:",
-                    type=cfg["types"],
-                    key=f"mgr_up_{section_key}_{sid}_{st.session_state[ver_key]}"
-                )
-                if up_f is not None:
-                    if st.button(f"⚡ Save & Apply {cfg['title']}", type="primary", key=f"mgr_btn_{section_key}_{sid}_{st.session_state[ver_key]}", use_container_width=True):
-                        with st.spinner(f"Validating & publishing {cfg['filename']} globally..."):
-                            res = replace_official_sheet(sid, up_f.getvalue(), up_f.name, u_name)
-                        if res["ok"]:
-                            now_s = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d-%b %H:%M")
-                            info = res.get("info") or {}
-                            extra = ""
-                            if info.get("rules_count"):
-                                extra = f" — {info['rules_count']:,} billing rules (sheet '{info.get('sheet')}', header row {info.get('header_row')})"
-                            elif info.get("destinations_count"):
-                                extra = f" — {info['destinations_count']:,} destinations indexed"
-                            st.session_state["sheet_mgr_notice"] = (
-                                f"✅ **{cfg['title']}** replaced & synced live for ALL users! (`{up_f.name}`{extra})"
+                with st.container(border=True):
+                    c_hd, c_dl = st.columns([2.5, 1.3], vertical_alignment="center")
+                    with c_hd:
+                        st.markdown(
+                            f"<div style='font-weight: 700; color: #0F172A; font-size: 0.94rem;'>{cfg['title']}</div>"
+                            f"<div style='color: #64748B; font-size: 0.74rem; margin-top: 2px;'>{cfg['filename']} · {size_txt} · {cfg['meta']}</div>",
+                            unsafe_allow_html=True,
+                        )
+                    with c_dl:
+                        if cur_bytes:
+                            st.download_button(
+                                label="📥 Download",
+                                data=cur_bytes,
+                                file_name=cfg["filename"],
+                                mime=cfg["mime"],
+                                key=f"mgr_dl_{section_key}_{sid}_{sig_short}",
+                                use_container_width=True,
                             )
-                            st.session_state["sheet_mgr_gh_status"] = res.get("github")
-                            st.session_state[f"meta_{sid}"] = f" • Updated by `{u_name}` ({now_s})"
-                            st.session_state[ver_key] += 1
-                            st.rerun()
-                        else:
-                            st.error(f"❌ Not replaced: {res.get('error', 'Unknown error')}")
-        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+
+                    up_f = st.file_uploader(
+                        f"Replace {cfg['title']}",
+                        type=cfg["types"],
+                        key=f"mgr_up_{section_key}_{sid}_{st.session_state[ver_key]}",
+                        label_visibility="collapsed",
+                    )
+                    if up_f is not None:
+                        if st.button(f"⚡ Save & Apply {cfg['title']}", type="primary", key=f"mgr_btn_{section_key}_{sid}_{st.session_state[ver_key]}", use_container_width=True):
+                            with st.spinner(f"Publishing {cfg['filename']}..."):
+                                res = replace_official_sheet(sid, up_f.getvalue(), up_f.name, u_name)
+                            if res["ok"]:
+                                st.session_state["sheet_mgr_notice"] = f"✅ **{cfg['title']}** updated (`{up_f.name}`)."
+                                st.session_state["sheet_mgr_gh_status"] = res.get("github")
+                                st.session_state[ver_key] += 1
+                                st.rerun()
+                            else:
+                                st.error(f"❌ Not replaced: {res.get('error', 'Unknown error')}")
 
 def render_billing_rules_tab():
     render_all_templates_manager(
         section_key="vendor_admin",
         allowed_ids=["country_billing", "qc_exception", "vendor_sample", "separate_codes"],
-        title_text="🏢 Vendor Admin Controls: Country Billing & Templates",
-        caption_text="Replace Country Billing.xlsx (billing source for all portals), QC Exception Vlookup, Vendor Sample Sheet, or Separate Codes Sheet."
+        title_text="Vendor Admin Controls",
     )
 
 def render_customer_master_az_tab():
     render_all_templates_manager(
         section_key="cust_admin",
         allowed_ids=["cc_rates", "cli_rates"],
-        title_text="👥 Customer Admin Controls: Master CC & CLI Ratesheets",
-        caption_text="Download or replace Master A-Z CC and CLI ratesheets for Customer Portal & New Deck Generator."
+        title_text="Customer Master Sheets",
     )
 
 def render_super_admin_accounts_tabs():
@@ -2190,7 +2181,7 @@ def render_super_admin_accounts_tabs():
             show_persistence_status(st.session_state.pop("_sa_gh_status", None))
         sa_c1, sa_c2 = st.columns([3.2, 1.3], vertical_alignment="center")
         with sa_c1:
-            st.caption("🔐 **Authy 2FA:** Secured via Server Secrets (Master Authy TOTP is never stored in plain DB).")
+            st.markdown("#### 👥 Users")
         with sa_c2:
             if st.button("🔒 Force Logout All Devices", key="sa_btn_revoke_all_sess", use_container_width=True, help="Immediately invalidate all active sessions across everyone"):
                 auth_gate.revoke_all()
@@ -2308,7 +2299,6 @@ def render_super_admin_accounts_tabs():
                 rp_c1, rp_c2 = st.columns([1.2, 1.5])
                 with rp_c1:
                     sel_u = st.selectbox("Select User:", list(all_u.keys()), key="sa_sel_reset_u")
-                    st.caption("Password Storage: `🔒 PBKDF2-SHA256 Secured`")
                 with rp_c2:
                     new_pw_main = st.text_input("New Password:", key=f"sa_new_pw_input_{sel_u}")
                 if st.button("💾 Save New Password", type="primary", use_container_width=True, key=f"sa_btn_save_pw_{sel_u}"):
@@ -2352,8 +2342,7 @@ def render_super_admin_accounts_tabs():
 
     with sa_tab_email:
         with st.container(border=True):
-            st.markdown("**📧 Automated Rate Sheet Email Dispatcher**")
-            st.caption("Configure automated email dispatch so finalized Excel files attach and notify automatically upon processing.")
+            st.markdown("**📧 Email Dispatcher Settings**")
             em_c1, em_c2 = st.columns(2)
             with em_c1:
                 st.text_input("SMTP Server Host:", value="smtp.gmail.com", disabled=True, key="sa_em_smtp_host")
@@ -4712,16 +4701,7 @@ def render_customer_standardizer_view():
 
             if st.session_state.get("cust_processed_result"):
                 res_tab = st.session_state.cust_processed_result
-                st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-                st.markdown(
-                    f'<div style="background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 8px; padding: 12px 16px; margin: 8px 0;">'
-                    f'<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">'
-                    f'<span style="font-weight: 800; color: #166534; font-size: 0.96rem;">🎉 Rate Deck Ready: <b>{res_tab["filename"]}</b></span>'
-                    f'<span style="background: #DCFCE7; color: #15803D; font-weight: 700; font-size: 0.76rem; padding: 2px 8px; border-radius: 10px; border: 1px solid #86EFAC;">Auto-Download Triggered</span>'
-                    f'</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
+                st.markdown(f"**✅ Ready:** `{res_tab['filename']}`")
                 c_bt_dl1, c_bt_dl2 = st.columns([3, 2])
                 with c_bt_dl1:
                     st.download_button(
@@ -4749,10 +4729,9 @@ def render_customer_standardizer_view():
             with col_t2_h:
                 st.markdown("""
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                    <span style="font-size: 1.05rem; font-weight: 700; color: #0F172A;">➕ Generate New Customer Deck (From Master A-Z)</span>
+                    <span style="font-size: 1.05rem; font-weight: 700; color: #0F172A;">➕ New Customer Deck (Master A-Z)</span>
                 </div>
                 """, unsafe_allow_html=True)
-                st.caption("Generate a fresh 6-column rate sheet from Master A-Z CC or CLI reference sheets for a new client:")
             with col_t2_rst:
                 if st.button("🗑️ Clear / Reset Form", key="btn_reset_new_cust_deck", type="secondary", use_container_width=True):
                     st.session_state.cust_new_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
@@ -5539,21 +5518,7 @@ if st.session_state.processed_results:
             st.rerun()
 
     if len(results) > 1:
-        st.markdown(f"""
-        <div style="background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border: 1.5px solid #0E7490; border-radius: 10px; padding: 12px 18px; margin: 10px 0 14px 0;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-weight: 800; color: #0C4A6E; font-size: 1.02rem;">
-                    📦 Batch Package: All {len(results)} Sheets Standardized ({elapsed_sec:.2f}s)
-                </span>
-                <span style="background: #0E7490; color: #FFFFFF; font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;">
-                    BATCH READY
-                </span>
-            </div>
-            <div style="font-size: 0.80rem; color: #475569;">
-                Inspect and download individual standardized files below:
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(f"**📦 {len(results)} Sheets Standardized** ({elapsed_sec:.2f}s)")
 
         summary_rows = []
         for idx, item in enumerate(results):
@@ -5568,7 +5533,6 @@ if st.session_state.processed_results:
             })
         st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True)
 
-        st.markdown("#### 📁 Standardized Rate Decks & Downloads:")
         for idx, item in enumerate(results):
             render_executive_deck_card(idx, item, is_single=False)
     else:
@@ -5579,22 +5543,16 @@ if st.session_state.processed_results:
 if "uploader_key" not in st.session_state:
     st.session_state.uploader_key = 0
 
-# File Uploader in dedicated card
+# File Uploader in clean light card
 with st.container(border=True):
-    st.markdown("""
-    <div style="margin-bottom: 6px;">
-        <span style="font-size: 1.05rem; font-weight: 700; color: #0F172A;">📁 Upload Vendor Rate Sheet(s)</span>
-        <div style="font-size: 0.82rem; color: #64748B;">Supports up to 10 files (.xlsx, .xls, .csv) or ZIP archive (max 500MB)</div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("**📁 Upload Vendor Rate Sheet(s)**")
 
     uploaded_files = st.file_uploader(
-        "Upload Vendor Rate Sheet(s) (Max 10 files or ZIP Archive)",
+        "Upload Vendor Rate Sheet(s)",
         type=["xlsx", "xls", "csv", "zip"],
         accept_multiple_files=True,
         key=f"vendor_file_uploader_{st.session_state.uploader_key}",
         label_visibility="collapsed",
-        help="Supports .xlsx, .xls, .csv, or .zip archives with multiple sheets."
     )
 
 if uploaded_files:
@@ -5617,20 +5575,9 @@ if uploaded_files:
         raw_files = raw_files[:10]
 
     if len(raw_files) > 1:
-        st.markdown(f"""
-        <div style="background: #FFFFFF; border: 1.5px solid #BAE6FD; border-radius: 10px; padding: 12px 16px; margin: 12px 0 14px 0; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(14, 116, 144, 0.05);">
-            <div>
-                <span style="font-weight: 700; color: #0C4A6E; font-size: 0.96rem;">📁 Batch Configuration ({len(raw_files)} Sheets Loaded)</span>
-                <div style="font-size: 0.76rem; color: #64748B;">Enter or confirm Vendor / Trunk Names below. Output filenames update in real-time:</div>
-            </div>
-            <span style="background: #E0F2FE; color: #0284C7; font-weight: 700; font-size: 0.78rem; padding: 4px 12px; border-radius: 14px; border: 1px solid #BAE6FD;">
-                ⚡ {len(raw_files)} Files in Batch
-            </span>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(f"**📝 Vendor / Trunk Names ({len(raw_files)} files)**")
     else:
-        st.markdown("### 📝 Enter Vendor / Trunk Name")
-        st.caption("Customize Vendor / Trunk name for each file. Live final filename preview is shown below:")
+        st.markdown("**📝 Vendor / Trunk Name**")
 
     vendor_names = {}
     for idx, (fname, f_content) in enumerate(raw_files):
@@ -5639,29 +5586,13 @@ if uploaded_files:
         default_vendor_name = f"Name - {clean_stem}"
 
         short_fname = fname if len(fname) <= 35 else (fname[:32] + "...")
-        c1, c2 = st.columns([1.8, 2.2])
-        v_name = c1.text_input(
+        v_name = st.text_input(
             f"#{idx+1}: {short_fname}",
             value=default_vendor_name,
             key=f"v_name_input_{st.session_state.uploader_key}_{idx}",
             help=f"Original File: {fname}"
         )
         vendor_names[idx] = v_name
-        
-        clean_v_name = v_name.strip() if v_name else f"File {idx+1}"
-        
-        if 'a to z' in clean_v_name.lower():
-            preview_filename = f"{clean_v_name} Updated {active_member}.xlsx"
-        else:
-            preview_filename = f"{clean_v_name} A to Z Updated {active_member}.xlsx"
-            
-        preview_csv_name = core_engine.build_csv_output_filename(clean_v_name)
-        c2.markdown(f"""
-        <div style="margin-top: 26px; padding: 6px 12px; background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 6px; font-family: monospace; font-size: 0.78rem; color: #0C4A6E; line-height: 1.35;">
-            <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">📊 <b>XLSX:</b> <span style="color: #0E7490; font-weight: 600;">{preview_filename}</span></div>
-            <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">📄 <b>CSV:</b> <span style="color: #059669; font-weight: 600;">{preview_csv_name}</span></div>
-        </div>
-        """, unsafe_allow_html=True)
 
     st.write("")
     
