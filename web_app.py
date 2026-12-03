@@ -2326,10 +2326,15 @@ def render_super_admin_accounts_tabs():
     with sa_tab_email:
         em_cfg = em.load_email_config()
         has_pw = em.smtp_password_configured()
+        cur_sum_hhmm = em_cfg.get("daily_summary_time_ist", em.DEFAULT_DAILY_SUMMARY_TIME_IST)
+        cur_sum_lbl = em.format_time_12h_ist(cur_sum_hhmm)
+        time_slots = [f"{h:02d}:{m:02d}" for h in range(24) for m in (0, 15, 30, 45)]
+        if cur_sum_hhmm not in time_slots:
+            time_slots = sorted(set(time_slots + [cur_sum_hhmm]))
         with st.container(border=True):
             c_eh1, c_eh2 = st.columns([2.6, 1.4], vertical_alignment="center")
             with c_eh1:
-                st.markdown("**📧 Auto-Email Settings (Download + Daily 8:00 PM IST)**")
+                st.markdown(f"**📧 Auto-Email Settings (Download + Daily {cur_sum_lbl})**")
             with c_eh2:
                 st.markdown(
                     "<div style='text-align:right;font-size:0.78rem;font-weight:700;color:#15803D;'>✅ SMTP Secret Ready</div>"
@@ -2363,9 +2368,16 @@ def render_super_admin_accounts_tabs():
                     help="Separate multiple receiver emails with commas. Updates live without code changes.",
                     key="sa_em_recipients_v2",
                 )
-                st.text_input("SMTP Server:", value="smtp.gmail.com (SSL 465 / TLS 587)", disabled=True, key="sa_em_smtp_host")
+                sa_daily_time_hhmm = st.selectbox(
+                    "Daily Summary Time (IST):",
+                    options=time_slots,
+                    index=time_slots.index(cur_sum_hhmm),
+                    format_func=em.format_time_12h_ist,
+                    help="Change daily summary time live from portal — no code edit needed.",
+                    key="sa_em_daily_time_v2",
+                )
                 sa_daily_on = st.checkbox(
-                    "Send Daily Total Summary Email at 8:00 PM IST (Same Day)",
+                    f"Send Daily Total Summary Email at {em.format_time_12h_ist(sa_daily_time_hhmm)} (Same Day)",
                     value=bool(em_cfg.get("daily_summary_enabled", True)),
                     key="sa_em_daily_v2",
                 )
@@ -2380,11 +2392,12 @@ def render_super_admin_accounts_tabs():
                             sa_cc_in,
                             auto_on_dl=sa_auto_dl,
                             daily_enabled=sa_daily_on,
+                            daily_summary_time_ist=sa_daily_time_hhmm,
                             updated_by=active_member,
                         )
                         gh_em = sync_to_github([em.EMAIL_CONFIG_JSON], f"Update email config by {active_member}", branch="data")
                         st.success(
-                            f"✅ Saved! Receiver(s): `{', '.join(saved_cfg['recipients'])}`"
+                            f"✅ Saved! Receiver(s): `{', '.join(saved_cfg['recipients'])}` | Daily Time: `{em.format_time_12h_ist(saved_cfg['daily_summary_time_ist'])}`"
                             + (" (GitHub synced)" if gh_em.get("status") == "ok" else "")
                         )
                     except Exception as ex:
@@ -2411,7 +2424,7 @@ def render_super_admin_accounts_tabs():
 
         today_d, today_rows, today_totals = em.aggregate_daily_counts()
         with st.container(border=True):
-            st.markdown(f"**📊 Today's Activity ({today_d} IST — 8:00 PM Summary Preview)**")
+            st.markdown(f"**📊 Today's Activity ({today_d} IST — {em.format_time_12h_ist(sa_daily_time_hhmm)} Summary Preview)**")
             if today_rows:
                 disp_summary = today_rows + [{
                     "User": "GRAND TOTAL",

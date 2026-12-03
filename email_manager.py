@@ -27,6 +27,7 @@ DAILY_LOG_JSON = os.path.join(TEMPLATES_DIR, "daily_download_log.json")
 
 DEFAULT_SENDER_EMAIL = "telecomhub431@gmail.com"
 DEFAULT_RECEIVER_EMAILS = ["rates@mycountrymobile.com"]
+DEFAULT_DAILY_SUMMARY_TIME_IST = "20:00"
 MAX_TOTAL_ATTACH_BYTES = 22 * 1024 * 1024  # Gmail 25MB limit safety buffer (MIME adds ~33%)
 FORBIDDEN_CONFIG_KEYS = frozenset({"password", "app_password", "smtp_password", "secret", "token", "totp_secret"})
 
@@ -114,6 +115,33 @@ def _get_smtp_password() -> str:
     return ""
 
 
+def normalize_time_hhmm(val, default: str = DEFAULT_DAILY_SUMMARY_TIME_IST) -> str:
+    if isinstance(val, datetime.time):
+        return f"{val.hour:02d}:{val.minute:02d}"
+    s = str(val or "").strip()
+    m12 = re.match(r"^(\d{1,2}):(\d{2})\s*(AM|PM)(?:\s*IST)?$", s, flags=re.IGNORECASE)
+    if m12:
+        hh, mm, ap = int(m12.group(1)), int(m12.group(2)), m12.group(3).upper()
+        if 1 <= hh <= 12 and 0 <= mm <= 59:
+            if ap == "AM":
+                hh = 0 if hh == 12 else hh
+            else:
+                hh = 12 if hh == 12 else hh + 12
+            return f"{hh:02d}:{mm:02d}"
+    m24 = re.match(r"^(\d{1,2}):(\d{2})$", s)
+    if m24:
+        hh, mm = int(m24.group(1)), int(m24.group(2))
+        if 0 <= hh <= 23 and 0 <= mm <= 59:
+            return f"{hh:02d}:{mm:02d}"
+    return default
+
+
+def format_time_12h_ist(hhmm: str) -> str:
+    norm = normalize_time_hhmm(hhmm)
+    hh, mm = map(int, norm.split(":"))
+    return f"{datetime.time(hh, mm).strftime('%I:%M %p')} IST"
+
+
 def load_email_config() -> dict:
     with _LOCK:
         raw = _read_json(EMAIL_CONFIG_JSON, {})
@@ -122,30 +150,34 @@ def load_email_config() -> dict:
             sender = DEFAULT_SENDER_EMAIL
         recips = parse_email_list(raw.get("recipients")) or list(DEFAULT_RECEIVER_EMAILS)
         cc_list = parse_email_list(raw.get("cc"))
+        sum_time = normalize_time_hhmm(raw.get("daily_summary_time_ist"), DEFAULT_DAILY_SUMMARY_TIME_IST)
         return {
             "sender_email": sender,
             "recipients": recips,
             "cc": cc_list,
             "auto_email_on_download": bool(raw.get("auto_email_on_download", True)),
             "daily_summary_enabled": bool(raw.get("daily_summary_enabled", True)),
+            "daily_summary_time_ist": sum_time,
             "updated_by": str(raw.get("updated_by") or "system"),
             "updated_at": str(raw.get("updated_at") or ""),
         }
 
 
-def save_email_config(sender_email: str, recipients_raw, cc_raw="", auto_on_dl=True, daily_enabled=True, updated_by="admin") -> dict:
+def save_email_config(sender_email: str, recipients_raw, cc_raw="", auto_on_dl=True, daily_enabled=True, daily_summary_time_ist=DEFAULT_DAILY_SUMMARY_TIME_IST, updated_by="admin") -> dict:
     recips = parse_email_list(recipients_raw)
     if not recips:
         raise ValueError("Kam se kam 1 valid Receiver Email address required hai.")
     sender = str(sender_email or DEFAULT_SENDER_EMAIL).strip()
     if "@" not in sender:
         raise ValueError("Valid Sender Email address dalein.")
+    sum_time = normalize_time_hhmm(daily_summary_time_ist, DEFAULT_DAILY_SUMMARY_TIME_IST)
     cfg = {
         "sender_email": sender,
         "recipients": recips,
         "cc": parse_email_list(cc_raw),
         "auto_email_on_download": bool(auto_on_dl),
         "daily_summary_enabled": bool(daily_enabled),
+        "daily_summary_time_ist": sum_time,
         "updated_by": str(updated_by or "admin"),
         "updated_at": ist_now().strftime("%Y-%m-%d %H:%M:%S IST"),
     }
@@ -163,6 +195,7 @@ def ensure_email_files_exist() -> None:
                 "cc": [],
                 "auto_email_on_download": True,
                 "daily_summary_enabled": True,
+                "daily_summary_time_ist": DEFAULT_DAILY_SUMMARY_TIME_IST,
                 "updated_by": "system",
                 "updated_at": ist_now().strftime("%Y-%m-%d %H:%M:%S IST"),
             })
@@ -465,7 +498,8 @@ def aggregate_daily_counts(target_date_ist: str = None, log_obj: dict = None) ->
     return d_str, rows, totals
 
 
-def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict) -> str:
+def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict, time_label: str = None) -> str:
+    t_lbl = time_label or format_time_12h_ist(DEFAULT_DAILY_SUMMARY_TIME_IST)
     tr_list = []
     for r in rows:
         tr_list.append(
@@ -493,7 +527,7 @@ def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict) -> 
     return (
         "<div style='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#0F172A;line-height:1.5;'>"
         "<p style='margin:0 0 12px 0;'>Hello Team,</p>"
-        f"<p style='margin:0 0 12px 0;'>Daily Rate Sheet Summary for <b>{_esc(target_date_ist)} (IST)</b> — Same-Day 8:00 PM Report:</p>"
+        f"<p style='margin:0 0 12px 0;'>Daily Rate Sheet Summary for <b>{_esc(target_date_ist)} (IST)</b> — Same-Day {_esc(t_lbl)} Report:</p>"
         "<table style='border-collapse:collapse;width:100%;max-width:620px;font-size:13px;'>"
         "<thead><tr style='background:#0E7490;color:#FFFFFF;'>"
         "<th style='padding:8px 12px;text-align:left;border:1px solid #0E7490;'>User</th>"
@@ -504,22 +538,29 @@ def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict) -> 
         "</tr></thead>"
         f"<tbody>{''.join(tr_list)}{total_row}</tbody>"
         "</table>"
-        "<p style='margin:16px 0 0 0;color:#64748B;font-size:12px;'>Sent automatically at 8:00 PM IST from Telecom Hub.</p>"
+        f"<p style='margin:16px 0 0 0;color:#64748B;font-size:12px;'>Sent automatically at {_esc(t_lbl)} from Telecom Hub.</p>"
         "</div>"
     )
 
 
-def send_daily_summary_email(target_date_ist: str = None, force: bool = False) -> tuple:
+def send_daily_summary_email(target_date_ist: str = None, force: bool = False, now_ist: datetime.datetime = None) -> tuple:
     ensure_email_files_exist()
     cfg = load_email_config()
+    cur_dt = now_ist or ist_now()
+    sched_hhmm = normalize_time_hhmm(cfg.get("daily_summary_time_ist"), DEFAULT_DAILY_SUMMARY_TIME_IST)
+    t_lbl = format_time_12h_ist(sched_hhmm)
     if not force and not cfg.get("daily_summary_enabled", True):
-        return False, "Daily 8:00 PM summary is disabled in Auto-Email settings."
+        return False, "Daily summary is disabled in Auto-Email settings."
     log = _read_json(DAILY_LOG_JSON, {"events": [], "sent_deck_ids": [], "last_summary_sent_date": ""})
-    d_str, rows, totals = aggregate_daily_counts(target_date_ist=target_date_ist, log_obj=log)
+    d_str, rows, totals = aggregate_daily_counts(target_date_ist=target_date_ist or cur_dt.strftime("%Y-%m-%d"), log_obj=log)
     if not force and log.get("last_summary_sent_date") == d_str:
         return False, f"Daily summary for {d_str} was already sent."
-    subject = f"Daily Rate Sheet Summary - {d_str} (08:00 PM IST)"
-    body_html = build_daily_summary_html(d_str, rows, totals)
+    if not force and d_str == cur_dt.strftime("%Y-%m-%d"):
+        cur_hhmm = cur_dt.strftime("%H:%M")
+        if cur_hhmm < sched_hhmm:
+            return False, f"Not due yet for {d_str}: {cur_hhmm} IST < scheduled {sched_hhmm} IST"
+    subject = f"Daily Rate Sheet Summary - {d_str} ({t_lbl})"
+    body_html = build_daily_summary_html(d_str, rows, totals, time_label=t_lbl)
     ok, detail = send_html_email(subject, body_html, attachments=None, cfg=cfg)
     if ok:
         with _LOCK:

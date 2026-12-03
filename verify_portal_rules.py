@@ -573,7 +573,7 @@ def test_auto_email_and_daily_8pm_summary_rules():
     wf_p = os.path.join(".github", "workflows", "daily_summary_8pm.yml")
     if os.path.exists(wf_p):
         wf_txt = open(wf_p, "r", encoding="utf-8").read()
-        assert "30 14 * * *" in wf_txt and "send_daily_summary.py" in wf_txt, "Workflow must schedule 8:00 PM IST (14:30 UTC)!"
+        assert "*/15 * * * *" in wf_txt and "send_daily_summary.py" in wf_txt, "Workflow must poll every 15 min for dynamic daily IST timing!"
 
     orig_cfg, orig_log = em.EMAIL_CONFIG_JSON, em.DAILY_LOG_JSON
     orig_send = em.send_html_email
@@ -589,11 +589,13 @@ def test_auto_email_and_daily_8pm_summary_rules():
         cfg0 = em.load_email_config()
         assert cfg0["sender_email"] == "telecomhub431@gmail.com"
         assert cfg0["recipients"] == ["rates@mycountrymobile.com"]
+        assert cfg0["daily_summary_time_ist"] == "20:00"
 
-        # Editable receiver email config persists cleanly without touching code
-        em.save_email_config("telecomhub431@gmail.com", "rates@mycountrymobile.com, ops@example.com", "boss@example.com", True, True, "kaif")
+        # Editable receiver email & daily timing config persists cleanly without touching code
+        em.save_email_config("telecomhub431@gmail.com", "rates@mycountrymobile.com, ops@example.com", "boss@example.com", True, True, "21:30", "kaif")
         cfg1 = em.load_email_config()
         assert cfg1["recipients"] == ["rates@mycountrymobile.com", "ops@example.com"] and cfg1["cc"] == ["boss@example.com"]
+        assert cfg1["daily_summary_time_ist"] == "21:30" and em.format_time_12h_ist("21:30") == "09:30 PM IST"
 
         # Mock SMTP dispatcher
         def _fake_send(subj, body, attachments=None, cfg=None):
@@ -625,15 +627,26 @@ def test_auto_email_and_daily_8pm_summary_rules():
         assert em.dispatch_download_email_once("customer", c_item, "arhama", "Arhama", xl_bytes=b"XL2", csv_bytes=b"CSV2")["status"] == "sent"
         assert em.dispatch_download_email_once("billing", b_item, "kaif", "Kaif", xl_bytes=b"XL3", csv_bytes=b"CSV3")["status"] == "sent"
 
-        today_s = em.ist_now().strftime("%Y-%m-%d")
-        ok_sum, _ = em.send_daily_summary_email(target_date_ist=today_s, force=False)
+        today_s = "2026-12-03"
+        # Not due at 21:15 when configured for 21:30 IST
+        ok_early, msg_early = em.send_daily_summary_email(
+            target_date_ist=today_s, force=False, now_ist=datetime.datetime(2026, 12, 3, 21, 15, 0)
+        )
+        assert ok_early is False and "Not due yet" in msg_early and len(sent_calls) == 3
+
+        # Due at 21:30 IST -> sends dynamic 09:30 PM IST summary with today's counts
+        ok_sum, _ = em.send_daily_summary_email(
+            target_date_ist=today_s, force=False, now_ist=datetime.datetime(2026, 12, 3, 21, 30, 0)
+        )
         assert ok_sum is True and len(sent_calls) == 4
         sum_call = sent_calls[-1]
-        assert "08:00 PM IST" in sum_call["subject"] and "Kaif" in sum_call["body"] and "Arhama" in sum_call["body"] and "Grand Total" in sum_call["body"]
-        ok_dup, _ = em.send_daily_summary_email(target_date_ist=today_s, force=False)
-        assert ok_dup is False and len(sent_calls) == 4, "Same-day 8PM summary must not double-send!"
+        assert "09:30 PM IST" in sum_call["subject"] and "Kaif" in sum_call["body"] and "Arhama" in sum_call["body"] and "Grand Total" in sum_call["body"]
+        ok_dup, _ = em.send_daily_summary_email(
+            target_date_ist=today_s, force=False, now_ist=datetime.datetime(2026, 12, 3, 21, 45, 0)
+        )
+        assert ok_dup is False and len(sent_calls) == 4, "Same-day summary must not double-send!"
 
-        print("[PASS] 12. Auto-email (Excel+CSV attach, no duplicates, Vendor/Customer/Billing, 8PM IST summary) verified.")
+        print("[PASS] 12. Auto-email (Excel+CSV attach, no duplicates, Vendor/Customer/Billing, live IST summary schedule) verified.")
     finally:
         em.EMAIL_CONFIG_JSON, em.DAILY_LOG_JSON = orig_cfg, orig_log
         em.send_html_email = orig_send
