@@ -351,32 +351,18 @@ st.markdown("""
         padding-right: 2rem !important;
     }
     .stApp {
-        background-color: #F8FAFC !important;
+        background-color: #F0F9FF !important;
     }
     .main-title {
-        font-size: 1.55rem;
+        font-size: 1.75rem;
         font-weight: 700;
-        color: #0F172A !important;
-        letter-spacing: -0.015em;
-        margin-bottom: 0.45rem;
+        color: #0C4A6E !important;
+        margin-bottom: 0.35rem;
     }
     .sub-title {
-        font-size: 0.85rem;
-        color: #64748B !important;
+        font-size: 0.88rem;
+        color: #475569 !important;
         margin-bottom: 0.65rem;
-    }
-    /* Crisp light cards & clean compact file uploader (hide noisy 'Limit 500MB per file' line) */
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #FFFFFF !important;
-        border-radius: 10px !important;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
-    }
-    [data-testid="stFileUploaderDropzone"] {
-        background-color: #F8FAFC !important;
-        border: 1px dashed #CBD5E1 !important;
-        border-radius: 8px !important;
-        padding: 0.45rem 0.75rem !important;
-        min-height: 0 !important;
     }
     [data-testid="stFileUploaderDropzoneInstructions"] small,
     [data-testid="stFileUploaderDropzoneInstructions"] > div > span:nth-of-type(2) {
@@ -445,8 +431,8 @@ st.markdown("""
         transform: none !important;
         visibility: visible !important;
         display: block !important;
-        background-color: #FFFFFF !important;
-        border-right: 1px solid #E2E8F0 !important;
+        background-color: #F8FAFC !important;
+        border-right: 1.5px solid #E2E8F0 !important;
         z-index: 999999 !important;
     }
 
@@ -527,9 +513,9 @@ st.markdown("""
         color: #0E7490 !important;
     }
 
-    /* Grounded Full-Height Enterprise SaaS Sidebar */
+    /* Clean Enterprise Ocean Teal Sidebar (full-width single-line items + bottom-pinned profile) */
     section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
-        padding: 0.65rem 0.9rem 0.15rem 0.9rem !important;
+        padding: 0.65rem 0.85rem 0.15rem 0.85rem !important;
         margin-bottom: 0 !important;
         min-height: 0 !important;
     }
@@ -538,10 +524,12 @@ st.markdown("""
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
         display: flex !important;
         flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
         height: 100% !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-        padding: 0.25rem 0.9rem 0.9rem 0.9rem !important;
+        padding: 0.35rem 0.85rem 0.9rem 0.85rem !important;
         flex: 1 1 auto !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
@@ -549,96 +537,111 @@ st.markdown("""
         flex: 1 1 auto !important;
         display: flex !important;
         flex-direction: column !important;
-        gap: 0.35rem !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        gap: 0.45rem !important;
     }
-    /* Full-width Left-Aligned Nav Buttons (Zero radio dots!) */
+    section[data-testid="stSidebar"] [data-testid="stElementContainer"],
+    section[data-testid="stSidebar"] div.element-container {
+        width: 100% !important;
+    }
+    /* Full-width Single-Line Ocean Teal Nav Buttons (Zero wrapping, zero black!) */
     section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button {
         width: 100% !important;
         justify-content: flex-start !important;
         text-align: left !important;
-        padding: 0.52rem 0.78rem !important;
-        min-height: 38px !important;
+        white-space: nowrap !important;
+        padding: 0.5rem 0.78rem !important;
+        min-height: 40px !important;
         border-radius: 8px !important;
         font-size: 0.86rem !important;
         transition: all 0.14s ease-in-out !important;
-        box-shadow: none !important;
     }
     section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="secondary"] {
-        background: transparent !important;
-        border: 1px solid transparent !important;
-        color: #475569 !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-left: 3px solid transparent !important;
+        color: #334155 !important;
         font-weight: 600 !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
     }
     section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="secondary"]:hover {
-        background: #F1F5F9 !important;
-        color: #0F172A !important;
+        background: #F0F9FF !important;
+        border-color: #BAE6FD !important;
+        border-left-color: #0891B2 !important;
+        color: #0E7490 !important;
     }
     section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="primary"] {
-        background: #0F172A !important;
-        border: 1px solid #0F172A !important;
+        background: linear-gradient(90deg, #0E7490 0%, #0891B2 100%) !important;
+        border: 1px solid #0E7490 !important;
+        border-left: 3px solid #083344 !important;
         color: #FFFFFF !important;
         font-weight: 700 !important;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+        box-shadow: 0 3px 8px rgba(14, 116, 144, 0.22) !important;
     }
     section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="primary"] p {
         color: #FFFFFF !important;
         font-weight: 700 !important;
+        white-space: nowrap !important;
     }
-    /* Full-width Sidebar Expander (no text clipping) */
+    /* Single-Line Full-Width Sidebar Expander */
     section[data-testid="stSidebar"] [data-testid="stExpander"] {
         width: 100% !important;
         border: 1px solid #E2E8F0 !important;
         border-radius: 8px !important;
-        background: #F8FAFC !important;
+        background: #FFFFFF !important;
     }
     section[data-testid="stSidebar"] [data-testid="stExpander"] summary {
-        font-size: 0.83rem !important;
+        font-size: 0.84rem !important;
         font-weight: 600 !important;
-        color: #334155 !important;
-        padding: 0.48rem 0.72rem !important;
+        color: #1E293B !important;
+        padding: 0.45rem 0.7rem !important;
+        white-space: nowrap !important;
     }
     /* Pin Profile + Logout cleanly to bottom of Sidebar */
     section[data-testid="stSidebar"] [data-testid="stElementContainer"]:has(.sb-profile-footer),
     section[data-testid="stSidebar"] div.element-container:has(.sb-profile-footer) {
         margin-top: auto !important;
-        padding-top: 14px !important;
+        padding-top: 12px !important;
         border-top: 1px solid #E2E8F0 !important;
     }
     section[data-testid="stSidebar"] .st-key-sb_btn_logout button {
-        border: 1px solid #E2E8F0 !important;
-        color: #64748B !important;
-        background: #FFFFFF !important;
-        font-size: 0.80rem !important;
+        border: 1px solid #FECACA !important;
+        color: #B91C1C !important;
+        background: #FEF2F2 !important;
+        font-size: 0.82rem !important;
         font-weight: 600 !important;
-        min-height: 34px !important;
+        min-height: 36px !important;
         border-radius: 8px !important;
     }
     section[data-testid="stSidebar"] .st-key-sb_btn_logout button:hover {
-        background: #FEF2F2 !important;
-        border-color: #FECACA !important;
-        color: #DC2626 !important;
+        background: #FEE2E2 !important;
+        border-color: #EF4444 !important;
+        color: #991B1B !important;
     }
 
     /* Highlighted Effective Date selector so it stands out prominently */
-    div.st-key-cust_date_selector > label,
-    div.st-key-cust_new_date_selector > label {
+    [class*="st-key-cust_date_selector"] > label,
+    [class*="st-key-cust_new_date_selector"] > label {
         color: #92400E !important;
         font-weight: 800 !important;
     }
-    div.st-key-cust_date_selector div[data-baseweb="input"],
-    div.st-key-cust_new_date_selector div[data-baseweb="input"] {
+    [class*="st-key-cust_date_selector"] div[data-baseweb="input"],
+    [class*="st-key-cust_date_selector"] div[data-baseweb="base-input"],
+    [class*="st-key-cust_new_date_selector"] div[data-baseweb="input"],
+    [class*="st-key-cust_new_date_selector"] div[data-baseweb="base-input"] {
         background: #FEF3C7 !important;
         border: 2px solid #D97706 !important;
         border-radius: 8px !important;
         box-shadow: 0 2px 6px rgba(217, 119, 6, 0.16) !important;
     }
-    div.st-key-cust_date_selector input,
-    div.st-key-cust_new_date_selector input {
+    [class*="st-key-cust_date_selector"] input,
+    [class*="st-key-cust_new_date_selector"] input {
         color: #78350F !important;
         font-weight: 800 !important;
     }
 
-    /* Segmented Pill Navigation Control (Main Canvas Only - never collides with Sidebar) */
+    /* Segmented Pill Navigation Control (Main Canvas Only - hides native/div radio dots cleanly) */
     section[data-testid="stMain"] div[role="radiogroup"],
     section.main div[role="radiogroup"] {
         background: #E0F2FE !important;
@@ -649,13 +652,11 @@ st.markdown("""
         gap: 3px !important;
         margin-bottom: 8px !important;
     }
+    section[data-testid="stMain"] div[role="radiogroup"] > label > div:first-child,
+    section.main div[role="radiogroup"] > label > div:first-child,
     section[data-testid="stMain"] div[role="radiogroup"] input[type="radio"],
     section.main div[role="radiogroup"] input[type="radio"] {
-        position: absolute !important;
-        opacity: 0 !important;
-        width: 1px !important;
-        height: 1px !important;
-        pointer-events: none !important;
+        display: none !important;
     }
     section[data-testid="stMain"] div[role="radiogroup"] > label,
     section.main div[role="radiogroup"] > label {
@@ -1488,14 +1489,14 @@ def safe_get_cli_master_bytes():
 # ----------------- SIDEBAR NAVIGATION (MOUNTED FIRST) -----------------
 with st.sidebar:
     st.markdown("""
-    <div style="display: flex; align-items: center; gap: 10px; padding: 0 2px 12px 2px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;">
-        <div style="width: 34px; height: 34px; border-radius: 9px; background: #0F172A; color: #FFFFFF; font-weight: 800; font-size: 0.84rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.04em;">TH</div>
-        <div>
-            <div style="font-size: 0.96rem; font-weight: 700; color: #0F172A; line-height: 1.15;">Telecom Hub</div>
-            <div style="font-size: 0.68rem; font-weight: 500; color: #64748B;">Rate & Billing Console</div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 2px 2px 12px 2px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;">
+        <div style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.03em; box-shadow: 0 2px 6px rgba(14, 116, 144, 0.25);">TH</div>
+        <div style="min-width: 0;">
+            <div style="font-size: 0.96rem; font-weight: 800; color: #0F172A; line-height: 1.15; white-space: nowrap;">Telecom Hub</div>
+            <div style="font-size: 0.68rem; font-weight: 600; color: #64748B; white-space: nowrap;">Rate &amp; Billing Console</div>
         </div>
     </div>
-    <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 2px 2px 4px 2px;">Workspace</div>
+    <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 2px 2px 4px 2px;">Portals</div>
     """, unsafe_allow_html=True)
 
     sidebar_portals = ["Vendor Portal", "Customer Portal", "Billing Portal"]
@@ -1534,7 +1535,7 @@ with st.sidebar:
     active_portal = st.session_state["current_portal_choice"]
     _persist_active_portal(active_portal)
 
-    st.markdown("<div style='font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 12px 2px 4px 2px;'>Resources</div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
     # Single unified Official Templates menu (lazy-loaded toggle so ~6.2 MB files aren't sent on every click!)
     with st.expander("Official Templates", expanded=False):
@@ -1610,19 +1611,18 @@ with st.sidebar:
     role_badge_fg = "#0369A1" if is_super_admin else ("#4338CA" if is_admin else "#475569")
 
     st.markdown(f"""
-    <div class="sb-profile-footer" style="display: flex; align-items: center; gap: 10px; padding: 2px 2px 6px 2px;">
-        <div style="position: relative; flex-shrink: 0;">
-            <div style="width: 34px; height: 34px; border-radius: 50%; background: #0F172A; color: #FFFFFF; font-weight: 700; font-size: 0.90rem; display: flex; align-items: center; justify-content: center;">{user_initial}</div>
-            <span style="position: absolute; bottom: 0px; right: 0px; width: 8px; height: 8px; border-radius: 50%; background: #22C55E; border: 1.5px solid #FFFFFF;"></span>
-        </div>
-        <div style="overflow: hidden; min-width: 0; flex: 1;">
-            <div style="font-weight: 600; font-size: 0.86rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{disp_name}</div>
-            <span style="display: inline-block; margin-top: 1px; font-size: 0.66rem; font-weight: 700; color: {role_badge_fg}; background: {role_badge_bg}; padding: 1px 7px; border-radius: 999px;">{role_badge_txt}</span>
+    <div class="sb-profile-footer" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 4px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 700; font-size: 0.94rem; display: flex; align-items: center; justify-content: center;">{user_initial}</div>
+            <div style="overflow: hidden; min-width: 0; flex: 1;">
+                <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{disp_name}</div>
+                <span style="display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 700; color: {role_badge_fg}; background: {role_badge_bg}; padding: 1px 7px; border-radius: 999px;">{role_badge_txt}</span>
+            </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    if st.button("↪ Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
+    if st.button("Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
         clear_current_session()
 
     if hasattr(st, "fragment"):
