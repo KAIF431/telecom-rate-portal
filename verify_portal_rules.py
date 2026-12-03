@@ -25,14 +25,15 @@ import core_engine as ce
 import base_rate_manager as brm
 import auth_manager as am
 import auth_gate as ag
+import email_manager as em
 
 
 def test_compile_all():
-    for fn in ("core_engine.py", "billing_manager.py", "base_rate_manager.py", "auth_manager.py", "auth_gate.py", "web_app.py"):
+    for fn in ("core_engine.py", "billing_manager.py", "base_rate_manager.py", "auth_manager.py", "auth_gate.py", "email_manager.py", "send_daily_summary.py", "web_app.py"):
         py_compile.compile(fn, doraise=True)
     wa_src = open("web_app.py", encoding="utf-8").read()
     assert "CookieController" not in wa_src, "CookieController must be completely removed!"
-    print("[PASS] 1. Syntax check passed across all 6 modules (zero CookieController references).")
+    print("[PASS] 1. Syntax check passed across all 8 modules (zero CookieController references).")
 
 
 def test_no_billing_and_multisheet_synthetic():
@@ -566,6 +567,82 @@ def test_customer_ui_and_brazil_new_filename_rules():
     print("[PASS] 11. Customer UI cleanup, base rate filter, missing toggle & 'brazil new' filename verified.")
 
 
+def test_auto_email_and_daily_8pm_summary_rules():
+    import tempfile as _tf
+    assert os.path.exists("send_daily_summary.py"), "Missing send_daily_summary.py runner!"
+    wf_p = os.path.join(".github", "workflows", "daily_summary_8pm.yml")
+    if os.path.exists(wf_p):
+        wf_txt = open(wf_p, "r", encoding="utf-8").read()
+        assert "30 14 * * *" in wf_txt and "send_daily_summary.py" in wf_txt, "Workflow must schedule 8:00 PM IST (14:30 UTC)!"
+
+    orig_cfg, orig_log = em.EMAIL_CONFIG_JSON, em.DAILY_LOG_JSON
+    orig_send = em.send_html_email
+    orig_ids = set(em._SENT_MEMORY_IDS)
+    wd = _tf.mkdtemp(prefix="em_test_")
+    sent_calls = []
+    try:
+        em.EMAIL_CONFIG_JSON = os.path.join(wd, "email_config.json")
+        em.DAILY_LOG_JSON = os.path.join(wd, "daily_download_log.json")
+        em._SENT_MEMORY_IDS.clear()
+        em.ensure_email_files_exist()
+
+        cfg0 = em.load_email_config()
+        assert cfg0["sender_email"] == "telecomhub431@gmail.com"
+        assert cfg0["recipients"] == ["rates@mycountrymobile.com"]
+
+        # Editable receiver email config persists cleanly without touching code
+        em.save_email_config("telecomhub431@gmail.com", "rates@mycountrymobile.com, ops@example.com", "boss@example.com", True, True, "kaif")
+        cfg1 = em.load_email_config()
+        assert cfg1["recipients"] == ["rates@mycountrymobile.com", "ops@example.com"] and cfg1["cc"] == ["boss@example.com"]
+
+        # Mock SMTP dispatcher
+        def _fake_send(subj, body, attachments=None, cfg=None):
+            sent_calls.append({"subject": subj, "body": body, "attachments": [a[0] for a in (attachments or [])]})
+            return True, "Sent mock"
+
+        em.send_html_email = _fake_send
+
+        ts_fixed = datetime.datetime(2026, 12, 3, 17, 5, 0)
+        subj = em.build_deck_email_subject("Name - Quickcom rozper (vendor cc) A to Z various inc;dec kaif.xlsx", ts_ist=ts_fixed)
+        assert "Quickcom rozper (vendor cc) A to Z various inc;dec kaif" in subj and "03-Dec-2026 05:05 PM IST" in subj
+
+        # 1st download click sends 1 email with BOTH .xlsx & .csv; 2nd click on same deck MUST NOT duplicate!
+        v_item = {
+            "filename": "Name - Quickcom rozper (vendor cc) A to Z various inc dec kaif.xlsx",
+            "csv_filename": "Quickcom rozper (vendor cc).csv",
+            "stats": {"initial_rows": 100, "final_clean_rows": 95, "qc_excluded": 2, "nanp_excluded": 3, "rates_minus1_count": 0, "dedup_excluded": 0},
+        }
+        r1 = em.dispatch_download_email_once("vendor", v_item, "kaif", "Kaif", xl_bytes=b"XL1", csv_bytes=b"CSV1")
+        r2 = em.dispatch_download_email_once("vendor", v_item, "kaif", "Kaif", xl_bytes=b"XL1", csv_bytes=b"CSV1")
+        assert r1["status"] == "sent" and len(sent_calls) == 1
+        assert set(sent_calls[0]["attachments"]) == {v_item["filename"], v_item["csv_filename"]}
+        assert "Hello Team," in sent_calls[0]["body"] and "95" in sent_calls[0]["body"]
+        assert r2["status"] == "already_sent" and len(sent_calls) == 1, "Duplicate download email must be blocked!"
+
+        # Customer & Billing download logging + Same-Day 8 PM IST user-wise summary
+        c_item = {"filename": "Cust_A brazil new arhama.xlsx", "csv_filename": "Cust_A.csv", "stats": {"clean_rows": 50, "nanp_excluded_count": 0, "total_rows_updated": 10}, "change_summary": [{"destination": "Brazil", "scope": "All", "old_rate": "0.01", "new_rate": "0.02", "pulse": "1/1", "rows_updated": 10}]}
+        b_item = {"filename": "Bill_B Billing change kaif.xlsx", "csv_filename": "Bill_B.csv", "source_name": "Bill_B.xlsx", "total_rows": 80, "changed_count": 5, "protected_count": 2, "date_applied_label": "12-03-26"}
+        assert em.dispatch_download_email_once("customer", c_item, "arhama", "Arhama", xl_bytes=b"XL2", csv_bytes=b"CSV2")["status"] == "sent"
+        assert em.dispatch_download_email_once("billing", b_item, "kaif", "Kaif", xl_bytes=b"XL3", csv_bytes=b"CSV3")["status"] == "sent"
+
+        today_s = em.ist_now().strftime("%Y-%m-%d")
+        ok_sum, _ = em.send_daily_summary_email(target_date_ist=today_s, force=False)
+        assert ok_sum is True and len(sent_calls) == 4
+        sum_call = sent_calls[-1]
+        assert "08:00 PM IST" in sum_call["subject"] and "Kaif" in sum_call["body"] and "Arhama" in sum_call["body"] and "Grand Total" in sum_call["body"]
+        ok_dup, _ = em.send_daily_summary_email(target_date_ist=today_s, force=False)
+        assert ok_dup is False and len(sent_calls) == 4, "Same-day 8PM summary must not double-send!"
+
+        print("[PASS] 12. Auto-email (Excel+CSV attach, no duplicates, Vendor/Customer/Billing, 8PM IST summary) verified.")
+    finally:
+        em.EMAIL_CONFIG_JSON, em.DAILY_LOG_JSON = orig_cfg, orig_log
+        em.send_html_email = orig_send
+        em._SENT_MEMORY_IDS.clear()
+        em._SENT_MEMORY_IDS.update(orig_ids)
+        import shutil as _sh
+        _sh.rmtree(wd, ignore_errors=True)
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -578,4 +655,5 @@ if __name__ == "__main__":
     test_session_security_and_avatar_persistence()
     test_auth_gate_strict_session_and_data_merge()
     test_customer_ui_and_brazil_new_filename_rules()
+    test_auto_email_and_daily_8pm_summary_rules()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

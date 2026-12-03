@@ -15,7 +15,10 @@ import importlib
 import auth_manager as am
 import billing_manager as bm
 import base_rate_manager as brm
+import email_manager as em
 import auth_gate
+
+em.ensure_email_files_exist()
 
 # Bulletproof self-contained avatar resolution
 def resolve_user_avatar(username):
@@ -1160,7 +1163,8 @@ import logging
 
 _AUTH_SECURITY_LOG = logging.getLogger("telecom_portal.security")
 COSMETIC_KEYS_WHITELIST = frozenset({"avatar", "name", "display_name"})
-DATA_BRANCH_ALLOWED_BASENAMES = frozenset({"user_cosmetics.json"})
+DATA_BRANCH_ALLOWED_BASENAMES = frozenset({"user_cosmetics.json", "email_config.json", "daily_download_log.json"})
+DATA_BRANCH_FORBIDDEN_KEYS = frozenset({"role", "password", "password_hash", "totp_secret", "app_password", "smtp_password", "secret", "token"})
 USER_COSMETICS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "user_cosmetics.json")
 
 
@@ -1195,12 +1199,17 @@ def _validate_data_branch_payload_safe(paths):
                 raw_obj = json.loads(open(p, "r", encoding="utf-8").read())
             except Exception as ex:
                 raise PermissionError(f"Blocked unreadable data-branch file '{bname}': {ex}")
-            for uname, rec in (raw_obj.get("users") or {}).items():
-                if not isinstance(rec, dict):
-                    raise PermissionError(f"Invalid record structure for '{uname}' on data branch.")
-                bad_keys = set(rec.keys()) - COSMETIC_KEYS_WHITELIST
-                if bad_keys:
-                    raise PermissionError(f"Blocked non-whitelisted keys {sorted(bad_keys)} for '{uname}' on data branch.")
+            if bname == "user_cosmetics.json":
+                for uname, rec in (raw_obj.get("users") or {}).items():
+                    if not isinstance(rec, dict):
+                        raise PermissionError(f"Invalid record structure for '{uname}' on data branch.")
+                    bad_keys = set(rec.keys()) - COSMETIC_KEYS_WHITELIST
+                    if bad_keys:
+                        raise PermissionError(f"Blocked non-whitelisted keys {sorted(bad_keys)} for '{uname}' on data branch.")
+            elif isinstance(raw_obj, dict):
+                bad_top = set(str(k).lower() for k in raw_obj.keys()) & DATA_BRANCH_FORBIDDEN_KEYS
+                if bad_top:
+                    raise PermissionError(f"Blocked forbidden keys {sorted(bad_top)} in '{bname}' on data branch.")
 
 
 def sync_to_github(paths, message, branch=None):
@@ -1304,6 +1313,89 @@ def bootstrap_users_db_from_data_branch():
     return False
 
 
+@st.cache_resource
+def bootstrap_email_data_from_branch():
+    """Restores email_config.json & daily_download_log.json from GitHub data branch once per server boot."""
+    token = _get_secret("GITHUB_TOKEN")
+    if not token:
+        return False
+    repo = _get_secret("GITHUB_REPO", "KAIF431/telecom-rate-portal")
+    ok_any = False
+    for rel_path, target_p in (
+        ("templates/email_config.json", em.EMAIL_CONFIG_JSON),
+        ("templates/daily_download_log.json", em.DAILY_LOG_JSON),
+    ):
+        url = f"https://api.github.com/repos/{repo}/contents/{rel_path}?ref=data"
+        try:
+            res = _gh_api("GET", url, token)
+            b64 = res.get("content", "")
+            if not b64:
+                continue
+            payload = json.loads(base64.b64decode(b64).decode("utf-8"))
+            if isinstance(payload, dict) and not (set(str(k).lower() for k in payload.keys()) & DATA_BRANCH_FORBIDDEN_KEYS):
+                em._atomic_write_json(target_p, payload)
+                ok_any = True
+        except Exception:
+            continue
+    return ok_any
+
+
+def _sync_email_files_bg(paths, commit_msg):
+    """Best-effort async sync of non-secret email config / daily log to data branch (never blocks downloads)."""
+    import threading
+    if not github_configured():
+        return
+    threading.Thread(target=sync_to_github, args=(list(paths), commit_msg), kwargs={"branch": "data"}, daemon=True).start()
+
+
+def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=None):
+    """Triggered ONLY when user clicks a processed Excel/CSV/Partial Download button; sends max 1 email per deck."""
+    try:
+        if not isinstance(item, dict):
+            return
+        xl_b = item.get("xl_bytes") or (read_disk_bytes(xl_disk_path) if xl_disk_path else b"")
+        csv_b = item.get("csv_bytes") or (read_disk_bytes(csv_disk_path) if csv_disk_path else b"")
+        xl_name = item.get("filename") or item.get("xl_name") or "Rate_Sheet.xlsx"
+        deck_id = em.compute_deck_id(portal, xl_name, xl_bytes=xl_b, csv_bytes=csv_b)
+        sent_set = st.session_state.setdefault("_emailed_deck_ids", set())
+        if deck_id in sent_set or item.get("_email_sent_for_id") == deck_id:
+            return
+        cu = st.session_state.get("user") or {}
+        u_login = (cu.get("username") or "kaif").strip().lower()
+        u_disp = (cu.get("name") or u_login).strip()
+        res = em.dispatch_download_email_once(portal, item, u_login, u_disp, xl_bytes=xl_b, csv_bytes=csv_b)
+        st_status = res.get("status")
+        if st_status == "sent":
+            sent_set.add(deck_id)
+            item["_email_sent_for_id"] = deck_id
+            st.session_state["_em_flash_notice"] = ("success", f"📧 Auto-Email sent for `{xl_name}` ({res.get('detail', '')})")
+            _sync_email_files_bg([em.DAILY_LOG_JSON], f"Log {portal} download by {u_login}")
+        elif st_status == "already_sent":
+            sent_set.add(deck_id)
+            item["_email_sent_for_id"] = deck_id
+        elif st_status == "missing_password":
+            st.session_state["_em_flash_notice"] = ("warning", "⚠️ Sheet downloaded, par Auto-Email ke liye Streamlit Secrets me `SMTP_PASSWORD` set karein.")
+        elif st_status == "error":
+            st.session_state["_em_flash_notice"] = ("warning", f"⚠️ Sheet downloaded, Email failed: {res.get('detail', '')}")
+    except Exception as ex:
+        st.session_state["_em_flash_notice"] = ("warning", f"⚠️ Sheet downloaded (email hook note: {ex})")
+
+
+def _is_deck_email_locked(portal, item, xl_disk_path=None):
+    if not isinstance(item, dict):
+        return False
+    xl_name = item.get("filename") or item.get("xl_name") or ""
+    if item.get("_email_sent_for_id") and item.get("_email_sent_for_id") in st.session_state.get("_emailed_deck_ids", set()):
+        return True
+    xl_b = item.get("xl_bytes")
+    if not xl_b and xl_disk_path:
+        xl_b = read_disk_bytes(xl_disk_path)
+    if xl_b and xl_name:
+        did = em.compute_deck_id(portal, xl_name, xl_bytes=xl_b)
+        return did in st.session_state.get("_emailed_deck_ids", set()) or em.is_deck_emailed(did)
+    return False
+
+
 def refresh_current_user_role():
     """Live-syncs current user's role/name/avatar from users_db.json on every rerun."""
     cu = st.session_state.get("user")
@@ -1399,6 +1491,14 @@ def global_sync_guard():
 
 if hasattr(bm, "file_signature"):
     bootstrap_users_db_from_data_branch()
+    bootstrap_email_data_from_branch()
+
+_em_notice = st.session_state.pop("_em_flash_notice", None)
+if isinstance(_em_notice, tuple) and len(_em_notice) == 2:
+    if _em_notice[0] == "success":
+        st.toast(_em_notice[1])
+    else:
+        st.toast(_em_notice[1])
 
 current_user = refresh_current_user_role() or {}
 u_name = (current_user.get("username") or "kaif").strip().lower()
@@ -2224,19 +2324,105 @@ def render_super_admin_accounts_tabs():
         render_all_templates_manager("super_admin")
 
     with sa_tab_email:
+        em_cfg = em.load_email_config()
+        has_pw = em.smtp_password_configured()
         with st.container(border=True):
-            st.markdown("**📧 Email Dispatcher Settings**")
+            c_eh1, c_eh2 = st.columns([2.6, 1.4], vertical_alignment="center")
+            with c_eh1:
+                st.markdown("**📧 Auto-Email Settings (Download + Daily 8:00 PM IST)**")
+            with c_eh2:
+                st.markdown(
+                    "<div style='text-align:right;font-size:0.78rem;font-weight:700;color:#15803D;'>✅ SMTP Secret Ready</div>"
+                    if has_pw else
+                    "<div style='text-align:right;font-size:0.78rem;font-weight:700;color:#B45309;'>⚠️ Add SMTP_PASSWORD in Secrets</div>",
+                    unsafe_allow_html=True,
+                )
+
             em_c1, em_c2 = st.columns(2)
             with em_c1:
-                st.text_input("SMTP Server Host:", value="smtp.gmail.com", disabled=True, key="sa_em_smtp_host")
-                st.text_input("Sender Email Address:", value="kaifofficial4@gmail.com", key="sa_em_sender")
-                st.checkbox("Auto-attach processed Excel file (.xlsx)", value=True, key="sa_em_attach_xlsx")
+                sa_sender_in = st.text_input(
+                    "Sender Email Address:",
+                    value=em_cfg.get("sender_email", em.DEFAULT_SENDER_EMAIL),
+                    key="sa_em_sender_v2",
+                )
+                sa_cc_in = st.text_input(
+                    "CC Email(s) (Optional):",
+                    value=", ".join(em_cfg.get("cc") or []),
+                    placeholder="Comma separated emails",
+                    key="sa_em_cc_v2",
+                )
+                sa_auto_dl = st.checkbox(
+                    "Auto-send email on Download (Vendor / Customer / Billing) with Excel + CSV",
+                    value=bool(em_cfg.get("auto_email_on_download", True)),
+                    key="sa_em_auto_dl_v2",
+                )
             with em_c2:
-                st.text_input("SMTP Port:", value="587 (TLS)", disabled=True, key="sa_em_smtp_port")
-                st.text_input("Default Notification Recipient(s):", value="kaifofficial4@gmail.com", help="Separate multiple emails with commas", key="sa_em_recipients")
-                st.checkbox("Send instant alert upon processing errors / mismatches", value=True, key="sa_em_alert_err")
-            if st.button("💾 Save Email Dispatcher Settings", type="primary", key="sa_btn_save_email_cfg"):
-                st.success("✅ Email Dispatcher settings saved!")
+                sa_recips_in = st.text_input(
+                    "Receiver Email(s) (To):",
+                    value=", ".join(em_cfg.get("recipients") or em.DEFAULT_RECEIVER_EMAILS),
+                    help="Separate multiple receiver emails with commas. Updates live without code changes.",
+                    key="sa_em_recipients_v2",
+                )
+                st.text_input("SMTP Server:", value="smtp.gmail.com (SSL 465 / TLS 587)", disabled=True, key="sa_em_smtp_host")
+                sa_daily_on = st.checkbox(
+                    "Send Daily Total Summary Email at 8:00 PM IST (Same Day)",
+                    value=bool(em_cfg.get("daily_summary_enabled", True)),
+                    key="sa_em_daily_v2",
+                )
+
+            c_eb1, c_eb2, c_eb3 = st.columns(3)
+            with c_eb1:
+                if st.button("💾 Save Email Settings", type="primary", use_container_width=True, key="sa_btn_save_email_cfg"):
+                    try:
+                        saved_cfg = em.save_email_config(
+                            sa_sender_in,
+                            sa_recips_in,
+                            sa_cc_in,
+                            auto_on_dl=sa_auto_dl,
+                            daily_enabled=sa_daily_on,
+                            updated_by=active_member,
+                        )
+                        gh_em = sync_to_github([em.EMAIL_CONFIG_JSON], f"Update email config by {active_member}", branch="data")
+                        st.success(
+                            f"✅ Saved! Receiver(s): `{', '.join(saved_cfg['recipients'])}`"
+                            + (" (GitHub synced)" if gh_em.get("status") == "ok" else "")
+                        )
+                    except Exception as ex:
+                        st.error(str(ex))
+            with c_eb2:
+                if st.button("📧 Send Test Email", use_container_width=True, key="sa_btn_test_email"):
+                    ok_t, msg_t = em.send_html_email(
+                        f"Telecom Hub Test Email - {em.ist_now().strftime('%d-%b-%Y %I:%M %p IST')}",
+                        "<div style='font-family:Arial,sans-serif;'><p>Hello Team,</p><p>This is a test email from Telecom Hub Auto-Email Portal.</p></div>",
+                        cfg=em.load_email_config(),
+                    )
+                    if ok_t:
+                        st.success(f"✅ {msg_t}")
+                    else:
+                        st.error(msg_t)
+            with c_eb3:
+                if st.button("📊 Send Today's Summary Now", use_container_width=True, key="sa_btn_send_daily_now"):
+                    ok_d, msg_d = em.send_daily_summary_email(force=True)
+                    if ok_d:
+                        _sync_email_files_bg([em.DAILY_LOG_JSON], f"Daily summary sent manually by {u_name}")
+                        st.success(f"✅ Summary sent: {msg_d}")
+                    else:
+                        st.error(msg_d)
+
+        today_d, today_rows, today_totals = em.aggregate_daily_counts()
+        with st.container(border=True):
+            st.markdown(f"**📊 Today's Activity ({today_d} IST — 8:00 PM Summary Preview)**")
+            if today_rows:
+                disp_summary = today_rows + [{
+                    "User": "GRAND TOTAL",
+                    "Vendor": today_totals["Vendor"],
+                    "Customer": today_totals["Customer"],
+                    "Billing": today_totals["Billing"],
+                    "Total": today_totals["Total"],
+                }]
+                st.dataframe(pd.DataFrame(disp_summary), use_container_width=True, hide_index=True)
+            else:
+                st.caption("No sheets downloaded yet today.")
 
 
 # ==============================================================================
@@ -4334,6 +4520,8 @@ def render_customer_standardizer_view():
                         st.rerun()
 
             # Download Buttons Row (Excel + CSV)
+            if _is_deck_email_locked("customer", item):
+                st.caption("📧 Auto-Email sent for this deck (locked against duplicate sends).")
             c_dl1, c_dl2 = st.columns([3.2, 1.8])
             with c_dl1:
                 st.download_button(
@@ -4343,7 +4531,9 @@ def render_customer_standardizer_view():
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key="cust_exec_dl_excel",
                     type="primary",
-                    use_container_width=True
+                    use_container_width=True,
+                    on_click=_on_portal_download_click,
+                    args=("customer", item),
                 )
             with c_dl2:
                 st.download_button(
@@ -4353,7 +4543,9 @@ def render_customer_standardizer_view():
                     mime="text/csv",
                     key="cust_exec_dl_csv",
                     type="secondary",
-                    use_container_width=True
+                    use_container_width=True,
+                    on_click=_on_portal_download_click,
+                    args=("customer", item),
                 )
 
         return
@@ -4584,7 +4776,8 @@ def render_customer_standardizer_view():
 
             if st.session_state.get("cust_processed_result"):
                 res_tab = st.session_state.cust_processed_result
-                st.markdown(f"**✅ Ready:** `{res_tab['filename']}`")
+                _em_badge_t1 = " · 📧 Email Sent" if _is_deck_email_locked("customer", res_tab) else ""
+                st.markdown(f"**✅ Ready:** `{res_tab['filename']}`{_em_badge_t1}")
                 c_bt_dl1, c_bt_dl2 = st.columns([3, 2])
                 with c_bt_dl1:
                     st.download_button(
@@ -4594,7 +4787,9 @@ def render_customer_standardizer_view():
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         key="cust_tab1_instant_dl_excel",
                         type="primary",
-                        use_container_width=True
+                        use_container_width=True,
+                        on_click=_on_portal_download_click,
+                        args=("customer", res_tab),
                     )
                 with c_bt_dl2:
                     st.download_button(
@@ -4603,7 +4798,9 @@ def render_customer_standardizer_view():
                         file_name=res_tab["csv_filename"],
                         mime="text/csv",
                         key="cust_tab1_instant_dl_csv",
-                        use_container_width=True
+                        use_container_width=True,
+                        on_click=_on_portal_download_click,
+                        args=("customer", res_tab),
                     )
 
     with cust_tab2:
@@ -4742,7 +4939,9 @@ def render_customer_standardizer_view():
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         key="cust_tab2_instant_dl_excel",
                         type="primary",
-                        use_container_width=True
+                        use_container_width=True,
+                        on_click=_on_portal_download_click,
+                        args=("customer", res_tab2),
                     )
                 with c_bt_dl2_t2:
                     st.download_button(
@@ -4751,7 +4950,9 @@ def render_customer_standardizer_view():
                         file_name=res_tab2["csv_filename"],
                         mime="text/csv",
                         key="cust_tab2_instant_dl_csv",
-                        use_container_width=True
+                        use_container_width=True,
+                        on_click=_on_portal_download_click,
+                        args=("customer", res_tab2),
                     )
 
 
@@ -5010,6 +5211,8 @@ def render_billing_portal_view():
             </div>
             """, unsafe_allow_html=True)
 
+            if _is_deck_email_locked("billing", item, xl_disk_path=item.get("xl_disk_p")):
+                st.caption("📧 Auto-Email sent for this deck.")
             c_dl1, c_dl2, c_pop = st.columns([1.3, 1.3, 1.1])
             with c_dl1:
                 st.download_button(
@@ -5019,7 +5222,9 @@ def render_billing_portal_view():
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key=f"bp_dl_xl_{idx}_{rev_n}",
                     type="primary",
-                    use_container_width=True
+                    use_container_width=True,
+                    on_click=_on_portal_download_click,
+                    args=("billing", item, item.get("xl_disk_p"), item.get("csv_disk_p")),
                 )
             with c_dl2:
                 st.download_button(
@@ -5028,7 +5233,9 @@ def render_billing_portal_view():
                     file_name=csv_name,
                     mime="text/csv",
                     key=f"bp_dl_csv_{idx}_{rev_n}",
-                    use_container_width=True
+                    use_container_width=True,
+                    on_click=_on_portal_download_click,
+                    args=("billing", item, item.get("xl_disk_p"), item.get("csv_disk_p")),
                 )
             with c_pop:
                 preview_rows = item.get("changed_preview", [])
@@ -5328,6 +5535,11 @@ def render_executive_deck_card(idx, item, is_single=False):
                 )
 
         # Download Buttons: Excel (Standardized A to Z) + CSV + Partial
+        csv_name = item.get("csv_filename") or core_engine.build_csv_output_filename(item.get("vendor_name", out_name))
+        cached_csv_p = item.get("cached_csv_path") or os.path.join(OUTPUT_DIR, csv_name)
+        csv_data = read_disk_bytes(cached_csv_p)
+        if _is_deck_email_locked("vendor", item, xl_disk_path=cached_p):
+            st.caption("📧 Auto-Email sent for this sheet (duplicate sends locked).")
         c_dl1, c_dl2, c_dl3 = st.columns([2.6, 1.2, 1.2])
         with c_dl1:
             st.download_button(
@@ -5337,12 +5549,11 @@ def render_executive_deck_card(idx, item, is_single=False):
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 key=f"exec_dl_excel_{idx}_{is_single}",
                 type="primary",
-                use_container_width=True
+                use_container_width=True,
+                on_click=_on_portal_download_click,
+                args=("vendor", item, cached_p, cached_csv_p),
             )
         with c_dl2:
-            csv_name = item.get("csv_filename") or core_engine.build_csv_output_filename(item.get("vendor_name", out_name))
-            cached_csv_p = item.get("cached_csv_path") or os.path.join(OUTPUT_DIR, csv_name)
-            csv_data = read_disk_bytes(cached_csv_p)
             st.download_button(
                 label="📄 Download CSV",
                 data=csv_data,
@@ -5350,7 +5561,9 @@ def render_executive_deck_card(idx, item, is_single=False):
                 mime="text/csv",
                 key=f"exec_dl_csv_{idx}_{is_single}",
                 type="secondary",
-                use_container_width=True
+                use_container_width=True,
+                on_click=_on_portal_download_click,
+                args=("vendor", item, cached_p, cached_csv_p),
             )
         with c_dl3:
             partial_name = core_engine.build_partial_filename(out_name)
@@ -5362,7 +5575,9 @@ def render_executive_deck_card(idx, item, is_single=False):
                 help=f"Download with Partial filename: {partial_name}",
                 key=f"exec_dl_partial_{idx}_{is_single}",
                 type="secondary",
-                use_container_width=True
+                use_container_width=True,
+                on_click=_on_portal_download_click,
+                args=("vendor", item, cached_p, cached_csv_p),
             )
 
 # Display persistent results AT THE TOP (Never hidden below the fold!)
