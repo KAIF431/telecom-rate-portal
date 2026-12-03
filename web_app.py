@@ -607,22 +607,23 @@ st.markdown("""
         color: #991B1B !important;
     }
 
-    /* Highlighted Effective Date selector so it stands out cleanly */
+    /* Highlighted Effective Date selector so it stands out prominently */
     div.st-key-cust_date_selector > label,
     div.st-key-cust_new_date_selector > label {
-        color: #0E7490 !important;
-        font-weight: 700 !important;
+        color: #92400E !important;
+        font-weight: 800 !important;
     }
     div.st-key-cust_date_selector div[data-baseweb="input"],
     div.st-key-cust_new_date_selector div[data-baseweb="input"] {
-        background: #ECFEFF !important;
-        border: 1.5px solid #0891B2 !important;
+        background: #FEF3C7 !important;
+        border: 2px solid #D97706 !important;
         border-radius: 8px !important;
+        box-shadow: 0 2px 6px rgba(217, 119, 6, 0.16) !important;
     }
     div.st-key-cust_date_selector input,
     div.st-key-cust_new_date_selector input {
-        color: #083344 !important;
-        font-weight: 700 !important;
+        color: #78350F !important;
+        font-weight: 800 !important;
     }
 
     /* Segmented Pill Navigation Control (Main Canvas Only - never collides with Sidebar) */
@@ -1313,6 +1314,8 @@ def clear_all_caches():
     g = globals()
     if isinstance(g.get("_MASTER_SHEETS_CACHE"), dict):
         g["_MASTER_SHEETS_CACHE"].clear()
+    if isinstance(g.get("_BREAKOUT_MEM_CACHE"), dict):
+        g["_BREAKOUT_MEM_CACHE"].clear()
     if "_master_dest_cache" in g:
         g["_master_dest_cache"] = None
     if "_master_code_map_cache" in g:
@@ -1483,73 +1486,73 @@ with st.sidebar:
     )
     st.session_state["current_portal_choice"] = active_portal
     _persist_active_portal(active_portal)
-    
+
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-    # Single unified Official Templates menu containing ONLY the 6 official sheets
-    # Each download button is keyed by the live file SHA256 so browsers ALWAYS receive the newest file.
+    # Single unified Official Templates menu (lazy-loaded toggle so ~6.2 MB files aren't sent on every click!)
     with st.expander("Official Templates", expanded=False):
-        sample_live, sample_sig, _ = get_signed_template_file("vendor_sample")
-        sep_live, sep_sig, _ = get_signed_template_file("separate_codes")
-        qc_live, qc_sig, _ = get_signed_template_file("qc_exception")
-        cc_b, cc_fn, cc_sig = safe_get_cc_master_bytes()
-        cli_b, cli_fn, cli_sig = safe_get_cli_master_bytes()
-        cb_live, cb_sig = safe_get_master_excel_bytes()
+        if st.checkbox("Show Template Downloads (~6 MB)", value=False, key="sb_show_official_downloads"):
+            sample_live, sample_sig, _ = get_signed_template_file("vendor_sample")
+            sep_live, sep_sig, _ = get_signed_template_file("separate_codes")
+            qc_live, qc_sig, _ = get_signed_template_file("qc_exception")
+            cc_b, cc_fn, cc_sig = safe_get_cc_master_bytes()
+            cli_b, cli_fn, cli_sig = safe_get_cli_master_bytes()
+            cb_live, cb_sig = safe_get_master_excel_bytes()
 
-        if sample_live:
-            st.download_button(
-                label="Vendor Sample (.xlsx)",
-                data=sample_live,
-                file_name="Vendor Sample sheet.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key=f"sb_dl_vendor_sample_{bm.sig_token(sample_sig)}",
-                use_container_width=True
-            )
-        if sep_live:
-            st.download_button(
-                label="Separate Codes (.xls)",
-                data=sep_live,
-                file_name="Separate_codes_sample_ratesheet.xls",
-                mime="application/vnd.ms-excel",
-                key=f"sb_dl_sep_codes_{bm.sig_token(sep_sig)}",
-                use_container_width=True
-            )
-        if qc_live:
-            st.download_button(
-                label="QC Exception (.xlsx)",
-                data=qc_live,
-                file_name="QC exception Vlookup.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key=f"sb_dl_qc_blocked_{bm.sig_token(qc_sig)}",
-                use_container_width=True
-            )
-        if cc_b:
-            st.download_button(
-                label="CC Rates (.xlsx)",
-                data=cc_b,
-                file_name=cc_fn,
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key=f"sb_dl_cc_master_{bm.sig_token(cc_sig)}",
-                use_container_width=True
-            )
-        if cli_b:
-            st.download_button(
-                label="CLI Rates (.xlsx)",
-                data=cli_b,
-                file_name=cli_fn,
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key=f"sb_dl_cli_master_{bm.sig_token(cli_sig)}",
-                use_container_width=True
-            )
-        if cb_live:
-            st.download_button(
-                label="Country Billing (.xlsx)",
-                data=cb_live,
-                file_name="Country Billing.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key=f"sb_dl_country_billing_{bm.sig_token(cb_sig)}",
-                use_container_width=True
-            )
+            if sample_live:
+                st.download_button(
+                    label="Vendor Sample (.xlsx)",
+                    data=sample_live,
+                    file_name="Vendor Sample sheet.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"sb_dl_vendor_sample_{bm.sig_token(sample_sig)}",
+                    use_container_width=True
+                )
+            if sep_live:
+                st.download_button(
+                    label="Separate Codes (.xls)",
+                    data=sep_live,
+                    file_name="Separate_codes_sample_ratesheet.xls",
+                    mime="application/vnd.ms-excel",
+                    key=f"sb_dl_sep_codes_{bm.sig_token(sep_sig)}",
+                    use_container_width=True
+                )
+            if qc_live:
+                st.download_button(
+                    label="QC Exception (.xlsx)",
+                    data=qc_live,
+                    file_name="QC exception Vlookup.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"sb_dl_qc_blocked_{bm.sig_token(qc_sig)}",
+                    use_container_width=True
+                )
+            if cc_b:
+                st.download_button(
+                    label="CC Rates (.xlsx)",
+                    data=cc_b,
+                    file_name=cc_fn,
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"sb_dl_cc_master_{bm.sig_token(cc_sig)}",
+                    use_container_width=True
+                )
+            if cli_b:
+                st.download_button(
+                    label="CLI Rates (.xlsx)",
+                    data=cli_b,
+                    file_name=cli_fn,
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"sb_dl_cli_master_{bm.sig_token(cli_sig)}",
+                    use_container_width=True
+                )
+            if cb_live:
+                st.download_button(
+                    label="Country Billing (.xlsx)",
+                    data=cb_live,
+                    file_name="Country Billing.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"sb_dl_country_billing_{bm.sig_token(cb_sig)}",
+                    use_container_width=True
+                )
     
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
     
@@ -1586,7 +1589,7 @@ with st.sidebar:
             clear_current_session()
 
     if hasattr(st, "fragment"):
-        @st.fragment(run_every="10s")
+        @st.fragment(run_every="60s")
         def _live_sync_watcher():
             if hasattr(bm, "global_token") and bm.global_token() != st.session_state.get("_seen_sheet_token"):
                 st.rerun()
@@ -2416,7 +2419,25 @@ def format_telecom_rate(val):
         return str(val).strip()
 
 
+def _read_excel_fast(src, dtype=str, sheet_name=0):
+    """Uses Rust-based calamine engine (5x-15x faster) with automatic openpyxl/xlrd fallback."""
+    for eng in ("calamine", "openpyxl", "xlrd", None):
+        try:
+            if hasattr(src, "seek"):
+                src.seek(0)
+            kw = {"dtype": dtype, "sheet_name": sheet_name}
+            if eng is not None:
+                kw["engine"] = eng
+            return pd.read_excel(src, **kw)
+        except Exception:
+            continue
+    if hasattr(src, "seek"):
+        src.seek(0)
+    return pd.read_excel(src, dtype=dtype, sheet_name=sheet_name)
+
+
 _MASTER_SHEETS_CACHE = {}
+_BREAKOUT_MEM_CACHE = {}
 
 
 def get_master_reference_df(source="CC"):
@@ -2435,7 +2456,7 @@ def get_master_reference_df(source="CC"):
 
     if os.path.exists(p):
         try:
-            df = pd.read_excel(p, dtype=str)
+            df = _read_excel_fast(p, dtype=str)
             _MASTER_SHEETS_CACHE[src_key] = (sig, df)
             return df
         except Exception:
@@ -2548,23 +2569,25 @@ def match_destination_rows(df, target_dest, scope="All"):
     import pandas as pd
     clean_dest, eff_scope = resolve_destination_and_scope(target_dest, scope)
     dest_escaped = re.escape(clean_dest)
+    sum_col = 'Summary' if 'Summary' in df.columns else next((c for c in df.columns if any(k in str(c).lower() for k in ['summary', 'dest', 'country', 'desc'])), df.columns[0])
+    code_col = 'Dial Code' if 'Dial Code' in df.columns else next((c for c in df.columns if any(k in str(c).lower() for k in ['dial', 'code', 'prefix', 'key'])), df.columns[0])
 
     # 1. Exact substring match on clean destination
-    match_mask = df['Summary'].astype(str).str.contains(dest_escaped, case=False, na=False)
+    match_mask = df[sum_col].astype(str).str.contains(dest_escaped, case=False, na=False)
     matched_count = int(match_mask.sum())
 
     # 2. Multi-word token match (e.g. 'kazak' -> all Kazakhstan)
     if matched_count == 0:
         words = [w for w in re.split(r'[\s\-_]+', clean_dest) if len(w) > 1]
         if words:
-            match_mask = df['Summary'].astype(str).apply(lambda s: all(w.lower() in s.lower() for w in words))
+            match_mask = df[sum_col].astype(str).apply(lambda s: all(w.lower() in s.lower() for w in words))
             matched_count = int(match_mask.sum())
 
     # 3. Dial Code prefix match
     if matched_count == 0:
         clean_code = re.sub(r'[^\d]', '', clean_dest)
         if clean_code:
-            match_mask = df['Dial Code'].astype(str).str.startswith(clean_code, na=False)
+            match_mask = df[code_col].astype(str).str.startswith(clean_code, na=False)
             matched_count = int(match_mask.sum())
 
     # 4. Smart Spell Check Fallback
@@ -2574,7 +2597,7 @@ def match_destination_rows(df, target_dest, scope="All"):
             cand_clean, _ = resolve_destination_and_scope(cand, "All")
             c_words = [w for w in re.split(r'[\s\-_]+', cand_clean) if len(w) > 1]
             if c_words:
-                c_mask = df['Summary'].astype(str).apply(lambda s: all(w.lower() in s.lower() for w in c_words))
+                c_mask = df[sum_col].astype(str).apply(lambda s: all(w.lower() in s.lower() for w in c_words))
                 if int(c_mask.sum()) > 0:
                     match_mask = c_mask
                     matched_count = int(c_mask.sum())
@@ -2585,9 +2608,9 @@ def match_destination_rows(df, target_dest, scope="All"):
     if matched_count > 0:
         mobile_pattern = r'\b(?:mobile|cell|mob|cellular|wireless)\b'
         if eff_scope == "Fixed":
-            match_mask = match_mask & ~df['Summary'].astype(str).str.contains(mobile_pattern, case=False, na=False)
+            match_mask = match_mask & ~df[sum_col].astype(str).str.contains(mobile_pattern, case=False, na=False)
         elif eff_scope == "Mobile":
-            match_mask = match_mask & df['Summary'].astype(str).str.contains(mobile_pattern, case=False, na=False)
+            match_mask = match_mask & df[sum_col].astype(str).str.contains(mobile_pattern, case=False, na=False)
 
     return match_mask, clean_dest, eff_scope
 
@@ -2823,13 +2846,19 @@ def get_country_breakouts_from_df(df, query):
     if len(clean_q) < 2:
         return {'fixed': [], 'mobile': []}
 
+    c_key = (id(df), len(df), clean_q)
+    if c_key in _BREAKOUT_MEM_CACHE:
+        return _BREAKOUT_MEM_CACHE[c_key]
+
     c_mask = df[sum_col].astype(str).str.contains(re.escape(clean_q), case=False, na=False)
     if c_mask.sum() == 0:
         words = [w for w in re.split(r'[\s\-_]+', clean_q) if len(w) > 1]
         if words:
             c_mask = df[sum_col].astype(str).apply(lambda s: all(w in s.lower() for w in words))
     if c_mask.sum() == 0:
-        return {'fixed': [], 'mobile': []}
+        res_empty = {'fixed': [], 'mobile': []}
+        _BREAKOUT_MEM_CACHE[c_key] = res_empty
+        return res_empty
 
     sub = df[c_mask]
     mob_pattern = r'\b(?:mobile|cell|mob|cellular|wireless)\b'
@@ -2840,45 +2869,29 @@ def get_country_breakouts_from_df(df, query):
 
     code_map = get_master_code_map()
 
-    fixed_res = []
-    if len(df_fix) > 0:
-        all_fix_codes = df_fix[code_col].astype(str).str.strip().unique().tolist()
-        fixed_res.append(('⭐ All Fixed', all_fix_codes, len(df_fix)))
-        
-        resolved_fix = {}
-        for _, r in df_fix.iterrows():
-            c_val = str(r[code_col]).strip()
-            s_sheet = str(r[sum_col]).strip()
-            m_name = code_map.get(c_val)
-            dest_label = m_name if m_name else s_sheet
-            if dest_label not in resolved_fix:
-                resolved_fix[dest_label] = []
-            resolved_fix[dest_label].append(c_val)
-            
-        for s_lbl, codes in resolved_fix.items():
+    def _build_group(df_grp, all_lbl):
+        out_res = []
+        if len(df_grp) == 0:
+            return out_res
+        codes_arr = [str(x).strip() for x in df_grp[code_col].tolist()]
+        sums_arr = [str(x).strip() for x in df_grp[sum_col].tolist()]
+        out_res.append((all_lbl, list(dict.fromkeys(codes_arr)), len(df_grp)))
+        resolved = {}
+        for c_val, s_sheet in zip(codes_arr, sums_arr):
+            dest_label = code_map.get(c_val) or s_sheet
+            resolved.setdefault(dest_label, []).append(c_val)
+        for s_lbl, codes in resolved.items():
             u_codes = list(dict.fromkeys(codes))
-            fixed_res.append((s_lbl, u_codes, len(u_codes)))
+            out_res.append((s_lbl, u_codes, len(u_codes)))
+        return out_res
 
-    mobile_res = []
-    if len(df_mob) > 0:
-        all_mob_codes = df_mob[code_col].astype(str).str.strip().unique().tolist()
-        mobile_res.append(('⭐ All Mobile', all_mob_codes, len(df_mob)))
-        
-        resolved_mob = {}
-        for _, r in df_mob.iterrows():
-            c_val = str(r[code_col]).strip()
-            s_sheet = str(r[sum_col]).strip()
-            m_name = code_map.get(c_val)
-            dest_label = m_name if m_name else s_sheet
-            if dest_label not in resolved_mob:
-                resolved_mob[dest_label] = []
-            resolved_mob[dest_label].append(c_val)
-            
-        for s_lbl, codes in resolved_mob.items():
-            u_codes = list(dict.fromkeys(codes))
-            mobile_res.append((s_lbl, u_codes, len(u_codes)))
-
-    return {'fixed': fixed_res, 'mobile': mobile_res}
+    fixed_res = _build_group(df_fix, '⭐ All Fixed')
+    mobile_res = _build_group(df_mob, '⭐ All Mobile')
+    out_full = {'fixed': fixed_res, 'mobile': mobile_res}
+    if len(_BREAKOUT_MEM_CACHE) > 256:
+        _BREAKOUT_MEM_CACHE.clear()
+    _BREAKOUT_MEM_CACHE[c_key] = out_full
+    return out_full
 
 def lookup_destination_current_pulse(df, target_dest, scope="All", dial_codes=None):
     """
@@ -2923,6 +2936,7 @@ def lookup_destination_current_pulse(df, target_dest, scope="All", dial_codes=No
             i_val = str(sub_df[inc_col].dropna().iloc[0]).split('.')[0].strip()
             if m_val and i_val:
                 return f"{m_val}/{i_val}", count
+        return None, count
     except Exception:
         pass
     return None, 0
@@ -3010,7 +3024,7 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
         if str(original_filename).lower().endswith(".csv"):
             df = load_csv_safely(io.BytesIO(file_bytes))
         else:
-            df = pd.read_excel(io.BytesIO(file_bytes), dtype=str)
+            df = _read_excel_fast(io.BytesIO(file_bytes), dtype=str)
     except Exception as e:
         return False, f"Could not parse sheet: {e}", None
 
@@ -3389,6 +3403,8 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
         "filename": final_xl_filename,
         "csv_filename": final_csv_filename,
         "base_clean": base_clean,
+        "user_tag": u_tag,
+        "dest_labels_for_name": list(dest_labels_for_name),
         "suffix": suffix,
         "mismatches": mismatches,
         "has_mismatch": len(mismatches) > 0,
@@ -3422,7 +3438,7 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
         return False, f"Master {service_type} rate sheet not found on server ({p_master}).", None
 
     try:
-        df_master = pd.read_excel(p_master, dtype=str)
+        df_master = _read_excel_fast(p_master, dtype=str)
     except Exception as e:
         return False, f"Could not load Master {service_type} sheet: {e}", None
 
@@ -3717,42 +3733,158 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
             del st.session_state[k]
 
 
+def get_filtered_base_rate_rows_for_dests(dest_items):
+    """Returns ONLY Base Rate rows matching the active entered destination(s) (no full-table dump)."""
+    active_dests = list(dict.fromkeys(
+        str(it.get("dest", "")).strip()
+        for it in (dest_items or [])
+        if str(it.get("dest", "")).strip()
+    ))
+    if not active_dests:
+        return [], [], []
+    disp_rows = []
+    seen_countries = set()
+    missing_dests = []
+    for ad in active_dests:
+        hits = brm.lookup_base_rate(ad, top_n=10)
+        if hits:
+            for h in hits:
+                c_name = str(h.get("destination", "")).strip()
+                if c_name and c_name.lower() not in seen_countries:
+                    seen_countries.add(c_name.lower())
+                    disp_rows.append({"Country": c_name, "Base Rate": h.get("rate", "")})
+        else:
+            missing_dests.append(ad)
+    return disp_rows, active_dests, missing_dests
+
+
+def _any_customer_dest_missing(df_raw, items_list):
+    """True ONLY when at least one entered destination has 0 matching rows in the uploaded sheet."""
+    if df_raw is None or not isinstance(df_raw, pd.DataFrame) or df_raw.empty:
+        return False
+    for it in (items_list or []):
+        d_val = str(it.get("dest", "")).strip()
+        if not d_val:
+            continue
+        _, match_cnt = lookup_destination_current_pulse(
+            df_raw,
+            d_val,
+            it.get("scope", "🌐 All"),
+            dial_codes=it.get("target_dial_codes"),
+        )
+        if match_cnt == 0:
+            return True
+    return False
+
+
+def _rebuild_customer_deck_filenames_after_import(item, new_dest_label):
+    """Updates deck filename cleanly after importing missing destination (e.g. Standardized -> brazil new)."""
+    import re, core_engine
+    clean_dest = re.sub(r'\s+', ' ', str(new_dest_label or "").strip())
+    labels = list(item.get("dest_labels_for_name") or [])
+    if clean_dest:
+        tag_new = f"{clean_dest} new"
+        if tag_new.lower() not in [str(x).lower() for x in labels]:
+            labels.append(tag_new)
+    item["dest_labels_for_name"] = labels
+
+    base_clean = str(item.get("base_clean") or "").strip()
+    u_tag = str(item.get("user_tag") or "kaif").strip().lower()
+    if not base_clean:
+        cur_f = re.sub(r'\.xlsx$', '', str(item.get("filename") or ""), flags=re.I).strip()
+        cur_f = re.sub(r'^(?:name\s*[-:]?\s*)', '', cur_f, flags=re.I).strip()
+        m_u = re.search(r'\s+([a-z0-9_.-]+)$', cur_f, flags=re.I)
+        if m_u and not item.get("user_tag"):
+            u_tag = m_u.group(1).lower()
+            cur_f = cur_f[:m_u.start()].strip()
+        cur_f = re.sub(r'\s+Standardized$', '', cur_f, flags=re.I).strip()
+        base_clean = cur_f or "Customer_Deck"
+        item["base_clean"] = base_clean
+
+    if len(labels) == 1:
+        suffix = f"{labels[0]} {u_tag}"
+    elif len(labels) == 2:
+        suffix = f"{labels[0]} {labels[1]} {u_tag}"
+    elif len(labels) > 2:
+        trends = [str(c.get("trend", "")).lower() for c in (item.get("change_summary") or []) if c.get("trend")]
+        if trends and all(t == "inc" for t in trends):
+            suffix = f"Various inc {u_tag}"
+        elif trends and all(t == "dec" for t in trends):
+            suffix = f"Various dec {u_tag}"
+        elif trends:
+            suffix = f"Various inc dec {u_tag}"
+        else:
+            suffix = f"Various new {u_tag}"
+    else:
+        suffix = f"Standardized {u_tag}"
+
+    suggested = re.sub(r'[/\\:*?\"<>|]', '_', f"Name - {base_clean} {suffix}").strip()
+    new_xl_fname = f"{suggested}.xlsx"
+    item["suffix"] = suffix
+    item["filename"] = new_xl_fname
+    if not item.get("csv_filename"):
+        item["csv_filename"] = core_engine.build_csv_output_filename(base_clean)
+    return new_xl_fname
+
+
+def _handle_add_missing_from_master(item, m_idx, m_item, source):
+    """Imports a missing destination from Master CC/CLI, refreshes Excel/CSV/mismatches, and updates filename."""
+    df_curr = item.get("df_clean")
+    eff_d = item.get("effective_date", str(datetime.date.today()))
+    existing_codes = df_curr["Dial Code"].tolist() if df_curr is not None else None
+    df_new_rows, count_added = import_destination_from_master(
+        m_item["destination"],
+        scope=m_item.get("scope", "All"),
+        new_rate_str=m_item["rate"],
+        source=source,
+        eff_date_str=eff_d,
+        existing_dial_codes=existing_codes,
+    )
+    if count_added > 0 and df_curr is not None:
+        df_merged = pd.concat([df_curr, df_new_rows], ignore_index=True)
+        df_merged = df_merged.drop_duplicates(subset=["Dial Code"], keep="last").reset_index(drop=True)
+        item["xl_bytes"] = generate_customer_excel_bytes(df_merged, sheet_name="Rate_Amendment")
+        item["df_clean"] = df_merged
+        item["csv_bytes"] = core_engine.generate_target_csv_bytes(df_merged)
+        new_mm = _audit_mismatches_filtered(df_merged)
+        item["mismatches"] = new_mm
+        item["has_mismatch"] = len(new_mm) > 0
+        item["missing_destinations"].pop(m_idx)
+        item.setdefault("added_from_master_summary", []).append({
+            "destination": m_item["destination"],
+            "scope": m_item.get("scope", "All"),
+            "source": f"Master {source}",
+            "rows_added": count_added,
+            "new_rate": m_item["rate"],
+        })
+        item["stats"]["clean_rows"] = len(df_merged)
+        item["stats"]["total_new_rows_added"] = item["stats"].get("total_new_rows_added", 0) + count_added
+        updated_fname = _rebuild_customer_deck_filenames_after_import(item, m_item["destination"])
+        st.session_state["cust_fname_edit_input"] = updated_fname.replace(".xlsx", "")
+        return count_added, updated_fname
+    return 0, None
+
+
 def _render_customer_base_rate_popover(dest_items, key_prefix="cust_t1"):
-    """Compact Base Rate viewer/editor popover: ONLY Country & Base Rate; Admin/Super Admin only edit."""
+    """Compact Base Rate viewer/editor popover showing ONLY active entered destination(s)."""
     can_edit = brm.can_edit_base_rates(current_user)
     with st.popover("💰 Base Rate", use_container_width=True):
-        st.markdown("**💰 Base Rates (Country Wise)**")
+        st.markdown("**💰 Base Rate (Selected Destination)**")
+        disp_rows, active_dests, missing_dests = get_filtered_base_rate_rows_for_dests(dest_items)
 
-        # Quick highlights for countries already entered by the user
-        active_dests = [str(it.get("dest", "")).strip() for it in (dest_items or []) if str(it.get("dest", "")).strip()]
-        if active_dests:
-            for ad in active_dests[:3]:
-                hits = brm.lookup_base_rate(ad, top_n=4)
-                if hits:
-                    summary_chips = " • ".join([f"**{h['destination']}**: `{h['rate']}`" for h in hits])
-                    st.info(f"`{ad}` → {summary_chips}")
-                else:
-                    st.caption(f"No Base Rate found for `{ad}`.")
-
-        q_br = st.text_input(
-            "Search Country:",
-            placeholder="e.g. Australia, Peru, Japan, Ghana...",
-            key=f"{key_prefix}_br_search",
-        )
-        if q_br.strip():
-            found = brm.lookup_base_rate(q_br.strip(), top_n=25)
-            disp_rows = [{"Country": h["destination"], "Base Rate": h["rate"]} for h in found]
+        if not active_dests:
+            st.info("Enter a Destination above to view its Base Rate here.")
         else:
-            disp_rows = brm.get_all_base_rate_rows(include_cc_fallback=False)
-
-        if disp_rows:
-            st.dataframe(pd.DataFrame(disp_rows), use_container_width=True, hide_index=True, height=230)
-        else:
-            st.caption("No matching country found.")
+            if disp_rows:
+                tbl_h = min(220, 42 + 35 * len(disp_rows))
+                st.dataframe(pd.DataFrame(disp_rows), use_container_width=True, hide_index=True, height=tbl_h)
+            if missing_dests:
+                st.caption(f"No Base Rate found for: {', '.join(missing_dests)}")
 
         if can_edit:
             with st.expander("✏️ Edit / Add Base Rate (Admin Only)", expanded=False):
-                e_dest = st.text_input("Country Name:", placeholder="e.g. Australia Fix or Ghana Mobile", key=f"{key_prefix}_br_edit_dest")
+                def_dest = active_dests[0] if len(active_dests) == 1 else ""
+                e_dest = st.text_input("Country Name:", value=def_dest, placeholder="e.g. Australia Fix or Ghana Mobile", key=f"{key_prefix}_br_edit_dest")
                 e_rate = st.text_input("Base Rate:", placeholder="e.g. 0.015", key=f"{key_prefix}_br_edit_rate")
                 if st.button("💾 Save Base Rate", type="primary", use_container_width=True, key=f"{key_prefix}_br_save_btn"):
                     try:
@@ -3774,22 +3906,6 @@ def _render_customer_base_rate_popover(dest_items, key_prefix="cust_t1"):
                         st.error(str(ex))
         else:
             st.caption("🔒 Read-only: Only Admin or Super Admin can edit Base Rates.")
-
-
-def _render_customer_master_search_popover(is_new=False, key_prefix="cust_t1"):
-    """Compact Master Destination Search popover (replaces bloated full-width expander row)."""
-    with st.popover("🔍 Master Search", use_container_width=True):
-        master_d_list = ["-- Select or Type to Search Destination --"] + get_master_destinations_data().get("destinations", [])
-        picked_d = st.selectbox("Master Destination (CC & CLI):", master_d_list, key=f"{key_prefix}_pick_master")
-        if picked_d and picked_d != "-- Select or Type to Search Destination --":
-            st.button(
-                f"➕ Use '{picked_d}'",
-                key=f"{key_prefix}_btn_apply_picked",
-                type="primary",
-                use_container_width=True,
-                on_click=on_pick_master_destination,
-                args=(picked_d, is_new),
-            )
 
 
 def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
@@ -3882,46 +3998,53 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                             )
 
             with c_d2:
-                is_editing_rate = bool(d_item.get("rate_editing", False)) or (not has_rate)
-                if has_rate and not is_editing_rate:
-                    c_r_val, c_r_btn = st.columns([3.0, 0.9], vertical_alignment="bottom")
-                    with c_r_val:
+                is_locked_rate = bool(has_rate and not d_item.get("rate_editing", False))
+                c_r_val, c_r_btn = st.columns([3.0, 0.9], vertical_alignment="bottom")
+                with c_r_val:
+                    if is_locked_rate:
                         st.text_input(
                             f"🔒 Rate #{idx+1}:",
                             value=rate_val,
                             disabled=True,
                             key=f"{prefix}_rate_locked_disp_{idx}_{rate_val}",
                         )
-                    with c_r_btn:
+                    else:
+                        if dest_val and not has_rate:
+                            st.markdown(f"""
+                            <style>
+                            div.st-key-{prefix}_rate_in_{idx} input {{
+                                border: 2px solid #F59E0B !important;
+                                background-color: #FFFBEB !important;
+                            }}
+                            </style>
+                            """, unsafe_allow_html=True)
+                        rate_lbl = f"👉 New Rate #{idx+1}:" if not has_rate else f"✏️ Edit Rate #{idx+1}:"
+                        w_rate_key = f"{prefix}_rate_in_{idx}"
+                        new_r = st.text_input(
+                            rate_lbl,
+                            value=d_item.get("rate", ""),
+                            placeholder=rate_placeholder,
+                            key=w_rate_key,
+                            on_change=_finish_rate_edit,
+                            args=(d_item, w_rate_key),
+                        )
+                        new_r_clean = str(new_r or "").strip()
+                        if new_r_clean and not bool(d_item.get("rate_editing", False)):
+                            d_item["rate"] = new_r_clean
+                            d_item["rate_editing"] = False
+                        else:
+                            d_item["rate"] = new_r_clean
+                with c_r_btn:
+                    if is_locked_rate:
                         if st.button("✏️", key=f"{prefix}_btn_unlock_rate_{idx}", help="Edit rate", use_container_width=True):
                             d_item["rate_editing"] = True
                             st.rerun()
-                else:
-                    if dest_val and not has_rate:
-                        st.markdown(f"""
-                        <style>
-                        div.st-key-{prefix}_rate_in_{idx} input {{
-                            border: 2px solid #F59E0B !important;
-                            background-color: #FFFBEB !important;
-                        }}
-                        </style>
-                        """, unsafe_allow_html=True)
-                    rate_lbl = f"👉 New Rate #{idx+1}:" if not has_rate else f"✏️ Edit Rate #{idx+1}:"
-                    w_rate_key = f"{prefix}_rate_in_{idx}"
-                    new_r = st.text_input(
-                        rate_lbl,
-                        value=d_item.get("rate", ""),
-                        placeholder=rate_placeholder,
-                        key=w_rate_key,
-                        on_change=_finish_rate_edit,
-                        args=(d_item, w_rate_key),
-                    )
-                    new_r_clean = str(new_r or "").strip()
-                    if new_r_clean and not is_editing_rate:
-                        d_item["rate"] = new_r_clean
-                        d_item["rate_editing"] = False
+                    elif has_rate:
+                        if st.button("✓", key=f"{prefix}_btn_lock_rate_{idx}", help="Lock rate", use_container_width=True):
+                            d_item["rate_editing"] = False
+                            st.rerun()
                     else:
-                        d_item["rate"] = new_r_clean
+                        st.empty()
 
             rate_val = d_item.get("rate", "").strip()
             has_rate = bool(rate_val)
@@ -3981,7 +4104,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                         p_keep_lbl = "⚙️ Keep Standard"
                         bp_lbl = f"Billing #{idx+1}:"
 
-                    p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)", "⚡ 15/15 (15s/15s)"]
+                    p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)"]
                     curr_p = d_item.get("pulse", p_keep_lbl)
                     p_idx = p_opts.index(curr_p) if curr_p in p_opts else 0
                     d_item["pulse"] = st.selectbox(bp_lbl, p_opts, index=p_idx, key=f"{prefix}_pulse_in_{idx}")
@@ -4244,74 +4367,19 @@ def render_customer_standardizer_view():
                     with c_m_info:
                         sc_txt = f"[{m_item.get('scope', 'All')}]"
                         st.markdown(f"📍 **{m_item['destination']}** {sc_txt} &rarr; Target Rate: `{m_item['rate']}`")
-                    with c_m_cc:
-                        if st.button(f"➕ Add from Master CC", key=f"btn_add_missing_cc_{m_idx}", type="secondary", use_container_width=True):
-                            df_curr = item.get("df_clean")
-                            eff_d = item.get("effective_date", str(datetime.date.today()))
-                            existing_codes = df_curr['Dial Code'].tolist() if df_curr is not None else None
-                            df_new_rows, count_added = import_destination_from_master(
-                                m_item['destination'],
-                                scope=m_item.get('scope', 'All'),
-                                new_rate_str=m_item['rate'],
-                                source='CC',
-                                eff_date_str=eff_d,
-                                existing_dial_codes=existing_codes
-                            )
-                            if count_added > 0 and df_curr is not None:
-                                df_merged = pd.concat([df_curr, df_new_rows], ignore_index=True)
-                                df_merged = df_merged.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
-                                item["xl_bytes"] = generate_customer_excel_bytes(df_merged, sheet_name="Rate_Amendment")
-                                item["df_clean"] = df_merged
-                                item["csv_bytes"] = core_engine.generate_target_csv_bytes(df_merged)
-                                item["missing_destinations"].pop(m_idx)
-                                item.setdefault("added_from_master_summary", []).append({
-                                    "destination": m_item['destination'],
-                                    "scope": m_item.get('scope', 'All'),
-                                    "source": "Master CC",
-                                    "rows_added": count_added,
-                                    "new_rate": m_item['rate']
-                                })
-                                item["stats"]["clean_rows"] = len(df_merged)
-                                item["stats"]["total_new_rows_added"] = item["stats"].get("total_new_rows_added", 0) + count_added
-                                st.success(f"✅ {count_added} rows added for {m_item['destination']} from Master CC with 0 duplicates!")
-                                time.sleep(0.6)
-                                st.rerun()
-                            else:
-                                st.error(f"'{m_item['destination']}' Master CC me bhi nahi mila.")
-                    with c_m_cli:
-                        if st.button(f"➕ Add from Master CLI", key=f"btn_add_missing_cli_{m_idx}", type="secondary", use_container_width=True):
-                            df_curr = item.get("df_clean")
-                            eff_d = item.get("effective_date", str(datetime.date.today()))
-                            existing_codes = df_curr['Dial Code'].tolist() if df_curr is not None else None
-                            df_new_rows, count_added = import_destination_from_master(
-                                m_item['destination'],
-                                scope=m_item.get('scope', 'All'),
-                                new_rate_str=m_item['rate'],
-                                source='CLI',
-                                eff_date_str=eff_d,
-                                existing_dial_codes=existing_codes
-                            )
-                            if count_added > 0 and df_curr is not None:
-                                df_merged = pd.concat([df_curr, df_new_rows], ignore_index=True)
-                                df_merged = df_merged.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
-                                item["xl_bytes"] = generate_customer_excel_bytes(df_merged, sheet_name="Rate_Amendment")
-                                item["df_clean"] = df_merged
-                                item["csv_bytes"] = core_engine.generate_target_csv_bytes(df_merged)
-                                item["missing_destinations"].pop(m_idx)
-                                item.setdefault("added_from_master_summary", []).append({
-                                    "destination": m_item['destination'],
-                                    "scope": m_item.get('scope', 'All'),
-                                    "source": "Master CLI",
-                                    "rows_added": count_added,
-                                    "new_rate": m_item['rate']
-                                })
-                                item["stats"]["clean_rows"] = len(df_merged)
-                                item["stats"]["total_new_rows_added"] = item["stats"].get("total_new_rows_added", 0) + count_added
-                                st.success(f"✅ {count_added} rows added for {m_item['destination']} from Master CLI with 0 duplicates!")
-                                time.sleep(0.6)
-                                st.rerun()
-                            else:
-                                st.error(f"'{m_item['destination']}' Master CLI me bhi nahi mila.")
+                    for src_key, btn_col, btn_prefix in [
+                        ("CC", c_m_cc, "btn_add_missing_cc_"),
+                        ("CLI", c_m_cli, "btn_add_missing_cli_"),
+                    ]:
+                        with btn_col:
+                            if st.button(f"➕ Add from Master {src_key}", key=f"{btn_prefix}{m_idx}", type="secondary", use_container_width=True):
+                                added_cnt, new_fname = _handle_add_missing_from_master(item, m_idx, m_item, src_key)
+                                if added_cnt > 0:
+                                    st.success(f"✅ {added_cnt} rows added for {m_item['destination']} from Master {src_key} → File: `{new_fname}`")
+                                    time.sleep(0.6)
+                                    st.rerun()
+                                else:
+                                    st.error(f"'{m_item['destination']}' Master {src_key} me bhi nahi mila.")
 
             # Editable Filename text box
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
@@ -4402,7 +4470,7 @@ def render_customer_standardizer_view():
                         if uploaded_cust_file.name.lower().endswith(".csv"):
                             parsed_df = load_csv_safely(io.BytesIO(raw_bytes))
                         else:
-                            parsed_df = pd.read_excel(io.BytesIO(raw_bytes), dtype=str)
+                            parsed_df = _read_excel_fast(io.BytesIO(raw_bytes), dtype=str)
                         if all(isinstance(c, int) for c in parsed_df.columns) or any(str(c).isdigit() for c in parsed_df.columns):
                             try:
                                 h_row, h_map = core_engine.detect_header_row_and_columns(parsed_df)
@@ -4443,9 +4511,9 @@ def render_customer_standardizer_view():
                 default_deck_name = f"Name - {clean_stem}"
 
                 st.markdown("### 📝 Customer / Trunk Deck Name")
-                st.caption("Customize Customer / Trunk deck name for output file. Live final filename preview is shown below:")
 
-                c_fn1, c_fn2 = st.columns([1.8, 2.2], vertical_alignment="bottom")
+                ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                c_fn1, c_fn2 = st.columns([2.6, 1.4], vertical_alignment="bottom")
                 deck_name_widget_key = f"cust_deck_name_in_{st.session_state.get('cust_uploader_key', 0)}_{cur_file_sig}"
                 with c_fn1:
                     cust_deck_name_in = st.text_input(
@@ -4455,14 +4523,7 @@ def render_customer_standardizer_view():
                         help=f"Original File: {uploaded_cust_file.name}"
                     )
                 with c_fn2:
-                    curr_u = current_user.get("username", "kaif") if isinstance(current_user, dict) else "kaif"
-                    clean_display_name = re.sub(r'^(?:name\s*[-:]?\s*)', '', cust_deck_name_in.strip(), flags=re.I).strip() if cust_deck_name_in else clean_stem
-                    st.markdown(
-                        f"<div style='padding: 8px 12px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px; font-size: 0.82rem; color: #166534; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'>"
-                        f"<b>Live Filename Preview:</b> Name - {clean_display_name} ... {curr_u}.xlsx"
-                        f"</div>",
-                        unsafe_allow_html=True
-                    )
+                    sel_eff_date = st.date_input("📅 Effective Date:", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
 
                 st.markdown("##### 🎯 Destinations & Rates (Optional)")
 
@@ -4475,9 +4536,17 @@ def render_customer_standardizer_view():
                     is_new=False
                 )
 
-                # Stationary 5-column control row (never shifts when Rate is filled, so Proceed click never swallows)
-                ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                col_add_dest, col_ms, col_br, col_fb, col_date = st.columns([1.3, 1.0, 1.0, 1.35, 1.2], vertical_alignment="bottom")
+                # Compact control row: show "If missing in sheet" ONLY when an entered destination isn't in the sheet
+                show_missing_fb = _any_customer_dest_missing(
+                    st.session_state.get("cust_raw_df"),
+                    st.session_state.cust_dest_items,
+                )
+                if show_missing_fb:
+                    col_add_dest, col_br, col_fb = st.columns([1.4, 1.2, 1.8], vertical_alignment="bottom")
+                else:
+                    col_add_dest, col_br = st.columns([1.4, 1.2], vertical_alignment="bottom")
+                    col_fb = None
+
                 with col_add_dest:
                     next_num = len(st.session_state.cust_dest_items) + 1
                     if st.button(
@@ -4490,19 +4559,18 @@ def render_customer_standardizer_view():
                         st.session_state.cust_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
                         st.rerun()
 
-                with col_ms:
-                    _render_customer_master_search_popover(is_new=False, key_prefix="cust_t1")
                 with col_br:
                     _render_customer_base_rate_popover(st.session_state.cust_dest_items, key_prefix="cust_t1")
-                with col_fb:
-                    sel_missing_fallback = st.selectbox(
-                        "If missing in sheet:",
-                        ["❓ Ask me (Show Options)", "📊 Auto-Import from Master CC", "📊 Auto-Import from Master CLI"],
-                        index=0,
-                        key="cust_missing_fb_sel"
-                    )
-                with col_date:
-                    sel_eff_date = st.date_input("📅 Effective Date:", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
+                if col_fb is not None:
+                    with col_fb:
+                        sel_missing_fallback = st.selectbox(
+                            "If missing in sheet:",
+                            ["❓ Ask me (Show Options)", "📊 Auto-Import from Master CC", "📊 Auto-Import from Master CLI"],
+                            index=0,
+                            key="cust_missing_fb_sel"
+                        )
+                else:
+                    sel_missing_fallback = "❓ Ask me (Show Options)"
                     
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
@@ -4630,7 +4698,12 @@ def render_customer_standardizer_view():
                 )
                 sel_trunk_code = sel_trunk_obj["code"]
 
-            new_c_name = st.text_input("New Customer Name:", placeholder="e.g. Dexatel VoIP or Zadarma", key="new_cust_name_in")
+            ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+            c_nc1, c_nc2 = st.columns([2.6, 1.4], vertical_alignment="bottom")
+            with c_nc1:
+                new_c_name = st.text_input("New Customer Name:", placeholder="e.g. Dexatel VoIP or Zadarma", key="new_cust_name_in")
+            with c_nc2:
+                sel_n_eff_date = st.date_input("📅 Effective Date:", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
 
             st.markdown("---")
             st.markdown("##### 🎯 Custom Destination Overrides (Optional)")
@@ -4644,8 +4717,7 @@ def render_customer_standardizer_view():
                 is_new=True
             )
 
-            ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-            col_add_n_dest, col_n_ms, col_n_br, col_n_date = st.columns([1.35, 1.05, 1.05, 1.25], vertical_alignment="bottom")
+            col_add_n_dest, col_n_br = st.columns([1.4, 1.2], vertical_alignment="bottom")
             with col_add_n_dest:
                 next_n_num = len(st.session_state.cust_new_dest_items) + 1
                 if st.button(
@@ -4658,12 +4730,8 @@ def render_customer_standardizer_view():
                     st.session_state.cust_new_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
                     st.rerun()
 
-            with col_n_ms:
-                _render_customer_master_search_popover(is_new=True, key_prefix="cust_t2")
             with col_n_br:
                 _render_customer_base_rate_popover(st.session_state.cust_new_dest_items, key_prefix="cust_t2")
-            with col_n_date:
-                sel_n_eff_date = st.date_input("📅 Effective Date:", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
 
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             if st.button("⚡ Generate Customer Rate Deck (From Master)", type="primary", use_container_width=True, key="cust_btn_generate_new"):

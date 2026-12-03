@@ -222,7 +222,7 @@ def test_all_6_sheet_replacements_propagate():
         mod = ast.parse(src)
         ns = {"__file__": os.path.abspath("web_app.py"), "os": os, "pd": pd, "bm": bm, "_MASTER_SHEETS_CACHE": {}, "_master_code_map_cache": None, "_master_code_map_sig": None}
         for n in mod.body:
-            if isinstance(n, ast.FunctionDef) and n.name in ("get_master_reference_df", "get_master_code_map"):
+            if isinstance(n, ast.FunctionDef) and n.name in ("_read_excel_fast", "get_master_reference_df", "get_master_code_map"):
                 exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
         assert "ZzzProofTestCC" in ns["get_master_reference_df"]("CC")["Summary"].values
         assert ns["get_master_code_map"]().get("999771") == "ZzzProofTestCC"
@@ -471,6 +471,74 @@ def test_auth_gate_strict_session_and_data_merge():
     print("[PASS] 10. Strict auth_gate + whitelisted data-branch + zero-secret users_db verified.")
 
 
+def test_customer_ui_and_brazil_new_filename_rules():
+    import ast, base_rate_manager as brm, core_engine
+
+    src = open("web_app.py", encoding="utf-8").read()
+    assert "Live Filename Preview" not in src, "Live Filename Preview must be removed!"
+    assert "_render_customer_master_search_popover" not in src, "Master Search popover must be removed!"
+    assert "15/15 (15s/15s)" not in src, "15/15 billing option must be removed!"
+    assert "def _read_excel_fast(" in src, "Missing fast calamine Excel reader!"
+    assert "Show Template Downloads (~6 MB)" in src, "Sidebar Official Templates must be lazy-loaded!"
+
+    mod = ast.parse(src)
+    # Verify get_country_breakouts_from_df uses no iterrows()
+    gb_node = next(n for n in mod.body if isinstance(n, ast.FunctionDef) and n.name == "get_country_breakouts_from_df")
+    gb_src = ast.get_source_segment(src, gb_node) or ""
+    assert "iterrows" not in gb_src, "get_country_breakouts_from_df must be vectorized without iterrows()!"
+
+    ns = {
+        "pd": pd, "re": __import__("re"), "brm": brm, "core_engine": core_engine,
+        "smart_spell_check_destination": lambda q, top_n=2: [],
+    }
+    wanted = (
+        "resolve_destination_and_scope",
+        "_extract_parent_country_name",
+        "match_destination_rows",
+        "lookup_destination_current_pulse",
+        "get_filtered_base_rate_rows_for_dests",
+        "_any_customer_dest_missing",
+        "_rebuild_customer_deck_filenames_after_import",
+    )
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name in wanted:
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+
+    # 1. Filtered Base Rate must ONLY show active destination(s), never all countries
+    rows_empty, act_empty, _ = ns["get_filtered_base_rate_rows_for_dests"]([])
+    assert rows_empty == [] and act_empty == [], "Empty destination must not dump all Base Rates!"
+    rows_aus, act_aus, _ = ns["get_filtered_base_rate_rows_for_dests"]([{"dest": "Australia"}])
+    assert len(rows_aus) >= 1 and act_aus == ["Australia"], f"Expected Australia base rates, got {rows_aus}"
+    assert all("australia" in r["Country"].lower() for r in rows_aus), f"Unrequested country leaked: {rows_aus}"
+
+    # 2. If missing in sheet dropdown only appears when entered dest is absent
+    df_sample = pd.DataFrame({
+        "Destination": ["Portugal Fixed", "Portugal Mobile"],
+        "Dial Code": ["3512", "3519"],
+        "Rate": ["0.0281", "0.0281"],
+        "Minimum": ["1", "1"],
+        "Increment": ["1", "1"],
+    })
+    assert ns["_any_customer_dest_missing"](df_sample, [{"dest": ""}]) is False
+    assert ns["_any_customer_dest_missing"](df_sample, [{"dest": "Portugal"}]) is False
+    assert ns["_any_customer_dest_missing"](df_sample, [{"dest": "Brazil"}]) is True
+    assert ns["_any_customer_dest_missing"](df_sample, [{"dest": "Portugal"}, {"dest": "Brazil"}]) is True
+
+    # 3. Missing destination import must rename 'Standardized' -> '<dest> new'
+    item_stub = {
+        "filename": "Name - GERAX TELECOM - AJOXI (CUSTOMER CC) Standardized kaif.xlsx",
+        "base_clean": "GERAX TELECOM - AJOXI (CUSTOMER CC)",
+        "user_tag": "kaif",
+        "dest_labels_for_name": [],
+        "change_summary": [],
+    }
+    new_fname = ns["_rebuild_customer_deck_filenames_after_import"](item_stub, "brazil")
+    assert new_fname == "Name - GERAX TELECOM - AJOXI (CUSTOMER CC) brazil new kaif.xlsx", f"Unexpected filename: {new_fname}"
+    assert "Standardized" not in item_stub["filename"]
+    assert item_stub.get("csv_filename"), "csv_filename must remain populated"
+    print("[PASS] 11. Customer UI cleanup, base rate filter, missing toggle & 'brazil new' filename verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -482,4 +550,5 @@ if __name__ == "__main__":
     test_base_rate_strict_rules()
     test_session_security_and_avatar_persistence()
     test_auth_gate_strict_session_and_data_merge()
+    test_customer_ui_and_brazil_new_filename_rules()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")
