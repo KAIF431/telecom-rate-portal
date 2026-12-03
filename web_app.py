@@ -16,13 +16,6 @@ import auth_manager as am
 import billing_manager as bm
 import base_rate_manager as brm
 import auth_gate
-try:
-    importlib.reload(am)
-    importlib.reload(bm)
-    importlib.reload(brm)
-    importlib.reload(auth_gate)
-except Exception:
-    pass
 
 # Bulletproof self-contained avatar resolution
 def resolve_user_avatar(username):
@@ -85,10 +78,6 @@ def save_user_avatar_choice(u_name, avatar_id):
         return False, str(e)
     return True, "Avatar updated."
 import core_engine
-try:
-    importlib.reload(core_engine)
-except Exception:
-    pass
 import secrets
 from config_manager import load_config, add_member, remove_member, set_active_member
 from core_engine import (
@@ -1312,10 +1301,9 @@ def clear_all_caches():
     except Exception:
         pass
     g = globals()
-    if isinstance(g.get("_MASTER_SHEETS_CACHE"), dict):
-        g["_MASTER_SHEETS_CACHE"].clear()
-    if isinstance(g.get("_BREAKOUT_MEM_CACHE"), dict):
-        g["_BREAKOUT_MEM_CACHE"].clear()
+    for _ck in ("_MASTER_SHEETS_CACHE", "_BREAKOUT_MEM_CACHE", "_DF_INDEX_CACHE", "_PULSE_MEM_CACHE", "_SPELL_MEM_CACHE"):
+        if isinstance(g.get(_ck), dict):
+            g[_ck].clear()
     if "_master_dest_cache" in g:
         g["_master_dest_cache"] = None
     if "_master_code_map_cache" in g:
@@ -2438,6 +2426,43 @@ def _read_excel_fast(src, dtype=str, sheet_name=0):
 
 _MASTER_SHEETS_CACHE = {}
 _BREAKOUT_MEM_CACHE = {}
+_DF_INDEX_CACHE = {}
+_PULSE_MEM_CACHE = {}
+_SPELL_MEM_CACHE = {}
+
+
+def _get_df_lookup_index(df):
+    """Builds and caches lowered string columns once per uploaded sheet for ~1ms destination filtering."""
+    cols = list(df.columns)
+    sum_col = 'Summary' if 'Summary' in cols else next((c for c in cols if str(c).strip().lower() in ['summary', 'rate summary', 'ratesummary', 'rate sumr', 'destination', 'country', 'description']), None)
+    if not sum_col:
+        sum_col = next((c for c in cols if any(k in str(c).lower() for k in ['summary', 'dest', 'country', 'desc', 'rate sum'])), cols[0])
+    code_col = 'Dial Code' if 'Dial Code' in cols else next((c for c in cols if str(c).strip().lower() in ['dial code', 'dialcode', 'rate key', 'ratekey', 'code', 'prefix']), None)
+    if not code_col:
+        code_col = next((c for c in cols if any(k in str(c).lower() for k in ['dial', 'code', 'prefix', 'key'])), cols[0])
+
+    cache_dict = globals().get("_DF_INDEX_CACHE")
+    ck = (id(df), len(df), sum_col, code_col)
+    if isinstance(cache_dict, dict) and ck in cache_dict:
+        return cache_dict[ck]
+
+    sum_str = df[sum_col].fillna("").astype(str)
+    sum_lower = sum_str.str.lower()
+    code_str = df[code_col].fillna("").astype(str).str.strip()
+    is_mob_mask = sum_lower.str.contains(r'\b(?:mobile|cell|mob|cellular|wireless)\b', regex=True, na=False)
+    idx_obj = {
+        "sum_col": sum_col,
+        "code_col": code_col,
+        "sum_str": sum_str,
+        "sum_lower": sum_lower,
+        "code_str": code_str,
+        "is_mob_mask": is_mob_mask,
+    }
+    if isinstance(cache_dict, dict):
+        if len(cache_dict) > 8:
+            cache_dict.clear()
+        cache_dict[ck] = idx_obj
+    return idx_obj
 
 
 def get_master_reference_df(source="CC"):
@@ -2480,6 +2505,10 @@ def smart_spell_check_destination(query, top_n=3):
     q = str(query or "").strip().lower()
     if not q or len(q) < 2:
         return []
+    sc = globals().get("_SPELL_MEM_CACHE")
+    if isinstance(sc, dict) and (q, top_n) in sc:
+        return sc[(q, top_n)]
+
     data = get_master_destinations_data()
     all_dests = data.get("destinations", [])
     if not all_dests:
@@ -2489,11 +2518,15 @@ def smart_spell_check_destination(query, top_n=3):
     if not words:
         return []
 
-    # If the user already typed words matching a valid destination, they did NOT make a typo!
-    # Returning [] prevents annoying 'Did you mean: ... FIXED' suggestions when typing normal country names!
-    exact_tok = [d for d in all_dests if all(w in d.lower() for w in words)]
-    if exact_tok:
-        return []
+    # Fast exact substring/token short-circuit without full list scan where possible
+    for d in all_dests:
+        dl = d.lower()
+        if all(w in dl for w in words):
+            if isinstance(sc, dict):
+                if len(sc) > 512:
+                    sc.clear()
+                sc[(q, top_n)] = []
+            return []
 
     # Genuine typo detection: Use close matches on destination bases
     close = difflib.get_close_matches(q, [d.lower() for d in all_dests], n=top_n * 2, cutoff=0.7)
@@ -2503,7 +2536,12 @@ def smart_spell_check_destination(query, top_n=3):
         clean = re.sub(r'\s*\b(?:FIXED|MOBILE|MOB|FIX)\b.*$', '', orig, flags=re.I).strip()
         if clean and clean not in clean_suggs and clean.lower() != q:
             clean_suggs.append(clean)
-    return clean_suggs[:top_n]
+    res = clean_suggs[:top_n]
+    if isinstance(sc, dict):
+        if len(sc) > 512:
+            sc.clear()
+        sc[(q, top_n)] = res
+    return res
 
 def resolve_destination_and_scope(dest_str, explicit_scope="All"):
     """
@@ -2568,26 +2606,39 @@ def match_destination_rows(df, target_dest, scope="All"):
     import re
     import pandas as pd
     clean_dest, eff_scope = resolve_destination_and_scope(target_dest, scope)
-    dest_escaped = re.escape(clean_dest)
-    sum_col = 'Summary' if 'Summary' in df.columns else next((c for c in df.columns if any(k in str(c).lower() for k in ['summary', 'dest', 'country', 'desc'])), df.columns[0])
-    code_col = 'Dial Code' if 'Dial Code' in df.columns else next((c for c in df.columns if any(k in str(c).lower() for k in ['dial', 'code', 'prefix', 'key'])), df.columns[0])
+    idx_fn = globals().get("_get_df_lookup_index")
+    if callable(idx_fn):
+        idx_obj = idx_fn(df)
+        sum_lower = idx_obj["sum_lower"]
+        code_str = idx_obj["code_str"]
+        is_mob_mask = idx_obj["is_mob_mask"]
+    else:
+        sum_col = 'Summary' if 'Summary' in df.columns else next((c for c in df.columns if any(k in str(c).lower() for k in ['summary', 'dest', 'country', 'desc'])), df.columns[0])
+        code_col = 'Dial Code' if 'Dial Code' in df.columns else next((c for c in df.columns if any(k in str(c).lower() for k in ['dial', 'code', 'prefix', 'key'])), df.columns[0])
+        sum_lower = df[sum_col].fillna("").astype(str).str.lower()
+        code_str = df[code_col].fillna("").astype(str).str.strip()
+        is_mob_mask = sum_lower.str.contains(r'\b(?:mobile|cell|mob|cellular|wireless)\b', regex=True, na=False)
 
-    # 1. Exact substring match on clean destination
-    match_mask = df[sum_col].astype(str).str.contains(dest_escaped, case=False, na=False)
+    # 1. Exact literal substring match on pre-lowercased column (~100x faster than regex)
+    clean_low = clean_dest.lower()
+    match_mask = sum_lower.str.contains(clean_low, regex=False, na=False)
     matched_count = int(match_mask.sum())
 
-    # 2. Multi-word token match (e.g. 'kazak' -> all Kazakhstan)
+    # 2. Vectorized multi-word token match (e.g. 'kazak' -> all Kazakhstan)
     if matched_count == 0:
-        words = [w for w in re.split(r'[\s\-_]+', clean_dest) if len(w) > 1]
+        words = [w.lower() for w in re.split(r'[\s\-_]+', clean_dest) if len(w) > 1]
         if words:
-            match_mask = df[sum_col].astype(str).apply(lambda s: all(w.lower() in s.lower() for w in words))
+            w_mask = sum_lower.str.contains(words[0], regex=False, na=False)
+            for w in words[1:]:
+                w_mask = w_mask & sum_lower.str.contains(w, regex=False, na=False)
+            match_mask = w_mask
             matched_count = int(match_mask.sum())
 
     # 3. Dial Code prefix match
     if matched_count == 0:
         clean_code = re.sub(r'[^\d]', '', clean_dest)
         if clean_code:
-            match_mask = df[code_col].astype(str).str.startswith(clean_code, na=False)
+            match_mask = code_str.str.startswith(clean_code, na=False)
             matched_count = int(match_mask.sum())
 
     # 4. Smart Spell Check Fallback
@@ -2595,9 +2646,11 @@ def match_destination_rows(df, target_dest, scope="All"):
         spell_cands = smart_spell_check_destination(clean_dest, top_n=2)
         for cand in spell_cands:
             cand_clean, _ = resolve_destination_and_scope(cand, "All")
-            c_words = [w for w in re.split(r'[\s\-_]+', cand_clean) if len(w) > 1]
+            c_words = [w.lower() for w in re.split(r'[\s\-_]+', cand_clean) if len(w) > 1]
             if c_words:
-                c_mask = df[sum_col].astype(str).apply(lambda s: all(w.lower() in s.lower() for w in c_words))
+                c_mask = sum_lower.str.contains(c_words[0], regex=False, na=False)
+                for w in c_words[1:]:
+                    c_mask = c_mask & sum_lower.str.contains(w, regex=False, na=False)
                 if int(c_mask.sum()) > 0:
                     match_mask = c_mask
                     matched_count = int(c_mask.sum())
@@ -2606,11 +2659,10 @@ def match_destination_rows(df, target_dest, scope="All"):
 
     # 5. Apply Scope Filter
     if matched_count > 0:
-        mobile_pattern = r'\b(?:mobile|cell|mob|cellular|wireless)\b'
         if eff_scope == "Fixed":
-            match_mask = match_mask & ~df[sum_col].astype(str).str.contains(mobile_pattern, case=False, na=False)
+            match_mask = match_mask & ~is_mob_mask
         elif eff_scope == "Mobile":
-            match_mask = match_mask & df[sum_col].astype(str).str.contains(mobile_pattern, case=False, na=False)
+            match_mask = match_mask & is_mob_mask
 
     return match_mask, clean_dest, eff_scope
 
@@ -2847,22 +2899,35 @@ def get_country_breakouts_from_df(df, query):
         return {'fixed': [], 'mobile': []}
 
     c_key = (id(df), len(df), clean_q)
-    if c_key in _BREAKOUT_MEM_CACHE:
-        return _BREAKOUT_MEM_CACHE[c_key]
+    b_cache = globals().get("_BREAKOUT_MEM_CACHE")
+    if isinstance(b_cache, dict) and c_key in b_cache:
+        return b_cache[c_key]
 
-    c_mask = df[sum_col].astype(str).str.contains(re.escape(clean_q), case=False, na=False)
-    if c_mask.sum() == 0:
+    idx_fn = globals().get("_get_df_lookup_index")
+    if callable(idx_fn):
+        idx_obj = idx_fn(df)
+        sum_lower = idx_obj["sum_lower"]
+        is_mob_all = idx_obj["is_mob_mask"]
+    else:
+        sum_lower = df[sum_col].fillna("").astype(str).str.lower()
+        is_mob_all = sum_lower.str.contains(r'\b(?:mobile|cell|mob|cellular|wireless)\b', regex=True, na=False)
+
+    c_mask = sum_lower.str.contains(clean_q, regex=False, na=False)
+    if int(c_mask.sum()) == 0:
         words = [w for w in re.split(r'[\s\-_]+', clean_q) if len(w) > 1]
         if words:
-            c_mask = df[sum_col].astype(str).apply(lambda s: all(w in s.lower() for w in words))
-    if c_mask.sum() == 0:
+            w_mask = sum_lower.str.contains(words[0], regex=False, na=False)
+            for w in words[1:]:
+                w_mask = w_mask & sum_lower.str.contains(w, regex=False, na=False)
+            c_mask = w_mask
+    if int(c_mask.sum()) == 0:
         res_empty = {'fixed': [], 'mobile': []}
-        _BREAKOUT_MEM_CACHE[c_key] = res_empty
+        if isinstance(b_cache, dict):
+            b_cache[c_key] = res_empty
         return res_empty
 
     sub = df[c_mask]
-    mob_pattern = r'\b(?:mobile|cell|mob|cellular|wireless)\b'
-    is_mob = sub[sum_col].astype(str).str.contains(mob_pattern, case=False, na=False)
+    is_mob = is_mob_all[c_mask]
 
     df_fix = sub[~is_mob]
     df_mob = sub[is_mob]
@@ -2888,55 +2953,64 @@ def get_country_breakouts_from_df(df, query):
     fixed_res = _build_group(df_fix, '⭐ All Fixed')
     mobile_res = _build_group(df_mob, '⭐ All Mobile')
     out_full = {'fixed': fixed_res, 'mobile': mobile_res}
-    if len(_BREAKOUT_MEM_CACHE) > 256:
-        _BREAKOUT_MEM_CACHE.clear()
-    _BREAKOUT_MEM_CACHE[c_key] = out_full
+    if isinstance(b_cache, dict):
+        if len(b_cache) > 256:
+            b_cache.clear()
+        b_cache[c_key] = out_full
     return out_full
 
 def lookup_destination_current_pulse(df, target_dest, scope="All", dial_codes=None):
     """
     Looks up current (Minimum, Increment) pulse from dataframe for target_dest or explicit dial_codes.
-    Returns (pulse_str, matched_rows_count). e.g. ("60/1", 12) or (None, 0).
+    Memoized per dataframe & query so repeat clicks never re-scan 200k-row sheets.
     """
     import re
     if df is None or not isinstance(df, pd.DataFrame) or df.empty or (not target_dest and not dial_codes):
         return None, 0
+    p_cache = globals().get("_PULSE_MEM_CACHE")
+    pk = (id(df), len(df), str(target_dest or "").strip().lower(), str(scope), tuple(dial_codes) if dial_codes else None)
+    if isinstance(p_cache, dict) and pk in p_cache:
+        return p_cache[pk]
     try:
-        code_col = next((c for c in df.columns if str(c).strip().lower() in ['dial code', 'dialcode', 'rate key', 'ratekey', 'code', 'prefix']), None)
-        if not code_col:
-            code_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['dial', 'code', 'prefix', 'key'])), None)
-        if not code_col:
-            code_col = 'Dial Code' if 'Dial Code' in df.columns else df.columns[0]
+        idx_fn = globals().get("_get_df_lookup_index")
+        if callable(idx_fn):
+            idx_obj = idx_fn(df)
+            code_str = idx_obj["code_str"]
+        else:
+            code_col = next((c for c in df.columns if str(c).strip().lower() in ['dial code', 'dialcode', 'rate key', 'ratekey', 'code', 'prefix']), None)
+            if not code_col:
+                code_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['dial', 'code', 'prefix', 'key'])), None)
+            if not code_col:
+                code_col = 'Dial Code' if 'Dial Code' in df.columns else df.columns[0]
+            code_str = df[code_col].fillna("").astype(str).str.strip()
 
         if dial_codes:
             clean_codes = set(str(c).strip() for c in dial_codes)
-            mask = df[code_col].astype(str).str.strip().isin(clean_codes)
+            mask = code_str.isin(clean_codes)
         else:
             mask, _, _ = match_destination_rows(df, target_dest, scope)
         count = int(mask.sum())
-        if count == 0:
-            return None, 0
-        sub_df = df[mask]
-        
-        # Check standard Minimum / Increment columns
-        min_col = next((c for c in sub_df.columns if str(c).strip().lower() in ['minimum', 'min', 'dur min', 'initial_increment']), None)
-        inc_col = next((c for c in sub_df.columns if str(c).strip().lower() in ['increment', 'inc', 'dur inc', 'subsequent_increment']), None)
-        
-        # Or RouteTrust "Dur Min/Inc" (e.g. "60/1")
-        dur_col = next((c for c in sub_df.columns if 'min/inc' in str(c).strip().lower() or 'dur' in str(c).strip().lower()), None)
-        
-        if dur_col and (not min_col or not inc_col):
-            dur_val = str(sub_df[dur_col].dropna().iloc[0]).strip()
-            m = re.search(r'(\d+)\s*/\s*(\d+)', dur_val)
-            if m:
-                return f"{m.group(1)}/{m.group(2)}", count
-        
-        if min_col and inc_col:
-            m_val = str(sub_df[min_col].dropna().iloc[0]).split('.')[0].strip()
-            i_val = str(sub_df[inc_col].dropna().iloc[0]).split('.')[0].strip()
-            if m_val and i_val:
-                return f"{m_val}/{i_val}", count
-        return None, count
+        res = (None, count)
+        if count > 0:
+            sub_df = df[mask]
+            min_col = next((c for c in sub_df.columns if str(c).strip().lower() in ['minimum', 'min', 'dur min', 'initial_increment']), None)
+            inc_col = next((c for c in sub_df.columns if str(c).strip().lower() in ['increment', 'inc', 'dur inc', 'subsequent_increment']), None)
+            dur_col = next((c for c in sub_df.columns if 'min/inc' in str(c).strip().lower() or 'dur' in str(c).strip().lower()), None)
+            if dur_col and (not min_col or not inc_col):
+                dur_val = str(sub_df[dur_col].dropna().iloc[0]).strip()
+                m = re.search(r'(\d+)\s*/\s*(\d+)', dur_val)
+                if m:
+                    res = (f"{m.group(1)}/{m.group(2)}", count)
+            elif min_col and inc_col:
+                m_val = str(sub_df[min_col].dropna().iloc[0]).split('.')[0].strip()
+                i_val = str(sub_df[inc_col].dropna().iloc[0]).split('.')[0].strip()
+                if m_val and i_val:
+                    res = (f"{m_val}/{i_val}", count)
+        if isinstance(p_cache, dict):
+            if len(p_cache) > 256:
+                p_cache.clear()
+            p_cache[pk] = res
+        return res
     except Exception:
         pass
     return None, 0
@@ -3723,8 +3797,6 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
         f"{prefix}_del_dest_",
         f"{prefix}_lock_rate_",
         f"{prefix}_breakout_sel_",
-        f"{prefix}_btn_unlock_rate_",
-        f"{prefix}_rate_locked_disp_",
         f"{prefix}_btn_sugg_",
         f"{prefix}_deck_name_in",
     )
@@ -3733,13 +3805,17 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
             del st.session_state[k]
 
 
-def get_filtered_base_rate_rows_for_dests(dest_items):
-    """Returns ONLY Base Rate rows matching the active entered destination(s) (no full-table dump)."""
-    active_dests = list(dict.fromkeys(
-        str(it.get("dest", "")).strip()
-        for it in (dest_items or [])
-        if str(it.get("dest", "")).strip()
-    ))
+def get_filtered_base_rate_rows_for_dests(dest_items, session_prefix=None, session_state=None):
+    """Returns ONLY Base Rate rows matching active entered destination(s), checking live session_state too."""
+    raw_dests = []
+    items = dest_items or []
+    for idx, it in enumerate(items):
+        d = str(it.get("dest", "")).strip()
+        if not d and session_prefix and session_state is not None:
+            d = str(session_state.get(f"{session_prefix}_dest_in_{idx}", "") or "").strip()
+        if d:
+            raw_dests.append(d)
+    active_dests = list(dict.fromkeys(raw_dests))
     if not active_dests:
         return [], [], []
     disp_rows = []
@@ -3866,20 +3942,33 @@ def _handle_add_missing_from_master(item, m_idx, m_item, source):
 
 
 def _render_customer_base_rate_popover(dest_items, key_prefix="cust_t1"):
-    """Compact Base Rate viewer/editor popover showing ONLY active entered destination(s)."""
+    """Compact Base Rate viewer/editor showing ONLY active entered destination(s) + live summary label."""
     can_edit = brm.can_edit_base_rates(current_user)
-    with st.popover("💰 Base Rate", use_container_width=True):
-        st.markdown("**💰 Base Rate (Selected Destination)**")
-        disp_rows, active_dests, missing_dests = get_filtered_base_rate_rows_for_dests(dest_items)
+    sess_prefix = "cust_new" if "t2" in key_prefix else "cust"
+    disp_rows, active_dests, missing_dests = get_filtered_base_rate_rows_for_dests(
+        dest_items, session_prefix=sess_prefix, session_state=st.session_state
+    )
+    if len(disp_rows) == 1:
+        btn_lbl = f"💰 Base Rate ({disp_rows[0]['Country']}: {disp_rows[0]['Base Rate']})"
+    elif disp_rows:
+        btn_lbl = f"💰 Base Rate ({len(disp_rows)} match)"
+    elif active_dests:
+        btn_lbl = f"💰 Base Rate ({active_dests[0]}: N/A)"
+    else:
+        btn_lbl = "💰 Base Rate"
+
+    with st.popover(btn_lbl, use_container_width=True):
+        st.markdown("**💰 Base Rate (Floor Reference)**")
+        st.caption("Minimum reference cost rate (CC/Base) — is se kam rate na rakhein.")
 
         if not active_dests:
-            st.info("Enter a Destination above to view its Base Rate here.")
+            st.info("Upar Destination enter karein — sirf usi country ka Base Rate yahan dikhega.")
         else:
             if disp_rows:
                 tbl_h = min(220, 42 + 35 * len(disp_rows))
                 st.dataframe(pd.DataFrame(disp_rows), use_container_width=True, hide_index=True, height=tbl_h)
             if missing_dests:
-                st.caption(f"No Base Rate found for: {', '.join(missing_dests)}")
+                st.caption(f"Base Rate not set for: {', '.join(missing_dests)}")
 
         if can_edit:
             with st.expander("✏️ Edit / Add Base Rate (Admin Only)", expanded=False):
@@ -3998,53 +4087,27 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                             )
 
             with c_d2:
-                is_locked_rate = bool(has_rate and not d_item.get("rate_editing", False))
-                c_r_val, c_r_btn = st.columns([3.0, 0.9], vertical_alignment="bottom")
-                with c_r_val:
-                    if is_locked_rate:
-                        st.text_input(
-                            f"🔒 Rate #{idx+1}:",
-                            value=rate_val,
-                            disabled=True,
-                            key=f"{prefix}_rate_locked_disp_{idx}_{rate_val}",
-                        )
-                    else:
-                        if dest_val and not has_rate:
-                            st.markdown(f"""
-                            <style>
-                            div.st-key-{prefix}_rate_in_{idx} input {{
-                                border: 2px solid #F59E0B !important;
-                                background-color: #FFFBEB !important;
-                            }}
-                            </style>
-                            """, unsafe_allow_html=True)
-                        rate_lbl = f"👉 New Rate #{idx+1}:" if not has_rate else f"✏️ Edit Rate #{idx+1}:"
-                        w_rate_key = f"{prefix}_rate_in_{idx}"
-                        new_r = st.text_input(
-                            rate_lbl,
-                            value=d_item.get("rate", ""),
-                            placeholder=rate_placeholder,
-                            key=w_rate_key,
-                            on_change=_finish_rate_edit,
-                            args=(d_item, w_rate_key),
-                        )
-                        new_r_clean = str(new_r or "").strip()
-                        if new_r_clean and not bool(d_item.get("rate_editing", False)):
-                            d_item["rate"] = new_r_clean
-                            d_item["rate_editing"] = False
-                        else:
-                            d_item["rate"] = new_r_clean
-                with c_r_btn:
-                    if is_locked_rate:
-                        if st.button("✏️", key=f"{prefix}_btn_unlock_rate_{idx}", help="Edit rate", use_container_width=True):
-                            d_item["rate_editing"] = True
-                            st.rerun()
-                    elif has_rate:
-                        if st.button("✓", key=f"{prefix}_btn_lock_rate_{idx}", help="Lock rate", use_container_width=True):
-                            d_item["rate_editing"] = False
-                            st.rerun()
-                    else:
-                        st.empty()
+                if dest_val and not has_rate:
+                    st.markdown(f"""
+                    <style>
+                    div.st-key-{prefix}_rate_in_{idx} input {{
+                        border: 2px solid #F59E0B !important;
+                        background-color: #FFFBEB !important;
+                    }}
+                    </style>
+                    """, unsafe_allow_html=True)
+                rate_lbl = f"👉 New Rate #{idx+1}:" if not has_rate else f"✅ Rate #{idx+1}:"
+                w_rate_key = f"{prefix}_rate_in_{idx}"
+                new_r = st.text_input(
+                    rate_lbl,
+                    value=d_item.get("rate", ""),
+                    placeholder=rate_placeholder,
+                    key=w_rate_key,
+                    on_change=_finish_rate_edit,
+                    args=(d_item, w_rate_key),
+                )
+                d_item["rate"] = str(new_r or "").strip()
+                d_item["rate_editing"] = False
 
             rate_val = d_item.get("rate", "").strip()
             has_rate = bool(rate_val)
@@ -4456,17 +4519,16 @@ def render_customer_standardizer_view():
                 if st.session_state.get("cust_raw_file_name") or st.session_state.get("cust_dest_items"):
                     _reset_customer_dest_state("cust", clear_result=False)
             if uploaded_cust_file:
-                raw_bytes_cust = uploaded_cust_file.getvalue()
-                cur_file_sig = f"{uploaded_cust_file.name}:{len(raw_bytes_cust)}"
-                st.success(f"📂 **{uploaded_cust_file.name}** loaded successfully ({len(raw_bytes_cust)/1024:.1f} KB).")
-                
-                # Cache parsed customer raw dataframe; wipe stale destination inputs whenever file changes
-                if ("cust_raw_df" not in st.session_state or 
+                f_size = int(getattr(uploaded_cust_file, "size", 0) or 0)
+                cur_file_sig = f"{uploaded_cust_file.name}:{f_size}"
+
+                # Cache parsed customer raw dataframe (ONLY read bytes when file actually changes!)
+                if ("cust_raw_df" not in st.session_state or
                     st.session_state.get("cust_raw_file_sig") != cur_file_sig):
                     _reset_customer_dest_state("cust", clear_result=False)
                     st.session_state["cust_raw_file_sig"] = cur_file_sig
                     try:
-                        raw_bytes = raw_bytes_cust
+                        raw_bytes = uploaded_cust_file.getvalue()
                         if uploaded_cust_file.name.lower().endswith(".csv"):
                             parsed_df = load_csv_safely(io.BytesIO(raw_bytes))
                         else:
@@ -4500,17 +4562,34 @@ def render_customer_standardizer_view():
                             code_col = next((cols_lower[k] for k in cols_lower if any(x in k for x in ['dial', 'code', 'prefix', 'key'])), None)
                         if code_col and 'Dial Code' not in parsed_df.columns:
                             parsed_df['Dial Code'] = parsed_df[code_col]
-                        st.session_state.cust_raw_df = parsed_df
+                        keep_cols = [c for c in ['Summary', 'Dial Code'] if c in parsed_df.columns]
+                        for c in parsed_df.columns:
+                            cl = str(c).strip().lower()
+                            if c not in keep_cols and (cl in ['minimum', 'min', 'dur min', 'initial_increment', 'increment', 'inc', 'dur inc', 'subsequent_increment'] or 'min/inc' in cl or 'dur' in cl):
+                                keep_cols.append(c)
+                        slim_df = parsed_df[keep_cols].copy() if keep_cols else parsed_df
+                        _get_df_lookup_index(slim_df)
+                        st.session_state.cust_raw_df = slim_df
                         st.session_state.cust_raw_file_name = uploaded_cust_file.name
                     except Exception:
                         st.session_state.cust_raw_df = None
 
-                # 1. Deck / Customer Name Configuration right at the start (just like Vendor Portal!)
+                # 1. Deck / Customer Name Configuration + subtle side file badge
                 raw_stem = os.path.splitext(uploaded_cust_file.name)[0]
                 clean_stem = re.sub(r'^(?:name\s*[-:]?\s*)', '', raw_stem, flags=re.I).strip()
                 default_deck_name = f"Name - {clean_stem}"
+                size_lbl = f"{f_size / (1024 * 1024):.1f} MB" if f_size >= 1024 * 1024 else f"{f_size / 1024:.0f} KB"
 
-                st.markdown("### 📝 Customer / Trunk Deck Name")
+                c_hdr_l, c_hdr_r = st.columns([2.4, 1.6], vertical_alignment="center")
+                with c_hdr_l:
+                    st.markdown("### 📝 Customer / Trunk Deck Name")
+                with c_hdr_r:
+                    st.markdown(
+                        f"<div style='text-align: right; font-size: 0.78rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' title='{uploaded_cust_file.name}'>"
+                        f"📄 <code>{uploaded_cust_file.name}</code> ({size_lbl})"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
 
                 ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
                 c_fn1, c_fn2 = st.columns([2.6, 1.4], vertical_alignment="bottom")

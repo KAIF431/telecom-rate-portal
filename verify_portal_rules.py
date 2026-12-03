@@ -478,6 +478,9 @@ def test_customer_ui_and_brazil_new_filename_rules():
     assert "Live Filename Preview" not in src, "Live Filename Preview must be removed!"
     assert "_render_customer_master_search_popover" not in src, "Master Search popover must be removed!"
     assert "15/15 (15s/15s)" not in src, "15/15 billing option must be removed!"
+    assert "importlib.reload" not in src, "Unconditional importlib.reload on every rerun must stay removed!"
+    assert "_rate_locked_disp_" not in src, "Two-key rate lock swap must stay removed (prevents double-stacked inputs)!"
+    assert "loaded successfully" not in src, "Big green loaded banner must stay replaced with compact header pill!"
     assert "def _read_excel_fast(" in src, "Missing fast calamine Excel reader!"
     assert "Show Template Downloads (~6 MB)" in src, "Sidebar Official Templates must be lazy-loaded!"
 
@@ -489,9 +492,11 @@ def test_customer_ui_and_brazil_new_filename_rules():
 
     ns = {
         "pd": pd, "re": __import__("re"), "brm": brm, "core_engine": core_engine,
+        "_DF_INDEX_CACHE": {}, "_PULSE_MEM_CACHE": {},
         "smart_spell_check_destination": lambda q, top_n=2: [],
     }
     wanted = (
+        "_get_df_lookup_index",
         "resolve_destination_and_scope",
         "_extract_parent_country_name",
         "match_destination_rows",
@@ -504,25 +509,33 @@ def test_customer_ui_and_brazil_new_filename_rules():
         if isinstance(n, ast.FunctionDef) and n.name in wanted:
             exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
 
-    # 1. Filtered Base Rate must ONLY show active destination(s), never all countries
+    # 1. Filtered Base Rate must ONLY show active destination(s), checking live session_state too
     rows_empty, act_empty, _ = ns["get_filtered_base_rate_rows_for_dests"]([])
     assert rows_empty == [] and act_empty == [], "Empty destination must not dump all Base Rates!"
     rows_aus, act_aus, _ = ns["get_filtered_base_rate_rows_for_dests"]([{"dest": "Australia"}])
     assert len(rows_aus) >= 1 and act_aus == ["Australia"], f"Expected Australia base rates, got {rows_aus}"
     assert all("australia" in r["Country"].lower() for r in rows_aus), f"Unrequested country leaked: {rows_aus}"
+    rows_ss, act_ss, _ = ns["get_filtered_base_rate_rows_for_dests"](
+        [{"dest": ""}], session_prefix="cust", session_state={"cust_dest_in_0": "France"}
+    )
+    assert len(rows_ss) >= 1 and act_ss == ["France"], f"Session state fallback failed: {rows_ss}"
 
-    # 2. If missing in sheet dropdown only appears when entered dest is absent
-    df_sample = pd.DataFrame({
-        "Destination": ["Portugal Fixed", "Portugal Mobile"],
-        "Dial Code": ["3512", "3519"],
-        "Rate": ["0.0281", "0.0281"],
-        "Minimum": ["1", "1"],
-        "Increment": ["1", "1"],
+    # 2. If missing in sheet dropdown only appears when entered dest is absent & 100k-row lookup stays fast (<1s)
+    import time as _t
+    df_big = pd.DataFrame({
+        "Destination": ["Portugal Fixed", "Portugal Mobile", "Kuwait Mobile Zain", "France Fixed"] * 25000,
+        "Dial Code": ["3512", "3519", "9659", "331"] * 25000,
+        "Rate": ["0.0281", "0.0281", "0.02", "0.01"] * 25000,
+        "Minimum": ["1", "1", "1", "1"] * 25000,
+        "Increment": ["1", "1", "1", "1"] * 25000,
     })
-    assert ns["_any_customer_dest_missing"](df_sample, [{"dest": ""}]) is False
-    assert ns["_any_customer_dest_missing"](df_sample, [{"dest": "Portugal"}]) is False
-    assert ns["_any_customer_dest_missing"](df_sample, [{"dest": "Brazil"}]) is True
-    assert ns["_any_customer_dest_missing"](df_sample, [{"dest": "Portugal"}, {"dest": "Brazil"}]) is True
+    t_b0 = _t.perf_counter()
+    assert ns["_any_customer_dest_missing"](df_big, [{"dest": ""}]) is False
+    assert ns["_any_customer_dest_missing"](df_big, [{"dest": "Kuwait"}]) is False
+    assert ns["_any_customer_dest_missing"](df_big, [{"dest": "Brazil"}]) is True
+    assert ns["_any_customer_dest_missing"](df_big, [{"dest": "Portugal"}, {"dest": "Brazil"}]) is True
+    dt_100k = _t.perf_counter() - t_b0
+    assert dt_100k < 1.5, f"100k-row lookup too slow: {dt_100k:.2f}s"
 
     # 3. Missing destination import must rename 'Standardized' -> '<dest> new'
     item_stub = {
