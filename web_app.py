@@ -378,7 +378,12 @@ st.markdown("""
         padding: 0.45rem 0.75rem !important;
         min-height: 0 !important;
     }
-    [data-testid="stFileUploaderDropzoneInstructions"] small {
+    [data-testid="stFileUploaderDropzoneInstructions"] small,
+    [data-testid="stFileUploaderDropzoneInstructions"] > div > span:nth-of-type(2) {
+        display: none !important;
+    }
+    [data-testid="stHeadingActionElements"],
+    h1 a, h2 a, h3 a, h4 a, h5 a {
         display: none !important;
     }
     .badge-success {
@@ -587,19 +592,7 @@ st.markdown("""
         padding: 0.45rem 0.7rem !important;
         white-space: nowrap !important;
     }
-    /* Subtle bottom Avatar (neutral) & Logout (soft red hover) buttons */
-    section[data-testid="stSidebar"] .st-key-sb_btn_toggle_avatar button {
-        border: 1px solid #CBD5E1 !important;
-        color: #334155 !important;
-        background: #FFFFFF !important;
-        font-size: 0.80rem !important;
-        font-weight: 600 !important;
-    }
-    section[data-testid="stSidebar"] .st-key-sb_btn_toggle_avatar button:hover {
-        background: #F1F5F9 !important;
-        border-color: #94A3B8 !important;
-        color: #0F172A !important;
-    }
+    /* Subtle bottom Logout (soft red hover) button */
     section[data-testid="stSidebar"] .st-key-sb_btn_logout button {
         border: 1px solid #FECACA !important;
         color: #B91C1C !important;
@@ -781,11 +774,9 @@ st.markdown("""
     .kpi-subtle .kpi-label { color: #475569 !important; }
     .kpi-subtle .kpi-val { color: #0C4A6E !important; }
 
-    /* Subtle Compact Buttons for Top Profile: Logout & Avatar */
+    /* Subtle Compact Logout Button */
     div.st-key-top_logout_btn > button,
-    div.st-key-btn_toggle_avatar_picker > button,
-    button[key="top_logout_btn"],
-    button[key="btn_toggle_avatar_picker"] {
+    button[key="top_logout_btn"] {
         padding: 1px 8px !important;
         min-height: 22px !important;
         height: 22px !important;
@@ -803,12 +794,6 @@ st.markdown("""
         background-color: #FEF2F2 !important;
         border-color: #F87171 !important;
         color: #DC2626 !important;
-    }
-    div.st-key-btn_toggle_avatar_picker > button:hover,
-    button[key="btn_toggle_avatar_picker"]:hover {
-        background-color: #F0F9FF !important;
-        border-color: #38BDF8 !important;
-        color: #0284C7 !important;
     }
 
     /* Subtle professional micro-animations (pure animations, preserving exact site colors) */
@@ -1561,37 +1546,31 @@ with st.sidebar:
     
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
     
-    # Bottom User Profile Card
+    # Bottom User Profile Card (Clean executive initial badge + Logout only)
     curr_u = (current_user.get("username") or "kaif").strip().lower()
-    cur_u_av = (current_user.get("avatar") if isinstance(current_user, dict) else None) or resolve_user_avatar(curr_u)
-    cur_av_b64 = get_avatar_base64(cur_u_av)
+    disp_name = str(active_member or curr_u or "U").strip()
+    user_initial = disp_name[0].upper() if disp_name else "U"
     role_badge_txt = "Super Admin" if is_super_admin else ("Admin" if is_admin else "User")
     role_badge_bg = "#E0F2FE" if is_super_admin else ("#EEF2FF" if is_admin else "#F1F5F9")
     role_badge_fg = "#0369A1" if is_super_admin else ("#4338CA" if is_admin else "#475569")
-    
+
     st.markdown(f"""
-    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
         <div style="display: flex; align-items: center; gap: 10px;">
             <div style="position: relative; flex-shrink: 0;">
-                <img src="data:image/png;base64,{cur_av_b64}" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #CBD5E1; object-fit: cover; display: block;" />
-                <span style="position: absolute; bottom: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: #22C55E; border: 1.5px solid #FFFFFF;"></span>
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #0E7490, #0284C7); color: #FFFFFF; font-weight: 700; font-size: 0.96rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.02em;">{user_initial}</div>
+                <span style="position: absolute; bottom: 0px; right: 0px; width: 9px; height: 9px; border-radius: 50%; background: #22C55E; border: 1.5px solid #FFFFFF;"></span>
             </div>
             <div style="overflow: hidden; min-width: 0;">
-                <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{active_member}</div>
+                <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{disp_name}</div>
                 <span style="display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 700; color: {role_badge_fg}; background: {role_badge_bg}; padding: 1px 7px; border-radius: 999px;">{role_badge_txt}</span>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
-    
-    col_sb_act1, col_sb_act2 = st.columns([1, 1])
-    with col_sb_act1:
-        if st.button("Avatar", key="sb_btn_toggle_avatar", use_container_width=True, help="Change your profile avatar"):
-            st.session_state["show_avatar_picker"] = not st.session_state.get("show_avatar_picker", False)
-            st.rerun()
-    with col_sb_act2:
-        if st.button("Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
-            clear_current_session()
+
+    if st.button("Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
+        clear_current_session()
 
     if hasattr(st, "fragment"):
         @st.fragment(run_every="60s")
@@ -1603,6 +1582,13 @@ with st.sidebar:
 
 # ----------------- MAIN PORTAL HEADER (Clean, Full-Width, No Badges) -----------------
 _cur_slug = _portal_slug(active_portal)
+if st.session_state.get("_last_clean_url_slug") != _cur_slug:
+    st.session_state["_last_clean_url_slug"] = _cur_slug
+    components.html(
+        "<script>try{if(window.parent.location.hash){window.parent.history.replaceState(null,'',window.parent.location.pathname+window.parent.location.search);}}catch(e){}</script>",
+        height=0,
+        width=0,
+    )
 if _cur_slug == "super_admin":
     st.markdown('<div class="main-title">👑 Super Admin</div>', unsafe_allow_html=True)
 elif _cur_slug == "customer":
@@ -1611,132 +1597,6 @@ elif _cur_slug == "billing":
     st.markdown('<div class="main-title">⏱️ Billing Portal</div>', unsafe_allow_html=True)
 else:
     st.markdown('<div class="main-title">⚡ Vendor Rate Standardizer</div>', unsafe_allow_html=True)
-
-def _apply_avatar_selection(curr_u, av_obj):
-    ok, msg = save_user_avatar_choice(curr_u, av_obj["id"])
-    if ok:
-        if isinstance(current_user, dict):
-            current_user["avatar"] = av_obj["id"]
-        if "user" in st.session_state and isinstance(st.session_state.user, dict):
-            st.session_state.user["avatar"] = av_obj["id"]
-        if "tp_user" in st.session_state and isinstance(st.session_state.tp_user, dict):
-            st.session_state.tp_user["avatar"] = av_obj["id"]
-        auth_gate.update_user_in_store(curr_u, {"avatar": av_obj["id"]})
-        cosmetic_path = _write_sanitized_cosmetics_file()
-        gh_av = sync_to_github([cosmetic_path], f"Update avatar cosmetic '{curr_u}' -> {av_obj['id']}", branch="data")
-        if gh_av.get("status") == "ok":
-            st.toast(f"✅ Avatar saved permanently ({av_obj['title']})!")
-        else:
-            st.toast(f"✅ Avatar updated ({av_obj['title']}). Note: {gh_av.get('detail', 'GITHUB_TOKEN missing')}.")
-        st.session_state["show_avatar_picker"] = False
-        st.rerun()
-    else:
-        st.error(msg)
-
-
-# Expandable Profile Avatar Selector
-if st.session_state.get("show_avatar_picker", False):
-    with st.container():
-        st.markdown("""
-        <div style="background: #FFFFFF; border: 1.5px solid #BAE6FD; border-radius: 12px; padding: 14px 18px; margin: 10px 0 15px 0; box-shadow: 0 2px 8px rgba(14, 116, 144, 0.08);">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E0F2FE; padding-bottom: 8px; margin-bottom: 8px;">
-                <div style="font-weight: 700; color: #0C4A6E; font-size: 0.98rem;">
-                    🎨 Choose Your Profile Avatar (21 Curated Options)
-                </div>
-                <span style="font-size: 0.78rem; color: #0369A1; font-weight: 700; background: #E0F2FE; border: 1px solid #BAE6FD; padding: 4px 12px; border-radius: 14px;">
-                    🧕 15 Female / Hijab &nbsp;|&nbsp; 🧔 6 Male
-                </span>
-            </div>
-            <div style="font-size: 0.82rem; color: #475569;">
-                Apne pasandida avatar ke niche <b>'Select'</b> click karein:
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        av_tab1, av_tab2, av_tab3 = st.tabs([
-            "🧕 Female / Hijab & Girls (15 Avatars)",
-            "🧔 Male & Executive / Boys (6 Avatars)",
-            "🌟 All 21 Avatars (Single View)"
-        ])
-        
-        with av_tab1:
-            female_avatars = [a for a in SAFE_AVAILABLE_AVATARS if a["category"] == "Female & Hijab"]
-            chunk_size = 5
-            for i in range(0, len(female_avatars), chunk_size):
-                chunk = female_avatars[i:i + chunk_size]
-                cols = st.columns(len(chunk))
-                for idx, av in enumerate(chunk):
-                    with cols[idx]:
-                        is_active = (av["id"] == cur_u_av)
-                        border_col = "#0E7490" if is_active else "#BAE6FD"
-                        bg_col = "#E0F2FE" if is_active else "#FFFFFF"
-                        b64 = get_avatar_base64(av["id"])
-                        badge_html = f"<div style='font-size: 0.65rem; color: #0E7490; font-weight: 700;'>★ Active</div>" if is_active else ""
-                        st.markdown(f"""
-                        <div style="text-align: center; background: {bg_col}; border: 1.5px solid {border_col}; border-radius: 10px; padding: 8px 4px; margin-bottom: 6px;">
-                            <img src="data:image/png;base64,{b64}" style="width: 52px; height: 52px; border-radius: 8px; object-fit: cover;" />
-                            <div style="font-size: 0.74rem; font-weight: 600; color: #0C4A6E; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{av['title']}">
-                                {av['title']}
-                            </div>
-                            {badge_html}
-                        </div>
-                        """, unsafe_allow_html=True)
-                        if st.button("Select", key=f"sel_f_av_{av['id']}", use_container_width=True, type="primary" if is_active else "secondary"):
-                            _apply_avatar_selection(curr_u, av)
-
-        with av_tab2:
-            male_avatars = [a for a in SAFE_AVAILABLE_AVATARS if a["category"] == "Male & Executive"]
-            chunk_size = 6
-            for i in range(0, len(male_avatars), chunk_size):
-                chunk = male_avatars[i:i + chunk_size]
-                cols = st.columns(len(chunk))
-                for idx, av in enumerate(chunk):
-                    with cols[idx]:
-                        is_active = (av["id"] == cur_u_av)
-                        border_col = "#0E7490" if is_active else "#BAE6FD"
-                        bg_col = "#E0F2FE" if is_active else "#FFFFFF"
-                        b64 = get_avatar_base64(av["id"])
-                        badge_html = f"<div style='font-size: 0.65rem; color: #0E7490; font-weight: 700;'>★ Active</div>" if is_active else ""
-                        st.markdown(f"""
-                        <div style="text-align: center; background: {bg_col}; border: 1.5px solid {border_col}; border-radius: 10px; padding: 8px 4px; margin-bottom: 6px;">
-                            <img src="data:image/png;base64,{b64}" style="width: 52px; height: 52px; border-radius: 8px; object-fit: cover;" />
-                            <div style="font-size: 0.74rem; font-weight: 600; color: #0C4A6E; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{av['title']}">
-                                {av['title']}
-                            </div>
-                            {badge_html}
-                        </div>
-                        """, unsafe_allow_html=True)
-                        if st.button("Select", key=f"sel_m_av_{av['id']}", use_container_width=True, type="primary" if is_active else "secondary"):
-                            _apply_avatar_selection(curr_u, av)
-
-        with av_tab3:
-            st.caption("Showing all 21 avatars together:")
-            chunk_size = 7
-            for i in range(0, len(SAFE_AVAILABLE_AVATARS), chunk_size):
-                chunk = SAFE_AVAILABLE_AVATARS[i:i + chunk_size]
-                cols = st.columns(len(chunk))
-                for idx, av in enumerate(chunk):
-                    with cols[idx]:
-                        is_active = (av["id"] == cur_u_av)
-                        border_col = "#0E7490" if is_active else "#BAE6FD"
-                        bg_col = "#E0F2FE" if is_active else "#FFFFFF"
-                        b64 = get_avatar_base64(av["id"])
-                        st.markdown(f"""
-                        <div style="text-align: center; background: {bg_col}; border: 1.5px solid {border_col}; border-radius: 10px; padding: 6px 2px; margin-bottom: 6px;">
-                            <img src="data:image/png;base64,{b64}" style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover;" />
-                            <div style="font-size: 0.70rem; font-weight: 600; color: #0C4A6E; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{av['title']}">
-                                {av['title']}
-                            </div>
-                        </div>
-                        """, unsafe_allow_html=True)
-                        if st.button("Select", key=f"sel_all_av_{av['id']}", use_container_width=True, type="primary" if is_active else "secondary"):
-                            _apply_avatar_selection(curr_u, av)
-
-        col_cls1, col_cls2 = st.columns([4, 1])
-        with col_cls2:
-            if st.button("✖ Close Selector", key="btn_close_av_picker", use_container_width=True):
-                st.session_state["show_avatar_picker"] = False
-                st.rerun()
 
 def get_historical_file_bytes(filename):
     if not filename:
@@ -2215,15 +2075,12 @@ def render_super_admin_accounts_tabs():
         )
 
         role_labels = {"super_admin": "👑 Super Admin", "admin": "🛡️ Admin", "user": "👤 User"}
-        av_opts = [a["id"] for a in SAFE_AVAILABLE_AVATARS]
-        av_dict = {a["id"]: f"{a['title']} ({a['category']})" for a in SAFE_AVAILABLE_AVATARS}
 
         with st.container(border=True):
             if sa_action == "✏️ Edit Name & Role":
                 selected_edit_u = st.selectbox("Select User Account:", list(all_u.keys()), key="sa_edit_u_select")
                 u_info = all_u[selected_edit_u]
-                cur_u_av = u_info.get("avatar") or resolve_user_avatar(selected_edit_u)
-                ed_c1, ed_c2, ed_c3 = st.columns([1.4, 1.1, 1.3])
+                ed_c1, ed_c2 = st.columns([1.6, 1.2])
                 with ed_c1:
                     new_name_val = st.text_input("Full Name / Display Name:", value=u_info.get("name", ""), key=f"sa_input_edit_name_{selected_edit_u}")
                 with ed_c2:
@@ -2231,19 +2088,14 @@ def render_super_admin_accounts_tabs():
                     current_r = u_info.get("role", "user")
                     r_idx = role_options.index(current_r) if current_r in role_options else 0
                     new_role_val = st.selectbox("Role:", role_options, index=r_idx, format_func=lambda x: role_labels.get(x, x), key=f"sa_sel_edit_role_{selected_edit_u}")
-                with ed_c3:
-                    cur_idx = av_opts.index(cur_u_av) if cur_u_av in av_opts else 0
-                    new_av_val = st.selectbox("Avatar:", av_opts, index=cur_idx, format_func=lambda x: av_dict.get(x, x), key=f"sa_sel_edit_av_{selected_edit_u}")
 
                 if st.button("💾 Save User Changes", type="primary", use_container_width=True, key=f"sa_btn_save_name_{selected_edit_u}"):
                     if new_name_val and new_name_val.strip():
                         ok_n, msg_n = am.update_user_name(selected_edit_u, new_name_val.strip())
-                        ok_a, msg_a = save_user_avatar_choice(selected_edit_u, new_av_val)
                         if hasattr(am, "update_user_role"):
                             am.update_user_role(selected_edit_u, new_role_val)
-                        # Sync authoritative user CRUD to main branch (zero plaintext secrets) + cosmetics to data branch
-                        auth_gate.update_user_in_store(selected_edit_u, {"name": new_name_val.strip(), "avatar": new_av_val, "role": new_role_val})
-                        if ok_n and ok_a:
+                        auth_gate.update_user_in_store(selected_edit_u, {"name": new_name_val.strip(), "role": new_role_val})
+                        if ok_n:
                             cosmetic_path = _write_sanitized_cosmetics_file()
                             sync_to_github([cosmetic_path], f"Sync cosmetic profile '{selected_edit_u}'", branch="data")
                             st.session_state["_sa_gh_status"] = sync_to_github(
@@ -2253,15 +2105,14 @@ def render_super_admin_accounts_tabs():
                             )
                             if selected_edit_u == current_user.get("username"):
                                 current_user["name"] = new_name_val.strip()
-                                current_user["avatar"] = new_av_val
                                 current_user["role"] = new_role_val
                                 if "user" in st.session_state and isinstance(st.session_state.user, dict):
-                                    st.session_state.user.update({"name": new_name_val.strip(), "avatar": new_av_val, "role": new_role_val})
+                                    st.session_state.user.update({"name": new_name_val.strip(), "role": new_role_val})
                             st.success(f"Updated '{selected_edit_u}' ({new_role_val}) successfully!")
                             time.sleep(0.7)
                             st.rerun()
                         else:
-                            st.error(msg_n or msg_a)
+                            st.error(msg_n)
                     else:
                         st.warning("Name cannot be empty.")
 
@@ -2271,11 +2122,10 @@ def render_super_admin_accounts_tabs():
                     with cu_col1:
                         nu_uname = st.text_input("Username", key="sa_nu_uname", placeholder="e.g. newuser")
                         nu_name = st.text_input("Full Name", key="sa_nu_name", placeholder="e.g. User Name")
-                        nu_email = st.text_input("Email (Optional)", key="sa_nu_email")
                     with cu_col2:
                         nu_pw = st.text_input("Password", key="sa_nu_pw", placeholder="e.g. User@123")
                         nu_role = st.selectbox("Role", ["user", "admin", "super_admin"], format_func=lambda x: role_labels.get(x, x), key="sa_nu_role")
-                        nu_avatar = st.selectbox("Profile Avatar", av_opts, format_func=lambda x: av_dict.get(x, x), key="sa_nu_avatar")
+                    nu_email = st.text_input("Email (Optional)", key="sa_nu_email")
                     if st.form_submit_button("🚀 Create User Account", type="primary", use_container_width=True):
                         clean_u = (nu_uname or "").strip().lower()
                         clean_p = (nu_pw or "").strip()
@@ -2283,7 +2133,6 @@ def render_super_admin_accounts_tabs():
                         if clean_u and clean_p:
                             ok_cu, msg_cu = am.create_user(clean_u, clean_n, clean_p, nu_role, nu_email.strip())
                             if ok_cu:
-                                save_user_avatar_choice(clean_u, nu_avatar)
                                 cosmetic_path = _write_sanitized_cosmetics_file()
                                 sync_to_github([cosmetic_path], f"Sync cosmetic profile '{clean_u}'", branch="data")
                                 st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Create user '{clean_u}' by {active_member}", branch="main")
@@ -4571,7 +4420,7 @@ def render_customer_standardizer_view():
 
                 c_hdr_l, c_hdr_r = st.columns([2.4, 1.6], vertical_alignment="center")
                 with c_hdr_l:
-                    st.markdown("### 📝 Customer / Trunk Deck Name")
+                    st.markdown("<div style='font-size: 1.05rem; font-weight: 700; color: #0F172A; margin: 2px 0;'>📝 Customer / Trunk Deck Name</div>", unsafe_allow_html=True)
                 with c_hdr_r:
                     st.markdown(
                         f"<div style='text-align: right; font-size: 0.78rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' title='{uploaded_cust_file.name}'>"

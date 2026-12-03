@@ -483,6 +483,8 @@ def test_customer_ui_and_brazil_new_filename_rules():
     assert "loaded successfully" not in src, "Big green loaded banner must stay replaced with compact header pill!"
     assert "Cloud Persistence Warning" not in src, "Always-on yellow warning banner must stay removed!"
     assert "BATCH READY" not in src and "Batch Configuration" not in src, "Vendor batch preview bloat must stay removed!"
+    assert "sb_btn_toggle_avatar" not in src and "Choose Your Profile Avatar" not in src, "Childish avatar picker & button must stay removed!"
+    assert "user_initial" in src and "sb_btn_logout" in src, "Executive initial monogram + Logout button required!"
     assert "def _read_excel_fast(" in src, "Missing fast calamine Excel reader!"
     assert "Show Template Downloads (~6 MB)" in src, "Sidebar Official Templates must be lazy-loaded!"
 
