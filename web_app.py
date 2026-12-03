@@ -2445,21 +2445,6 @@ def render_super_admin_accounts_tabs():
                     else:
                         st.error(msg_d)
 
-        today_d, today_rows, today_totals = em.aggregate_daily_counts()
-        with st.container(border=True):
-            st.markdown(f"**📊 Today's Activity ({today_d} IST — {em.format_time_12h_ist(sa_daily_time_hhmm)} Summary Preview)**")
-            if today_rows:
-                disp_summary = today_rows + [{
-                    "User": "GRAND TOTAL",
-                    "Vendor": today_totals["Vendor"],
-                    "Customer": today_totals["Customer"],
-                    "Billing": today_totals["Billing"],
-                    "Total": today_totals["Total"],
-                }]
-                st.dataframe(pd.DataFrame(disp_summary), use_container_width=True, hide_index=True)
-            else:
-                st.caption("No sheets downloaded yet today.")
-
 
 # ==============================================================================
 # 👥 CUSTOMER RATE DECK STANDARDIZER ENGINE
