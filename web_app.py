@@ -383,8 +383,14 @@ st.markdown("""
         display: none !important;
     }
     [data-testid="stHeadingActionElements"],
-    h1 a, h2 a, h3 a, h4 a, h5 a {
+    [data-testid="stMarkdownContainer"] h1 a,
+    [data-testid="stMarkdownContainer"] h2 a,
+    [data-testid="stMarkdownContainer"] h3 a,
+    [data-testid="stMarkdownContainer"] h4 a,
+    [data-testid="stMarkdownContainer"] h5 a,
+    [data-testid="stMarkdownContainer"] h6 a {
         display: none !important;
+        pointer-events: none !important;
     }
     .badge-success {
         background-color: #E0F2FE;
@@ -1582,13 +1588,6 @@ with st.sidebar:
 
 # ----------------- MAIN PORTAL HEADER (Clean, Full-Width, No Badges) -----------------
 _cur_slug = _portal_slug(active_portal)
-if st.session_state.get("_last_clean_url_slug") != _cur_slug:
-    st.session_state["_last_clean_url_slug"] = _cur_slug
-    components.html(
-        "<script>try{if(window.parent.location.hash){window.parent.history.replaceState(null,'',window.parent.location.pathname+window.parent.location.search);}}catch(e){}</script>",
-        height=0,
-        width=0,
-    )
 if _cur_slug == "super_admin":
     st.markdown('<div class="main-title">👑 Super Admin</div>', unsafe_allow_html=True)
 elif _cur_slug == "customer":
