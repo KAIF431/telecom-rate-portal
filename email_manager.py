@@ -166,10 +166,10 @@ def load_email_config() -> dict:
 def save_email_config(sender_email: str, recipients_raw, cc_raw="", auto_on_dl=True, daily_enabled=True, daily_summary_time_ist=DEFAULT_DAILY_SUMMARY_TIME_IST, updated_by="admin") -> dict:
     recips = parse_email_list(recipients_raw)
     if not recips:
-        raise ValueError("Kam se kam 1 valid Receiver Email address required hai.")
+        raise ValueError("At least 1 valid Receiver Email address is required.")
     sender = str(sender_email or DEFAULT_SENDER_EMAIL).strip()
     if "@" not in sender:
-        raise ValueError("Valid Sender Email address dalein.")
+        raise ValueError("Please enter a valid Sender Email address.")
     sum_time = normalize_time_hhmm(daily_summary_time_ist, DEFAULT_DAILY_SUMMARY_TIME_IST)
     cfg = {
         "sender_email": sender,

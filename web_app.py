@@ -1374,7 +1374,7 @@ def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=Non
             sent_set.add(deck_id)
             item["_email_sent_for_id"] = deck_id
         elif st_status == "missing_password":
-            st.session_state["_em_flash_notice"] = ("warning", "⚠️ Sheet downloaded, par Auto-Email ke liye Streamlit Secrets me `SMTP_PASSWORD` set karein.")
+            st.session_state["_em_flash_notice"] = ("warning", "⚠️ Sheet downloaded, please set `SMTP_PASSWORD` in Streamlit Secrets to enable Auto-Email.")
         elif st_status == "error":
             st.session_state["_em_flash_notice"] = ("warning", f"⚠️ Sheet downloaded, Email failed: {res.get('detail', '')}")
     except Exception as ex:
@@ -2417,7 +2417,7 @@ def render_super_admin_accounts_tabs():
                         st.error(str(ex))
             if _has_unsaved_em:
                 _unsaved_banner.warning(
-                    f"⚠️ Unsaved changes! Click **💾 Save Email Settings** first — abhi saved receiver `{', '.join(em_cfg.get('recipients') or [])}` hai."
+                    f"⚠️ Unsaved changes! Click **💾 Save Email Settings** to save — currently saved receiver: `{', '.join(em_cfg.get('recipients') or [])}`."
                 )
             with c_eb2:
                 if st.button("📧 Send Test Email", use_container_width=True, key="sa_btn_test_email"):
@@ -4053,10 +4053,10 @@ def _render_customer_base_rate_popover(dest_items, key_prefix="cust_t1"):
 
     with st.popover(btn_lbl, use_container_width=True):
         st.markdown("**💰 Base Rate (Floor Reference)**")
-        st.caption("Minimum reference cost rate (CC/Base) — is se kam rate na rakhein.")
+        st.caption("Minimum reference cost rate (CC/Base) — do not price below this floor.")
 
         if not active_dests:
-            st.info("Upar Destination enter karein — sirf usi country ka Base Rate yahan dikhega.")
+            st.info("Enter a Destination above — only that country's Base Rate will appear here.")
         else:
             if disp_rows:
                 tbl_h = min(220, 42 + 35 * len(disp_rows))
@@ -4536,7 +4536,7 @@ def render_customer_standardizer_view():
                                     time.sleep(0.6)
                                     st.rerun()
                                 else:
-                                    st.error(f"'{m_item['destination']}' Master {src_key} me bhi nahi mila.")
+                                    st.error(f"'{m_item['destination']}' was not found in Master {src_key} either.")
 
             # Editable Filename text box
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
