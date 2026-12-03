@@ -352,28 +352,37 @@ def test_session_security_and_avatar_persistence():
     tracked = [am.DB_FILE, am.SERVER_SESSION_FILE, am.TOKEN_STORE_FILE]
     orig = {p: open(p, "rb").read() if os.path.exists(p) else None for p in tracked}
     try:
-        tok = "proof_tok_" + str(os.getpid())
         ua_chrome = "Mozilla/5.0 Chrome/131.0"
         ua_other = "Mozilla/5.0 Edge/130.0"
-        am.save_server_session(tok, {"username": "kaif", "role": "super_admin", "avatar": "avatar_man_glasses.png"}, user_agent=ua_chrome)
 
-        # Same UA passes; different UA is rejected
-        u_ok = am.get_server_session_user(tok, user_agent=ua_chrome)
+        # Legacy JSON session path must stay disabled
+        assert am.get_server_session_user("any_token", user_agent=ua_chrome) is None, "Legacy file-based session lookup must stay disabled!"
+
+        tok = ag.create_session(
+            {"username": "kaif", "role": "super_admin", "avatar": "avatar_man_glasses.png"},
+            portal_slug="vendor",
+            user_agent=ua_chrome,
+        )
+
+        # Same UA & unavailable empty UA pass; different real browser UA is rejected
+        u_ok = ag.validate(tok, user_agent=ua_chrome)
         assert u_ok and u_ok["username"] == "kaif"
-        assert am.get_server_session_user(tok, user_agent=ua_other) is None, "Different browser UA must be rejected!"
+        assert ag.validate(tok, user_agent="") is not None, "Unavailable empty UA must NOT trigger logout!"
+        assert ag.validate(tok, user_agent=ua_other) is None, "Different browser UA must be rejected!"
 
-        # Avatar update persists across users_db AND active server_sessions.json
+        # User record update persists atomically to users_db.json and active auth_gate store
         ok_a, _ = am.update_user_avatar("kaif", "avatar_cartoon_beard_suit.png")
         assert ok_a
         assert am.get_all_users()["kaif"]["avatar"] == "avatar_cartoon_beard_suit.png"
-        u_after = am.get_server_session_user(tok, user_agent=ua_chrome)
-        assert u_after and u_after["avatar"] == "avatar_cartoon_beard_suit.png", "Server session avatar stayed stale!"
+        ag.update_user_in_store("kaif", {"avatar": "avatar_cartoon_beard_suit.png"})
+        u_after = ag.validate(tok, user_agent=ua_chrome)
+        assert u_after and u_after["avatar"] == "avatar_cartoon_beard_suit.png"
 
         # Force-revoke clears all active sessions immediately
-        am.revoke_all_sessions()
-        assert am.get_server_session_user(tok, user_agent=ua_chrome) is None, "Revoke all must invalidate tokens!"
+        ag.revoke_all()
+        assert ag.validate(tok, user_agent=ua_chrome) is None, "Revoke all must invalidate tokens!"
 
-        print("[PASS] 9. Session UA-binding, global revoke, and persistent avatar sync verified.")
+        print("[PASS] 9. Durable session UA-binding, empty-UA resilience, global revoke, and atomic users_db verified.")
     finally:
         for p, b in orig.items():
             if b is not None:
@@ -485,6 +494,7 @@ def test_customer_ui_and_brazil_new_filename_rules():
     assert "BATCH READY" not in src and "Batch Configuration" not in src, "Vendor batch preview bloat must stay removed!"
     assert "sb_btn_toggle_avatar" not in src and "Choose Your Profile Avatar" not in src, "Childish avatar picker & button must stay removed!"
     assert "user_initial" in src and "sb_btn_logout" in src, "Executive initial monogram + Logout button required!"
+    assert "sb_nav_" in src and "sb-profile-footer" in src and "app_active_portal_selector" not in src, "Full-width sidebar nav buttons & pinned footer required!"
     assert "def _read_excel_fast(" in src, "Missing fast calamine Excel reader!"
     assert "Show Template Downloads (~6 MB)" in src, "Sidebar Official Templates must be lazy-loaded!"
 

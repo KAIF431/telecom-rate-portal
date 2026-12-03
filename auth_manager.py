@@ -49,6 +49,7 @@ def save_server_session(token, user_info, ttl_seconds=8*3600, user_agent=""):
         pass
 
 def get_server_session_user(token, user_agent=""):
+    return None  # [auth-stability-patch v1] legacy file-based sessions disabled
     if not token:
         return None
     if is_token_revoked(token):
@@ -145,7 +146,7 @@ ADMIN_EMAIL = "kaifofficial4@gmail.com"
 MASTER_ADMIN_USERNAME = "kaif"
 MASTER_TOTP_SECRET = "XCASLSAZCIRXLXFV"
 
-HMAC_SESSION_SECRET = "KaifTelecomPortal_SuperSecret_HMAC_Key_2026_SecureSession"
+HMAC_SESSION_SECRET = os.environ.get("SESSION_HMAC_SECRET") or secrets.token_hex(32)  # [auth-stability-patch v1] no hard-coded secret in repo
 
 def get_device_fingerprint(user_agent=""):
     ua_part = str(user_agent).strip()[:80]
@@ -454,8 +455,12 @@ def save_db(data):
         if isinstance(rec, dict):
             rec.pop("password", None)
             rec.pop("totp_secret", None)
-    with open(DB_FILE, "w", encoding="utf-8") as f:
+    _tmp_db = DB_FILE + ".tmp." + str(os.getpid())  # [auth-stability-patch v1] atomic write
+    with open(_tmp_db, "w", encoding="utf-8") as f:
         json.dump(clean, f, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(_tmp_db, DB_FILE)
 
 # --- 2-Step Login Workflow ---
 def verify_credentials(username, password):
@@ -522,7 +527,7 @@ def complete_totp_login(user_info, totp_code, client_ip="", user_agent=""):
             "session_expiry": expiry
         }
         # Store in server store: sha256(token) -> {user, exp, ua_fp} TTL 8h
-        save_server_session(token, session_data, ttl_seconds=8*3600, user_agent=user_agent)
+        pass  # [auth-stability-patch v1] file-based server session disabled; auth_gate owns sessions
         return True, session_data
     else:
         return False, "Invalid 6-digit Authy code. Please check Admin's Authy app."

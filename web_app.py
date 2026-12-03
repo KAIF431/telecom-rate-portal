@@ -445,8 +445,8 @@ st.markdown("""
         transform: none !important;
         visibility: visible !important;
         display: block !important;
-        background-color: #F8FAFC !important;
-        border-right: 1.5px solid #E2E8F0 !important;
+        background-color: #FFFFFF !important;
+        border-right: 1px solid #E2E8F0 !important;
         z-index: 999999 !important;
     }
 
@@ -527,89 +527,96 @@ st.markdown("""
         color: #0E7490 !important;
     }
 
-    /* Clean Enterprise SaaS Sidebar Styling */
-    section[data-testid="stSidebar"] > div:first-child {
-        padding-top: 0.75rem !important;
-        padding-left: 0.85rem !important;
-        padding-right: 0.85rem !important;
+    /* Grounded Full-Height Enterprise SaaS Sidebar */
+    section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+        padding: 0.65rem 0.9rem 0.15rem 0.9rem !important;
+        margin-bottom: 0 !important;
+        min-height: 0 !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] {
+    section[data-testid="stSidebar"] > div:first-child,
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
         display: flex !important;
         flex-direction: column !important;
-        gap: 6px !important;
-        background: transparent !important;
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 100% !important;
+        height: 100% !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label {
-        width: 100% !important;
-        box-sizing: border-box !important;
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+        padding: 0.25rem 0.9rem 0.9rem 0.9rem !important;
+        flex: 1 1 auto !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] {
+        flex: 1 1 auto !important;
         display: flex !important;
-        align-items: center !important;
-        min-height: 40px !important;
-        padding: 8px 12px !important;
-        margin: 0 !important;
-        background: #FFFFFF !important;
-        border: 1px solid #E2E8F0 !important;
-        border-left: 3px solid transparent !important;
+        flex-direction: column !important;
+        gap: 0.35rem !important;
+    }
+    /* Full-width Left-Aligned Nav Buttons (Zero radio dots!) */
+    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        padding: 0.52rem 0.78rem !important;
+        min-height: 38px !important;
         border-radius: 8px !important;
-        cursor: pointer !important;
-        font-weight: 600 !important;
         font-size: 0.86rem !important;
-        color: #334155 !important;
         transition: all 0.14s ease-in-out !important;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+        box-shadow: none !important;
     }
-    /* Hide native radio circle indicator completely in Sidebar nav */
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {
-        display: none !important;
+    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="secondary"] {
+        background: transparent !important;
+        border: 1px solid transparent !important;
+        color: #475569 !important;
+        font-weight: 600 !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
-        border-color: #BAE6FD !important;
-        border-left-color: #0891B2 !important;
-        background: #F0F9FF !important;
-        color: #0E7490 !important;
+    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="secondary"]:hover {
+        background: #F1F5F9 !important;
+        color: #0F172A !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label[data-checked="true"],
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
-        background: linear-gradient(90deg, #0E7490 0%, #0891B2 100%) !important;
-        border-color: #0E7490 !important;
-        border-left: 3px solid #083344 !important;
+    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="primary"] {
+        background: #0F172A !important;
+        border: 1px solid #0F172A !important;
         color: #FFFFFF !important;
-        box-shadow: 0 3px 8px rgba(14, 116, 144, 0.22) !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
     }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) span,
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p {
+    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="primary"] p {
         color: #FFFFFF !important;
         font-weight: 700 !important;
     }
-    /* Sleek Sidebar Expander (Single-line clean card) */
+    /* Full-width Sidebar Expander (no text clipping) */
     section[data-testid="stSidebar"] [data-testid="stExpander"] {
+        width: 100% !important;
         border: 1px solid #E2E8F0 !important;
         border-radius: 8px !important;
-        background: #FFFFFF !important;
+        background: #F8FAFC !important;
     }
     section[data-testid="stSidebar"] [data-testid="stExpander"] summary {
-        font-size: 0.84rem !important;
+        font-size: 0.83rem !important;
         font-weight: 600 !important;
-        color: #1E293B !important;
-        padding: 0.45rem 0.7rem !important;
-        white-space: nowrap !important;
+        color: #334155 !important;
+        padding: 0.48rem 0.72rem !important;
     }
-    /* Subtle bottom Logout (soft red hover) button */
+    /* Pin Profile + Logout cleanly to bottom of Sidebar */
+    section[data-testid="stSidebar"] [data-testid="stElementContainer"]:has(.sb-profile-footer),
+    section[data-testid="stSidebar"] div.element-container:has(.sb-profile-footer) {
+        margin-top: auto !important;
+        padding-top: 14px !important;
+        border-top: 1px solid #E2E8F0 !important;
+    }
     section[data-testid="stSidebar"] .st-key-sb_btn_logout button {
-        border: 1px solid #FECACA !important;
-        color: #B91C1C !important;
-        background: #FEF2F2 !important;
+        border: 1px solid #E2E8F0 !important;
+        color: #64748B !important;
+        background: #FFFFFF !important;
         font-size: 0.80rem !important;
         font-weight: 600 !important;
+        min-height: 34px !important;
+        border-radius: 8px !important;
     }
     section[data-testid="stSidebar"] .st-key-sb_btn_logout button:hover {
-        background: #FEE2E2 !important;
-        border-color: #EF4444 !important;
-        color: #991B1B !important;
+        background: #FEF2F2 !important;
+        border-color: #FECACA !important;
+        color: #DC2626 !important;
     }
 
     /* Highlighted Effective Date selector so it stands out prominently */
@@ -995,6 +1002,38 @@ def _render_login_box():
     return None, None
 
 
+# [auth-stability-patch v1] -- lets auth_gate restore a signed session after restart/redeploy
+def _auth_gate_user_loader(username):
+    uname_low = str(username or "").strip().lower()
+    if not uname_low:
+        return None
+    db = None
+    for _attempt in range(3):
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "users_db.json"), "r", encoding="utf-8") as _f:
+                db = json.load(_f)
+            break
+        except Exception:
+            time.sleep(0.15)
+    users = (db.get("users", db) if isinstance(db, dict) else None)
+    rec = users.get(uname_low) if isinstance(users, dict) else None
+    if rec is None:
+        if uname_low == "kaif":
+            return {"username": "kaif", "name": "Kaif", "role": "super_admin", "email": "", "avatar": ""}
+        return None
+    if rec.get("status", "active") != "active" or rec.get("active", True) is False or rec.get("disabled", False):
+        return None
+    return {
+        "username": rec.get("username", uname_low),
+        "name": rec.get("name", uname_low),
+        "role": "super_admin" if uname_low == "kaif" else str(rec.get("role") or "user").strip().lower(),
+        "email": rec.get("email", ""),
+        "avatar": rec.get("avatar", ""),
+    }
+
+
+auth_gate.set_user_loader(_auth_gate_user_loader)
+
 st.session_state.user = auth_gate.auth_gate(_render_login_box)
 
 # User is authenticated — refresh role, name, avatar & active status live from users_db.json
@@ -1274,6 +1313,9 @@ def refresh_current_user_role():
         return cu or {}
     uname = (cu.get("username") or "").strip().lower()
     rec = get_fresh_user_record(uname)
+    if rec is None and _load_users_db_safe() is None:
+        # users_db.json momentarily unreadable (being rewritten): never log a user out for that
+        return cu
     if rec is None:
         if uname != "kaif":
             clear_current_session()
@@ -1446,44 +1488,53 @@ def safe_get_cli_master_bytes():
 # ----------------- SIDEBAR NAVIGATION (MOUNTED FIRST) -----------------
 with st.sidebar:
     st.markdown("""
-    <div style="display: flex; align-items: center; gap: 10px; padding: 2px 2px 12px 2px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;">
-        <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.03em; box-shadow: 0 2px 6px rgba(14, 116, 144, 0.25);">TH</div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 2px 12px 2px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;">
+        <div style="width: 34px; height: 34px; border-radius: 9px; background: #0F172A; color: #FFFFFF; font-weight: 800; font-size: 0.84rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.04em;">TH</div>
         <div>
-            <div style="font-size: 0.98rem; font-weight: 800; color: #0F172A; line-height: 1.15;">Telecom Hub</div>
-            <div style="font-size: 0.68rem; font-weight: 600; color: #64748B;">Rate & Billing Console</div>
+            <div style="font-size: 0.96rem; font-weight: 700; color: #0F172A; line-height: 1.15;">Telecom Hub</div>
+            <div style="font-size: 0.68rem; font-weight: 500; color: #64748B;">Rate & Billing Console</div>
         </div>
     </div>
-    <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 2px 2px 6px 2px;">Portals</div>
+    <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 2px 2px 4px 2px;">Workspace</div>
     """, unsafe_allow_html=True)
-    
+
     sidebar_portals = ["Vendor Portal", "Customer Portal", "Billing Portal"]
     if is_super_admin:
         sidebar_portals.append("Super Admin")
-        
+
     if "current_portal_choice" not in st.session_state:
         st.session_state["current_portal_choice"] = _restore_saved_portal_for_token(st.session_state.get("active_token"))
     cur_norm = PORTAL_LABELS.get(_portal_slug(st.session_state["current_portal_choice"]), "Vendor Portal")
     if cur_norm not in sidebar_portals:
         cur_norm = "Vendor Portal"
     st.session_state["current_portal_choice"] = cur_norm
-        
-    def sync_from_sidebar():
-        chosen = st.session_state["app_active_portal_selector"]
-        st.session_state["current_portal_choice"] = chosen
-        _persist_active_portal(chosen)
-        
-    active_portal = st.radio(
-        "Select Portal:",
-        sidebar_portals,
-        index=sidebar_portals.index(cur_norm),
-        key="app_active_portal_selector",
-        label_visibility="collapsed",
-        on_change=sync_from_sidebar
-    )
-    st.session_state["current_portal_choice"] = active_portal
+
+    def _select_sidebar_portal(target_portal):
+        st.session_state["current_portal_choice"] = target_portal
+        _persist_active_portal(target_portal)
+
+    nav_icons = {
+        "Vendor Portal": "⚡",
+        "Customer Portal": "👥",
+        "Billing Portal": "⏱️",
+        "Super Admin": "👑",
+    }
+    for p_name in sidebar_portals:
+        p_slug = _portal_slug(p_name)
+        is_active_nav = (p_name == cur_norm)
+        st.button(
+            f"{nav_icons.get(p_name, '•')}  {p_name}",
+            key=f"sb_nav_{p_slug}",
+            type="primary" if is_active_nav else "secondary",
+            use_container_width=True,
+            on_click=_select_sidebar_portal,
+            args=(p_name,),
+        )
+
+    active_portal = st.session_state["current_portal_choice"]
     _persist_active_portal(active_portal)
 
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 12px 2px 4px 2px;'>Resources</div>", unsafe_allow_html=True)
 
     # Single unified Official Templates menu (lazy-loaded toggle so ~6.2 MB files aren't sent on every click!)
     with st.expander("Official Templates", expanded=False):
@@ -1550,9 +1601,7 @@ with st.sidebar:
                     use_container_width=True
                 )
     
-    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-    
-    # Bottom User Profile Card (Clean executive initial badge + Logout only)
+    # Grounded Sidebar Footer (User Initial + Role + Logout)
     curr_u = (current_user.get("username") or "kaif").strip().lower()
     disp_name = str(active_member or curr_u or "U").strip()
     user_initial = disp_name[0].upper() if disp_name else "U"
@@ -1561,21 +1610,19 @@ with st.sidebar:
     role_badge_fg = "#0369A1" if is_super_admin else ("#4338CA" if is_admin else "#475569")
 
     st.markdown(f"""
-    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="position: relative; flex-shrink: 0;">
-                <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #0E7490, #0284C7); color: #FFFFFF; font-weight: 700; font-size: 0.96rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.02em;">{user_initial}</div>
-                <span style="position: absolute; bottom: 0px; right: 0px; width: 9px; height: 9px; border-radius: 50%; background: #22C55E; border: 1.5px solid #FFFFFF;"></span>
-            </div>
-            <div style="overflow: hidden; min-width: 0;">
-                <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{disp_name}</div>
-                <span style="display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 700; color: {role_badge_fg}; background: {role_badge_bg}; padding: 1px 7px; border-radius: 999px;">{role_badge_txt}</span>
-            </div>
+    <div class="sb-profile-footer" style="display: flex; align-items: center; gap: 10px; padding: 2px 2px 6px 2px;">
+        <div style="position: relative; flex-shrink: 0;">
+            <div style="width: 34px; height: 34px; border-radius: 50%; background: #0F172A; color: #FFFFFF; font-weight: 700; font-size: 0.90rem; display: flex; align-items: center; justify-content: center;">{user_initial}</div>
+            <span style="position: absolute; bottom: 0px; right: 0px; width: 8px; height: 8px; border-radius: 50%; background: #22C55E; border: 1.5px solid #FFFFFF;"></span>
+        </div>
+        <div style="overflow: hidden; min-width: 0; flex: 1;">
+            <div style="font-weight: 600; font-size: 0.86rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{disp_name}</div>
+            <span style="display: inline-block; margin-top: 1px; font-size: 0.66rem; font-weight: 700; color: {role_badge_fg}; background: {role_badge_bg}; padding: 1px 7px; border-radius: 999px;">{role_badge_txt}</span>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    if st.button("Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
+    if st.button("↪ Logout", key="sb_btn_logout", use_container_width=True, help="Logout from portal"):
         clear_current_session()
 
     if hasattr(st, "fragment"):
