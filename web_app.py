@@ -513,24 +513,29 @@ st.markdown("""
         color: #0E7490 !important;
     }
 
-    /* Clean Enterprise Ocean Teal Sidebar (full-width single-line items + bottom-pinned profile) */
+    /* Simple Clean PORTALS Radio List + Full-Width Official Templates + Bottom-Pinned Profile/Logout */
     section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
-        padding: 0.65rem 0.85rem 0.15rem 0.85rem !important;
+        padding: 0.65rem 0.9rem 0.2rem 0.9rem !important;
         margin-bottom: 0 !important;
         min-height: 0 !important;
     }
-    section[data-testid="stSidebar"] > div:first-child,
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+        padding: 0 !important;
+        scrollbar-gutter: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
+    }
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+        padding: 0.35rem 0.9rem 0.9rem 0.9rem !important;
+        flex: 1 1 auto !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
         width: 100% !important;
-        height: 100% !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-        padding: 0.35rem 0.85rem 0.9rem 0.85rem !important;
-        flex: 1 1 auto !important;
+        box-sizing: border-box !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] {
@@ -539,54 +544,50 @@ st.markdown("""
         flex-direction: column !important;
         align-items: stretch !important;
         width: 100% !important;
+        max-width: 100% !important;
         gap: 0.45rem !important;
     }
     section[data-testid="stSidebar"] [data-testid="stElementContainer"],
-    section[data-testid="stSidebar"] div.element-container {
+    section[data-testid="stSidebar"] div.element-container,
+    section[data-testid="stSidebar"] [data-testid="stButton"],
+    section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    /* Clean PORTALS Radio List matching media_1796294794444_a0f54f7c.png */
+    section[data-testid="stSidebar"] div[role="radiogroup"] {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
         width: 100% !important;
     }
-    /* Full-width Single-Line Ocean Teal Nav Buttons (Zero wrapping, zero black!) */
-    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button {
-        width: 100% !important;
-        justify-content: flex-start !important;
-        text-align: left !important;
-        white-space: nowrap !important;
-        padding: 0.5rem 0.78rem !important;
-        min-height: 40px !important;
-        border-radius: 8px !important;
-        font-size: 0.86rem !important;
-        transition: all 0.14s ease-in-out !important;
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {
+        padding: 4px 8px !important;
+        border-radius: 6px !important;
+        font-size: 0.88rem !important;
+        color: #1E293B !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
     }
-    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="secondary"] {
-        background: #FFFFFF !important;
-        border: 1px solid #E2E8F0 !important;
-        border-left: 3px solid transparent !important;
-        color: #334155 !important;
-        font-weight: 600 !important;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
-    }
-    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="secondary"]:hover {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
         background: #F0F9FF !important;
-        border-color: #BAE6FD !important;
-        border-left-color: #0891B2 !important;
         color: #0E7490 !important;
     }
-    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="primary"] {
-        background: linear-gradient(90deg, #0E7490 0%, #0891B2 100%) !important;
-        border: 1px solid #0E7490 !important;
-        border-left: 3px solid #083344 !important;
-        color: #FFFFFF !important;
-        font-weight: 700 !important;
-        box-shadow: 0 3px 8px rgba(14, 116, 144, 0.22) !important;
-    }
-    section[data-testid="stSidebar"] div[class*="st-key-sb_nav_"] button[kind="primary"] p {
-        color: #FFFFFF !important;
-        font-weight: 700 !important;
-        white-space: nowrap !important;
+    section[data-testid="stSidebar"] div[role="radiogroup"] [data-selected="true"],
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+        background: #E0F2FE !important;
+        color: #0C4A6E !important;
+        font-weight: 600 !important;
     }
     /* Single-Line Full-Width Sidebar Expander */
     section[data-testid="stSidebar"] [data-testid="stExpander"] {
         width: 100% !important;
+        max-width: 100% !important;
         border: 1px solid #E2E8F0 !important;
         border-radius: 8px !important;
         background: #FFFFFF !important;
@@ -595,7 +596,7 @@ st.markdown("""
         font-size: 0.84rem !important;
         font-weight: 600 !important;
         color: #1E293B !important;
-        padding: 0.45rem 0.7rem !important;
+        padding: 0.48rem 0.75rem !important;
         white-space: nowrap !important;
     }
     /* Pin Profile + Logout cleanly to bottom of Sidebar */
@@ -606,6 +607,7 @@ st.markdown("""
         border-top: 1px solid #E2E8F0 !important;
     }
     section[data-testid="stSidebar"] .st-key-sb_btn_logout button {
+        width: 100% !important;
         border: 1px solid #FECACA !important;
         color: #B91C1C !important;
         background: #FEF2F2 !important;
@@ -641,7 +643,8 @@ st.markdown("""
         font-weight: 800 !important;
     }
 
-    /* Segmented Pill Navigation Control (Main Canvas Only - hides native/div radio dots cleanly) */
+    /* Segmented Pill Navigation Control (Main Canvas Only - Streamlit 1.65 compatible) */
+    section[data-testid="stMain"] [data-testid="stRadioGroup"],
     section[data-testid="stMain"] div[role="radiogroup"],
     section.main div[role="radiogroup"] {
         background: #E0F2FE !important;
@@ -652,15 +655,14 @@ st.markdown("""
         gap: 3px !important;
         margin-bottom: 8px !important;
     }
-    section[data-testid="stMain"] div[role="radiogroup"] > label > div:first-child,
-    section.main div[role="radiogroup"] > label > div:first-child,
-    section[data-testid="stMain"] div[role="radiogroup"] input[type="radio"],
-    section.main div[role="radiogroup"] input[type="radio"] {
+    section[data-testid="stMain"] [data-testid="stRadioOption"] > div > div:first-child,
+    section[data-testid="stMain"] div[role="radiogroup"] label > div:first-child,
+    section[data-testid="stMain"] div[role="radiogroup"] input[type="radio"] {
         display: none !important;
     }
-    section[data-testid="stMain"] div[role="radiogroup"] > label,
-    section.main div[role="radiogroup"] > label {
-        padding: 6px 16px !important;
+    section[data-testid="stMain"] [data-testid="stRadioOption"],
+    section[data-testid="stMain"] div[role="radiogroup"] label {
+        padding: 6px 14px !important;
         border-radius: 6px !important;
         font-weight: 500 !important;
         font-size: 0.88rem !important;
@@ -670,17 +672,12 @@ st.markdown("""
         margin: 0 !important;
         background: transparent !important;
     }
-    section[data-testid="stMain"] div[role="radiogroup"] > label:has(input:focus-visible),
-    section.main div[role="radiogroup"] > label:has(input:focus-visible) {
-        outline: 2px solid #0E7490 !important;
-        outline-offset: 2px !important;
-    }
-    section[data-testid="stMain"] div[role="radiogroup"] > label:has(input:checked),
-    section.main div[role="radiogroup"] > label:has(input:checked) {
+    section[data-testid="stMain"] [data-testid="stRadioOption"][data-selected="true"],
+    section[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked) {
         background: #FFFFFF !important;
         color: #0C4A6E !important;
         font-weight: 600 !important;
-        box-shadow: 0 1px 3px rgba(14, 116, 144, 0.15) !important;
+        box-shadow: 0 1px 3px rgba(14, 116, 144, 0.16) !important;
     }
 
     /* Clean SaaS Card Container Styling */
@@ -1510,32 +1507,23 @@ with st.sidebar:
         cur_norm = "Vendor Portal"
     st.session_state["current_portal_choice"] = cur_norm
 
-    def _select_sidebar_portal(target_portal):
-        st.session_state["current_portal_choice"] = target_portal
-        _persist_active_portal(target_portal)
+    def sync_from_sidebar():
+        chosen = st.session_state["app_active_portal_selector"]
+        st.session_state["current_portal_choice"] = chosen
+        _persist_active_portal(chosen)
 
-    nav_icons = {
-        "Vendor Portal": "⚡",
-        "Customer Portal": "👥",
-        "Billing Portal": "⏱️",
-        "Super Admin": "👑",
-    }
-    for p_name in sidebar_portals:
-        p_slug = _portal_slug(p_name)
-        is_active_nav = (p_name == cur_norm)
-        st.button(
-            f"{nav_icons.get(p_name, '•')}  {p_name}",
-            key=f"sb_nav_{p_slug}",
-            type="primary" if is_active_nav else "secondary",
-            use_container_width=True,
-            on_click=_select_sidebar_portal,
-            args=(p_name,),
-        )
-
-    active_portal = st.session_state["current_portal_choice"]
+    active_portal = st.radio(
+        "Select Portal:",
+        sidebar_portals,
+        index=sidebar_portals.index(cur_norm),
+        key="app_active_portal_selector",
+        label_visibility="collapsed",
+        on_change=sync_from_sidebar,
+    )
+    st.session_state["current_portal_choice"] = active_portal
     _persist_active_portal(active_portal)
 
-    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
     # Single unified Official Templates menu (lazy-loaded toggle so ~6.2 MB files aren't sent on every click!)
     with st.expander("Official Templates", expanded=False):

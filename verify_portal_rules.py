@@ -494,7 +494,7 @@ def test_customer_ui_and_brazil_new_filename_rules():
     assert "BATCH READY" not in src and "Batch Configuration" not in src, "Vendor batch preview bloat must stay removed!"
     assert "sb_btn_toggle_avatar" not in src and "Choose Your Profile Avatar" not in src, "Childish avatar picker & button must stay removed!"
     assert "user_initial" in src and "sb_btn_logout" in src, "Executive initial monogram + Logout button required!"
-    assert "sb_nav_" in src and "sb-profile-footer" in src and "app_active_portal_selector" not in src, "Full-width sidebar nav buttons & pinned footer required!"
+    assert "sb-profile-footer" in src and "app_active_portal_selector" in src, "Simple sidebar radio + bottom-pinned profile footer required!"
     assert "def _read_excel_fast(" in src, "Missing fast calamine Excel reader!"
     assert "Show Template Downloads (~6 MB)" in src, "Sidebar Official Templates must be lazy-loaded!"
 
