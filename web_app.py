@@ -11,7 +11,6 @@ import zipfile
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
-import importlib
 import auth_manager as am
 import billing_manager as bm
 import base_rate_manager as brm
@@ -20,78 +19,9 @@ import auth_gate
 
 em.ensure_email_files_exist()
 
-# Bulletproof self-contained avatar resolution
-def resolve_user_avatar(username):
-    u = str(username or '').strip().lower()
-    if "arhama" in u:
-        return "avatar_niqab_classic.png"
-    elif "kaif" in u:
-        return "avatar_man_glasses.png"
-    elif "aliba" in u:
-        return "avatar_hijab_niqab_dark.png"
-    # Assign pleasant deterministic avatar from pool
-    h = sum(ord(c) for c in u) % len(SAFE_AVAILABLE_AVATARS)
-    return SAFE_AVAILABLE_AVATARS[h]["id"]
-
-SAFE_AVAILABLE_AVATARS = [
-    # 🧕 15 Female & Hijab Avatars (Arhama, Aliba & Girls)
-    {"id": "avatar_niqab_classic.png", "title": "1. Classic Black Niqab", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_niqab_dark.png", "title": "2. Dark Niqab Veil", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_bw_art.png", "title": "3. Floral Art Silhouette", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_black.png", "title": "4. Black Hijab", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_charcoal.png", "title": "5. Charcoal Hijab", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_gold.png", "title": "6. Gold Mustard Hijab", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_ruby_red.png", "title": "7. Ruby Red Hijab", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_shades_green.png", "title": "8. Green with Shades", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_coral_pink.png", "title": "9. Coral Pink Hijab", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_green_trim.png", "title": "10. Green Trim Hijab", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_hijab_silver_gray.png", "title": "11. Silver Gray Hijab", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_cartoon_curly_hair.png", "title": "12. Curly Hair Girl", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_cartoon_asian_woman.png", "title": "13. Yellow Top Specs", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_cartoon_short_hair_glasses.png", "title": "14. Short Hair Specs", "category": "Female & Hijab", "badge": ""},
-    {"id": "avatar_cartoon_modern_woman.png", "title": "15. Modern Chic Girl", "category": "Female & Hijab", "badge": ""},
-
-    # 🧔 6 Male & Executive Avatars (Kaif & Boys)
-    {"id": "avatar_man_glasses.png", "title": "16. Bearded Specs (Kaif)", "category": "Male & Executive", "badge": ""},
-    {"id": "avatar_cartoon_beard_suit.png", "title": "17. Suit & Beard", "category": "Male & Executive", "badge": ""},
-    {"id": "avatar_cartoon_bearded_specs.png", "title": "18. Executive Specs", "category": "Male & Executive", "badge": ""},
-    {"id": "avatar_cartoon_young_man.png", "title": "19. Young Casual", "category": "Male & Executive", "badge": ""},
-    {"id": "avatar_cartoon_blonde_glasses.png", "title": "20. Blonde Specs", "category": "Male & Executive", "badge": ""},
-    {"id": "avatar_cartoon_teen_brown_hair.png", "title": "21. Brown Hair Casual", "category": "Male & Executive", "badge": ""}
-]
-
-def save_user_avatar_choice(u_name, avatar_id):
-    if hasattr(am, "update_user_avatar"):
-        try:
-            return am.update_user_avatar(u_name, avatar_id)
-        except Exception:
-            pass
-    try:
-        db_p = os.path.join(os.path.dirname(__file__), "users_db.json")
-        if os.path.exists(db_p):
-            with open(db_p, "r", encoding="utf-8") as f:
-                d = json.load(f)
-            u = str(u_name).strip().lower()
-            if u in d.get("users", {}):
-                d["users"][u]["avatar"] = avatar_id
-                with open(db_p, "w", encoding="utf-8") as f:
-                    json.dump(d, f, indent=2)
-            return True, "Avatar updated."
-    except Exception as e:
-        return False, str(e)
-    return True, "Avatar updated."
 import core_engine
-import secrets
-from config_manager import load_config, add_member, remove_member, set_active_member
 from core_engine import (
-    detect_header_row_and_columns,
     load_qc_exception_codes,
-    fast_process_dataframe,
-    generate_target_excel_bytes,
-    generate_target_csv_bytes,
-    build_output_filename,
-    build_csv_output_filename,
-    analyze_vendor_comments,
     TEMPLATE_DIR
 )
 
@@ -193,12 +123,6 @@ def load_csv_safely(f_content, nrows=None):
     return pd.DataFrame(padded)
 
 
-# ----------------- SESSION STORE (TTL 8H, SERVER-SIDE + IN-MEMORY) -----------------
-@st.cache_resource
-def get_session_cache():
-    """In-memory cache mapping sha256(token) -> {user, exp}. Fast lookups across runs."""
-    return {}
-
 # Portal canonical slug helpers (saved per token inside auth_gate._store - survives F5 only inside that tab)
 PORTAL_LABELS = {
     "vendor": "Vendor Portal",
@@ -235,18 +159,6 @@ def _current_request_ua() -> str:
     except Exception:
         pass
     return ""
-
-def authenticate_current_session():
-    tok = st.session_state.get("tp_tok") or st.session_state.get("active_token")
-    return auth_gate.validate(tok) if tok else None
-
-def set_login_session(session_data):
-    new_tok = auth_gate.create_session(session_data)
-    st.session_state["tp_user"] = session_data
-    st.session_state["tp_tok"] = new_tok
-    st.session_state.user = session_data
-    st.session_state.active_token = new_tok
-    return new_tok
 
 def clear_current_session():
     for z_key in ["batch_zip_xl_path", "batch_zip_csv_path"]:
@@ -285,26 +197,6 @@ def save_user_processed_cache(username, results, elapsed_time):
             json.dump(data, f, indent=2)
     except Exception:
         pass
-
-def load_user_processed_cache(username):
-    try:
-        cache_file = os.path.join(OUTPUT_DIR, f"last_results_{username}.json")
-        if os.path.exists(cache_file):
-            with open(cache_file, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            items = []
-            for item in data.get("items", []):
-                p = item.get("cached_path")
-                # Do NOT load file bytes into memory. Use read_disk_bytes on demand!
-                if (p and os.path.exists(p)) or os.path.exists(os.path.join(OUTPUT_DIR, item.get("filename", ""))):
-                    item["bytes"] = None
-                    item["csv_bytes"] = None
-                    items.append(item)
-            if items:
-                return items, data.get("elapsed_time", 0.0)
-    except Exception:
-        pass
-    return None, None
 
 def clear_user_processed_cache(username):
     try:
@@ -362,11 +254,6 @@ st.markdown("""
         color: #0C4A6E !important;
         margin-bottom: 0.35rem;
     }
-    .sub-title {
-        font-size: 0.88rem;
-        color: #475569 !important;
-        margin-bottom: 0.65rem;
-    }
     [data-testid="stFileUploaderDropzoneInstructions"] small,
     [data-testid="stFileUploaderDropzoneInstructions"] > div > span:nth-of-type(2) {
         display: none !important;
@@ -380,26 +267,6 @@ st.markdown("""
     [data-testid="stMarkdownContainer"] h6 a {
         display: none !important;
         pointer-events: none !important;
-    }
-    .badge-success {
-        background-color: #E0F2FE;
-        color: #0369A1;
-        padding: 8px 16px;
-        border-radius: 6px;
-        font-weight: 600;
-        display: inline-block;
-        margin: 8px 0;
-        font-size: 1rem;
-    }
-    .auto-dl-banner {
-        background-color: #E0F2FE;
-        border-left: 4px solid #0E7490;
-        padding: 12px 18px;
-        color: #0C4A6E;
-        font-weight: 600;
-        border-radius: 4px;
-        margin: 12px 0;
-        font-size: 1rem;
     }
     /* Hide Streamlit default Deploy button, 3-dots menu, footer, and Manage App button */
     #MainMenu, [data-testid="stMainMenu"] {visibility: hidden !important; display: none !important;}
@@ -718,15 +585,6 @@ st.markdown("""
         color: #0C4A6E !important;
         word-break: break-all !important;
     }
-    .deck-badge-eff {
-        background: #FEF3C7 !important;
-        color: #92400E !important;
-        border: 1px solid #F59E0B !important;
-        padding: 3px 10px !important;
-        border-radius: 6px !important;
-        font-weight: 700 !important;
-        font-size: 0.82rem !important;
-    }
     .kpi-strip {
         display: flex !important;
         flex-wrap: wrap !important;
@@ -774,42 +632,6 @@ st.markdown("""
     .kpi-danger .kpi-label { color: #991B1B !important; }
     .kpi-danger .kpi-val { color: #DC2626 !important; }
 
-    .kpi-warning {
-        background: #FFFBEB !important;
-        border: 1px solid #FDE68A !important;
-    }
-    .kpi-warning .kpi-label { color: #92400E !important; }
-    .kpi-warning .kpi-val { color: #B45309 !important; }
-
-    .kpi-subtle {
-        background: #F0F9FF !important;
-        border: 1px solid #BAE6FD !important;
-    }
-    .kpi-subtle .kpi-label { color: #475569 !important; }
-    .kpi-subtle .kpi-val { color: #0C4A6E !important; }
-
-    /* Subtle Compact Logout Button */
-    div.st-key-top_logout_btn > button,
-    button[key="top_logout_btn"] {
-        padding: 1px 8px !important;
-        min-height: 22px !important;
-        height: 22px !important;
-        font-size: 0.68rem !important;
-        font-weight: 600 !important;
-        line-height: 1 !important;
-        border-radius: 6px !important;
-        border: 1px solid #CBD5E1 !important;
-        background-color: #FFFFFF !important;
-        color: #475569 !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
-    }
-    div.st-key-top_logout_btn > button:hover,
-    button[key="top_logout_btn"]:hover {
-        background-color: #FEF2F2 !important;
-        border-color: #F87171 !important;
-        color: #DC2626 !important;
-    }
-
     /* Subtle professional micro-animations (pure animations, preserving exact site colors) */
     @keyframes fadeInUp {
         from {
@@ -821,7 +643,7 @@ st.markdown("""
             transform: translateY(0);
         }
     }
-    .auto-dl-banner, .badge-success, [data-testid="stDataFrame"], .stTabs {
+    [data-testid="stDataFrame"], .stTabs {
         animation: fadeInUp 0.3s ease-out;
     }
     button[kind="primary"] {
@@ -1515,20 +1337,6 @@ active_tok = st.session_state.get("tp_tok") or st.session_state.get("active_toke
 if active_tok and "current_portal_choice" not in st.session_state:
     st.session_state["current_portal_choice"] = _restore_saved_portal_for_token(active_tok)
 
-def get_avatar_base64(filename):
-    if not filename:
-        filename = "avatar_man_glasses.png"
-    p = os.path.join(os.path.dirname(__file__), "assets", "avatars", filename)
-    if not os.path.exists(p):
-        p = os.path.join(os.path.dirname(__file__), "assets", "avatars", "avatar_man_glasses.png")
-    if os.path.exists(p):
-        try:
-            with open(p, "rb") as f:
-                return base64.b64encode(f.read()).decode("utf-8")
-        except Exception:
-            return ""
-    return ""
-
 
 @st.cache_data(show_spinner=False, max_entries=24)
 def _read_template_cached(path, mtime_ns, size, sha):
@@ -1553,11 +1361,6 @@ def get_signed_template_file(filename_or_key):
     sig = bm.file_signature(p)
     data = _read_template_cached(p, sig["mtime"], sig["size"], sig["sha256"]) if sig["sha256"] else b""
     return data, sig, canonical_fn
-
-
-def get_cached_template_file(filename_or_key):
-    data, _, _ = get_signed_template_file(filename_or_key)
-    return data
 
 
 def safe_get_master_excel_bytes():
@@ -1732,254 +1535,6 @@ elif _cur_slug == "billing":
 else:
     st.markdown('<div class="main-title">⚡ Vendor Rate Standardizer</div>', unsafe_allow_html=True)
 
-def get_historical_file_bytes(filename):
-    if not filename:
-        return None
-    p = os.path.join(OUTPUT_DIR, filename)
-    if os.path.exists(p):
-        try:
-            with open(p, "rb") as f:
-                return f.read()
-        except Exception:
-            pass
-    dl_p = os.path.join(os.path.expanduser("~"), "Downloads", filename)
-    if os.path.exists(dl_p):
-        try:
-            with open(dl_p, "rb") as f:
-                return f.read()
-        except Exception:
-            pass
-    return None
-
-def get_historical_csv_bytes(filename, excel_bytes=None):
-    if not filename:
-        return None, ""
-    base = filename.rsplit(".", 1)[0]
-    csv_fname = base + ".csv"
-    p_csv = os.path.join(OUTPUT_DIR, csv_fname)
-    if os.path.exists(p_csv):
-        try:
-            with open(p_csv, "rb") as f:
-                return f.read(), csv_fname
-        except Exception:
-            pass
-    dl_csv = os.path.join(os.path.expanduser("~"), "Downloads", csv_fname)
-    if os.path.exists(dl_csv):
-        try:
-            with open(dl_csv, "rb") as f:
-                return f.read(), csv_fname
-        except Exception:
-            pass
-    if excel_bytes:
-        try:
-            df = pd.read_excel(io.BytesIO(excel_bytes), engine="openpyxl")
-            buf = io.StringIO()
-            df.to_csv(buf, index=False)
-            return buf.getvalue().encode("utf-8"), csv_fname
-        except Exception:
-            pass
-    return None, csv_fname
-
-
-def render_activity_history_tab(prefix="vend"):
-    st.subheader("📜 User Processing History & Download Center")
-    st.caption("Complete tracking of every rate sheet standardized by all team members with 1-click Excel and CSV downloads.")
-    
-    history = am.get_processing_history()
-    if not history:
-        st.info("ℹ️ No rate sheets processed yet. As users process files, complete activity records will appear here in real time.")
-        return
-
-    def extract_entry_date(ts):
-        if not ts:
-            return None
-        try:
-            s = str(ts).strip()[:10]
-            return datetime.datetime.strptime(s, "%Y-%m-%d").date()
-        except Exception:
-            return None
-
-    now_ist = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
-    today = now_ist.date()
-    all_dates = [extract_entry_date(h.get("timestamp")) for h in history]
-    valid_dates = [d for d in all_dates if d is not None]
-    min_available_date = min(valid_dates) if valid_dates else today
-
-    cutoff_7d = today - datetime.timedelta(days=7)
-    sheets_7d = [h for h in history if extract_entry_date(h.get("timestamp")) and extract_entry_date(h.get("timestamp")) >= cutoff_7d]
-    total_sheets = len(sheets_7d)
-    arhama_total = sum(1 for h in sheets_7d if "arhama" in (str(h.get("username", "")) + str(h.get("user_name", "")) + str(h.get("output_filename", ""))).lower())
-    kaif_total = sum(1 for h in sheets_7d if "kaif" in (str(h.get("username", "")) + str(h.get("user_name", "")) + str(h.get("output_filename", ""))).lower())
-    aliba_total = sum(1 for h in sheets_7d if "aliba" in (str(h.get("username", "")) + str(h.get("user_name", "")) + str(h.get("output_filename", ""))).lower())
-
-    m1, m2, m3, m4, m5 = st.columns([1.5, 1.2, 1.2, 1.2, 1])
-    m1.metric("📁 Rolling 7-Day Sheets", f"{total_sheets:,}")
-    m2.metric("👩 Arhama", f"{arhama_total}")
-    m3.metric("👨 Kaif", f"{kaif_total}")
-    m4.metric("👩 Aliba", f"{aliba_total}")
-    with m5:
-        st.write("")
-        if st.button("🗑️ Clear Log", key=f"{prefix}_clear_hist_btn", use_container_width=True):
-            am.clear_processing_history()
-            st.success("Activity log cleared!")
-            time.sleep(0.8)
-            st.rerun()
-
-    st.info("🕒 **Strict 7-Day Auto-Retention Active:** All rate sheets and audit records are saved for exactly 7 days (168 hours) from upload, after which they are automatically deleted.")
-    st.divider()
-
-    # Date Filter Mode Selector
-    st.markdown("**📅 Filter History by Date:**")
-    date_filter_mode = st.radio(
-        "Choose Date View:",
-        ["⚡ Last 7 Days (Default)", "🌐 All Time", "📆 Date Range"],
-        horizontal=True,
-        key=f"{prefix}_hist_date_filter_mode"
-    )
-
-    sel_start_date = None
-    sel_end_date = None
-
-    if date_filter_mode == "⚡ Last 7 Days (Default)":
-        sel_start_date = today - datetime.timedelta(days=7)
-        sel_end_date = today
-
-    elif date_filter_mode == "📆 Date Range":
-        col_dr1, col_dr2 = st.columns(2)
-        with col_dr1:
-            from_d = st.date_input("From Date:", value=(min_available_date if min_available_date else (today - datetime.timedelta(days=7))), key=f"{prefix}_hist_from_date_input")
-        with col_dr2:
-            to_d = st.date_input("To Date:", value=today, key=f"{prefix}_hist_to_date_input")
-        sel_start_date = min(from_d, to_d)
-        sel_end_date = max(from_d, to_d)
-
-    elif date_filter_mode == "🌐 All Time":
-        sel_start_date = None
-        sel_end_date = None
-
-    # Secondary Filters: User and Keyword Search
-    fc1, fc2 = st.columns([1.5, 2.5])
-    with fc1:
-        user_options = ["All Users", "Arhama", "Kaif", "Aliba"]
-        selected_user = st.selectbox("Filter by User:", user_options, key=f"{prefix}_audit_filter_user")
-    with fc2:
-        filter_kw = st.text_input("Search by Vendor or File Name:", key=f"{prefix}_audit_search_kw", placeholder="Type vendor or filename to search...")
-
-    # Filtering logic
-    filtered = []
-    for entry in history:
-        e_date = extract_entry_date(entry.get("timestamp"))
-        
-        if sel_start_date and sel_end_date:
-            if not e_date or not (sel_start_date <= e_date <= sel_end_date):
-                continue
-        
-        if selected_user != "All Users":
-            u_match = (str(entry.get("user_name", "")) + " " + str(entry.get("username", ""))).lower()
-            f_match = str(entry.get("output_filename", "")).lower()
-            sel_low = selected_user.lower()
-            if sel_low not in u_match and sel_low not in f_match:
-                continue
-        
-        if filter_kw:
-            kw_low = filter_kw.strip().lower()
-            v_name = str(entry.get("vendor_name", "")).lower()
-            out_f = str(entry.get("output_filename", "")).lower()
-            u_f = (str(entry.get("user_name", "")) + " " + str(entry.get("username", ""))).lower()
-            if kw_low not in v_name and kw_low not in out_f and kw_low not in u_f:
-                continue
-                
-        filtered.append(entry)
-
-    st.markdown(f"**Showing {len(filtered)} Rate Sheet(s) Matching Filter:**")
-
-    if not filtered:
-        st.warning("⚠️ No processing records found for the selected date / filter criteria.")
-    else:
-        # 1-Click Instant Sheet Download
-        st.markdown("#### ⚡ 1-Click Instant Sheet Download")
-        sheet_options = [h["output_filename"] for h in filtered if h.get("output_filename")]
-        if sheet_options:
-            sel_sheet = st.selectbox("Select any Rate Sheet to download immediately:", sheet_options, key=f"{prefix}_admin_quick_dl_select")
-            if sel_sheet:
-                xl_bytes = get_historical_file_bytes(sel_sheet)
-                csv_b, csv_fn = get_historical_csv_bytes(sel_sheet, xl_bytes)
-                
-                c_dl1, c_dl2 = st.columns(2)
-                with c_dl1:
-                    if xl_bytes:
-                        st.download_button(
-                            label=f"📊 Download Excel (.xlsx)",
-                            data=xl_bytes,
-                            file_name=sel_sheet,
-                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                            key=f"{prefix}_admin_hist_quick_dl_xl_{sel_sheet}",
-                            type="primary",
-                            use_container_width=True
-                        )
-                    else:
-                        st.button(f"Excel File Not in Cache", disabled=True, use_container_width=True, key=f"{prefix}_btn_no_xl_{sel_sheet}")
-                with c_dl2:
-                    if csv_b:
-                        st.download_button(
-                            label=f"📄 Download CSV (.csv)",
-                            data=csv_b,
-                            file_name=csv_fn,
-                            mime="text/csv",
-                            key=f"{prefix}_admin_hist_quick_dl_csv_{sel_sheet}",
-                            use_container_width=True
-                        )
-                    else:
-                        st.button(f"CSV Not in Cache", disabled=True, use_container_width=True, key=f"{prefix}_btn_no_csv_{sel_sheet}")
-
-        st.markdown("---")
-        st.markdown("#### 📜 Complete Activity & History Table")
-
-        table_rows = []
-        for entry in filtered:
-            u_disp = entry.get("user_name") or entry.get("username") or "Unknown"
-            ts = str(entry.get("timestamp", ""))
-            elapsed = entry.get("elapsed_sec", 0)
-
-            time_disp = ""
-            if entry.get("time_range"):
-                time_disp = entry.get("time_range")
-            elif entry.get("start_time") and entry.get("end_time"):
-                time_disp = f"{entry.get('start_time')} - {entry.get('end_time')} ({elapsed}s)"
-            elif len(ts) >= 19:
-                try:
-                    end_dt = datetime.datetime.strptime(ts[:19], "%Y-%m-%d %H:%M:%S")
-                    start_dt = end_dt - datetime.timedelta(seconds=float(elapsed))
-                    time_disp = f"{start_dt.strftime('%H:%M:%S')} - {end_dt.strftime('%H:%M:%S')} ({elapsed}s)"
-                except Exception:
-                    time_disp = ts[11:19]
-            else:
-                time_disp = ts
-
-            clean_fn = re.sub(r'\bupdated\b', 'Updated', str(entry.get("output_filename", "")), flags=re.IGNORECASE)
-            table_rows.append({
-                "Date": ts[:10] if len(ts) >= 10 else "",
-                "Time (Kitne Baje Se Kitne Baje Tak)": time_disp,
-                "User Name": u_disp,
-                "Vendor / Trunk Name": entry.get("vendor_name"),
-                "Standardized File": clean_fn,
-                "Clean Rows": f"{entry.get('clean_rows', 0):,}",
-                "Blocked Codes": f"{entry.get('qc_excluded', 0):,}",
-                "Duration": f"{elapsed}s"
-            })
-        
-        df_audit = pd.DataFrame(table_rows)
-        st.dataframe(df_audit, use_container_width=True, hide_index=True)
-
-        csv_data = df_audit.to_csv(index=False).encode('utf-8')
-        st.download_button(
-            label="📥 Download This History (CSV)",
-            data=csv_data,
-            file_name=f"audit_history_{today.strftime('%Y%m%d')}.csv",
-            mime="text/csv",
-            key=f"{prefix}_btn_download_audit_csv"
-        )
-
 def show_persistence_status(gh):
     if not isinstance(gh, dict):
         return
@@ -1993,10 +1548,6 @@ def show_persistence_status(gh):
         )
     else:
         st.warning(f"⚠️ Sheet is LIVE now on this server, but GitHub push FAILED: {gh.get('detail', '')}")
-
-
-def render_persistence_health():
-    return
 
 
 def replace_official_sheet(key, data: bytes, filename: str, username: str):
@@ -3771,13 +3322,6 @@ def on_apply_destination_suggestion(idx, sugg_val, is_new=False):
     if items_key in st.session_state and idx < len(st.session_state[items_key]):
         st.session_state[items_key][idx]["dest"] = sugg_val
     st.session_state[f"{prefix}_{idx}"] = sugg_val
-
-def on_pick_master_destination(sugg_val, is_new=False):
-    prefix = "cust_new_dest_in" if is_new else "cust_dest_in"
-    items_key = "cust_new_dest_items" if is_new else "cust_dest_items"
-    if items_key in st.session_state and len(st.session_state[items_key]) > 0:
-        st.session_state[items_key][0]["dest"] = sugg_val
-    st.session_state[f"{prefix}_0"] = sugg_val
 
 def _commit_portal_billing_fix(item, df_curr, chosen_mm, all_mm, is_customer=False):
     ist_fallback = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date().strftime("%Y-%m-%d")
@@ -5931,26 +5475,6 @@ if uploaded_files:
 
             st.session_state.batch_zip_xl_path = None
             st.session_state.batch_zip_csv_path = None
-
-            # Log audit trail for Admin view
-            now_log_dt = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
-            end_time_log = now_log_dt.strftime("%H:%M:%S")
-            start_time_log = (now_log_dt - datetime.timedelta(seconds=float(elapsed_sec))).strftime("%H:%M:%S")
-            time_range_log = f"{start_time_log} - {end_time_log} ({round(float(elapsed_sec), 1)}s)"
-
-            for p_item in processed_list:
-                am.log_processing_activity(
-                    username=current_user.get("username", "unknown"),
-                    user_name=current_user.get("name", "Unknown"),
-                    output_filename=p_item["filename"],
-                    vendor_name=p_item.get("vendor_name", ""),
-                    clean_rows=p_item["stats"].get("final_clean_rows", p_item.get("rows_count", 0)),
-                    qc_excluded=p_item["stats"].get("qc_excluded", 0),
-                    elapsed_sec=elapsed_sec,
-                    start_time=start_time_log,
-                    end_time=end_time_log,
-                    time_range=time_range_log
-                )
 
             # Store in session state for this user's browser & disk cache
             st.session_state.pop("cache_cleared", None)

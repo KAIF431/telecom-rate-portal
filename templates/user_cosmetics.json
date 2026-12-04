@@ -1,15 +1,12 @@
 {
   "users": {
     "kaif": {
-      "avatar": "avatar_man_glasses.png",
       "display_name": "Kaif"
     },
     "arhama": {
-      "avatar": "avatar_niqab_classic.png",
       "display_name": "Arhama"
     },
     "aliba": {
-      "avatar": "avatar_hijab_niqab_dark.png",
       "display_name": "Aliba"
     }
   }

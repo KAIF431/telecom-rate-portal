@@ -15,7 +15,6 @@ import json
 import os
 import py_compile
 import re
-import sys
 
 import openpyxl
 import pandas as pd
@@ -627,22 +626,23 @@ def test_auto_email_and_daily_8pm_summary_rules():
         assert em.dispatch_download_email_once("customer", c_item, "arhama", "Arhama", xl_bytes=b"XL2", csv_bytes=b"CSV2")["status"] == "sent"
         assert em.dispatch_download_email_once("billing", b_item, "kaif", "Kaif", xl_bytes=b"XL3", csv_bytes=b"CSV3")["status"] == "sent"
 
-        today_s = "2026-12-03"
+        today_dt = em.ist_now().date()
+        today_s = today_dt.strftime("%Y-%m-%d")
         # Not due at 21:15 when configured for 21:30 IST
         ok_early, msg_early = em.send_daily_summary_email(
-            target_date_ist=today_s, force=False, now_ist=datetime.datetime(2026, 12, 3, 21, 15, 0)
+            target_date_ist=today_s, force=False, now_ist=datetime.datetime.combine(today_dt, datetime.time(21, 15, 0))
         )
         assert ok_early is False and "Not due yet" in msg_early and len(sent_calls) == 3
 
         # Due at 21:30 IST -> sends dynamic 09:30 PM IST summary with today's counts
         ok_sum, _ = em.send_daily_summary_email(
-            target_date_ist=today_s, force=False, now_ist=datetime.datetime(2026, 12, 3, 21, 30, 0)
+            target_date_ist=today_s, force=False, now_ist=datetime.datetime.combine(today_dt, datetime.time(21, 30, 0))
         )
         assert ok_sum is True and len(sent_calls) == 4
         sum_call = sent_calls[-1]
         assert "09:30 PM IST" in sum_call["subject"] and "Kaif" in sum_call["body"] and "Arhama" in sum_call["body"] and "Grand Total" in sum_call["body"]
         ok_dup, _ = em.send_daily_summary_email(
-            target_date_ist=today_s, force=False, now_ist=datetime.datetime(2026, 12, 3, 21, 45, 0)
+            target_date_ist=today_s, force=False, now_ist=datetime.datetime.combine(today_dt, datetime.time(21, 45, 0))
         )
         assert ok_dup is False and len(sent_calls) == 4, "Same-day summary must not double-send!"
 
