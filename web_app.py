@@ -1315,6 +1315,28 @@ if hasattr(bm, "file_signature"):
     bootstrap_users_db_from_data_branch()
     bootstrap_email_data_from_branch()
 
+
+@st.cache_resource
+def _start_daily_summary_scheduler_once():
+    """
+    Sends the daily summary email from inside the app at the saved IST time.
+    Runs on the always-on Windows server only (Streamlit Cloud sleeps and would double-send).
+    Override with env/secret DAILY_SUMMARY_SCHEDULER = on / off.
+    """
+    mode = str(_get_secret("DAILY_SUMMARY_SCHEDULER", "") or "").strip().lower()
+    enabled = (mode == "on") or (mode != "off" and os.name == "nt")
+    if not enabled:
+        return False
+    return em.start_daily_summary_scheduler(
+        on_sent=lambda: _sync_email_files_bg([em.DAILY_LOG_JSON], "Daily summary sent automatically")
+    )
+
+
+try:
+    _start_daily_summary_scheduler_once()
+except Exception as _sched_ex:
+    logging.getLogger("telecom_portal").warning("Daily summary scheduler did not start: %s", _sched_ex)
+
 _em_notice = st.session_state.pop("_em_flash_notice", None)
 if isinstance(_em_notice, tuple) and len(_em_notice) == 2:
     if _em_notice[0] == "success":
@@ -1964,6 +1986,12 @@ def render_super_admin_accounts_tabs():
                             f"✅ Saved! Receiver(s): `{', '.join(saved_cfg['recipients'])}` | Daily Time: `{em.format_time_12h_ist(saved_cfg['daily_summary_time_ist'])}`"
                             + (" (GitHub synced)" if gh_em.get("status") == "ok" else "")
                         )
+                        if gh_em.get("status") != "ok":
+                            st.warning(
+                                "⚠️ Saved on this server only. GitHub sync did not work, so the other site "
+                                "(Streamlit Cloud or the Windows server) will not get this change, and Streamlit Cloud "
+                                f"may go back to the old receiver after a restart. Reason: {gh_em.get('detail', 'unknown')}"
+                            )
                     except Exception as ex:
                         st.error(str(ex))
             if _has_unsaved_em:

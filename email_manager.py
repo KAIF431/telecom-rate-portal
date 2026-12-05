@@ -24,6 +24,10 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES_DIR = os.path.join(APP_DIR, "templates")
 EMAIL_CONFIG_JSON = os.path.join(TEMPLATES_DIR, "email_config.json")
 DAILY_LOG_JSON = os.path.join(TEMPLATES_DIR, "daily_download_log.json")
+_DEFAULT_EMAIL_CONFIG_JSON = EMAIL_CONFIG_JSON
+# Durable copy kept OUTSIDE the git checkout, so a deploy / git pull of main can never
+# put the receiver email(s) back to the default.
+EMAIL_CONFIG_BACKUP_JSON = os.path.join(os.path.expanduser("~"), ".telecom_hub", "email_config.json")
 
 DEFAULT_SENDER_EMAIL = "telecomhub431@gmail.com"
 DEFAULT_RECEIVER_EMAILS = ["rates@mycountrymobile.com"]
@@ -142,9 +146,18 @@ def format_time_12h_ist(hhmm: str) -> str:
     return f"{datetime.time(hh, mm).strftime('%I:%M %p')} IST"
 
 
+def _backup_in_use() -> bool:
+    return bool(EMAIL_CONFIG_BACKUP_JSON) and os.path.abspath(EMAIL_CONFIG_JSON) == os.path.abspath(_DEFAULT_EMAIL_CONFIG_JSON)
+
+
 def load_email_config() -> dict:
     with _LOCK:
         raw = _read_json(EMAIL_CONFIG_JSON, {})
+        if _backup_in_use():
+            bk = _read_json(EMAIL_CONFIG_BACKUP_JSON, {})
+            # Newest saved settings win (updated_at is 'YYYY-MM-DD HH:MM:SS IST', so text order = time order)
+            if bk.get("recipients") and str(bk.get("updated_at") or "") > str(raw.get("updated_at") or ""):
+                raw = bk
         sender = str(raw.get("sender_email") or get_secret_value("SMTP_USER", DEFAULT_SENDER_EMAIL)).strip()
         if not sender or "@" not in sender:
             sender = DEFAULT_SENDER_EMAIL
@@ -183,6 +196,11 @@ def save_email_config(sender_email: str, recipients_raw, cc_raw="", auto_on_dl=T
     }
     with _LOCK:
         _atomic_write_json(EMAIL_CONFIG_JSON, cfg)
+        if _backup_in_use():
+            try:
+                _atomic_write_json(EMAIL_CONFIG_BACKUP_JSON, cfg)
+            except Exception:
+                pass
     return cfg
 
 
@@ -568,3 +586,43 @@ def send_daily_summary_email(target_date_ist: str = None, force: bool = False, n
             fresh["last_summary_sent_date"] = d_str
             _atomic_write_json(DAILY_LOG_JSON, fresh)
     return ok, detail
+
+
+_SCHEDULER_STARTED = False
+
+
+def start_daily_summary_scheduler(on_sent=None, interval_sec: int = 300) -> bool:
+    """
+    Starts ONE background thread per process that checks every few minutes and sends today's
+    summary once the saved daily_summary_time_ist (IST) has passed. send_daily_summary_email()
+    records the sent date, so the email goes out at most once per day.
+    """
+    global _SCHEDULER_STARTED
+    with _LOCK:
+        if _SCHEDULER_STARTED:
+            return False
+        _SCHEDULER_STARTED = True
+
+    def _loop():
+        import time as _time
+        while True:
+            wait = interval_sec
+            try:
+                ok, detail = send_daily_summary_email()
+                if ok:
+                    print(f"[daily_summary] sent :: {detail}")
+                    if on_sent:
+                        try:
+                            on_sent()
+                        except Exception:
+                            pass
+                elif not str(detail).startswith(("Not due yet", "Daily summary for", "Daily summary is disabled")):
+                    print(f"[daily_summary] not sent :: {detail}")
+                    wait = max(interval_sec, 1800)  # back off after a real failure (e.g. SMTP)
+            except Exception as ex:
+                print(f"[daily_summary] scheduler error :: {ex}")
+                wait = max(interval_sec, 1800)
+            _time.sleep(wait)
+
+    threading.Thread(target=_loop, name="daily_summary_scheduler", daemon=True).start()
+    return True

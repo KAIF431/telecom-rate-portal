@@ -800,6 +800,33 @@ def test_header_detection_by_content():
     print("[PASS] 14. Content-based column detection (Rate Eff Date, unnamed date, unknown & swapped headers) verified in Vendor + Customer.")
 
 
+def test_receiver_email_survives_deploy_and_scheduler():
+    import tempfile as _tf, shutil as _sh
+    orig = (em.EMAIL_CONFIG_JSON, em._DEFAULT_EMAIL_CONFIG_JSON, em.EMAIL_CONFIG_BACKUP_JSON)
+    wd = _tf.mkdtemp(prefix="em_bk_")
+    try:
+        repo_p = os.path.join(wd, "templates", "email_config.json")
+        em.EMAIL_CONFIG_JSON = em._DEFAULT_EMAIL_CONFIG_JSON = repo_p
+        em.EMAIL_CONFIG_BACKUP_JSON = os.path.join(wd, "home", ".telecom_hub", "email_config.json")
+        em.save_email_config("telecomhub431@gmail.com", "boss@example.com", "", True, True, "20:00", "kaif")
+        assert os.path.exists(em.EMAIL_CONFIG_BACKUP_JSON), "Durable receiver copy was not written!"
+        # Simulate a deploy / git pull putting the old default file back
+        em._atomic_write_json(repo_p, {"sender_email": "telecomhub431@gmail.com", "recipients": ["rates@mycountrymobile.com"],
+                                       "updated_by": "system", "updated_at": "2026-12-03 17:11:14 IST"})
+        assert em.load_email_config()["recipients"] == ["boss@example.com"], "Receiver email went back to default after deploy!"
+        # A newer save (e.g. restored from the data branch) still wins over the older durable copy
+        em._atomic_write_json(repo_p, {"sender_email": "telecomhub431@gmail.com", "recipients": ["new@example.com"],
+                                       "updated_by": "arhama", "updated_at": "2099-01-01 00:00:00 IST"})
+        assert em.load_email_config()["recipients"] == ["new@example.com"]
+    finally:
+        em.EMAIL_CONFIG_JSON, em._DEFAULT_EMAIL_CONFIG_JSON, em.EMAIL_CONFIG_BACKUP_JSON = orig
+        _sh.rmtree(wd, ignore_errors=True)
+
+    src = open("web_app.py", encoding="utf-8").read()
+    assert "_start_daily_summary_scheduler_once()" in src and "def start_daily_summary_scheduler" in open("email_manager.py", encoding="utf-8").read()
+    print("[PASS] 15. Receiver email survives deploys (durable copy, newest wins) & in-app daily summary scheduler wired.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -815,4 +842,5 @@ if __name__ == "__main__":
     test_auto_email_and_daily_8pm_summary_rules()
     test_vendor_missing_date_picker_rules()
     test_header_detection_by_content()
+    test_receiver_email_survives_deploy_and_scheduler()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")
