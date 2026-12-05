@@ -2795,7 +2795,7 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
         elif (any(x in cl for x in ['summary', 'destination', 'country', 'description', 'dest', 'dst', 'area', 'zone']) or cl == 'dest') and 'center' not in cl and 'id' not in cl and 'code' not in cl and 'Summary' not in col_map.values():
             col_map[c] = 'Summary'
         # Rate
-        elif (any(x in cl for x in ['new rate', 'current rate', 'tariff', 'price', 'rates', 'rate', 'cost', 'sell rate', 'selling rate', 'cust rate', 'rate/min', 'rate (', 'rate_', 'rate-', 'rate:']) or cl.startswith('rate') or cl == 'rate') and 'intra' not in cl and 'indet' not in cl and 'New Rate' not in col_map.values():
+        elif (any(x in cl for x in ['new rate', 'current rate', 'tariff', 'price', 'rates', 'rate', 'cost', 'sell rate', 'selling rate', 'cust rate', 'rate/min', 'rate (', 'rate_', 'rate-', 'rate:']) or cl.startswith('rate') or cl == 'rate') and 'intra' not in cl and 'indet' not in cl and not re.search(r'\b(?:eff|date|dated|wef)\b', cl) and 'New Rate' not in col_map.values():
             col_map[c] = 'New Rate'
         # Minimum
         elif any(x in cl for x in ['minimum', 'pulse1', 'min', 'dur min', 'initial']) and 'Minimum' not in col_map.values():
@@ -2812,6 +2812,46 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
         # Comments
         elif any(x in cl for x in ['comment', 'remark', 'note', 'status', 'action']) and 'Comments' not in col_map.values():
             col_map[c] = 'Comments'
+
+    # Content fallback: when a header name was not recognised (or points at the wrong data),
+    # let the cell values decide. Columns already matched by name are kept as they are.
+    try:
+        _cols = list(df.columns)
+        _probe = pd.DataFrame([_cols] + df.head(600).values.tolist())
+        _h_row, _h_map = core_engine.detect_header_row_and_columns(_probe)
+        if _h_row == 0 and not _h_map.get('dial_code_split'):
+            _field_names = {
+                'dial_code': 'Dial Code', 'destination': 'Summary', 'rate': 'New Rate',
+                'min': 'Minimum', 'inc': 'Increment', 'pulse': 'Pulse', 'effective_date': 'Effective Date',
+            }
+            # A name-matched column that holds the wrong kind of data gives way to the content match
+            # (all wrong ones are dropped first, so swapped columns are fixed too)
+            _drop = []
+            for _k, _f, _ratio in (('dial_code', 'Dial Code', core_engine._code_like_ratio),
+                                   ('destination', 'Summary', core_engine._text_like_ratio),
+                                   ('rate', 'New Rate', core_engine._rate_like_ratio)):
+                _src = next((c for c, f in col_map.items() if f == _f), None)
+                _i = _h_map.get(_k)
+                if _src is None or _i is None or _i >= len(_cols) or _cols[_i] == _src:
+                    continue
+                _s = df[_src]
+                if isinstance(_s, pd.DataFrame):
+                    _s = _s.iloc[:, 0]
+                if _ratio(_s.head(50).tolist()) < 0.5:
+                    _drop.append(_src)
+            for _src in _drop:
+                col_map.pop(_src, None)
+            for _k, _f in _field_names.items():
+                _i = _h_map.get(_k)
+                if _i is None or _i >= len(_cols) or _f in col_map.values() or _cols[_i] in col_map:
+                    continue
+                if _k == 'pulse' and ('Minimum' in col_map.values() or 'Increment' in col_map.values()):
+                    continue
+                if _k in ('min', 'inc') and 'Pulse' in col_map.values():
+                    continue
+                col_map[_cols[_i]] = _f
+    except Exception as _e:
+        logging.getLogger("telecom_portal").warning("Customer deck content fallback failed: %s", _e)
 
     df = df.rename(columns=col_map)
     # Deduplicate columns if multiple columns ended up with the same name
@@ -2838,6 +2878,17 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     # Ensure required columns exist
     if 'Dial Code' not in df.columns or 'Summary' not in df.columns or 'New Rate' not in df.columns:
         return False, "Uploaded file must contain Dial Code, Destination/Summary, and Rate columns.", None
+
+    # A lone Minimum or Increment column that actually holds combined values like '60/1' is a Pulse column
+    if 'Pulse' not in df.columns and (('Minimum' in df.columns) != ('Increment' in df.columns)):
+        _lone = 'Minimum' if 'Minimum' in df.columns else 'Increment'
+        _lv = df[_lone]
+        if isinstance(_lv, pd.DataFrame):
+            _lv = _lv.iloc[:, 0]
+        _lv = _lv.dropna().astype(str).str.strip().head(200)
+        _lv = _lv[_lv != '']
+        if len(_lv) and _lv.str.fullmatch(r'\d{1,3}\s*[/+]\s*\d{1,3}(?:\s*[/+]\s*\d{1,3})?').mean() >= 0.6:
+            df = df.rename(columns={_lone: 'Pulse'})
 
     # Handle combined pulse column (e.g. Bill Unit '60+1', '1+1')
     if 'Pulse' in df.columns and ('Minimum' not in df.columns or 'Increment' not in df.columns):
@@ -5013,6 +5064,8 @@ def render_executive_deck_card(idx, item, is_single=False):
     cached_p = item.get("cached_path") or os.path.join(OUTPUT_DIR, out_name)
     out_bytes = read_disk_bytes(cached_p)
     stats = item.get("stats", {})
+    for _cw in stats.get('column_warnings') or []:
+        st.warning(f"⚠️ {_cw}")
 
     clean_rows_display = stats.get('final_clean_rows', item.get('rows_count', 0))
     initial_rows = stats.get('initial_rows', clean_rows_display)

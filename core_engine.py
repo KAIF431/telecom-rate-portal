@@ -5,6 +5,7 @@ import csv
 import gc
 import json
 import datetime
+import logging
 import threading
 import numpy as np
 import pandas as pd
@@ -12,6 +13,8 @@ import openpyxl
 from openpyxl.styles import PatternFill, Font, Alignment
 from openpyxl.styles.colors import Color
 import billing_manager
+
+_log = logging.getLogger("telecom_portal.core_engine")
 
 TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "templates")
 DEFAULT_QC_FILE = os.path.join(TEMPLATE_DIR, "QC exception Vlookup.xlsx")
@@ -427,6 +430,173 @@ def _datadriven_detect_header_and_columns(df_raw):
     ret_row = header_row if header_row is not None else (start - 1)
     return ret_row, cm
 
+_DATE_CELL_RE = re.compile(
+    r'^\s*(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{1,2}[-\s][A-Za-z]{3,9}[-\s,]+\d{2,4})'
+    r'(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?\s*$'
+)
+
+
+def _column_looks_like_dates(values, min_pct=0.8):
+    """True when most non-empty cells are real dates (date objects or date-like strings)."""
+    total = hits = 0
+    for v in values:
+        if v is None or (isinstance(v, float) and v != v):
+            continue
+        sv = str(v).strip()
+        if not sv or sv.lower() in ('nan', 'nat', 'none'):
+            continue
+        total += 1
+        if isinstance(v, (datetime.date, datetime.datetime, pd.Timestamp)) or _DATE_CELL_RE.match(sv):
+            hits += 1
+    return total >= 3 and hits / total >= min_pct
+
+
+def _rate_like_ratio(values):
+    """Share of non-empty cells that look like a per-minute rate (number 0-100 or a block word)."""
+    total = hits = 0
+    for v in values:
+        if v is None or (isinstance(v, float) and v != v):
+            continue
+        if isinstance(v, (datetime.date, datetime.datetime, pd.Timestamp)):
+            total += 1
+            continue
+        sv = str(v).strip()
+        if not sv or sv.lower() in ('nan', 'nat', 'none'):
+            continue
+        total += 1
+        if re.fullmatch(r'(?i)block(?:ed)?|delete[d]?|closed|n/?a|-', sv):
+            hits += 1
+            continue
+        rs = sv.replace('$', '').replace('€', '').replace('£', '').strip()
+        if ',' in rs and '.' not in rs:
+            rs = rs.replace(',', '.')
+        try:
+            if 0 <= float(rs) <= 100:
+                hits += 1
+        except ValueError:
+            pass
+    return (hits / total) if total else 0.0
+
+
+def _clean_cells(values):
+    out = []
+    for v in values:
+        if v is None or (isinstance(v, float) and v != v):
+            continue
+        sv = str(v).strip()
+        if not sv or sv.lower() in ('nan', 'nat', 'none', 'null'):
+            continue
+        out.append((v, sv))
+    return out
+
+
+def _code_like_ratio(values):
+    """Share of non-empty cells that look like dial codes (digits, optionally a , ; / list)."""
+    cells = _clean_cells(values)
+    if not cells:
+        return 0.0
+    hits = 0
+    for v, sv in cells:
+        if isinstance(v, (datetime.date, datetime.datetime, pd.Timestamp)):
+            continue
+        parts = [p.strip().replace('+', '') for p in re.split(r'[,;/]+', sv) if p.strip()]
+        parts = [re.sub(r'\.0+$', '', p) for p in parts]
+        if parts and all(p.isdigit() and 1 <= len(p) <= 15 for p in parts):
+            hits += 1
+    return hits / len(cells)
+
+
+def _text_like_ratio(values):
+    """Share of non-empty cells that look like destination names (mostly letters)."""
+    cells = _clean_cells(values)
+    if not cells:
+        return 0.0
+    hits = 0
+    for v, sv in cells:
+        if isinstance(v, (datetime.date, datetime.datetime, pd.Timestamp)):
+            continue
+        letters = sum(ch.isalpha() for ch in sv)
+        if letters >= 3 and letters >= 0.5 * len(sv.replace(' ', '')):
+            hits += 1
+    return hits / len(cells)
+
+
+def _attach_unnamed_date_column(df_raw, header_row, mapping):
+    """If no Effective Date header was found, use an unmapped column whose data cells are dates."""
+    try:
+        if 'effective_date' in mapping or header_row is None:
+            return mapping
+        used = {v for v in mapping.values() if type(v) is int}
+        start = header_row + 1 if header_row >= 0 else 0
+        sample = df_raw.iloc[start: start + 50]
+        for ci in range(df_raw.shape[1]):
+            if ci not in used and _column_looks_like_dates(sample.iloc[:, ci].tolist()):
+                mapping['effective_date'] = ci
+                break
+    except Exception as e:
+        _log.warning("Unnamed date column check failed: %s", e)
+    return mapping
+
+
+def _fill_gaps_from_content(df_raw, header_row, mapping):
+    """
+    Header names come first. When a header name was not recognised (or points at the wrong
+    data), fall back to what the cells actually contain:
+    - Rate column whose cells are not rates (e.g. dates) -> replaced by the content-detected rate column
+    - Missing Destination / Effective Date / billing (Min+Inc or Pulse) -> filled from content
+    Columns already matched by header name are never moved.
+    """
+    try:
+        if header_row is None or header_row < 0 or len(df_raw) <= header_row + 3:
+            return mapping
+        dd_row, dd_map = _datadriven_detect_header_and_columns(df_raw)
+        if not dd_map:
+            return mapping
+        # Only trust the content map when it found the same table start
+        if dd_row != header_row:
+            return mapping
+        sample = df_raw.iloc[header_row + 1: header_row + 51]
+
+        def _col(i):
+            return sample.iloc[:, i].tolist() if i is not None and 0 <= i < sample.shape[1] else []
+
+        # Header-matched column holds the wrong kind of data -> take the content-detected column instead
+        checks = [('rate', _rate_like_ratio, 0.6), ('destination', _text_like_ratio, 0.6)]
+        if 'country_code' not in mapping and 'area_code' not in mapping and not dd_map.get('dial_code_split'):
+            checks.insert(0, ('dial_code', _code_like_ratio, 0.8))
+        # Pass 1: drop every header match whose cells don't fit (handles swapped columns too)
+        failed = []
+        for key, ratio_fn, need in checks:
+            cur = mapping.get(key)
+            alt = dd_map.get(key)
+            if alt is None or alt == cur or ratio_fn(_col(alt)) < need:
+                continue
+            if cur is None or ratio_fn(_col(cur)) < 0.5:
+                failed.append((key, alt))
+                if cur is not None:
+                    mapping.pop(key, None)
+        # Pass 2: give each dropped field its content-detected column if that column is free
+        for key, alt in failed:
+            others = {v for k, v in mapping.items() if type(v) is int}
+            if alt not in others:
+                mapping[key] = alt
+        used = {v for v in mapping.values() if type(v) is int}
+
+        for key in ('destination', 'effective_date'):
+            if key not in mapping and dd_map.get(key) is not None and dd_map[key] not in used:
+                mapping[key] = dd_map[key]
+                used.add(dd_map[key])
+
+        if not any(k in mapping for k in ('pulse', 'min', 'inc')):
+            if dd_map.get('min') is not None and dd_map.get('inc') is not None and dd_map['min'] not in used and dd_map['inc'] not in used:
+                mapping['min'], mapping['inc'] = dd_map['min'], dd_map['inc']
+            elif dd_map.get('pulse') is not None and dd_map['pulse'] not in used:
+                mapping['pulse'] = dd_map['pulse']
+    except Exception as e:
+        _log.warning("Content-based column fallback failed: %s", e)
+    return mapping
+
+
 def detect_header_row_and_columns(df_raw):
     """
     Universal, fault-tolerant table header detection:
@@ -555,7 +725,8 @@ def detect_header_row_and_columns(df_raw):
                 'dollar', 'dollars', 'usd', 'eur', 'euro', 'euros'
             ]) or '$' in val or v in ['rate', 'rates', 'price', 'prices', 'tariff', 'usd', 'eur', 'dollar', 'dollars', 'euro', 'euros', 'charge']) \
                 and not any(bad in v for bad in ['table', 'sheet', 'deck', 'notice', 'notification', 'prefix', 'plan', 'card', 'zone', 'time', 'increase', 'effective', 'key']) \
-                and not re.search(r'\b(?:current|old|prev|previous|existing|base|diff)\b', v):
+                and not re.search(r'\b(?:current|old|prev|previous|existing|base|diff)\b', v) \
+                and not re.search(r'\b(?:eff|date|dated|wef)\b', v):
                 if 'rate' not in mapping or 'new rate' in v or 'new price' in v or 'rate usd' in v or 'inter rate' in v or 'inter. rate' in v or 'inter.rate' in v:
                     mapping['rate'] = col_idx
                     kw_score += 7
@@ -699,11 +870,12 @@ def detect_header_row_and_columns(df_raw):
             dd_row, dd_map = _datadriven_detect_header_and_columns(df_raw)
             dd_has_code = ('dial_code' in dd_map) or ('country_code' in dd_map and 'area_code' in dd_map)
             if dd_has_code and ('rate' in dd_map or 'destination' in dd_map):
-                return dd_row, dd_map
+                return dd_row, _attach_unnamed_date_column(df_raw, dd_row, dd_map)
         except Exception:
             pass
 
-    return best_row_idx, best_mapping
+    best_mapping = _fill_gaps_from_content(df_raw, best_row_idx, best_mapping)
+    return best_row_idx, _attach_unnamed_date_column(df_raw, best_row_idx, best_mapping)
 
 def analyze_vendor_comments(df_slice, status_col_idx):
     if status_col_idx is None:
@@ -931,6 +1103,10 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
                 best_cand_numeric_count = num_count
                 best_cand = c_i
         rate_idx = best_cand if (best_cand is not None and best_cand_numeric_count >= 10) else (2 if 2 not in known_indices else 3)
+        if rate_idx >= df_data.shape[1]:
+            # No usable rate column at all: keep an empty rate column so every row becomes -1 and the user is warned
+            df_data['__no_rate__'] = ''
+            rate_idx = df_data.shape[1] - 1
 
     # Check if ANY column contains combined pulse strings (e.g. '1/1', '60/1', '30/6', '0/1/1', '60/60')
     def is_pulse_string_sample(s):
@@ -1391,9 +1567,31 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         'future_eff_date': future_eff_date_str,
         'has_billing': has_billing_col,
         'billing_mode': billing_mode,
+        'column_warnings': _build_column_warnings(col_map, rates_minus1_count, final_row_count),
     }
 
     return df_clean, df_excluded, summary_stats
+
+
+def _build_column_warnings(col_map, rates_minus1_count, final_row_count):
+    """Plain-English warnings when a required column could not be detected with confidence."""
+    warns = []
+    try:
+        has_code = ('dial_code' in col_map) or ('country_code' in col_map and 'area_code' in col_map)
+        if not has_code:
+            warns.append("Dial Code column could not be found by its header. Please check the Dial Code values in the output.")
+        if 'destination' not in col_map:
+            warns.append("Destination column could not be found by its header. Please check the Summary values in the output.")
+        if 'rate' not in col_map:
+            warns.append("Rate column could not be found by its header. Please check the New Rate values in the output.")
+        if final_row_count and rates_minus1_count / final_row_count > 0.5:
+            warns.append(
+                f"{rates_minus1_count:,} of {final_row_count:,} rows have a rate of -1. "
+                "The Rate column may not have been detected correctly. Please check the sheet before using it."
+            )
+    except Exception:
+        pass
+    return warns
 
 
 def select_best_excel_sheet(xl):

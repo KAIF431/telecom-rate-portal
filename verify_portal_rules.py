@@ -709,6 +709,90 @@ def test_vendor_missing_date_picker_rules():
     print("[PASS] 13. Vendor missing-date picker (shows ONLY when sheet has no date; updates Excel & CSV) verified.")
 
 
+def _load_customer_deck_fn():
+    src = open("web_app.py", encoding="utf-8").read()
+    mod = ast.parse(src)
+    import logging as _logging, time as _time
+    ns = {"pd": pd, "os": os, "io": io, "re": re, "core_engine": ce, "bm": bm,
+          "logging": _logging, "datetime": datetime, "time": _time}
+    wanted = ("process_customer_rate_deck", "_read_excel_fast", "load_csv_safely", "format_telecom_rate",
+              "_audit_mismatches_filtered", "generate_customer_excel_bytes")
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name in wanted:
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+    return ns["process_customer_rate_deck"]
+
+
+def test_header_detection_by_content():
+    """
+    Odd / missing / misleading headers must still give the right Dial Code, Destination,
+    Rate, Effective Date and billing in BOTH the Vendor and Customer portals.
+    """
+    D = datetime.datetime
+    dests = ["Afghanistan Mobile", "Albania Fixed", "Algeria Mobile Djezzy", "Angola Mobile", "Argentina Fixed",
+             "Armenia Mobile", "Austria Fixed", "Bahrain Mobile", "Belarus Fixed", "Bhutan Mobile"]
+    codes = ["9370", "355", "213770", "2449", "54", "37477", "43", "9733", "375", "97517"]
+    rates = [0.1145, 0.139, 0.2251, 0.0812, 0.0123, 0.1765, 0.0091, 0.0455, 0.3012, 0.0567]
+
+    def _xlsx(rows):
+        buf = io.BytesIO()
+        pd.DataFrame(rows).to_excel(buf, index=False, header=False)
+        return buf.getvalue()
+
+    cases = {}
+    # 1. Vinculum style: banner rows + "Rate Eff Date" header (must be the date, never the rate)
+    rows = [["Vinculum Standard Rate Change", None, None, None, None, None], [None] * 6,
+            ["Country Name", "Country Code(s)", "Rate Eff Date", "Rate", "Increments", "Rate Status"]]
+    rows += [[d, c, D(2026, 12, 12) if i % 3 == 0 else D(2026, 12, 5), r, "60/1", "Increase"] for i, (d, c, r) in enumerate(zip(dests, codes, rates))]
+    cases["vinculum_rate_eff_date"] = rows
+    # 2. NETVOX style: date column has no header name (header cell is itself a date)
+    rows = [["destination", "code", "rate_intl", "initial_increment", "subsequent_increment", D(2026, 3, 2)]]
+    rows += [[d, c, r, 60, 1, D(2026, 12, 4) if i % 4 == 0 else D(2026, 3, 2)] for i, (d, c, r) in enumerate(zip(dests, codes, rates))]
+    cases["netvox_unnamed_date"] = rows
+    # 3. Unknown header names everywhere
+    rows = [["Name", "Number", "Amount", "Valid", "Remarks"]]
+    rows += [[d, c, r, D(2026, 12, 5), "ok"] for d, c, r in zip(dests, codes, rates)]
+    cases["unknown_names"] = rows
+    # 4. Swapped headers: "Dial Code" holds names, "Destination" holds codes
+    rows = [["Dial Code", "Destination", "Rate", "Effective Date"]]
+    rows += [[d, c, r, D(2026, 12, 5)] for d, c, r in zip(dests, codes, rates)]
+    cases["swapped_code_dest"] = rows
+
+    cust_fn = _load_customer_deck_fn()
+    exp_rate = dict(zip(codes, rates))
+    exp_dest = dict(zip(codes, dests))
+    for name, rows in cases.items():
+        b = _xlsx(rows)
+        # Vendor Portal
+        raw = pd.read_excel(io.BytesIO(b), header=None)
+        clean, _, stats = ce.fast_process_dataframe(raw, set(), f"{name}.xlsx")
+        got = dict(zip(clean["Dial Code"].astype(str), clean["New Rate"].astype(float)))
+        assert got == exp_rate, f"[vendor:{name}] wrong code/rate: {got}"
+        gd = dict(zip(clean["Dial Code"].astype(str), clean["Summary"].astype(str)))
+        assert gd == exp_dest, f"[vendor:{name}] wrong destination: {gd}"
+        assert all(d is not None for d in clean["_dt_obj"]), f"[vendor:{name}] dates missing"
+        assert not stats.get("column_warnings"), f"[vendor:{name}] unexpected warnings: {stats.get('column_warnings')}"
+        # Customer Portal
+        ok, _msg, res = cust_fn(b, f"{name}.xlsx", [], "2030-01-01")
+        assert ok, f"[customer:{name}] failed: {_msg}"
+        cdf = res["df_clean"]
+        got_c = dict(zip(cdf["Dial Code"].astype(str), cdf["New Rate"].astype(float)))
+        assert got_c == exp_rate, f"[customer:{name}] wrong code/rate: {got_c}"
+        gd_c = dict(zip(cdf["Dial Code"].astype(str), cdf["Summary"].astype(str)))
+        assert gd_c == exp_dest, f"[customer:{name}] wrong destination: {gd_c}"
+        assert not (cdf["Effective Date"].astype(str) == "2030-01-01").any(), f"[customer:{name}] sheet dates were overwritten"
+
+    # Vinculum pulse "60/1" in an "Increments" column stays 60/1 in the customer deck
+    ok, _msg, res = cust_fn(_xlsx(cases["vinculum_rate_eff_date"]), "v.xlsx", [], "2030-01-01")
+    assert set(zip(res["df_clean"]["Minimum"], res["df_clean"]["Increment"])) == {("60", "1")}
+
+    # A sheet with no usable rate must warn in plain English instead of silently giving -1
+    rows = [["Destination", "Dial Code", "Notes"]] + [[d, c, "see email"] for d, c in zip(dests, codes)]
+    _c, _, st_bad = ce.fast_process_dataframe(pd.DataFrame(rows), set(), "no_rate.xlsx")
+    assert any("Rate" in w for w in st_bad.get("column_warnings", [])), st_bad.get("column_warnings")
+    print("[PASS] 14. Content-based column detection (Rate Eff Date, unnamed date, unknown & swapped headers) verified in Vendor + Customer.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -723,4 +807,5 @@ if __name__ == "__main__":
     test_customer_ui_and_brazil_new_filename_rules()
     test_auto_email_and_daily_8pm_summary_rules()
     test_vendor_missing_date_picker_rules()
+    test_header_detection_by_content()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")
