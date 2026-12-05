@@ -4732,7 +4732,9 @@ def render_billing_portal_view():
                     out_stem = re.sub(r'[/\\:*?"<>|]', '_', fallback_out).strip()
 
                 xl_filename = f"{out_stem}.xlsx"
-                csv_filename = core_engine.build_csv_output_filename(out_stem)
+                # CSV follows the Vendor/Customer rule: clean base name only, no "Billing change <member>" suffix
+                csv_base = re.sub(r'\s*\bbilling\s+change\b(?:\s+\S+)?\s*$', '', out_stem, flags=re.I).strip(' -_')
+                csv_filename = core_engine.build_csv_output_filename(csv_base or src_stem_fb)
 
                 # Store outputs + pre-fix base snapshot on disk for low memory footprint & selective re-apply
                 xl_disk_p = os.path.join(OUTPUT_DIR, f"bp_{ts_tag}_{f_i}.xlsx")
@@ -4804,7 +4806,7 @@ def render_billing_portal_view():
             n_prot = item.get("protected_count", 0)
             rev_n = item.get("rev", 0)
             xl_name = item.get("xl_filename", "Billing change Kaif.xlsx")
-            csv_name = item.get("csv_filename", "rate_deck_Billing_change_Kaif.csv")
+            csv_name = item.get("csv_filename", "rate_deck.csv")
             sum_badges = " • ".join([f"{lbl} ({cnt:,})" for lbl, cnt in item.get("summary_map", [])])
 
             badge_bg = "#FEF3C7" if n_changed > 0 else "#DCFCE7"

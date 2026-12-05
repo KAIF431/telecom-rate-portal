@@ -790,6 +790,13 @@ def test_header_detection_by_content():
     rows = [["Destination", "Dial Code", "Notes"]] + [[d, c, "see email"] for d, c in zip(dests, codes)]
     _c, _, st_bad = ce.fast_process_dataframe(pd.DataFrame(rows), set(), "no_rate.xlsx")
     assert any("Rate" in w for w in st_bad.get("column_warnings", [])), st_bad.get("column_warnings")
+    # Billing CSV name follows the Vendor/Customer rule (no "Billing change <member>" suffix)
+    wa_src = open("web_app.py", encoding="utf-8").read()
+    m_bp = re.search(r"csv_base = re\.sub\((r'.+?'), '', out_stem, flags=re\.I\)", wa_src)
+    assert m_bp, "Billing CSV base-name rule missing!"
+    bp_pat = ast.literal_eval(m_bp.group(1))
+    bp_base = re.sub(bp_pat, '', "Acepeak Customer CC Billing change Kaif", flags=re.I).strip(' -_')
+    assert ce.build_csv_output_filename(bp_base) == "rate_deck_Acepeak_Customer_CC.csv", bp_base
     print("[PASS] 14. Content-based column detection (Rate Eff Date, unnamed date, unknown & swapped headers) verified in Vendor + Customer.")
 
 
