@@ -3529,7 +3529,7 @@ def _rebuild_customer_deck_filenames_after_import(item, new_dest_label):
 def _handle_add_missing_from_master(item, m_idx, m_item, source):
     """Imports a missing destination from Master CC/CLI, refreshes Excel/CSV/mismatches, and updates filename."""
     df_curr = item.get("df_clean")
-    eff_d = item.get("effective_date", str(datetime.date.today()))
+    eff_d = item.get("effective_date", str(core_engine.get_ist_today()))
     existing_codes = df_curr["Dial Code"].tolist() if df_curr is not None else None
     df_new_rows, count_added = import_destination_from_master(
         m_item["destination"],

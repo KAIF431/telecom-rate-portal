@@ -9,7 +9,10 @@ import secrets
 import smtplib
 import hashlib
 import datetime
+import logging
 from email.mime.text import MIMEText
+
+_log = logging.getLogger(__name__)
 
 DB_FILE = os.path.join(os.path.dirname(__file__), "users_db.json")
 OTP_CACHE_FILE = os.path.join(os.path.dirname(__file__), "email_otp_cache.json")
@@ -17,6 +20,24 @@ SMTP_CONFIG_FILE = os.path.join(os.path.dirname(__file__), "smtp_config.json")
 TOKEN_STORE_FILE = os.path.join(os.path.dirname(__file__), "session_tokens.json")
 SERVER_SESSION_FILE = os.path.join(os.path.dirname(__file__), "server_sessions.json")
 USED_TOTP_FILE = os.path.join(os.path.dirname(__file__), "used_totp.json")
+
+
+def _atomic_write_json(path, data, indent=2):
+    """Writes JSON to a temp file then os.replace()s it, so readers never see a half-written file."""
+    tmp = path + ".tmp." + str(os.getpid())
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=indent)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def get_server_session_user(token, user_agent=""):
@@ -28,10 +49,9 @@ def revoke_all_sessions():
     for p in (SERVER_SESSION_FILE, TOKEN_STORE_FILE):
         if os.path.exists(p):
             try:
-                with open(p, "w", encoding="utf-8") as f:
-                    json.dump({}, f)
+                _atomic_write_json(p, {}, indent=None)
             except Exception:
-                pass
+                _log.warning("Could not clear session store %s", p, exc_info=True)
     return True
 
 def is_totp_replayed(username, code):
@@ -57,10 +77,9 @@ def mark_totp_used(username, code):
         # Clean older than 5 minutes
         data = {k: v for k, v in data.items() if now - v < 300}
         data[f"{str(username).lower()}:{str(code).strip()}"] = now
-        with open(USED_TOTP_FILE, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
+        _atomic_write_json(USED_TOTP_FILE, data)
     except Exception:
-        pass
+        _log.warning("Could not record used TOTP code", exc_info=True)
 
 ADMIN_EMAIL = "kaifofficial4@gmail.com"
 MASTER_TOTP_SECRET = "XCASLSAZCIRXLXFV"
@@ -147,8 +166,7 @@ def init_db():
             },
             "reset_requests": []
         }
-        with open(DB_FILE, "w", encoding="utf-8") as f:
-            json.dump(default_db, f, indent=2)
+        _atomic_write_json(DB_FILE, default_db)
     else:
         try:
             with open(DB_FILE, "r", encoding="utf-8") as f:
@@ -175,10 +193,9 @@ def init_db():
                         data["role"] = "super_admin"
                         updated = True
             if updated:
-                with open(DB_FILE, "w", encoding="utf-8") as f:
-                    json.dump(db, f, indent=2)
+                _atomic_write_json(DB_FILE, db)
         except Exception:
-            pass
+            _log.warning("Could not migrate users database", exc_info=True)
 
 def load_db():
     init_db()
@@ -311,10 +328,9 @@ def update_user_role(username, new_role):
             for tok, uinfo in store.items():
                 if uinfo.get("username") == u:
                     uinfo["role"] = new_role
-            with open(TOKEN_STORE_FILE, "w", encoding="utf-8") as f:
-                json.dump(store, f, indent=2)
+            _atomic_write_json(TOKEN_STORE_FILE, store)
     except Exception:
-        pass
+        _log.warning("Could not update role in session token store", exc_info=True)
     return True, f"Role updated to '{new_role}' for '{u}'."
 
 def update_password(username, new_password):
@@ -354,10 +370,9 @@ def update_user_name(username, new_name):
             for tok, uinfo in store.items():
                 if uinfo.get("username") == u:
                     uinfo["name"] = clean_name
-            with open(TOKEN_STORE_FILE, "w", encoding="utf-8") as f:
-                json.dump(store, f, indent=2)
+            _atomic_write_json(TOKEN_STORE_FILE, store)
     except Exception:
-        pass
+        _log.warning("Could not update name in session token store", exc_info=True)
         
     return True, f"Name updated to '{clean_name}' for user '{u}'."
 
@@ -376,10 +391,9 @@ def delete_user(username):
                 with open(TOKEN_STORE_FILE, "r", encoding="utf-8") as f:
                     store = json.load(f)
                 store = {k: v for k, v in store.items() if (v.get("username") or "").strip().lower() != u}
-                with open(TOKEN_STORE_FILE, "w", encoding="utf-8") as f:
-                    json.dump(store, f, indent=2)
+                _atomic_write_json(TOKEN_STORE_FILE, store)
         except Exception:
-            pass
+            _log.warning("Could not remove deleted user from session token store", exc_info=True)
         return True, f"User account '{u}' has been permanently deleted."
     return False, "User not found."
 
@@ -449,7 +463,7 @@ def send_email_via_smtp(to_email, subject, body):
                     server.send_message(msg)
                 return True
         except Exception:
-            pass
+            _log.warning("Password reset OTP email could not be sent", exc_info=True)
     return False
 
 def generate_email_otp(username):
@@ -468,8 +482,7 @@ def generate_email_otp(username):
         "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "target_email": ADMIN_EMAIL
     }
-    with open(OTP_CACHE_FILE, "w", encoding="utf-8") as f:
-        json.dump(cache, f, indent=2)
+    _atomic_write_json(OTP_CACHE_FILE, cache)
     
     # Try sending via SMTP to kaifofficial4@gmail.com
     subject = f"Password Reset OTP for User: {u}"

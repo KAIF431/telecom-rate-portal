@@ -8,6 +8,9 @@ import threading
 from datetime import datetime, timezone
 import pandas as pd
 from collections import Counter
+import logging
+
+_log = logging.getLogger(__name__)
 
 # Core file paths
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -416,7 +419,7 @@ def rebuild_master_destinations_json():
                                 details_map.setdefault(d_v, []).append(c_val)
                                 code_map.setdefault(c_val, d_v)
         except Exception:
-            pass
+            _log.warning("Could not read destinations from %s", p_ref, exc_info=True)
     payload = {
         "cc_sig": cc_sig,
         "cli_sig": cli_sig,
@@ -782,7 +785,7 @@ def get_master_excel_bytes():
             df.to_excel(buf, index=False, engine="openpyxl")
             return buf.getvalue()
     except Exception:
-        pass
+        _log.warning("Could not build master billing Excel from JSON", exc_info=True)
     return b""
 
 
@@ -948,7 +951,7 @@ def reconcile_if_needed():
                 changed = True
                 changed_key = "country_billing"
             except Exception:
-                pass
+                _log.warning("Could not rebuild master billing from disk", exc_info=True)
 
         dest_data = _read_json(MASTER_DEST_JSON)
         cc_sha = live["cc_rates"]["sha256"]
@@ -965,7 +968,7 @@ def reconcile_if_needed():
                 changed = True
                 changed_key = changed_key or "cc_rates"
             except Exception:
-                pass
+                _log.warning("Could not rebuild master destinations JSON", exc_info=True)
 
         man = read_manifest()
         recorded = {k: (v or {}).get("sha256") for k, v in (man.get("files") or {}).items()}

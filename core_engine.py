@@ -1361,7 +1361,7 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
     verification_passed = (initial_row_count - total_excluded == final_row_count)
 
     # Calculate Last Effective Date from deduplicated clean rows (only if future date exists)
-    today = datetime.date.today()
+    today = get_ist_today()
     valid_dates = [d for d in df_clean['_dt_obj'] if d is not None and isinstance(d, (datetime.date, datetime.datetime))]
     future_dates = [d.date() if isinstance(d, datetime.datetime) else d for d in valid_dates if (d.date() if isinstance(d, datetime.datetime) else d) > today]
     last_future_date = max(future_dates) if future_dates else None
