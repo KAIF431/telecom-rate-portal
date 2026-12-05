@@ -818,6 +818,25 @@ def test_receiver_email_survives_deploy_and_scheduler():
         em._atomic_write_json(repo_p, {"sender_email": "telecomhub431@gmail.com", "recipients": ["new@example.com"],
                                        "updated_by": "arhama", "updated_at": "2099-01-01 00:00:00 IST"})
         assert em.load_email_config()["recipients"] == ["new@example.com"]
+
+        # Settings + downloads saved on Streamlit Cloud (data branch) reach the server without a token
+        orig_log = em.DAILY_LOG_JSON
+        em.DAILY_LOG_JSON = os.path.join(wd, "templates", "daily_download_log.json")
+        try:
+            em._atomic_write_json(em.DAILY_LOG_JSON, {"events": [{"deck_id": "a", "date_ist": "2026-12-05"}], "sent_deck_ids": [], "last_summary_sent_date": ""})
+            r_old = em.merge_shared_email_state({"recipients": ["old@example.com"], "updated_at": "2000-01-01 00:00:00 IST"}, None)
+            assert not r_old["config_updated"] and em.load_email_config()["recipients"] == ["new@example.com"], "Older remote config must not win!"
+            r_bad = em.merge_shared_email_state({"recipients": ["x@example.com"], "smtp_password": "x", "updated_at": "2100-01-01 00:00:00 IST"}, None)
+            assert not r_bad["config_updated"], "Remote config with secret keys must be ignored!"
+            r_new = em.merge_shared_email_state(
+                {"sender_email": "telecomhub431@gmail.com", "recipients": ["cloud@example.com"], "updated_at": "2100-01-01 00:00:00 IST"},
+                {"events": [{"deck_id": "a", "date_ist": "2026-12-05"}, {"deck_id": "b", "date_ist": "2026-12-05"}], "last_summary_sent_date": "2026-12-04"},
+            )
+            assert r_new["config_updated"] and em.load_email_config()["recipients"] == ["cloud@example.com"]
+            lg = json.load(open(em.DAILY_LOG_JSON, encoding="utf-8"))
+            assert sorted(e["deck_id"] for e in lg["events"]) == ["a", "b"] and lg["last_summary_sent_date"] == "2026-12-04"
+        finally:
+            em.DAILY_LOG_JSON = orig_log
     finally:
         em.EMAIL_CONFIG_JSON, em._DEFAULT_EMAIL_CONFIG_JSON, em.EMAIL_CONFIG_BACKUP_JSON = orig
         _sh.rmtree(wd, ignore_errors=True)

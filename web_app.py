@@ -1990,7 +1990,8 @@ def render_super_admin_accounts_tabs():
                             st.warning(
                                 "⚠️ Saved on this server only. GitHub sync did not work, so the other site "
                                 "(Streamlit Cloud or the Windows server) will not get this change, and Streamlit Cloud "
-                                f"may go back to the old receiver after a restart. Reason: {gh_em.get('detail', 'unknown')}"
+                                "may go back to the old receiver after a restart. To fix it, add a GITHUB_TOKEN "
+                                f"(Contents: read and write) in the Streamlit Cloud app secrets. Reason: {gh_em.get('detail', 'unknown')}"
                             )
                     except Exception as ex:
                         st.error(str(ex))

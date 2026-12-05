@@ -588,6 +588,65 @@ def send_daily_summary_email(target_date_ist: str = None, force: bool = False, n
     return ok, detail
 
 
+DATA_BRANCH_REPO_DEFAULT = "KAIF431/telecom-rate-portal"
+
+
+def _fetch_public_data_branch_json(rel_path: str, timeout: int = 10):
+    """Reads a non-secret JSON from the public GitHub `data` branch (no token needed). None if absent."""
+    import urllib.request
+    repo = get_secret_value("GITHUB_REPO", DATA_BRANCH_REPO_DEFAULT) or DATA_BRANCH_REPO_DEFAULT
+    url = f"https://raw.githubusercontent.com/{repo}/data/{rel_path}"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "telecom-hub-portal", "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            obj = json.loads(res.read().decode("utf-8"))
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None
+
+
+def merge_shared_email_state(remote_cfg=None, remote_log=None) -> dict:
+    """
+    Brings in settings and download events saved by the other site (e.g. Streamlit Cloud) via the data branch:
+    - email config: the newer save (updated_at) wins
+    - download log: events are merged by deck_id; the latest 'summary sent' date is kept (prevents double emails)
+    """
+    out = {"config_updated": False, "events_added": 0}
+    with _LOCK:
+        if isinstance(remote_cfg, dict) and not (set(str(k).lower() for k in remote_cfg) & FORBIDDEN_CONFIG_KEYS):
+            if parse_email_list(remote_cfg.get("recipients")) and \
+                    str(remote_cfg.get("updated_at") or "") > str(load_email_config().get("updated_at") or ""):
+                _atomic_write_json(EMAIL_CONFIG_JSON, remote_cfg)
+                if _backup_in_use():
+                    try:
+                        _atomic_write_json(EMAIL_CONFIG_BACKUP_JSON, remote_cfg)
+                    except Exception:
+                        pass
+                out["config_updated"] = True
+        if isinstance(remote_log, dict):
+            log = _read_json(DAILY_LOG_JSON, {"events": [], "sent_deck_ids": [], "last_summary_sent_date": ""})
+            events = list(log.get("events") or [])
+            have = {ev.get("deck_id") for ev in events}
+            for ev in remote_log.get("events") or []:
+                if isinstance(ev, dict) and ev.get("deck_id") and ev.get("deck_id") not in have:
+                    events.append(ev)
+                    have.add(ev.get("deck_id"))
+                    out["events_added"] += 1
+            last_sent = max(str(log.get("last_summary_sent_date") or ""), str(remote_log.get("last_summary_sent_date") or ""))
+            if out["events_added"] or last_sent != str(log.get("last_summary_sent_date") or ""):
+                log["events"] = events
+                log["last_summary_sent_date"] = last_sent
+                _atomic_write_json(DAILY_LOG_JSON, log)
+    return out
+
+
+def pull_shared_email_state() -> dict:
+    return merge_shared_email_state(
+        _fetch_public_data_branch_json("templates/email_config.json"),
+        _fetch_public_data_branch_json("templates/daily_download_log.json"),
+    )
+
+
 _SCHEDULER_STARTED = False
 
 
@@ -608,6 +667,10 @@ def start_daily_summary_scheduler(on_sent=None, interval_sec: int = 300) -> bool
         while True:
             wait = interval_sec
             try:
+                try:
+                    pull_shared_email_state()
+                except Exception as ex_pull:
+                    print(f"[daily_summary] could not read shared settings :: {ex_pull}")
                 ok, detail = send_daily_summary_email()
                 if ok:
                     print(f"[daily_summary] sent :: {detail}")
