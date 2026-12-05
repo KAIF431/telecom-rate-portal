@@ -220,6 +220,60 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+_BRAND_MARKER = "<!-- telecom-hub-branding -->"
+_BRAND_FAVICON = (
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E"
+    "%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E"
+)
+_BRAND_HEAD = (
+    "<style>html,body{background:#F0F9FF;}</style>"
+)
+# Splash sits next to #root (React would wipe it if it were inside) and is removed as soon as
+# the app's first real content (text, input or button) appears, or after 15 seconds at most.
+_BRAND_SPLASH_SCRIPT = (
+    "<script>(function(){var t0=Date.now();var iv=setInterval(function(){"
+    "var s=document.getElementById('th-splash');"
+    "if(!s){clearInterval(iv);return;}"
+    "if(document.querySelector('[data-testid=\"stMarkdownContainer\"],[data-testid=\"stTextInput\"],[data-testid=\"stButton\"]')||Date.now()-t0>15000){"
+    "s.parentNode.removeChild(s);clearInterval(iv);}},100);})();</script>"
+)
+_BRAND_SPLASH = (
+    '<div id="th-splash" style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;'
+    'justify-content:center;background:#F0F9FF;font-family:-apple-system,BlinkMacSystemFont,'
+    "'Segoe UI',sans-serif;color:#0C4A6E;\">"
+    '<div style="font-size:2.4rem;line-height:1;">🌐</div>'
+    '<div style="margin-top:10px;font-size:1.25rem;font-weight:800;letter-spacing:.3px;">Telecom Hub</div>'
+    '<div style="margin-top:6px;font-size:.85rem;color:#0E7490;">Loading…</div></div>'
+)
+
+
+@st.cache_resource
+def _brand_initial_page():
+    """
+    Before the app script runs, the browser gets Streamlit's own index.html, whose tab title is
+    'Streamlit' on a blank white page. Rewrite that file once per process so the very first paint
+    already shows 'Telecom Hub', the globe icon and a branded loading screen. Safe no-op on failure.
+    """
+    try:
+        idx_p = os.path.join(os.path.dirname(st.__file__), "static", "index.html")
+        with open(idx_p, "r", encoding="utf-8") as f:
+            html_src = f.read()
+        if _BRAND_MARKER in html_src or "<title>Streamlit</title>" not in html_src or '<div id="root"></div>' not in html_src:
+            return False
+        new_src = html_src.replace("<title>Streamlit</title>", f"<title>Telecom Hub</title>\n    {_BRAND_MARKER}\n    {_BRAND_HEAD}", 1)
+        new_src = new_src.replace('href="./favicon.png"', f'href="{_BRAND_FAVICON}"', 1)
+        new_src = new_src.replace('<div id="root"></div>', f'<div id="root"></div>\n    {_BRAND_SPLASH}{_BRAND_SPLASH_SCRIPT}', 1)
+        tmp_p = idx_p + ".tmp_brand"
+        with open(tmp_p, "w", encoding="utf-8") as f:
+            f.write(new_src)
+        os.replace(tmp_p, idx_p)
+        return True
+    except Exception:
+        return False
+
+
+_brand_initial_page()
+
 # Custom Styling (Theme 4: Deep Ocean Teal & Frost - Cloud Terminal / Tech Precision)
 st.markdown("""
 <style>
