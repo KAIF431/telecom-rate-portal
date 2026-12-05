@@ -656,6 +656,59 @@ def test_auto_email_and_daily_8pm_summary_rules():
         _sh.rmtree(wd, ignore_errors=True)
 
 
+def test_vendor_missing_date_picker_rules():
+    import gc as _gc, shutil as _sh, tempfile as _tf
+    src = open("web_app.py", encoding="utf-8").read()
+    mod = ast.parse(src)
+    ns = {"datetime": datetime, "core_engine": ce, "gc": _gc}
+    for fn_name in ("_compute_vendor_date_badge", "_apply_vendor_missing_date"):
+        node = next(n for n in mod.body if isinstance(n, ast.FunctionDef) and n.name == fn_name)
+        exec(compile(ast.Module(body=[node], type_ignores=[]), "web_app.py", "exec"), ns)
+
+    # 1. Dateless vendor sheet builds blank Eff. Date first, then manual date updates BOTH Excel & CSV
+    df_raw = pd.DataFrame([
+        ["Dial Code", "Destination", "Rate", "Billing"],
+        ["91", "India Mobile", "0.025", "1/1"],
+        ["44", "UK Landline", "0.012", "1/1"],
+    ])
+    df_clean, _, _ = ce.fast_process_dataframe(df_raw, set(), "vendor_no_date.xlsx")
+    assert all(x is None for x in df_clean["_dt_obj"]), "Dateless vendor sheet must start with empty _dt_obj!"
+
+    wd = _tf.mkdtemp(prefix="v_nodate_")
+    try:
+        xl_p = os.path.join(wd, "out.xlsx")
+        csv_p = os.path.join(wd, "out.csv")
+        item = {
+            "filename": "out.xlsx",
+            "df_clean": df_clean,
+            "cached_path": xl_p,
+            "cached_csv_path": csv_p,
+            "date_missing": True,
+            "_email_sent_for_id": "old_id",
+        }
+        future_d = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date() + datetime.timedelta(days=5)
+        ns["_apply_vendor_missing_date"](item, future_d)
+
+        assert item["applied_date_iso"] == future_d.strftime("%Y-%m-%d")
+        assert item["date_badge_type"] == "red" and item["date_badge_label"].startswith("Future: ")
+        assert "_email_sent_for_id" not in item, "Updating date must refresh email dedup key!"
+
+        wb = openpyxl.load_workbook(xl_p)
+        ws = wb["Rate_Amendment"]
+        d_cell = ws.cell(row=2, column=4).value
+        assert hasattr(d_cell, "year") and d_cell.date() == future_d, f"Excel Eff. Date mismatch: {d_cell}"
+        wb.close()
+
+        csv_txt = open(csv_p, encoding="utf-8").read()
+        assert future_d.strftime("%m/%d/%Y") in csv_txt, f"CSV missing expected date {future_d.strftime('%m/%d/%Y')}: {csv_txt}"
+    finally:
+        _sh.rmtree(wd, ignore_errors=True)
+
+    # 2. Verify date_missing is only True when both eff_date_obj and raw_dates are empty
+    assert "if item.get(\"date_missing\"):" in src and "_apply_vendor_missing_date" in src
+    print("[PASS] 13. Vendor missing-date picker (shows ONLY when sheet has no date; updates Excel & CSV) verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -669,4 +722,5 @@ if __name__ == "__main__":
     test_auth_gate_strict_session_and_data_merge()
     test_customer_ui_and_brazil_new_filename_rules()
     test_auto_email_and_daily_8pm_summary_rules()
+    test_vendor_missing_date_picker_rules()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

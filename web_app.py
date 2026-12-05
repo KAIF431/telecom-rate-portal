@@ -4946,6 +4946,68 @@ if st.session_state.get("just_processed") and st.session_state.processed_results
             pass
 
 
+def _compute_vendor_date_badge(eff_date_obj, today_dt=None):
+    """Returns (badge_type, badge_label) comparing effective date against IST today."""
+    if not eff_date_obj:
+        return "green", "Live"
+    if today_dt is None:
+        today_dt = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+    date_display_str = eff_date_obj.strftime("%d-%b-%Y")
+    if eff_date_obj > today_dt:
+        return "red", f"Future: {date_display_str}"
+    if eff_date_obj < today_dt:
+        return "orange", f"Past: {date_display_str}"
+    return "green", f"Live: {date_display_str}"
+
+
+def _apply_vendor_missing_date(item, picked_date):
+    """Applies a user-selected Effective Date to a dateless Vendor deck and refreshes Excel/CSV bytes on disk."""
+    if not isinstance(item, dict) or picked_date is None:
+        return
+    if isinstance(picked_date, datetime.datetime):
+        picked_date = picked_date.date()
+    df_clean = item.get("df_clean")
+    if df_clean is None or len(df_clean) == 0:
+        return
+
+    dt_dt = datetime.datetime.combine(picked_date, datetime.time.min)
+    eff_short = picked_date.strftime("%m-%d-%y")
+    df_clean = df_clean.copy()
+    df_clean["_dt_obj"] = [dt_dt] * len(df_clean)
+    df_clean["Eff. Date"] = [eff_short] * len(df_clean)
+    item["df_clean"] = df_clean
+
+    xl_bytes = core_engine.generate_target_excel_bytes(df_clean)
+    csv_bytes = core_engine.generate_target_csv_bytes(df_clean)
+
+    for disk_p, payload in ((item.get("cached_path"), xl_bytes), (item.get("cached_csv_path"), csv_bytes)):
+        if disk_p:
+            try:
+                with open(disk_p, "wb") as fh:
+                    fh.write(payload)
+            except Exception:
+                pass
+    for sp in (item.get("saved_paths") or []):
+        try:
+            if str(sp).lower().endswith(".csv"):
+                with open(sp, "wb") as fh:
+                    fh.write(csv_bytes)
+            elif str(sp).lower().endswith(".xlsx"):
+                with open(sp, "wb") as fh:
+                    fh.write(xl_bytes)
+        except Exception:
+            pass
+
+    b_type, b_label = _compute_vendor_date_badge(picked_date)
+    item["date_badge_type"] = b_type
+    item["date_badge_label"] = b_label
+    item["applied_date_iso"] = picked_date.strftime("%Y-%m-%d")
+    item["effective_date"] = item["applied_date_iso"]
+    item.pop("_email_sent_for_id", None)
+    del xl_bytes, csv_bytes
+    gc.collect()
+
+
 def render_executive_deck_card(idx, item, is_single=False):
     out_name = re.sub(r'\bupdated\b', 'Updated', str(item["filename"]), flags=re.IGNORECASE)
     cached_p = item.get("cached_path") or os.path.join(OUTPUT_DIR, out_name)
@@ -5098,6 +5160,34 @@ def render_executive_deck_card(idx, item, is_single=False):
                     f'</div>',
                     unsafe_allow_html=True
                 )
+
+        if item.get("date_missing"):
+            ist_today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+            applied_iso = item.get("applied_date_iso")
+            def_dt = datetime.date.fromisoformat(applied_iso) if applied_iso else ist_today
+            c_dt_msg, c_dt_pick, c_dt_btn = st.columns([2.2, 1.3, 1.0], vertical_alignment="bottom")
+            with c_dt_msg:
+                if applied_iso:
+                    st.success(f"📅 Effective Date set to **{item.get('date_badge_label', '')}** in Excel & CSV.")
+                else:
+                    st.warning("⚠️ No Effective Date found in sheet — select date (from email) if needed:")
+            with c_dt_pick:
+                picked_dt = st.date_input(
+                    "Effective Date:",
+                    value=def_dt,
+                    format="MM-DD-YYYY",
+                    key=f"vend_missing_date_in_{idx}_{is_single}_{item.get('filename', '')}",
+                )
+            with c_dt_btn:
+                apply_clicked = st.button(
+                    "✅ Apply Date",
+                    key=f"vend_btn_apply_date_{idx}_{is_single}",
+                    type="secondary",
+                    use_container_width=True,
+                )
+            if apply_clicked or (picked_dt != def_dt):
+                _apply_vendor_missing_date(item, picked_dt)
+                st.rerun()
 
         # Download Buttons: Excel (Standardized A to Z) + CSV + Partial
         csv_name = item.get("csv_filename") or core_engine.build_csv_output_filename(item.get("vendor_name", out_name))
@@ -5374,23 +5464,18 @@ if uploaded_files:
                     if fn_d:
                         eff_date_obj = fn_d
 
-                date_badge_type = "green"
-                date_badge_label = "Live"
+                raw_dates = df_clean['Eff. Date'].dropna().tolist() if 'Eff. Date' in df_clean.columns else []
+                raw_dates = [d for d in raw_dates if str(d).strip() and str(d).strip().lower() not in ('nan', 'none', 'nat')]
+                date_missing = False
                 if eff_date_obj:
-                    date_display_str = eff_date_obj.strftime("%d-%b-%Y")
-                    if eff_date_obj > today_dt:
-                        date_badge_type = "red"
-                        date_badge_label = f"Future: {date_display_str}"
-                    elif eff_date_obj < today_dt:
-                        date_badge_type = "orange"
-                        date_badge_label = f"Past: {date_display_str}"
-                    else:
-                        date_badge_type = "green"
-                        date_badge_label = f"Live: {date_display_str}"
+                    date_badge_type, date_badge_label = _compute_vendor_date_badge(eff_date_obj, today_dt=today_dt)
+                elif raw_dates:
+                    date_badge_type = "green"
+                    date_badge_label = f"Date: {raw_dates[0]}"
                 else:
-                    raw_dates = df_clean['Eff. Date'].dropna().tolist() if 'Eff. Date' in df_clean.columns else []
-                    if raw_dates:
-                        date_badge_label = f"Date: {raw_dates[0]}"
+                    date_missing = True
+                    date_badge_type = "orange"
+                    date_badge_label = "No Date in Sheet"
 
                 excel_bytes = core_engine.generate_target_excel_bytes(df_clean)
                 csv_bytes = core_engine.generate_target_csv_bytes(df_clean)
@@ -5463,6 +5548,7 @@ if uploaded_files:
                     "df_clean": df_clean,
                     "date_badge_type": date_badge_type,
                     "date_badge_label": date_badge_label,
+                    "date_missing": date_missing,
                     "has_mismatch": has_mm,
                     "mismatches": mm_list,
                     "mismatch_summary": mm_summary
