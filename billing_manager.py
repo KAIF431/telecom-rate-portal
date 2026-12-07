@@ -592,7 +592,7 @@ def audit_dataframe_billing(df_clean, include_missing=False):
             continue
 
         # Telecommunication custom deal exemption: Colombia, Philippines, Indonesia, Russia, China
-        # "inn destinations ki billing agar jis file me jaise hi waise hi rehne dena hai in me changes nahi karna hai kyuki mostly inko hi 1/1 dete hai"
+        # Keep these destinations' billing exactly as in the uploaded file and never change it (they are mostly given 1/1).
         d_lower = str(d_name).lower()
         c_str = str(c_clean)
         is_protected = (

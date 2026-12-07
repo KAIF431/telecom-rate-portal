@@ -9,6 +9,7 @@ Run before every push (`python verify_portal_rules.py`) to guarantee zero regres
 """
 
 import ast
+import csv
 import datetime
 import io
 import json
@@ -153,6 +154,7 @@ def test_selective_and_breakout_rules():
     wanted = {
         "resolve_destination_and_scope", "_extract_parent_country_name",
         "match_destination_rows", "match_parent_destination_mask",
+        "tiered_destination_mask", "_word_prefix_mask", "_dest_word_pattern", "_is_known_destination_name",
         "_audit_mismatches_filtered", "_group_mismatches_by_country",
         "_apply_selective_mismatches", "generate_customer_excel_bytes",
     }
@@ -514,6 +516,10 @@ def test_customer_ui_and_brazil_new_filename_rules():
         "resolve_destination_and_scope",
         "_extract_parent_country_name",
         "match_destination_rows",
+        "tiered_destination_mask",
+        "_word_prefix_mask",
+        "_dest_word_pattern",
+        "_is_known_destination_name",
         "lookup_destination_current_pulse",
         "get_filtered_base_rate_rows_for_dests",
         "_any_customer_dest_missing",
@@ -622,9 +628,11 @@ def test_auto_email_and_daily_8pm_summary_rules():
 
         # Customer & Billing download logging + Same-Day 8 PM IST user-wise summary
         c_item = {"filename": "Cust_A brazil new arhama.xlsx", "csv_filename": "Cust_A.csv", "stats": {"clean_rows": 50, "nanp_excluded_count": 0, "total_rows_updated": 10}, "change_summary": [{"destination": "Brazil", "scope": "All", "old_rate": "0.01", "new_rate": "0.02", "pulse": "1/1", "rows_updated": 10}]}
-        b_item = {"filename": "Bill_B Billing change kaif.xlsx", "csv_filename": "Bill_B.csv", "source_name": "Bill_B.xlsx", "total_rows": 80, "changed_count": 5, "protected_count": 2, "date_applied_label": "12-03-26"}
+        b_item = {"xl_filename": "Bill_B Billing change kaif.xlsx", "csv_filename": "Bill_B.csv", "source_name": "Bill_B.xlsx", "total_rows": 80, "changed_count": 5, "protected_count": 2, "date_applied_label": "12-03-26"}
         assert em.dispatch_download_email_once("customer", c_item, "arhama", "Arhama", xl_bytes=b"XL2", csv_bytes=b"CSV2")["status"] == "sent"
         assert em.dispatch_download_email_once("billing", b_item, "kaif", "Kaif", xl_bytes=b"XL3", csv_bytes=b"CSV3")["status"] == "sent"
+        # Billing items name the Excel "xl_filename": email subject + attachment must use it, never "Rate_Sheet.xlsx"
+        assert "Bill_B Billing change kaif.xlsx" in sent_calls[-1]["attachments"] and "Bill_B Billing change kaif" in sent_calls[-1]["subject"]
 
         today_dt = em.ist_now().date()
         today_s = today_dt.strftime("%Y-%m-%d")
@@ -846,6 +854,142 @@ def test_receiver_email_survives_deploy_and_scheduler():
     print("[PASS] 15. Receiver email survives deploys (durable copy, newest wins) & in-app daily summary scheduler wired.")
 
 
+def test_audit_fix_regressions():
+    """Guards the Dec 2026 audit fixes (matching, blank rates, file names, dates, Auto-Email)."""
+    import shutil as _sh, tempfile as _tf
+    src = open("web_app.py", encoding="utf-8").read()
+    mod = ast.parse(src)
+    wanted = {
+        "resolve_destination_and_scope", "_extract_parent_country_name", "match_destination_rows",
+        "tiered_destination_mask", "_word_prefix_mask", "_dest_word_pattern", "_is_known_destination_name",
+        "_audit_mismatches_filtered", "_apply_selective_mismatches", "generate_customer_excel_bytes",
+        "_commit_portal_billing_fix", "extract_date_from_filename", "clear_user_processed_cache",
+    }
+    ns = {"re": re, "pd": pd, "bm": bm, "core_engine": ce, "os": os, "datetime": datetime, "_KNOWN_DEST_CACHE": {}}
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name in wanted:
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+
+    # 1. Whole-word destination matching: 'Oman' never updates Romania, 'Niger' never Nigeria, etc.
+    df_d = pd.DataFrame({
+        "Dial Code": ["968", "9689", "40", "407", "227", "234", "223", "252", "98", "355", "1767", "1809", "77", "233", "23324"],
+        "Summary": ["Oman", "Oman Mobile", "Romania", "Romania Mobile", "Niger", "Nigeria", "Mali", "Somalia", "Iran",
+                    "Albania Tirana", "Dominica", "Dominican Republic", "Kazakhstan Mobile", "Ghana Fixed", "Ghana Mobile MTN"],
+        "New Rate": ["0.1"] * 15, "Minimum": ["1"] * 15, "Increment": ["1"] * 15, "Effective Date": ["2026-09-24"] * 15,
+    })
+    def _hits(q):
+        m, _, _ = ns["match_destination_rows"](df_d, q)
+        return set(df_d.loc[m, "Summary"])
+    assert _hits("Oman") == {"Oman", "Oman Mobile"}, _hits("Oman")
+    assert _hits("Niger") == {"Niger"} and _hits("Mali") == {"Mali"} and _hits("Iran") == {"Iran"}
+    assert _hits("Dominica") == {"Dominica"}, _hits("Dominica")
+    assert "Kazakhstan Mobile" in _hits("kazak"), "Shorthand like 'kazak' must still find Kazakhstan!"
+    assert _hits("Ghana mtn") == {"Ghana Mobile MTN"}, _hits("Ghana mtn")
+    br_names = [str(h[1] if isinstance(h, (list, tuple)) else h.get("destination", "")) for h in (brm.lookup_base_rate("Oman") or [])]
+    assert not any("romania" in b.lower() for b in br_names), f"Base Rate 'Oman' must not list Romania: {br_names}"
+
+    # 2. Blank / text rates never crash and never become 0.0; an explicit -1 stays -1 in Excel
+    df_r = pd.DataFrame({"Dial Code": ["1", "2", "3", "4"], "Summary": ["A", "B", "C", "D"],
+                         "New Rate": ["", "Blocked", "-1", "0.05"], "Minimum": [1, 1, 1, 1], "Increment": [1, 1, 1, 1],
+                         "Effective Date": ["2026-12-10"] * 4})
+    csv_rows = list(csv.reader(io.StringIO(ce.generate_target_csv_bytes(df_r).decode("utf-8"))))
+    assert [r[2] for r in csv_rows[1:]] == ["", "", "", "0.05"], csv_rows
+    ws_v = openpyxl.load_workbook(io.BytesIO(ce.generate_target_excel_bytes(df_r))).active
+    assert [ws_v.cell(row=i, column=3).value for i in range(2, 6)] == [None, None, -1, 0.05]
+    ws_c = openpyxl.load_workbook(io.BytesIO(ns["generate_customer_excel_bytes"](df_r))).active
+    assert [ws_c.cell(row=i, column=3).value for i in range(2, 6)] == [None, None, -1, 0.05], "Customer Excel must keep blank rates blank (not 0.0)!"
+
+    # 3. Output file names never contain / \ : * ? " < > |
+    for fn in (ce.build_csv_output_filename("Acme A/Z: x?"), ce.build_output_filename("Name - Acme A/Z", "Updated", "Kaif"),
+               ce.build_partial_filename('Name - Acme A/Z "x" A to Z Updated Kaif.xlsx')):
+        assert not re.search(r'[\\/:*?"<>|]', fn), fn
+
+    # 4. Billing deck name resolves from xl_filename
+    assert em.resolve_deck_xl_name({"xl_filename": "Bill X.xlsx"}) == "Bill X.xlsx"
+    assert em.resolve_deck_xl_name({"filename": "V.xlsx", "xl_filename": "B.xlsx"}) == "V.xlsx"
+    assert em.resolve_deck_xl_name({}) == "Rate_Sheet.xlsx"
+
+    # 5. Vendor Fix All keeps the vendor's own Eff. Date (never stamps today)
+    wd = _tf.mkdtemp(prefix="audit_fix_")
+    try:
+        v_dt = datetime.datetime(2026, 12, 20)
+        df_v = pd.DataFrame({"Dial Code": ["322"], "Summary": ["Belgium Fixed"], "New Rate": ["0.03"],
+                             "Eff. Date": ["12-20-26"], "Minimum": ["1"], "Increment": ["1"], "_dt_obj": [v_dt]})
+        mm_v = ns["_audit_mismatches_filtered"](df_v)
+        assert mm_v, "Belgium 1/1 must be a Country Billing mismatch"
+        v_item = {"df_clean": df_v, "cached_path": os.path.join(wd, "v.xlsx"), "cached_csv_path": os.path.join(wd, "v.csv")}
+        ns["_commit_portal_billing_fix"](v_item, df_v, mm_v, mm_v, is_customer=False)
+        assert v_item["df_clean"]["Eff. Date"].tolist() == ["12-20-26"], v_item["df_clean"]["Eff. Date"].tolist()
+        assert str(v_item["df_clean"]["Minimum"].iloc[0]) == "60"
+        v_csv = open(v_item["cached_csv_path"], encoding="utf-8").read()
+        assert "12/20/2026" in v_csv, v_csv
+
+        # 6. File-name dates: underscore boundary works, an impossible date is skipped (no crash)
+        f_dt = ns["extract_date_from_filename"]
+        assert f_dt("Vendor_12012026.xlsx") == datetime.date(2026, 12, 1)
+        assert f_dt("rates 31-02-2026.xlsx") is None
+        assert f_dt("deck_20261210.xlsx") == datetime.date(2026, 12, 10)
+        assert "suggested_date_iso" in src and "click **✅ Apply Date** to write it" in src, "File-name-only date must show the picker + Apply reminder"
+
+        # 7. Clearing user 'ali' never deletes files of user 'aliba'
+        ns["OUTPUT_DIR"] = wd
+        for f_n in ("batch_ali_1.zip", "batch_aliba_1.zip", "batch_x_ali.zip"):
+            open(os.path.join(wd, f_n), "wb").close()
+        ns["clear_user_processed_cache"]("ali")
+        assert sorted(f for f in os.listdir(wd) if f.endswith(".zip")) == ["batch_aliba_1.zip"], os.listdir(wd)
+
+        # 8. Destination rows use stable ids (deleted rows never come back)
+        assert "_dest_row_key" in src and 'f"{prefix}_del_dest_{idx}"' not in src and 'f"{prefix}_dest_in_{idx}"' not in src
+    finally:
+        _sh.rmtree(wd, ignore_errors=True)
+
+    # 9. Auto-Email: downloads logged with Auto-Email off; manual summary does not block the scheduled one;
+    #    a deck being sent is never sent twice; size check uses the encoded size.
+    orig_cfg, orig_log, orig_send = em.EMAIL_CONFIG_JSON, em.DAILY_LOG_JSON, em.send_html_email
+    orig_ids = set(em._SENT_MEMORY_IDS)
+    wd2 = _tf.mkdtemp(prefix="em_audit_")
+    sent = []
+    try:
+        em.EMAIL_CONFIG_JSON = os.path.join(wd2, "email_config.json")
+        em.DAILY_LOG_JSON = os.path.join(wd2, "daily_download_log.json")
+        em._SENT_MEMORY_IDS.clear()
+        em.ensure_email_files_exist()
+        em.send_html_email = lambda subj, body, attachments=None, cfg=None: (sent.append(subj) or True, "Sent mock")
+        em.save_email_config("telecomhub431@gmail.com", "ops@example.com", "", False, True, "20:00", "kaif")
+        r_off = em.dispatch_download_email_once("vendor", {"filename": "Off.xlsx"}, "kaif", "Kaif", xl_bytes=b"OFF")
+        lg = json.load(open(em.DAILY_LOG_JSON, encoding="utf-8"))
+        assert r_off["status"] == "disabled" and r_off["log_changed"] and not sent
+        assert [e["filename"] for e in lg["events"]] == ["Off.xlsx"] and lg["sent_deck_ids"] == []
+
+        em.save_email_config("telecomhub431@gmail.com", "ops@example.com", "", True, True, "20:00", "kaif")
+        d_busy = em.compute_deck_id("vendor", "Busy.xlsx", xl_bytes=b"BUSY")
+        em._IN_FLIGHT_DECK_IDS.add(d_busy)
+        try:
+            assert em.dispatch_download_email_once("vendor", {"filename": "Busy.xlsx"}, "kaif", "Kaif", xl_bytes=b"BUSY")["status"] == "in_progress"
+        finally:
+            em._IN_FLIGHT_DECK_IDS.discard(d_busy)
+        assert not sent
+        assert em.dispatch_download_email_once("vendor", {"filename": "Off.xlsx"}, "kaif", "Kaif", xl_bytes=b"OFF")["status"] == "sent"
+        assert len(sent) == 1 and not em._IN_FLIGHT_DECK_IDS
+
+        today = em.ist_now().date()
+        ok_m, _ = em.send_daily_summary_email(force=True)
+        assert ok_m and json.load(open(em.DAILY_LOG_JSON, encoding="utf-8")).get("last_summary_sent_date", "") == "", \
+            "Manual 'Send Now' must not mark the day as sent!"
+        ok_s, _ = em.send_daily_summary_email(target_date_ist=today.strftime("%Y-%m-%d"),
+                                              now_ist=datetime.datetime.combine(today, datetime.time(20, 5)))
+        assert ok_s and json.load(open(em.DAILY_LOG_JSON, encoding="utf-8"))["last_summary_sent_date"] == today.strftime("%Y-%m-%d")
+
+        assert em.encoded_attachment_size(22 * 1024 * 1024) > em.MAX_ENCODED_ATTACH_BYTES, "22 MB raw is over Gmail's 25 MB once encoded"
+        assert em.encoded_attachment_size(3) == 6
+    finally:
+        em.EMAIL_CONFIG_JSON, em.DAILY_LOG_JSON, em.send_html_email = orig_cfg, orig_log, orig_send
+        em._SENT_MEMORY_IDS.clear()
+        em._SENT_MEMORY_IDS.update(orig_ids)
+        _sh.rmtree(wd2, ignore_errors=True)
+    print("[PASS] 16. Audit fixes (whole-word matching, blank rates, safe names, Billing email name, vendor dates, Auto-Email) verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -862,4 +1006,5 @@ if __name__ == "__main__":
     test_vendor_missing_date_picker_rules()
     test_header_detection_by_content()
     test_receiver_email_survives_deploy_and_scheduler()
+    test_audit_fix_regressions()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

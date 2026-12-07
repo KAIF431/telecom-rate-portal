@@ -32,11 +32,42 @@ EMAIL_CONFIG_BACKUP_JSON = os.path.join(os.path.expanduser("~"), ".telecom_hub",
 DEFAULT_SENDER_EMAIL = "telecomhub431@gmail.com"
 DEFAULT_RECEIVER_EMAILS = ["rates@mycountrymobile.com"]
 DEFAULT_DAILY_SUMMARY_TIME_IST = "20:00"
-MAX_TOTAL_ATTACH_BYTES = 22 * 1024 * 1024  # Gmail 25MB limit safety buffer (MIME adds ~33%)
+MAX_TOTAL_ATTACH_BYTES = 22 * 1024 * 1024  # raw-size guide only; the real check below uses the encoded size
+# Gmail rejects messages over 25 MB as sent on the wire; base64 makes attachments ~37% bigger,
+# so the check is on the encoded size with a small buffer for headers and the HTML body.
+MAX_ENCODED_ATTACH_BYTES = 24 * 1024 * 1024
 FORBIDDEN_CONFIG_KEYS = frozenset({"password", "app_password", "smtp_password", "secret", "token", "totp_secret"})
 
 _LOCK = threading.RLock()
 _SENT_MEMORY_IDS = set()
+_IN_FLIGHT_DECK_IDS = set()  # decks whose email is being sent right now (claimed under _LOCK)
+
+
+def resolve_deck_xl_name(item: dict, default: str = "Rate_Sheet.xlsx") -> str:
+    """Excel file name of a processed deck. Vendor/Customer use 'filename', Billing uses 'xl_filename'."""
+    if not isinstance(item, dict):
+        return default
+    for k in ("filename", "xl_filename", "xl_name"):
+        v = str(item.get(k) or "").strip()
+        if v:
+            return v
+    return default
+
+
+def resolve_deck_csv_name(item: dict) -> str:
+    if not isinstance(item, dict):
+        return ""
+    for k in ("csv_filename", "csv_name"):
+        v = str(item.get(k) or "").strip()
+        if v:
+            return v
+    return ""
+
+
+def encoded_attachment_size(n_bytes: int) -> int:
+    """Size of an attachment after base64 encoding with 76-char lines (as sent by email)."""
+    b64 = 4 * ((int(n_bytes) + 2) // 3)
+    return b64 + 2 * (b64 // 76 + 1)
 
 
 def ist_now() -> datetime.datetime:
@@ -272,8 +303,8 @@ def build_deck_email_html(portal: str, item: dict, actor_name: str, ts_ist: date
     ts = ts_ist or ist_now()
     p_low = str(portal or "vendor").strip().lower()
     portal_label = {"vendor": "Vendor Portal", "customer": "Customer Portal", "billing": "Billing Portal"}.get(p_low, p_low.title())
-    xl_name = item.get("filename") or item.get("xl_name") or "Rate_Sheet.xlsx"
-    csv_name = item.get("csv_filename") or item.get("csv_name") or ""
+    xl_name = resolve_deck_xl_name(item)
+    csv_name = resolve_deck_csv_name(item)
     rows = [
         _kv_row("File Name", xl_name),
         _kv_row("Portal", portal_label),
@@ -382,60 +413,84 @@ def send_html_email(subject: str, html_body: str, attachments: list = None, cfg:
     msg["To"] = ", ".join(to_list)
     if cc_list:
         msg["Cc"] = ", ".join(cc_list)
-    msg.attach(MIMEText(html_body, "html", "utf-8"))
-
-    attached_names = []
+    # Pick attachments by their size AFTER base64 encoding (what Gmail actually counts)
+    to_attach = []
     skipped_large = []
-    total_sz = 0
+    total_enc = encoded_attachment_size(len(html_body.encode("utf-8")))
     for att_name, att_bytes in (attachments or []):
         if not att_name or not att_bytes:
             continue
-        b_len = len(att_bytes)
-        if total_sz + b_len > MAX_TOTAL_ATTACH_BYTES:
-            skipped_large.append(f"{att_name} ({b_len/(1024*1024):.1f} MB)")
+        enc_len = encoded_attachment_size(len(att_bytes))
+        if total_enc + enc_len > MAX_ENCODED_ATTACH_BYTES:
+            skipped_large.append(f"{os.path.basename(att_name)} ({len(att_bytes)/(1024*1024):.1f} MB)")
             continue
+        to_attach.append((att_name, att_bytes))
+        total_enc += enc_len
+
+    if skipped_large:
+        html_body = html_body + (
+            "<p style='margin:12px 0 0 0;padding:8px 12px;border:1px solid #FCD34D;background:#FFFBEB;color:#92400E;"
+            "font-family:Arial,Helvetica,sans-serif;font-size:13px;'>"
+            "Note: these files were too large to attach (Gmail 25 MB limit) and are NOT included in this email: "
+            f"{_esc(', '.join(skipped_large))}. Please download them from the portal.</p>"
+        )
+    msg.attach(MIMEText(html_body, "html", "utf-8"))
+    for att_name, att_bytes in to_attach:
         part = MIMEBase("application", "octet-stream")
         part.set_payload(att_bytes)
         encoders.encode_base64(part)
         part.add_header("Content-Disposition", f'attachment; filename="{os.path.basename(att_name)}"')
         msg.attach(part)
-        attached_names.append(att_name)
-        total_sz += b_len
 
     all_rcpts = list(dict.fromkeys(to_list + cc_list))
     host = get_secret_value("SMTP_HOST", "smtp.gmail.com")
+    raw_msg = msg.as_string()
+    note = f"Sent to {', '.join(to_list)}"
+    if skipped_large:
+        note += f" (NOT attached, over the 25 MB email limit: {', '.join(skipped_large)})"
     last_err = None
     for mode, port in (("ssl", 465), ("starttls", 587)):
+        delivered = False
         try:
             if mode == "ssl":
                 with smtplib.SMTP_SSL(host, port, timeout=15) as srv:
                     srv.login(sender, pw)
-                    srv.sendmail(sender, all_rcpts, msg.as_string())
+                    srv.sendmail(sender, all_rcpts, raw_msg)
+                    delivered = True
             else:
                 with smtplib.SMTP(host, port, timeout=15) as srv:
                     srv.starttls()
                     srv.login(sender, pw)
-                    srv.sendmail(sender, all_rcpts, msg.as_string())
-            note = f"Sent to {', '.join(to_list)}"
-            if skipped_large:
-                note += f" (skipped >22MB: {', '.join(skipped_large)})"
+                    srv.sendmail(sender, all_rcpts, raw_msg)
+                    delivered = True
             return True, note
         except Exception as ex:
+            if delivered:
+                # sendmail() already succeeded; only closing the connection failed. Never send twice.
+                return True, note
             last_err = str(ex)
     return False, f"SMTP send failed: {last_err}"
 
 
-def record_download_event(portal: str, filename: str, actor_username: str, actor_name: str, deck_id: str, ts_ist: datetime.datetime = None) -> None:
+def record_download_event(portal: str, filename: str, actor_username: str, actor_name: str, deck_id: str, ts_ist: datetime.datetime = None, mark_sent: bool = True) -> bool:
+    """
+    Logs one download per deck for the daily summary (even when Auto-Email is off or SMTP fails).
+    mark_sent=True also records the deck as emailed. Returns True when the log file changed.
+    """
     ts = ts_ist or ist_now()
     with _LOCK:
         log = _read_json(DAILY_LOG_JSON, {"events": [], "sent_deck_ids": [], "last_summary_sent_date": ""})
         sent_ids = list(log.get("sent_deck_ids") or [])
-        if deck_id and deck_id not in sent_ids:
+        events = list(log.get("events") or [])
+        has_event = any(ev.get("deck_id") == deck_id for ev in events)
+        need_sent = bool(mark_sent and deck_id and deck_id not in sent_ids)
+        if has_event and not need_sent:
+            return False
+        if need_sent:
             sent_ids.append(deck_id)
         if len(sent_ids) > 500:
             sent_ids = sent_ids[-500:]
-        events = list(log.get("events") or [])
-        if not any(ev.get("deck_id") == deck_id for ev in events):
+        if not has_event:
             events.append({
                 "deck_id": deck_id,
                 "date_ist": ts.strftime("%Y-%m-%d"),
@@ -451,43 +506,56 @@ def record_download_event(portal: str, filename: str, actor_username: str, actor
         log["events"] = events
         log["sent_deck_ids"] = sent_ids
         _atomic_write_json(DAILY_LOG_JSON, log)
+        return True
 
 
 def dispatch_download_email_once(portal: str, item: dict, actor_username: str, actor_name: str, xl_bytes: bytes = None, csv_bytes: bytes = None) -> dict:
     """
     Sends 1 email per processed deck on download (attaching both .xlsx and .csv), deduplicated by deck_id.
+    The deck is claimed under _LOCK before sending, so two clicks at once can never send two emails,
+    while other decks are not blocked during the slow SMTP send.
+    Every download is logged for the daily summary, even when Auto-Email is off or sending fails.
     """
     ensure_email_files_exist()
-    xl_name = item.get("filename") or item.get("xl_name") or "Rate_Sheet.xlsx"
-    csv_name = item.get("csv_filename") or item.get("csv_name") or ""
+    xl_name = resolve_deck_xl_name(item)
+    csv_name = resolve_deck_csv_name(item)
     deck_id = compute_deck_id(portal, xl_name, xl_bytes=xl_bytes, csv_bytes=csv_bytes)
 
     with _LOCK:
         if is_deck_emailed(deck_id):
-            return {"status": "already_sent", "deck_id": deck_id, "detail": "Email already sent for this deck."}
+            return {"status": "already_sent", "deck_id": deck_id, "detail": "Email already sent for this deck.", "log_changed": False}
+        if deck_id in _IN_FLIGHT_DECK_IDS:
+            return {"status": "in_progress", "deck_id": deck_id, "detail": "Email for this deck is already being sent.", "log_changed": False}
+        _IN_FLIGHT_DECK_IDS.add(deck_id)
 
-    cfg = load_email_config()
-    if not cfg.get("auto_email_on_download", True):
-        return {"status": "disabled", "deck_id": deck_id, "detail": "Auto-email on download is disabled."}
+    try:
+        ts = ist_now()
+        cfg = load_email_config()
+        if not cfg.get("auto_email_on_download", True):
+            changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=False)
+            return {"status": "disabled", "deck_id": deck_id, "detail": "Auto-email on download is disabled.", "log_changed": changed}
 
-    ts = ist_now()
-    subject = build_deck_email_subject(xl_name, ts_ist=ts)
-    body_html = build_deck_email_html(portal, item, actor_name, ts_ist=ts)
-    atts = []
-    if xl_bytes:
-        atts.append((xl_name, xl_bytes))
-    if csv_bytes and csv_name:
-        atts.append((csv_name, csv_bytes))
+        subject = build_deck_email_subject(xl_name, ts_ist=ts)
+        body_html = build_deck_email_html(portal, item, actor_name, ts_ist=ts)
+        atts = []
+        if xl_bytes:
+            atts.append((xl_name, xl_bytes))
+        if csv_bytes and csv_name:
+            atts.append((csv_name, csv_bytes))
 
-    ok, detail = send_html_email(subject, body_html, attachments=atts, cfg=cfg)
-    if ok:
+        ok, detail = send_html_email(subject, body_html, attachments=atts, cfg=cfg)
+        if ok:
+            with _LOCK:
+                _SENT_MEMORY_IDS.add(deck_id)
+            changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=True)
+            return {"status": "sent", "deck_id": deck_id, "detail": detail, "log_changed": changed}
+        changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=False)
+        if not smtp_password_configured():
+            return {"status": "missing_password", "deck_id": deck_id, "detail": detail, "log_changed": changed}
+        return {"status": "error", "deck_id": deck_id, "detail": detail, "log_changed": changed}
+    finally:
         with _LOCK:
-            _SENT_MEMORY_IDS.add(deck_id)
-        record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts)
-        return {"status": "sent", "deck_id": deck_id, "detail": detail}
-    if not smtp_password_configured():
-        return {"status": "missing_password", "deck_id": deck_id, "detail": detail}
-    return {"status": "error", "deck_id": deck_id, "detail": detail}
+            _IN_FLIGHT_DECK_IDS.discard(deck_id)
 
 
 def aggregate_daily_counts(target_date_ist: str = None, log_obj: dict = None) -> tuple:
@@ -580,7 +648,8 @@ def send_daily_summary_email(target_date_ist: str = None, force: bool = False, n
     subject = f"Daily Rate Sheet Summary - {d_str} ({t_lbl})"
     body_html = build_daily_summary_html(d_str, rows, totals, time_label=t_lbl)
     ok, detail = send_html_email(subject, body_html, attachments=None, cfg=cfg)
-    if ok:
+    # A manual "Send Now" (force=True) must not stop the scheduled summary later that day
+    if ok and not force:
         with _LOCK:
             fresh = _read_json(DAILY_LOG_JSON, log)
             fresh["last_summary_sent_date"] = d_str

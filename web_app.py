@@ -7,6 +7,7 @@ import gc
 import time
 import json
 import base64
+import html as _html
 import zipfile
 import pandas as pd
 import streamlit as st
@@ -28,6 +29,65 @@ from core_engine import (
 # Output directory for reliable caching of generated Excel files
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "generated_output")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_MAX_AGE_SEC = 24 * 3600
+
+
+def unique_output_path(file_name):
+    """Disk path in OUTPUT_DIR with a random prefix, so two users (or tabs) never overwrite each other's files.
+    The download name shown to the user stays file_name."""
+    import uuid as _uuid
+    return os.path.join(OUTPUT_DIR, f"{_uuid.uuid4().hex[:12]}_{os.path.basename(str(file_name))}")
+
+
+def extract_date_from_filename(filename):
+    """
+    Effective date written in a vendor file name, or None.
+    Accepts DD-MM-YYYY / DD.MM.YYYY / DD_MM_YYYY, YYYYMMDD and MMDDYYYY / DDMMYYYY.
+    Digits must not touch other digits, so '..._12012026.xlsx' works; an impossible date
+    (e.g. 31-02-2026) is skipped instead of stopping the batch.
+    """
+    name = str(filename or "")
+
+    def _mk(y, m, d):
+        try:
+            return datetime.date(int(y), int(m), int(d))
+        except (ValueError, TypeError):
+            return None
+
+    for m_dmy in re.finditer(r'(?<!\d)([0-3]?\d)[-_./]([0-1]?\d)[-_./](202\d)(?!\d)', name):
+        d_v = _mk(m_dmy.group(3), m_dmy.group(2), m_dmy.group(1))
+        if d_v:
+            return d_v
+    for m_ymd in re.finditer(r'(?<!\d)(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)', name):
+        d_v = _mk(m_ymd.group(1), m_ymd.group(2), m_ymd.group(3))
+        if d_v:
+            return d_v
+    for m_8 in re.finditer(r'(?<!\d)(\d{2})(\d{2})(202\d)(?!\d)', name):
+        p1, p2, yr = int(m_8.group(1)), int(m_8.group(2)), int(m_8.group(3))
+        d_v = _mk(yr, p1, p2) if 1 <= p1 <= 12 else None
+        if d_v is None and 1 <= p2 <= 12:
+            d_v = _mk(yr, p2, p1)
+        if d_v:
+            return d_v
+    return None
+
+
+def prune_generated_output(max_age_sec=OUTPUT_MAX_AGE_SEC):
+    """Deletes generated files older than max_age_sec (24h) so generated_output does not grow forever."""
+    removed = 0
+    try:
+        cutoff = time.time() - max_age_sec
+        for f_n in os.listdir(OUTPUT_DIR):
+            f_p = os.path.join(OUTPUT_DIR, f_n)
+            try:
+                if os.path.isfile(f_p) and os.path.getmtime(f_p) < cutoff:
+                    os.remove(f_p)
+                    removed += 1
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return removed
 
 def read_disk_bytes(p):
     """Reads file bytes from disk on demand, preventing memory bloat in st.session_state."""
@@ -204,8 +264,10 @@ def clear_user_processed_cache(username):
         if os.path.exists(cache_file):
             os.remove(cache_file)
         # Also clean any stale batch zip files for this user
+        # Exact username token only: clearing 'ali' must never delete files of 'aliba'
+        u_pat = re.compile(r"(?:^|_)" + re.escape(str(username or "")) + r"(?:_|\.zip$)")
         for fname in os.listdir(OUTPUT_DIR):
-            if fname.startswith(f"batch_") and username in fname and fname.endswith(".zip"):
+            if username and fname.startswith("batch_") and fname.endswith(".zip") and u_pat.search(fname[len("batch_"):]):
                 try:
                     os.remove(os.path.join(OUTPUT_DIR, fname))
                 except Exception:
@@ -1231,7 +1293,7 @@ def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=Non
             return
         xl_b = item.get("xl_bytes") or (read_disk_bytes(xl_disk_path) if xl_disk_path else b"")
         csv_b = item.get("csv_bytes") or (read_disk_bytes(csv_disk_path) if csv_disk_path else b"")
-        xl_name = item.get("filename") or item.get("xl_name") or "Rate_Sheet.xlsx"
+        xl_name = em.resolve_deck_xl_name(item)
         deck_id = em.compute_deck_id(portal, xl_name, xl_bytes=xl_b, csv_bytes=csv_b)
         sent_set = st.session_state.setdefault("_emailed_deck_ids", set())
         if deck_id in sent_set or item.get("_email_sent_for_id") == deck_id:
@@ -1241,11 +1303,15 @@ def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=Non
         u_disp = (cu.get("name") or u_login).strip()
         res = em.dispatch_download_email_once(portal, item, u_login, u_disp, xl_bytes=xl_b, csv_bytes=csv_b)
         st_status = res.get("status")
+        if res.get("log_changed"):
+            # Downloads are counted in the daily summary even when Auto-Email is off or sending failed
+            _sync_email_files_bg([em.DAILY_LOG_JSON], f"Log {portal} download by {u_login}")
         if st_status == "sent":
             sent_set.add(deck_id)
             item["_email_sent_for_id"] = deck_id
-            st.session_state["_em_flash_notice"] = ("success", f"📧 Auto-Email sent for `{xl_name}` ({res.get('detail', '')})")
-            _sync_email_files_bg([em.DAILY_LOG_JSON], f"Log {portal} download by {u_login}")
+            _det = str(res.get("detail", ""))
+            _lvl = "warning" if "NOT attached" in _det else "success"
+            st.session_state["_em_flash_notice"] = (_lvl, f"📧 Auto-Email sent for `{xl_name}` ({_det})")
         elif st_status == "already_sent":
             sent_set.add(deck_id)
             item["_email_sent_for_id"] = deck_id
@@ -1260,7 +1326,7 @@ def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=Non
 def _is_deck_email_locked(portal, item, xl_disk_path=None):
     if not isinstance(item, dict):
         return False
-    xl_name = item.get("filename") or item.get("xl_name") or ""
+    xl_name = em.resolve_deck_xl_name(item, default="")
     if item.get("_email_sent_for_id") and item.get("_email_sent_for_id") in st.session_state.get("_emailed_deck_ids", set()):
         return True
     xl_b = item.get("xl_bytes")
@@ -1580,9 +1646,9 @@ with st.sidebar:
     st.markdown(f"""
     <div class="sb-profile-footer" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 4px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 700; font-size: 0.94rem; display: flex; align-items: center; justify-content: center;">{user_initial}</div>
+            <div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 700; font-size: 0.94rem; display: flex; align-items: center; justify-content: center;">{_html.escape(user_initial)}</div>
             <div style="overflow: hidden; min-width: 0; flex: 1;">
-                <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{disp_name}</div>
+                <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{_html.escape(disp_name)}</div>
                 <span style="display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 700; color: {role_badge_fg}; background: {role_badge_bg}; padding: 1px 7px; border-radius: 999px;">{role_badge_txt}</span>
             </div>
         </div>
@@ -2178,6 +2244,72 @@ def _get_df_lookup_index(df):
     return idx_obj
 
 
+_KNOWN_DEST_CACHE = {}
+
+
+def _dest_word_pattern(query, anchored):
+    """Regex for query as whole word(s): anchored = at the start of the Summary, else anywhere."""
+    esc = re.escape(str(query or "").strip().lower())
+    esc = re.sub(r"(?:\\\s)+", r"\\s+", esc)
+    lead = r"^\s*" if anchored else r"(?<![a-z0-9])"
+    return lead + esc + r"(?![a-z0-9])"
+
+
+def _is_known_destination_name(query):
+    """True when query is itself the start of a real master destination (e.g. 'Oman', 'Niger', 'Mali')."""
+    q = str(query or "").strip().lower()
+    if not q:
+        return False
+    try:
+        dests = get_master_destinations_data().get("destinations", []) or []
+    except Exception:
+        dests = []
+    sig = (len(dests), dests[0] if dests else "", dests[-1] if dests else "")
+    cache = globals().get("_KNOWN_DEST_CACHE")
+    if not isinstance(cache, dict):
+        cache = {}
+    if cache.get("_sig") != sig:
+        cache.clear()
+        cache["_sig"] = sig
+    if q in cache:
+        return cache[q]
+    pat = re.compile(_dest_word_pattern(q, True))
+    res = any(pat.search(str(d).lower()) for d in dests)
+    if len(cache) > 1024:
+        cache.clear()
+        cache["_sig"] = sig
+    cache[q] = res
+    return res
+
+
+def tiered_destination_mask(sum_lower, query):
+    """
+    Destination match on a lower-cased Summary series:
+    Tier 1a: whole word(s) at the start ('oman' -> 'oman mobile', never 'romania').
+    Tier 1b: whole word(s) anywhere.
+    Tier 2 (only when Tier 1 finds nothing and the query is not itself a real destination name):
+    word-prefix then plain substring, so shorthand like 'kazak' still finds Kazakhstan.
+    """
+    q = str(query or "").strip().lower()
+    if not q:
+        return pd.Series(False, index=sum_lower.index)
+    m = sum_lower.str.contains(_dest_word_pattern(q, True), regex=True, na=False)
+    if m.any():
+        return m
+    m = sum_lower.str.contains(_dest_word_pattern(q, False), regex=True, na=False)
+    if m.any() or _is_known_destination_name(q):
+        return m
+    m = sum_lower.str.contains(r"(?<![a-z0-9])" + re.escape(q), regex=True, na=False)
+    if m.any():
+        return m
+    return sum_lower.str.contains(q, regex=False, na=False)
+
+
+def _word_prefix_mask(sum_lower, word):
+    """True where any word in Summary starts with word ('kazak' -> 'kazakhstan', never 'oman' -> 'romania')."""
+    return sum_lower.str.contains(r"(?<![a-z0-9])" + re.escape(str(word).lower()), regex=True, na=False)
+
+
 def get_master_reference_df(source="CC"):
     """Loads CC or CLI master Excel keyed by live disk sha256 so replacements apply instantly."""
     global _MASTER_SHEETS_CACHE
@@ -2332,18 +2464,18 @@ def match_destination_rows(df, target_dest, scope="All"):
         code_str = df[code_col].fillna("").astype(str).str.strip()
         is_mob_mask = sum_lower.str.contains(r'\b(?:mobile|cell|mob|cellular|wireless)\b', regex=True, na=False)
 
-    # 1. Exact literal substring match on pre-lowercased column (~100x faster than regex)
+    # 1. Tiered whole-word match ('Oman' never hits 'Romania'; 'kazak' still finds Kazakhstan)
     clean_low = clean_dest.lower()
-    match_mask = sum_lower.str.contains(clean_low, regex=False, na=False)
+    match_mask = tiered_destination_mask(sum_lower, clean_low)
     matched_count = int(match_mask.sum())
 
-    # 2. Vectorized multi-word token match (e.g. 'kazak' -> all Kazakhstan)
+    # 2. Vectorized multi-word token match on word starts (e.g. 'ghana mtn' -> 'Ghana Mobile MTN')
     if matched_count == 0:
         words = [w.lower() for w in re.split(r'[\s\-_]+', clean_dest) if len(w) > 1]
-        if words:
-            w_mask = sum_lower.str.contains(words[0], regex=False, na=False)
+        if words and not (len(words) == 1 and _is_known_destination_name(words[0])):
+            w_mask = _word_prefix_mask(sum_lower, words[0])
             for w in words[1:]:
-                w_mask = w_mask & sum_lower.str.contains(w, regex=False, na=False)
+                w_mask = w_mask & _word_prefix_mask(sum_lower, w)
             match_mask = w_mask
             matched_count = int(match_mask.sum())
 
@@ -2361,9 +2493,9 @@ def match_destination_rows(df, target_dest, scope="All"):
             cand_clean, _ = resolve_destination_and_scope(cand, "All")
             c_words = [w.lower() for w in re.split(r'[\s\-_]+', cand_clean) if len(w) > 1]
             if c_words:
-                c_mask = sum_lower.str.contains(c_words[0], regex=False, na=False)
+                c_mask = _word_prefix_mask(sum_lower, c_words[0])
                 for w in c_words[1:]:
-                    c_mask = c_mask & sum_lower.str.contains(w, regex=False, na=False)
+                    c_mask = c_mask & _word_prefix_mask(sum_lower, w)
                 if int(c_mask.sum()) > 0:
                     match_mask = c_mask
                     matched_count = int(c_mask.sum())
@@ -2625,13 +2757,13 @@ def get_country_breakouts_from_df(df, query):
         sum_lower = df[sum_col].fillna("").astype(str).str.lower()
         is_mob_all = sum_lower.str.contains(r'\b(?:mobile|cell|mob|cellular|wireless)\b', regex=True, na=False)
 
-    c_mask = sum_lower.str.contains(clean_q, regex=False, na=False)
+    c_mask = tiered_destination_mask(sum_lower, clean_q)
     if int(c_mask.sum()) == 0:
         words = [w for w in re.split(r'[\s\-_]+', clean_q) if len(w) > 1]
-        if words:
-            w_mask = sum_lower.str.contains(words[0], regex=False, na=False)
+        if words and not (len(words) == 1 and _is_known_destination_name(words[0])):
+            w_mask = _word_prefix_mask(sum_lower, words[0])
             for w in words[1:]:
-                w_mask = w_mask & sum_lower.str.contains(w, regex=False, na=False)
+                w_mask = w_mask & _word_prefix_mask(sum_lower, w)
             c_mask = w_mask
     if int(c_mask.sum()) == 0:
         res_empty = {'fixed': [], 'mobile': []}
@@ -2744,7 +2876,8 @@ def generate_customer_excel_bytes(df_clean, sheet_name="Rate_Amendment"):
     out_df = pd.DataFrame()
     out_df['Dial Code'] = df_clean['Dial Code'].astype(str).str.split('.').str[0].str.strip() if 'Dial Code' in df_clean.columns else ''
     out_df['Summary'] = df_clean['Summary'].astype(str).str.strip() if 'Summary' in df_clean.columns else ''
-    out_df['New Rate'] = pd.to_numeric(df_clean['New Rate'], errors='coerce').fillna(0.0)
+    # Blank / non-numeric rates stay blank (never 0.0); an explicit -1 is kept as -1
+    out_df['New Rate'] = pd.to_numeric(df_clean['New Rate'].map(core_engine.safe_rate_float), errors='coerce') if 'New Rate' in df_clean.columns else None
     
     ist_today = core_engine.get_ist_today() if hasattr(core_engine, "get_ist_today") else (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
     date_col = 'Eff. Date' if 'Eff. Date' in df_clean.columns else ('Effective Date' if 'Effective Date' in df_clean.columns else None)
@@ -3220,10 +3353,12 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     # 8. Generate Styled Excel (Vendor Sample formatting with AutoFilter) and CSV bytes
     xl_bytes = generate_customer_excel_bytes(df, sheet_name="Rate_Amendment")
     csv_bytes = core_engine.generate_target_csv_bytes(df)
+    blank_rate_rows = int(df['New Rate'].map(core_engine.safe_rate_float).isna().sum()) if 'New Rate' in df.columns else 0
 
     elapsed_time = time.time() - t0
 
     stats = {
+        "blank_rate_rows": blank_rate_rows,
         "initial_rows": initial_rows,
         "clean_rows": len(df),
         "deleted_comments_count": deleted_comments_count,
@@ -3421,10 +3556,12 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     # Generate Styled Excel matching Vendor Sample sheet exactly
     xl_bytes = generate_customer_excel_bytes(df, sheet_name="Rate_Amendment")
     csv_bytes = core_engine.generate_target_csv_bytes(df)
+    blank_rate_rows = int(df['New Rate'].map(core_engine.safe_rate_float).isna().sum()) if 'New Rate' in df.columns else 0
 
     elapsed_time = time.time() - t0
 
     stats = {
+        "blank_rate_rows": blank_rate_rows,
         "initial_rows": initial_rows,
         "clean_rows": len(df),
         "deleted_comments_count": 0,
@@ -3450,16 +3587,35 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     }
     return True, "Success", result
 
-def on_apply_destination_suggestion(idx, sugg_val, is_new=False):
+def _dest_row_key(item, idx):
+    """Stable id of a destination row: widget keys follow the row, not its position,
+    so removing a row never shows the deleted row's values in the next one."""
+    if isinstance(item, dict):
+        rid = item.get("_rid")
+        if not rid:
+            import uuid as _uuid
+            rid = _uuid.uuid4().hex[:10]
+            item["_rid"] = rid
+        return rid
+    return str(idx)
+
+
+def on_apply_destination_suggestion(idx, sugg_val, is_new=False, row_key=None):
     prefix = "cust_new_dest_in" if is_new else "cust_dest_in"
     items_key = "cust_new_dest_items" if is_new else "cust_dest_items"
-    if items_key in st.session_state and idx < len(st.session_state[items_key]):
-        st.session_state[items_key][idx]["dest"] = sugg_val
-    st.session_state[f"{prefix}_{idx}"] = sugg_val
+    items = st.session_state.get(items_key) or []
+    if idx < len(items):
+        items[idx]["dest"] = sugg_val
+        row_key = row_key or _dest_row_key(items[idx], idx)
+    st.session_state[f"{prefix}_{row_key if row_key is not None else idx}"] = sugg_val
 
 def _commit_portal_billing_fix(item, df_curr, chosen_mm, all_mm, is_customer=False):
-    ist_fallback = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date().strftime("%Y-%m-%d")
-    eff_d = item.get("effective_date", ist_fallback)
+    if is_customer:
+        ist_fallback = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date().strftime("%Y-%m-%d")
+        eff_d = item.get("effective_date") or ist_fallback
+    else:
+        # Vendor sheets keep the vendor's own Eff. Date on fixed rows (never stamp today's date)
+        eff_d = item.get("effective_date") or None
     df_fixed, remaining, new_xl_bytes, new_csv_bytes = _apply_selective_mismatches(
         df_curr, chosen_mm, all_mm, new_eff_date=eff_d, is_customer=is_customer
     )
@@ -3569,7 +3725,7 @@ def get_filtered_base_rate_rows_for_dests(dest_items, session_prefix=None, sessi
     for idx, it in enumerate(items):
         d = str(it.get("dest", "")).strip()
         if not d and session_prefix and session_state is not None:
-            d = str(session_state.get(f"{session_prefix}_dest_in_{idx}", "") or "").strip()
+            d = str(session_state.get(f"{session_prefix}_dest_in_{it.get('_rid') or idx}", "") or "").strip()
         if d:
             raw_dests.append(d)
     active_dests = list(dict.fromkeys(raw_dests))
@@ -3776,12 +3932,13 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
             item_ref["rate_editing"] = False
 
     for idx, d_item in enumerate(items_list):
+        rk = _dest_row_key(d_item, idx)
         with st.container(border=True):
             # Sync live widget session_state FIRST so pressing Enter/blur immediately reveals next cell!
-            w_dest_key = f"{prefix}_dest_in_{idx}"
+            w_dest_key = f"{prefix}_dest_in_{rk}"
             if w_dest_key in st.session_state:
                 d_item["dest"] = str(st.session_state[w_dest_key] or "")
-            w_rate_key_pre = f"{prefix}_rate_in_{idx}"
+            w_rate_key_pre = f"{prefix}_rate_in_{rk}"
             if w_rate_key_pre in st.session_state and d_item.get("dest", "").strip():
                 d_item["rate"] = str(st.session_state[w_rate_key_pre] or "")
 
@@ -3802,7 +3959,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     )
                 with c_del:
                     if len(items_list) > 1:
-                        if st.button("✖", key=f"{prefix}_del_dest_{idx}", help="Remove row", use_container_width=True):
+                        if st.button("✖", key=f"{prefix}_del_dest_{rk}", help="Remove row", use_container_width=True):
                             items_list.pop(idx)
                             st.rerun()
                 d_item["target_dial_codes"] = None
@@ -3836,25 +3993,25 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                         with c_sg2:
                             st.button(
                                 "Apply",
-                                key=f"{prefix}_btn_sugg_{idx}",
+                                key=f"{prefix}_btn_sugg_{rk}",
                                 type="secondary",
                                 use_container_width=True,
                                 on_click=on_apply_destination_suggestion,
-                                args=(idx, suggs[0], is_new),
+                                args=(idx, suggs[0], is_new, rk),
                             )
 
             with c_d2:
                 if dest_val and not has_rate:
                     st.markdown(f"""
                     <style>
-                    div.st-key-{prefix}_rate_in_{idx} input {{
+                    div.st-key-{prefix}_rate_in_{rk} input {{
                         border: 2px solid #F59E0B !important;
                         background-color: #FFFBEB !important;
                     }}
                     </style>
                     """, unsafe_allow_html=True)
                 rate_lbl = f"👉 New Rate #{idx+1}:" if not has_rate else f"✅ Rate #{idx+1}:"
-                w_rate_key = f"{prefix}_rate_in_{idx}"
+                w_rate_key = f"{prefix}_rate_in_{rk}"
                 new_r = st.text_input(
                     rate_lbl,
                     value=d_item.get("rate", ""),
@@ -3900,7 +4057,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     f"Breakout #{idx+1}:",
                     bo_labels,
                     index=def_bo_idx,
-                    key=f"{prefix}_breakout_sel_{idx}",
+                    key=f"{prefix}_breakout_sel_{rk}",
                 )
                 sel_entry = bo_entries[bo_labels.index(chosen_bo)]
                 d_item["breakout_label"] = sel_entry[0]
@@ -3927,11 +4084,11 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)"]
                     curr_p = d_item.get("pulse", p_keep_lbl)
                     p_idx = p_opts.index(curr_p) if curr_p in p_opts else 0
-                    d_item["pulse"] = st.selectbox(bp_lbl, p_opts, index=p_idx, key=f"{prefix}_pulse_in_{idx}")
+                    d_item["pulse"] = st.selectbox(bp_lbl, p_opts, index=p_idx, key=f"{prefix}_pulse_in_{rk}")
 
             with c_d5:
                 if len(items_list) > 1:
-                    if st.button("✖", key=f"{prefix}_del_dest_{idx}", help="Remove row", use_container_width=True):
+                    if st.button("✖", key=f"{prefix}_del_dest_{rk}", help="Remove row", use_container_width=True):
                         items_list.pop(idx)
                         st.rerun()
 
@@ -3957,12 +4114,13 @@ def render_customer_standardizer_view():
             try:
                 b64_str = base64.b64encode(f_b).decode('utf-8')
                 fname_dl = item_dl["filename"]
+                fname_js = json.dumps(str(fname_dl)).replace("</", "<\\/")  # safe JS string literal
                 components.html(f"""
                 <script>
                     try {{
                         var a = document.createElement('a');
                         a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,{b64_str}';
-                        a.download = '{fname_dl}';
+                        a.download = {fname_js};
                         document.body.appendChild(a);
                         a.click();
                         setTimeout(function() {{ document.body.removeChild(a); }}, 1000);
@@ -3999,6 +4157,10 @@ def render_customer_standardizer_view():
                 _reset_customer_dest_state("cust_new", clear_result=True)
                 st.rerun()
 
+        _blank_rates = int(stats.get("blank_rate_rows", 0) or 0)
+        if _blank_rates:
+            st.warning(f"⚠️ {_blank_rates:,} rows had no rate (blank or not a number). They are left blank in the Excel and CSV files; please check them before sending.")
+
         # Executive Card Container (Identical in style to Vendor Deck Card!)
         with st.container(border=True):
             if has_mm:
@@ -4023,7 +4185,7 @@ def render_customer_standardizer_view():
                 with c_name:
                     st.markdown(
                         f'<div style="display: flex; align-items: center; gap: 6px; min-height: 38px; font-weight: 700; color: #0C4A6E; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">'
-                        f'📁 {item["filename"]}'
+                        f'📁 {_html.escape(str(item["filename"]))}'
                         f'</div>',
                         unsafe_allow_html=True
                     )
@@ -4089,7 +4251,7 @@ def render_customer_standardizer_view():
                 with c_name:
                     st.markdown(
                         f'<div style="display: flex; align-items: center; gap: 6px; min-height: 38px; font-weight: 700; color: #0C4A6E; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">'
-                        f'📁 {item["filename"]}'
+                        f'📁 {_html.escape(str(item["filename"]))}'
                         f'</div>',
                         unsafe_allow_html=True
                     )
@@ -4348,8 +4510,8 @@ def render_customer_standardizer_view():
                     st.markdown("<div style='font-size: 1.05rem; font-weight: 700; color: #0F172A; margin: 2px 0;'>📝 Customer / Trunk Deck Name</div>", unsafe_allow_html=True)
                 with c_hdr_r:
                     st.markdown(
-                        f"<div style='text-align: right; font-size: 0.78rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' title='{uploaded_cust_file.name}'>"
-                        f"📄 <code>{uploaded_cust_file.name}</code> ({size_lbl})"
+                        f"<div style='text-align: right; font-size: 0.78rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' title='{_html.escape(uploaded_cust_file.name, quote=True)}'>"
+                        f"📄 <code>{_html.escape(uploaded_cust_file.name)}</code> ({size_lbl})"
                         f"</div>",
                         unsafe_allow_html=True,
                     )
@@ -4418,10 +4580,11 @@ def render_customer_standardizer_view():
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
                     missing_rates = []
                     for c_idx, di in enumerate(st.session_state.cust_dest_items):
-                        if f"cust_dest_in_{c_idx}" in st.session_state:
-                            di["dest"] = str(st.session_state.get(f"cust_dest_in_{c_idx}") or "").strip()
-                        if f"cust_rate_in_{c_idx}" in st.session_state and di.get("dest", "").strip():
-                            di["rate"] = str(st.session_state.get(f"cust_rate_in_{c_idx}") or "").strip()
+                        c_rk = _dest_row_key(di, c_idx)
+                        if f"cust_dest_in_{c_rk}" in st.session_state:
+                            di["dest"] = str(st.session_state.get(f"cust_dest_in_{c_rk}") or "").strip()
+                        if f"cust_rate_in_{c_rk}" in st.session_state and di.get("dest", "").strip():
+                            di["rate"] = str(st.session_state.get(f"cust_rate_in_{c_rk}") or "").strip()
                         d_val = di.get("dest", "").strip()
                         r_val = di.get("rate", "").strip()
                         if d_val and not r_val:
@@ -4456,14 +4619,18 @@ def render_customer_standardizer_view():
                             })
                             
                     with st.spinner("Processing customer rate deck, filtering NANP & rounding rates to 6 digits..."):
-                        ok, msg, res = process_customer_rate_deck(
-                            uploaded_cust_file.getvalue(),
-                            uploaded_cust_file.name,
-                            valid_updates,
-                            sel_eff_date,
-                            curr_u,
-                            custom_deck_name=cust_deck_name_in
-                        )
+                        try:
+                            ok, msg, res = process_customer_rate_deck(
+                                uploaded_cust_file.getvalue(),
+                                uploaded_cust_file.name,
+                                valid_updates,
+                                sel_eff_date,
+                                curr_u,
+                                custom_deck_name=cust_deck_name_in
+                            )
+                        except Exception as _cust_err:
+                            logging.getLogger("telecom_portal").exception("Customer deck processing failed")
+                            ok, msg, res = False, f"Could not process this customer sheet: {_cust_err}", None
                         if ok:
                             st.session_state.cust_processed_result = res
                             st.session_state.cust_just_processed = True
@@ -4472,35 +4639,6 @@ def render_customer_standardizer_view():
                             st.rerun()
                         else:
                             st.error(msg)
-
-            if st.session_state.get("cust_processed_result"):
-                res_tab = st.session_state.cust_processed_result
-                _em_badge_t1 = " · 📧 Email Sent" if _is_deck_email_locked("customer", res_tab) else ""
-                st.markdown(f"**✅ Ready:** `{res_tab['filename']}`{_em_badge_t1}")
-                c_bt_dl1, c_bt_dl2 = st.columns([3, 2])
-                with c_bt_dl1:
-                    st.download_button(
-                        label=f"📥 Download Excel: {res_tab['filename']}",
-                        data=res_tab["xl_bytes"],
-                        file_name=res_tab["filename"],
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        key="cust_tab1_instant_dl_excel",
-                        type="primary",
-                        use_container_width=True,
-                        on_click=_on_portal_download_click,
-                        args=("customer", res_tab),
-                    )
-                with c_bt_dl2:
-                    st.download_button(
-                        label="📄 Download CSV (.csv)",
-                        data=res_tab["csv_bytes"],
-                        file_name=res_tab["csv_filename"],
-                        mime="text/csv",
-                        key="cust_tab1_instant_dl_csv",
-                        use_container_width=True,
-                        on_click=_on_portal_download_click,
-                        args=("customer", res_tab),
-                    )
 
     with cust_tab2:
         with st.container(border=True):
@@ -4578,10 +4716,11 @@ def render_customer_standardizer_view():
                 else:
                     missing_n_rates = []
                     for c_i, di in enumerate(st.session_state.cust_new_dest_items):
-                        if f"cust_new_dest_in_{c_i}" in st.session_state:
-                            di["dest"] = str(st.session_state.get(f"cust_new_dest_in_{c_i}") or "").strip()
-                        if f"cust_new_rate_in_{c_i}" in st.session_state and di.get("dest", "").strip():
-                            di["rate"] = str(st.session_state.get(f"cust_new_rate_in_{c_i}") or "").strip()
+                        c_rk = _dest_row_key(di, c_i)
+                        if f"cust_new_dest_in_{c_rk}" in st.session_state:
+                            di["dest"] = str(st.session_state.get(f"cust_new_dest_in_{c_rk}") or "").strip()
+                        if f"cust_new_rate_in_{c_rk}" in st.session_state and di.get("dest", "").strip():
+                            di["rate"] = str(st.session_state.get(f"cust_new_rate_in_{c_rk}") or "").strip()
                         d_val = di.get("dest", "").strip()
                         r_val = di.get("rate", "").strip()
                         if d_val and not r_val:
@@ -4600,14 +4739,18 @@ def render_customer_standardizer_view():
                             valid_n_updates.append({"destination": d_val, "scope": s_val, "rate": r_val, "pulse": p_val})
 
                     with st.spinner(f"Generating rate deck for {clean_cname} from Master {sel_service} ({sel_trunk_code})..."):
-                        ok, msg, res = generate_new_customer_deck_from_master(
-                            sel_service,
-                            sel_trunk_code,
-                            clean_cname,
-                            valid_n_updates,
-                            sel_n_eff_date,
-                            curr_u
-                        )
+                        try:
+                            ok, msg, res = generate_new_customer_deck_from_master(
+                                sel_service,
+                                sel_trunk_code,
+                                clean_cname,
+                                valid_n_updates,
+                                sel_n_eff_date,
+                                curr_u
+                            )
+                        except Exception as _new_err:
+                            logging.getLogger("telecom_portal").exception("New customer deck generation failed")
+                            ok, msg, res = False, f"Could not generate the rate deck: {_new_err}", None
                         if ok:
                             st.session_state.cust_processed_result = res
                             st.session_state.cust_just_processed = True
@@ -4616,43 +4759,6 @@ def render_customer_standardizer_view():
                             st.rerun()
                         else:
                             st.error(msg)
-
-            if st.session_state.get("cust_processed_result"):
-                res_tab2 = st.session_state.cust_processed_result
-                st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-                st.markdown(
-                    f'<div style="background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 8px; padding: 12px 16px; margin: 8px 0;">'
-                    f'<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">'
-                    f'<span style="font-weight: 800; color: #166534; font-size: 0.96rem;">🎉 Rate Deck Ready: <b>{res_tab2["filename"]}</b></span>'
-                    f'<span style="background: #DCFCE7; color: #15803D; font-weight: 700; font-size: 0.76rem; padding: 2px 8px; border-radius: 10px; border: 1px solid #86EFAC;">Auto-Download Triggered</span>'
-                    f'</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
-                c_bt_dl1_t2, c_bt_dl2_t2 = st.columns([3, 2])
-                with c_bt_dl1_t2:
-                    st.download_button(
-                        label=f"📥 Download Excel: {res_tab2['filename']}",
-                        data=res_tab2["xl_bytes"],
-                        file_name=res_tab2["filename"],
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        key="cust_tab2_instant_dl_excel",
-                        type="primary",
-                        use_container_width=True,
-                        on_click=_on_portal_download_click,
-                        args=("customer", res_tab2),
-                    )
-                with c_bt_dl2_t2:
-                    st.download_button(
-                        label="📄 Download CSV (.csv)",
-                        data=res_tab2["csv_bytes"],
-                        file_name=res_tab2["csv_filename"],
-                        mime="text/csv",
-                        key="cust_tab2_instant_dl_csv",
-                        use_container_width=True,
-                        on_click=_on_portal_download_click,
-                        args=("customer", res_tab2),
-                    )
 
 
 def render_billing_portal_view():
@@ -4734,7 +4840,9 @@ def render_billing_portal_view():
             new_results = []
             prog = st.progress(0.0, text="Processing sheets...")
             os.makedirs(OUTPUT_DIR, exist_ok=True)
-            ts_tag = int(time.time())
+            prune_generated_output()
+            import uuid as _uuid
+            ts_tag = f"{int(time.time())}_{_uuid.uuid4().hex[:10]}"
 
             for f_i, uf in enumerate(uploaded_bp_files):
                 t_s = time.time()
@@ -4899,7 +5007,7 @@ def render_billing_portal_view():
             st.markdown(f"""
             <div style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-                    <div style="font-weight: 800; color: #0C4A6E; font-size: 0.92rem;">📁 {xl_name}</div>
+                    <div style="font-weight: 800; color: #0C4A6E; font-size: 0.92rem;">📁 {_html.escape(str(xl_name))}</div>
                     <div style="display: flex; gap: 6px; align-items: center;">
                         <span style="background: {badge_bg}; color: {badge_col}; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{badge_txt}</span>
                         <span style="background: #E0F2FE; color: #075985; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{n_total:,} Rows</span>
@@ -4907,7 +5015,7 @@ def render_billing_portal_view():
                     </div>
                 </div>
                 <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">
-                    Source: {item.get('source_name', '')} • {item.get('elapsed', 0):.2f}s • Date: <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + sum_badges) if sum_badges else ''}
+                    Source: {_html.escape(str(item.get('source_name', '')))} • {item.get('elapsed', 0):.2f}s • Date: <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + sum_badges) if sum_badges else ''}
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -5067,12 +5175,13 @@ if st.session_state.get("just_processed") and st.session_state.processed_results
         try:
             b64_str = base64.b64encode(f_b).decode('utf-8')
             fname_dl = first_item["filename"]
+            fname_js = json.dumps(str(fname_dl)).replace("</", "<\\/")  # safe JS string literal
             components.html(f"""
             <script>
                 try {{
                     var a = document.createElement('a');
                     a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,{b64_str}';
-                    a.download = '{fname_dl}';
+                    a.download = {fname_js};
                     document.body.appendChild(a);
                     a.click();
                 }} catch(e) {{}}
@@ -5255,7 +5364,7 @@ def render_executive_deck_card(idx, item, is_single=False):
             with c_name:
                 st.markdown(
                     f'<div style="display: flex; align-items: center; gap: 6px; min-height: 38px; font-weight: 700; color: #0C4A6E; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">'
-                    f'{prefix_tag}📁 {orig_name}'
+                    f'{prefix_tag}📁 {_html.escape(str(orig_name))}'
                     f'</div>',
                     unsafe_allow_html=True
                 )
@@ -5284,7 +5393,7 @@ def render_executive_deck_card(idx, item, is_single=False):
             with c_name:
                 st.markdown(
                     f'<div style="display: flex; align-items: center; gap: 6px; min-height: 38px; font-weight: 700; color: #0C4A6E; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">'
-                    f'{prefix_tag}📁 {orig_name}'
+                    f'{prefix_tag}📁 {_html.escape(str(orig_name))}'
                     f'</div>',
                     unsafe_allow_html=True
                 )
@@ -5302,11 +5411,20 @@ def render_executive_deck_card(idx, item, is_single=False):
         if item.get("date_missing"):
             ist_today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
             applied_iso = item.get("applied_date_iso")
-            def_dt = datetime.date.fromisoformat(applied_iso) if applied_iso else ist_today
+            suggested_iso = item.get("suggested_date_iso") or ""
+            try:
+                def_dt = datetime.date.fromisoformat(applied_iso or suggested_iso) if (applied_iso or suggested_iso) else ist_today
+            except ValueError:
+                def_dt = ist_today
             c_dt_msg, c_dt_pick, c_dt_btn = st.columns([2.2, 1.3, 1.0], vertical_alignment="bottom")
             with c_dt_msg:
                 if applied_iso:
                     st.success(f"📅 Effective Date set to **{item.get('date_badge_label', '')}** in Excel & CSV.")
+                elif suggested_iso:
+                    st.warning(
+                        f"⚠️ No Effective Date in the sheet. The file name has **{def_dt.strftime('%m-%d-%Y')}**, "
+                        "but the Excel & CSV are still blank: click **✅ Apply Date** to write it."
+                    )
                 else:
                     st.warning("⚠️ No Effective Date found in sheet — select date (from email) if needed:")
             with c_dt_pick:
@@ -5393,6 +5511,14 @@ if st.session_state.processed_results:
         if st.button("🗑️ Clear / Reset", type="secondary", use_container_width=True, key="top_clear_results_btn"):
             curr_u = current_user.get("username", "kaif") if ("current_user" in locals() and isinstance(current_user, dict)) else "kaif"
             clear_user_processed_cache(curr_u)
+            for _old in (st.session_state.get("processed_results") or []):
+                for _pk in ("cached_path", "cached_csv_path"):
+                    _dp = _old.get(_pk) if isinstance(_old, dict) else None
+                    if _dp and os.path.dirname(os.path.abspath(_dp)) == os.path.abspath(OUTPUT_DIR) and os.path.exists(_dp):
+                        try:
+                            os.remove(_dp)
+                        except OSError:
+                            pass
             for z_key in ["batch_zip_xl_path", "batch_zip_csv_path"]:
                 z_p = st.session_state.get(z_key)
                 if z_p and os.path.exists(z_p):
@@ -5494,6 +5620,7 @@ if uploaded_files:
             t_start = time.time()
             processed_list = []
             progress_bar = st.progress(0)
+            prune_generated_output()
 
             user_dl_dir = os.path.join(os.path.expanduser('~'), 'Downloads')
             kaif_dir = r"C:\Kaif\Standardized_Sheets"
@@ -5557,25 +5684,7 @@ if uploaded_files:
                 today_dt = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
                 
                 def extract_fn_date(filename):
-                    # Match DD-MM-YYYY, DD.MM.YYYY, DD_MM_YYYY
-                    m_dmy = re.search(r'\b([0-3]?\d)[-_.\/]([0-1]?\d)[-_.\/](202\d)\b', filename)
-                    if m_dmy:
-                        d1, m1, y1 = int(m_dmy.group(1)), int(m_dmy.group(2)), int(m_dmy.group(3))
-                        if 1 <= m1 <= 12 and 1 <= d1 <= 31:
-                            return datetime.date(y1, m1, d1)
-                    # Match YYYYMMDD
-                    m_ymd = re.search(r'\b(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b', filename)
-                    if m_ymd:
-                        return datetime.date(int(m_ymd.group(1)), int(m_ymd.group(2)), int(m_ymd.group(3)))
-                    # Match MMDDYYYY (e.g. 11262026) or DDMMYYYY (e.g. 26112026)
-                    m_mdy8 = re.search(r'\b(\d{2})(\d{2})(202\d)\b', filename)
-                    if m_mdy8:
-                        p1, p2, yr = int(m_mdy8.group(1)), int(m_mdy8.group(2)), int(m_mdy8.group(3))
-                        if 1 <= p1 <= 12 and 1 <= p2 <= 31:
-                            return datetime.date(yr, p1, p2)
-                        elif 1 <= p2 <= 12 and 1 <= p1 <= 31:
-                            return datetime.date(yr, p2, p1)
-                    return None
+                    return extract_date_from_filename(filename)
 
                 eff_date_obj = None
                 if '_dt_obj' in df_clean.columns:
@@ -5597,15 +5706,25 @@ if uploaded_files:
                                 # Pick latest date in the sheet (NEVER Counter most_common which picks ancient dates!)
                                 eff_date_obj = max(v_dates)
 
+                date_from_filename_only = None
                 if not eff_date_obj:
                     fn_d = extract_fn_date(fname)
                     if fn_d:
                         eff_date_obj = fn_d
+                        date_from_filename_only = fn_d
 
                 raw_dates = df_clean['Eff. Date'].dropna().tolist() if 'Eff. Date' in df_clean.columns else []
                 raw_dates = [d for d in raw_dates if str(d).strip() and str(d).strip().lower() not in ('nan', 'none', 'nat')]
                 date_missing = False
-                if eff_date_obj:
+                suggested_date_iso = ""
+                if date_from_filename_only and not raw_dates:
+                    # Sheet itself has no date: Excel/CSV stay blank until the user clicks Apply Date;
+                    # the picker is shown and pre-filled with the file-name date.
+                    date_missing = True
+                    suggested_date_iso = date_from_filename_only.strftime("%Y-%m-%d")
+                    date_badge_type = "orange"
+                    date_badge_label = f"File name date {date_from_filename_only.strftime('%m-%d-%y')}: not applied"
+                elif eff_date_obj:
                     date_badge_type, date_badge_label = _compute_vendor_date_badge(eff_date_obj, today_dt=today_dt)
                 elif raw_dates:
                     date_badge_type = "green"
@@ -5653,19 +5772,21 @@ if uploaded_files:
                 except Exception:
                     pass
 
-                # Guaranteed Save to OUTPUT_DIR
-                cached_path = os.path.join(OUTPUT_DIR, final_filename)
-                cached_csv_path = os.path.join(OUTPUT_DIR, final_csv_filename)
+                # Guaranteed Save to OUTPUT_DIR (unique disk name per run; download name stays final_filename)
+                cached_path = unique_output_path(final_filename)
+                cached_csv_path = unique_output_path(final_csv_filename)
                 try:
                     with open(cached_path, "wb") as f_out:
                         f_out.write(excel_bytes)
-                except Exception:
-                    pass
+                except Exception as _w_err:
+                    logging.getLogger("telecom_portal").warning("Could not save Excel output %s: %s", cached_path, _w_err)
+                    st.warning(f"⚠️ Could not save the Excel file for {fname}: {_w_err}")
                 try:
                     with open(cached_csv_path, "wb") as f_out:
                         f_out.write(csv_bytes)
-                except Exception:
-                    pass
+                except Exception as _w_err:
+                    logging.getLogger("telecom_portal").warning("Could not save CSV output %s: %s", cached_csv_path, _w_err)
+                    st.warning(f"⚠️ Could not save the CSV file for {fname}: {_w_err}")
 
                 # Free byte arrays from memory immediately after saving to disk!
                 del excel_bytes, csv_bytes
@@ -5687,6 +5808,7 @@ if uploaded_files:
                     "date_badge_type": date_badge_type,
                     "date_badge_label": date_badge_label,
                     "date_missing": date_missing,
+                    "suggested_date_iso": suggested_date_iso,
                     "has_mismatch": has_mm,
                     "mismatches": mm_list,
                     "mismatch_summary": mm_summary

@@ -1649,6 +1649,32 @@ def select_best_excel_sheet(xl):
     return best_sheet
 
 
+_UNSAFE_FILENAME_CHARS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+
+
+def sanitize_filename(name):
+    """Replaces characters that Windows/Linux cannot store in a file name (/ \\ : * ? " < > |) with '_'."""
+    return _UNSAFE_FILENAME_CHARS.sub('_', str(name or '')).strip()
+
+
+def safe_rate_float(value):
+    """Returns the rate as float, or None when it is blank or not a number (e.g. '', 'Blocked')."""
+    if value is None:
+        return None
+    try:
+        if pd.isna(value):
+            return None
+    except (TypeError, ValueError):
+        pass
+    try:
+        f = float(str(value).strip().replace(',', ''))
+    except (TypeError, ValueError):
+        return None
+    if f != f or f in (float('inf'), float('-inf')):
+        return None
+    return f
+
+
 def generate_target_excel_bytes(df_clean):
     """
     Generates target Excel file matching 'Vendor Sample sheet.xlsx':
@@ -1689,7 +1715,7 @@ def generate_target_excel_bytes(df_clean):
     for i in range(len(df_clean)):
         c = codes[i]
         s = sums[i]
-        r = float(rates[i])
+        r = safe_rate_float(rates[i])
         d = dt_list[i] if (i < len(dt_list) and dt_list[i] is not None) else None
         if include_billing:
             m = int(float(mins[i])) if (i < len(mins) and mins[i] is not None and pd.notna(mins[i])) else None
@@ -1753,7 +1779,7 @@ def build_output_filename(base_name, comments_tag, member_name):
 
     filename = re.sub(r'\bupdated\b', 'Updated', filename, flags=re.IGNORECASE)
     filename = re.sub(r'\s+', ' ', filename).strip()
-    return filename
+    return sanitize_filename(filename)
 
 def build_partial_filename(out_name):
     """
@@ -1773,7 +1799,7 @@ def build_partial_filename(out_name):
         else:
             p_name = f"{s} Partial"
     p_name = re.sub(r'\bupdated\b', 'Updated', p_name, flags=re.IGNORECASE)
-    return re.sub(r'\s+', ' ', p_name).strip()
+    return sanitize_filename(re.sub(r'\s+', ' ', p_name).strip())
 
 
 def generate_target_csv_bytes(df_clean):
@@ -1803,11 +1829,10 @@ def generate_target_csv_bytes(df_clean):
         dest = str(summaries[i]).strip() if (i < len(summaries) and pd.notna(summaries[i])) else ''
         c = str(codes[i]).split('.')[0].strip() if (i < len(codes) and pd.notna(codes[i])) else ''
 
-        r_raw = rates[i] if i < len(rates) else None
-        if r_raw is None or pd.isna(r_raw) or float(r_raw) < 0:
+        r_f = safe_rate_float(rates[i] if i < len(rates) else None)
+        if r_f is None or r_f < 0:
             rate_str = ''
         else:
-            r_f = float(r_raw)
             rate_str = f'{r_f:.6f}'.rstrip('0').rstrip('.') if r_f != 0 else '0'
 
         m_val = mins[i] if i < len(mins) else None
@@ -1855,5 +1880,5 @@ def build_csv_output_filename(base_name):
     else:
         clean_core = base
 
-    clean_underscored = re.sub(r'\s+', '_', clean_core).strip()
+    clean_underscored = sanitize_filename(re.sub(r'\s+', '_', clean_core).strip())
     return f'rate_deck_{clean_underscored}.csv'

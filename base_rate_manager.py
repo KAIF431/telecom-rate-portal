@@ -188,7 +188,10 @@ def load_cc_mcm_fallback_rows():
             if not os.path.exists(p_ref):
                 continue
             try:
-                df = pd.read_excel(p_ref, dtype=str)
+                try:
+                    df = pd.read_excel(p_ref, dtype=str, engine="calamine")
+                except Exception:
+                    df = pd.read_excel(p_ref, dtype=str)
             except Exception:
                 continue
             cols_l = {str(c).strip().lower(): c for c in df.columns}
@@ -198,14 +201,15 @@ def load_cc_mcm_fallback_rows():
             if sum_c is None or mcm_c is None:
                 continue
 
-            for _, rr in df.iterrows():
-                d_str = str(rr[sum_c]).strip()
+            code_vals = df[code_c].tolist() if code_c is not None else [None] * len(df)
+            for d_raw, r_raw, c_raw in zip(df[sum_c].tolist(), df[mcm_c].tolist(), code_vals):
+                d_str = str(d_raw).strip()
                 if not d_str or d_str.lower() in ("nan", "none", ""):
                     continue
-                r_str = _fmt_rate(rr[mcm_c])
+                r_str = _fmt_rate(r_raw)
                 if not r_str:
                     continue
-                c_str = str(rr[code_c]).split(".")[0].strip() if code_c and pd.notna(rr[code_c]) else ""
+                c_str = str(c_raw).split(".")[0].strip() if code_c is not None and pd.notna(c_raw) else ""
                 dk = _norm_key(d_str)
                 if dk in seen_dests:
                     continue
@@ -220,6 +224,20 @@ def load_cc_mcm_fallback_rows():
         _CC_MCM_CACHE = rows
         _CC_MCM_SIG = comb_sig
         return rows
+
+
+def _word_in(needle: str, hay: str) -> bool:
+    """True when needle appears in hay as whole word(s) ('oman' is never found inside 'romania')."""
+    if not needle or not hay:
+        return False
+    return re.search(r"(?<![a-z0-9])" + re.escape(needle) + r"(?![a-z0-9])", hay) is not None
+
+
+def _word_prefix_in(needle: str, hay: str) -> bool:
+    """True when a word in hay starts with needle ('kazak' -> 'kazakhstan')."""
+    if not needle or not hay:
+        return False
+    return re.search(r"(?<![a-z0-9])" + re.escape(needle), hay) is not None
 
 
 def lookup_base_rate(query: str, scope: str = "All", top_n: int = 8):
@@ -248,7 +266,7 @@ def lookup_base_rate(query: str, scope: str = "All", top_n: int = 8):
     # 1. Search custom 50-destination store first
     for dest_lbl, rate_v in custom.items():
         dk = _norm_key(dest_lbl)
-        if any(t and (t == dk or t in dk or dk in t) for t in terms):
+        if any(t and (t == dk or _word_in(t, dk) or _word_in(dk, t)) for t in terms):
             score = 0 if dk in terms else (1 if dk.startswith(q_norm) else 2)
             if "fix" in sc_low and "fix" in dk:
                 score -= 0.5
@@ -265,26 +283,30 @@ def lookup_base_rate(query: str, scope: str = "All", top_n: int = 8):
     # 2. ONLY fall back to live CC (MCM) if NO custom base rate exists for this country
     if not matches:
         cc_rows = load_cc_mcm_fallback_rows()
-        for row in cc_rows:
-            dk = _norm_key(row["destination"])
-            dc = str(row.get("dial_code", "")).strip()
-            if dk in seen_norm:
-                continue
-            is_hit = False
-            score = 4
-            if q_digits and dc and (dc == q_digits or dc.startswith(q_digits)):
-                is_hit = True
-                score = 2.5 if dc == q_digits else 3.5
-            elif any(t and (t == dk or t in dk) for t in terms):
-                is_hit = True
-                score = 2.5 if dk == q_norm else (3.0 if dk.startswith(q_norm) else 4.0)
-            if is_hit:
-                if "fix" in sc_low and "fix" in dk:
-                    score -= 0.3
-                elif "mob" in sc_low and "mob" in dk:
-                    score -= 0.3
-                matches.append((score, row["destination"], row))
-                seen_norm.add(dk)
+        # Whole-word match first; word-prefix shorthand (e.g. 'kazak') only when nothing matched
+        for word_test in (_word_in, _word_prefix_in):
+            for row in cc_rows:
+                dk = _norm_key(row["destination"])
+                dc = str(row.get("dial_code", "")).strip()
+                if dk in seen_norm:
+                    continue
+                is_hit = False
+                score = 4
+                if q_digits and dc and (dc == q_digits or dc.startswith(q_digits)):
+                    is_hit = True
+                    score = 2.5 if dc == q_digits else 3.5
+                elif any(t and (t == dk or word_test(t, dk)) for t in terms):
+                    is_hit = True
+                    score = 2.5 if dk == q_norm else (3.0 if dk.startswith(q_norm) else 4.0)
+                if is_hit:
+                    if "fix" in sc_low and "fix" in dk:
+                        score -= 0.3
+                    elif "mob" in sc_low and "mob" in dk:
+                        score -= 0.3
+                    matches.append((score, row["destination"], row))
+                    seen_norm.add(dk)
+            if matches:
+                break
 
     matches.sort(key=lambda x: (x[0], x[1]))
     return [m[2] for m in matches[:top_n]]
