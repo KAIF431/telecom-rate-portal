@@ -1,37 +1,37 @@
 {
-  "version": 5,
-  "updated_at": "2026-12-08T10:51:03+00:00",
+  "version": 6,
+  "updated_at": "2026-12-08T11:17:39+00:00",
   "updated_by": "kaif",
   "last_changed": "cc_rates",
   "last_changed_label": "CC Rates",
   "files": {
     "country_billing": {
-      "mtime": 1796726564447175177,
+      "mtime": 1796727520588055689,
       "size": 655580,
       "sha256": "5939190489f8054a69bb2ce6617103c6866431c9d77ee6f911a9c51e8ede43d7"
     },
     "qc_exception": {
-      "mtime": 1796726564447175177,
+      "mtime": 1796384032038004493,
       "size": 8136,
       "sha256": "3afd4e622e878a3f3e2f9bc5b1123995b11894b9ef8b2ac70913a016f524b27d"
     },
     "vendor_sample": {
-      "mtime": 1796726564456175162,
+      "mtime": 1796384032048004668,
       "size": 9000,
       "sha256": "0b441f5944f7896b81941eef984c3aee2baf8a5b55e286f137e93aee03ef0049"
     },
     "separate_codes": {
-      "mtime": 1796726564456175162,
+      "mtime": 1796384032048004668,
       "size": 2462720,
       "sha256": "7188bdd028a3c7e64fb77b2f8da7f811d54ede461c4fc24f79605ea875b9b805"
     },
     "cc_rates": {
-      "mtime": 1796727051634375525,
+      "mtime": 1796728637749950815,
       "size": 1213239,
       "sha256": "bb2a1068b3e840cee3cf52e07ddb3cbff3f9ab85bdb58c88b3b2a0e700485aaa"
     },
     "cli_rates": {
-      "mtime": 1796726564442175185,
+      "mtime": 1796727520583055578,
       "size": 1875266,
       "sha256": "6644f3026a5538a0813d109d4a708261aa3bbac32c3b62bb5ef6e31a91c8ea13"
     }
@@ -66,6 +66,13 @@
       "label": "CC Rates",
       "by": "kaif",
       "at": "2026-12-08T10:51:03+00:00"
+    },
+    {
+      "key": "cc_rates",
+      "label": "CC Rates",
+      "by": "kaif",
+      "at": "2026-12-08T11:17:39+00:00",
+      "filename": "CC_Rates_Sheet_2026_12_08.xlsx"
     }
   ]
 }
