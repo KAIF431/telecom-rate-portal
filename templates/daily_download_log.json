@@ -62,6 +62,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Songbird - Ajoxi (Vendor CLi) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "2566a6d59889f062d22c",
+      "date_ist": "2026-12-08",
+      "time_ist": "17:37:17",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "TM TECHNOLOGY (Vendor Prm) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -71,7 +80,8 @@
     "04bb5994c3efa97e5069",
     "ed0c6cbb2db127d7dbb0",
     "a3d1ac037c6683006edb",
-    "8c93f45c5d324083bde1"
+    "8c93f45c5d324083bde1",
+    "2566a6d59889f062d22c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
