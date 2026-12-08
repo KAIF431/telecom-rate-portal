@@ -103,6 +103,14 @@ def _differs(root, rev_a, rel, rev_b=None):
     raise RuntimeError(f"git diff failed for {rel}: {r.stderr.strip()[:200]}")
 
 
+def _index_differs(root, rev, rel):
+    """True when git's index entry for `rel` differs from rev."""
+    r = _git(root, ["diff", "--quiet", "--cached", rev, "--", rel], timeout=60)
+    if r.returncode in (0, 1):
+        return r.returncode == 1
+    raise RuntimeError(f"git diff --cached failed for {rel}: {r.stderr.strip()[:200]}")
+
+
 def fetch_remote_sha(root, remote="origin", branch=BRANCH):
     r = _git(root, ["fetch", "--quiet", "--no-tags", remote, branch])
     if r.returncode != 0:
@@ -121,7 +129,11 @@ def plan_git_sync(root, remote_sha, has_token):
         if not _exists_in(root, remote_sha, rel):
             continue
         if not _differs(root, remote_sha, rel):
-            continue  # working copy already equals GitHub
+            # Working copy already equals GitHub (e.g. this link uploaded it and saved it via the API).
+            # Still stage it when git's index is behind, or the server's own git pull refuses to run.
+            if _index_differs(root, remote_sha, rel):
+                to_sync.append(rel)
+            continue
         remote_is_newer = _differs(root, "HEAD", rel, remote_sha)
         if remote_is_newer or not has_token:
             to_sync.append(rel)
@@ -165,7 +177,8 @@ def _backup_local_changes(root, rels):
 def apply_git_sync(root, remote_sha, rels):
     if not rels:
         return []
-    _backup_local_changes(root, rels)
+    # Back up only files whose content will really change (not index-only refreshes)
+    _backup_local_changes(root, [r for r in rels if _differs(root, remote_sha, r)])
     with bm._LOCK:
         r = _git(root, ["checkout", remote_sha, "--", *rels])
         if r.returncode != 0:

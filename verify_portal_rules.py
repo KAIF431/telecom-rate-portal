@@ -1178,6 +1178,26 @@ def test_sheet_sync_keeps_links_identical():
         assert git(server, "rev-parse", "HEAD").strip() == remote_head, "git pull did not reach GitHub main"
         dirty = [ln for ln in git(server, "status", "--porcelain").splitlines() if ss.BACKUP_DIR_NAME not in ln]
         assert dirty == [], f"Tree must be clean after sync + pull: {dirty}"
+
+        # Link WITH a token uploads itself: file written locally + identical commit saved via the API.
+        # The sync must stage it so the server's own plain git pull is not blocked.
+        cli_rel = "templates/" + bm.SHEET_REGISTRY["cli_rates"]["file"]
+        for root_dir in (server, cloud):
+            with open(os.path.join(root_dir, cli_rel), "wb") as f:
+                f.write(b"PK\x03\x04\x00v3-cli-uploaded-on-server")
+        git(cloud, "pull", "-q", "--ff-only", "origin", "main")
+        git(cloud, "commit", "-q", "-am", "Admin replaced CLI Rates")
+        git(cloud, "push", "-q", "origin", "main")
+        sha3 = ss.fetch_remote_sha(server)
+        backups_before = set(os.listdir(os.path.join(server, ss.BACKUP_DIR_NAME)))
+        plan3 = ss.plan_git_sync(server, sha3, has_token=True)
+        assert plan3 == [cli_rel], f"Own upload must be staged for a clean pull: {plan3}"
+        ss.apply_git_sync(server, sha3, plan3)
+        assert set(os.listdir(os.path.join(server, ss.BACKUP_DIR_NAME))) == backups_before, "No backup for identical content"
+        git(server, "pull", "-q", "--ff-only", "origin", "main")
+        dirty3 = [ln for ln in git(server, "status", "--porcelain").splitlines() if ss.BACKUP_DIR_NAME not in ln]
+        assert dirty3 == [] and ss.plan_git_sync(server, sha3, has_token=True) == [], f"Must be clean after own upload: {dirty3}"
+
     finally:
         for k, v in saved.items():
             setattr(bm, k, v)
