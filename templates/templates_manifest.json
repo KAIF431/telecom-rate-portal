@@ -1,39 +1,39 @@
 {
-  "version": 6,
-  "updated_at": "2026-12-08T11:17:39+00:00",
+  "version": 7,
+  "updated_at": "2026-12-08T11:23:20+00:00",
   "updated_by": "kaif",
-  "last_changed": "cc_rates",
-  "last_changed_label": "CC Rates",
+  "last_changed": "cli_rates",
+  "last_changed_label": "CLI Rates",
   "files": {
     "country_billing": {
-      "mtime": 1796727520588055689,
+      "mtime": 1796728905105688297,
       "size": 655580,
       "sha256": "5939190489f8054a69bb2ce6617103c6866431c9d77ee6f911a9c51e8ede43d7"
     },
     "qc_exception": {
-      "mtime": 1796384032038004493,
+      "mtime": 1796728905105688297,
       "size": 8136,
       "sha256": "3afd4e622e878a3f3e2f9bc5b1123995b11894b9ef8b2ac70913a016f524b27d"
     },
     "vendor_sample": {
-      "mtime": 1796384032048004668,
+      "mtime": 1796728905113688283,
       "size": 9000,
       "sha256": "0b441f5944f7896b81941eef984c3aee2baf8a5b55e286f137e93aee03ef0049"
     },
     "separate_codes": {
-      "mtime": 1796384032048004668,
+      "mtime": 1796728905113688283,
       "size": 2462720,
       "sha256": "7188bdd028a3c7e64fb77b2f8da7f811d54ede461c4fc24f79605ea875b9b805"
     },
     "cc_rates": {
-      "mtime": 1796728637749950815,
+      "mtime": 1796728905091688322,
       "size": 1213239,
       "sha256": "bb2a1068b3e840cee3cf52e07ddb3cbff3f9ab85bdb58c88b3b2a0e700485aaa"
     },
     "cli_rates": {
-      "mtime": 1796727520583055578,
-      "size": 1875266,
-      "sha256": "6644f3026a5538a0813d109d4a708261aa3bbac32c3b62bb5ef6e31a91c8ea13"
+      "mtime": 1796728987681540863,
+      "size": 3098322,
+      "sha256": "5dbb4b4f18711d33c9630c714ae703007a0c515144f17b51ba500975d18c82f9"
     }
   },
   "events": [
@@ -73,6 +73,13 @@
       "by": "kaif",
       "at": "2026-12-08T11:17:39+00:00",
       "filename": "CC_Rates_Sheet_2026_12_08.xlsx"
+    },
+    {
+      "key": "cli_rates",
+      "label": "CLI Rates",
+      "by": "kaif",
+      "at": "2026-12-08T11:23:20+00:00",
+      "filename": "CLI_Rates_Sheet_2026_12_08.xlsx"
     }
   ]
 }
