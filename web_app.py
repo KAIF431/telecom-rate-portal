@@ -3321,12 +3321,11 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     # 6. Audit entire deck against Country Billing.xlsx for interactive review + Fix All / Fix Selected
     mismatches = _audit_mismatches_filtered(df, manual_override_codes=manual_override_codes)
 
-    # 7. Build smart filename preserving original customer sheet base or custom deck name
+    # 7. Build filename respecting exact user-entered deck name (no forced "Name - " prefix)
     if custom_deck_name and str(custom_deck_name).strip():
-        base_clean = re.sub(r'^(?:name\s*[-:]?\s*)', '', str(custom_deck_name).strip(), flags=re.I).strip()
+        base_clean = str(custom_deck_name).strip()
     else:
-        base_stem = original_filename.rsplit(".", 1)[0]
-        base_clean = re.sub(r'^(?:name\s*[-:]?\s*)', '', base_stem, flags=re.I).strip()
+        base_clean = original_filename.rsplit(".", 1)[0].strip()
     
     u_tag = str(current_username or "kaif").strip().lower()
     if len(dest_labels_for_name) == 1:
@@ -3344,7 +3343,7 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     else:
         suffix = f"Standardized {u_tag}"
 
-    suggested_full_name = f"Name - {base_clean} {suffix}"
+    suggested_full_name = f"{base_clean} {suffix}"
     suggested_full_name = re.sub(r'[/\\:*?\"<>|]', '_', suggested_full_name).strip()
     final_xl_filename = f"{suggested_full_name}.xlsx"
     # Switch CSV filename uses clean base deck name (no A to Z / Updated / inc / dec / user suffix)
@@ -3719,23 +3718,28 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
 
 
 def get_filtered_base_rate_rows_for_dests(dest_items, session_prefix=None, session_state=None):
-    """Returns ONLY Base Rate rows matching active entered destination(s), checking live session_state too."""
-    raw_dests = []
+    """Returns ONLY custom Base Rate rows matching active entered destination(s) & scope (never dumps CC/CLI lists)."""
+    raw_entries = []
+    seen_pairs = set()
     items = dest_items or []
     for idx, it in enumerate(items):
         d = str(it.get("dest", "")).strip()
         if not d and session_prefix and session_state is not None:
             d = str(session_state.get(f"{session_prefix}_dest_in_{it.get('_rid') or idx}", "") or "").strip()
+        sc = str(it.get("scope", "All") or "All").strip()
         if d:
-            raw_dests.append(d)
-    active_dests = list(dict.fromkeys(raw_dests))
+            pk = (d.lower(), sc.lower())
+            if pk not in seen_pairs:
+                seen_pairs.add(pk)
+                raw_entries.append((d, sc))
+    active_dests = list(dict.fromkeys(d for d, _ in raw_entries))
     if not active_dests:
         return [], [], []
     disp_rows = []
     seen_countries = set()
     missing_dests = []
-    for ad in active_dests:
-        hits = brm.lookup_base_rate(ad, top_n=10)
+    for ad, sc in raw_entries:
+        hits = brm.lookup_base_rate(ad, scope=sc, top_n=10, include_fallback=False)
         if hits:
             for h in hits:
                 c_name = str(h.get("destination", "")).strip()
@@ -3743,7 +3747,8 @@ def get_filtered_base_rate_rows_for_dests(dest_items, session_prefix=None, sessi
                     seen_countries.add(c_name.lower())
                     disp_rows.append({"Country": c_name, "Base Rate": h.get("rate", "")})
         else:
-            missing_dests.append(ad)
+            if ad not in missing_dests:
+                missing_dests.append(ad)
     return disp_rows, active_dests, missing_dests
 
 
@@ -3781,7 +3786,6 @@ def _rebuild_customer_deck_filenames_after_import(item, new_dest_label):
     u_tag = str(item.get("user_tag") or "kaif").strip().lower()
     if not base_clean:
         cur_f = re.sub(r'\.xlsx$', '', str(item.get("filename") or ""), flags=re.I).strip()
-        cur_f = re.sub(r'^(?:name\s*[-:]?\s*)', '', cur_f, flags=re.I).strip()
         m_u = re.search(r'\s+([a-z0-9_.-]+)$', cur_f, flags=re.I)
         if m_u and not item.get("user_tag"):
             u_tag = m_u.group(1).lower()
@@ -3807,7 +3811,7 @@ def _rebuild_customer_deck_filenames_after_import(item, new_dest_label):
     else:
         suffix = f"Standardized {u_tag}"
 
-    suggested = re.sub(r'[/\\:*?\"<>|]', '_', f"Name - {base_clean} {suffix}").strip()
+    suggested = re.sub(r'[/\\:*?\"<>|]', '_', f"{base_clean} {suffix}").strip()
     new_xl_fname = f"{suggested}.xlsx"
     item["suffix"] = suffix
     item["filename"] = new_xl_fname
@@ -3866,7 +3870,7 @@ def _render_customer_base_rate_popover(dest_items, key_prefix="cust_t1"):
     elif disp_rows:
         btn_lbl = f"💰 Base Rate ({len(disp_rows)} match)"
     elif active_dests:
-        btn_lbl = f"💰 Base Rate ({active_dests[0]}: N/A)"
+        btn_lbl = "💰 No Base Rate Set"
     else:
         btn_lbl = "💰 Base Rate"
 
@@ -4500,9 +4504,7 @@ def render_customer_standardizer_view():
                         st.session_state.cust_raw_df = None
 
                 # 1. Deck / Customer Name Configuration + subtle side file badge
-                raw_stem = os.path.splitext(uploaded_cust_file.name)[0]
-                clean_stem = re.sub(r'^(?:name\s*[-:]?\s*)', '', raw_stem, flags=re.I).strip()
-                default_deck_name = f"Name - {clean_stem}"
+                default_deck_name = os.path.splitext(uploaded_cust_file.name)[0].strip()
                 size_lbl = f"{f_size / (1024 * 1024):.1f} MB" if f_size >= 1024 * 1024 else f"{f_size / 1024:.0f} KB"
 
                 c_hdr_l, c_hdr_r = st.columns([2.4, 1.6], vertical_alignment="center")

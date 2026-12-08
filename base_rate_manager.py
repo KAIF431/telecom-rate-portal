@@ -240,10 +240,10 @@ def _word_prefix_in(needle: str, hay: str) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(needle), hay) is not None
 
 
-def lookup_base_rate(query: str, scope: str = "All", top_n: int = 8):
+def lookup_base_rate(query: str, scope: str = "All", top_n: int = 8, include_fallback: bool = True):
     """
     Finds matching Base Rate entries for a destination query or dial code.
-    Custom list takes priority; missing destinations fall back cleanly to live CC (MCM) sheet!
+    Custom list takes priority; when include_fallback=True, missing destinations fall back to CC/CLI (MCM).
     Returns list of dicts: [{"destination", "rate", "source", "dial_code"}]
     """
     q_raw = str(query or "").strip()
@@ -263,7 +263,7 @@ def lookup_base_rate(query: str, scope: str = "All", top_n: int = 8):
     elif q_norm.startswith("uk ") and "uk " in q_norm:
         terms.append(q_norm.replace("uk ", "united kingdom "))
 
-    # 1. Search custom 50-destination store first
+    # 1. Search custom base rate store first
     for dest_lbl, rate_v in custom.items():
         dk = _norm_key(dest_lbl)
         if any(t and (t == dk or _word_in(t, dk) or _word_in(dk, t)) for t in terms):
@@ -280,8 +280,21 @@ def lookup_base_rate(query: str, scope: str = "All", top_n: int = 8):
             }))
             seen_norm.add(dk)
 
-    # 2. ONLY fall back to live CC (MCM) if NO custom base rate exists for this country
-    if not matches:
+    # Narrow custom matches when an exact destination name matched (e.g. 'Afghanistan' vs 'Afghanistan (AWCC)')
+    exact_custom = [m for m in matches if m[0] <= 0 and _norm_key(m[1]) in terms]
+    if exact_custom:
+        matches = exact_custom
+    elif "fix" in sc_low:
+        fix_only = [m for m in matches if "fix" in _norm_key(m[1])]
+        if fix_only:
+            matches = fix_only
+    elif "mob" in sc_low:
+        mob_only = [m for m in matches if "mob" in _norm_key(m[1])]
+        if mob_only:
+            matches = mob_only
+
+    # 2. Fall back to live CC (MCM) only when requested and NO custom base rate exists for this country
+    if not matches and include_fallback:
         cc_rows = load_cc_mcm_fallback_rows()
         # Whole-word match first; word-prefix shorthand (e.g. 'kazak') only when nothing matched
         for word_test in (_word_in, _word_prefix_in):

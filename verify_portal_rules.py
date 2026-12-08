@@ -557,16 +557,16 @@ def test_customer_ui_and_brazil_new_filename_rules():
     dt_100k = _t.perf_counter() - t_b0
     assert dt_100k < 1.5, f"100k-row lookup too slow: {dt_100k:.2f}s"
 
-    # 3. Missing destination import must rename 'Standardized' -> '<dest> new'
+    # 3. Missing destination import must rename 'Standardized' -> '<dest> new' preserving user's base name
     item_stub = {
-        "filename": "Name - GERAX TELECOM - AJOXI (CUSTOMER CC) Standardized kaif.xlsx",
+        "filename": "GERAX TELECOM - AJOXI (CUSTOMER CC) Standardized kaif.xlsx",
         "base_clean": "GERAX TELECOM - AJOXI (CUSTOMER CC)",
         "user_tag": "kaif",
         "dest_labels_for_name": [],
         "change_summary": [],
     }
     new_fname = ns["_rebuild_customer_deck_filenames_after_import"](item_stub, "brazil")
-    assert new_fname == "Name - GERAX TELECOM - AJOXI (CUSTOMER CC) brazil new kaif.xlsx", f"Unexpected filename: {new_fname}"
+    assert new_fname == "GERAX TELECOM - AJOXI (CUSTOMER CC) brazil new kaif.xlsx", f"Unexpected filename: {new_fname}"
     assert "Standardized" not in item_stub["filename"]
     assert item_stub.get("csv_filename"), "csv_filename must remain populated"
     print("[PASS] 11. Customer UI cleanup, base rate filter, missing toggle & 'brazil new' filename verified.")
@@ -990,6 +990,63 @@ def test_audit_fix_regressions():
     print("[PASS] 16. Audit fixes (whole-word matching, blank rates, safe names, Billing email name, vendor dates, Auto-Email) verified.")
 
 
+def test_customer_deck_no_name_prefix_and_custom_only_base_rate():
+    import logging as _logging, time as _time
+    src = open("web_app.py", encoding="utf-8").read()
+    mod = ast.parse(src)
+    assert '"💰 No Base Rate Set"' in src, "Missing 'No Base Rate Set' button label when country has no custom base rate!"
+
+    ns = {"re": re, "os": os, "io": io, "pd": pd, "datetime": datetime, "time": _time,
+          "logging": _logging, "core_engine": ce, "bm": bm, "brm": brm, "_KNOWN_DEST_CACHE": {}}
+    wanted = (
+        "parse_billing_pulse", "resolve_destination_and_scope", "_word_in_text", "_word_prefix_mask",
+        "_dest_word_pattern", "tiered_destination_mask", "_is_known_destination_name", "get_master_destinations",
+        "smart_spell_check_destination", "match_destination_rows", "_extract_parent_country_name",
+        "match_parent_destination_mask", "_read_excel_fast", "load_csv_safely", "format_telecom_rate",
+        "_audit_mismatches_filtered", "generate_customer_excel_bytes", "process_customer_rate_deck",
+        "get_filtered_base_rate_rows_for_dests",
+    )
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name in wanted:
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+
+    # 1. Custom deck name WITHOUT 'Name -' must NEVER have 'Name -' or 'Name-' forced onto it
+    xl_in = _mk_xlsx_bytes({
+        "Rates": pd.DataFrame([
+            {"Dial Code": "91", "Summary": "India Mobile", "New Rate": 0.02, "Eff. Date": "2026-12-08", "Minimum": 1, "Increment": 1},
+            {"Dial Code": "33", "Summary": "France Fixed", "New Rate": 0.02, "Eff. Date": "2026-12-08", "Minimum": 1, "Increment": 1},
+            {"Dial Code": "968", "Summary": "Oman Fixed", "New Rate": 0.08, "Eff. Date": "2026-12-08", "Minimum": 1, "Increment": 1},
+        ])
+    })
+    ok, msg, res = ns["process_customer_rate_deck"](
+        xl_in,
+        "input_sheet.xlsx",
+        [
+            {"destination": "India", "scope": "All", "rate": "0.015", "pulse": "Keep"},
+            {"destination": "France", "scope": "All", "rate": "0.01", "pulse": "Keep"},
+            {"destination": "Oman", "scope": "All", "rate": "0.06", "pulse": "Keep"},
+        ],
+        datetime.date(2026, 12, 8),
+        "kaif",
+        custom_deck_name="quickcom - Teloz(Customer cc)",
+    )
+    assert ok, f"Customer processing failed: {msg}"
+    assert res["filename"] == "quickcom - Teloz(Customer cc) Various dec kaif.xlsx", f"Unexpected Customer filename: {res}"
+    assert not res["filename"].lower().startswith("name"), f"Name- prefix leaked: {res['filename']}"
+
+    # 2. Custom-only Base Rate lookup: returns ONLY matching custom base rate (no CC/CLI 10-row dump!)
+    rows_gh, act_gh, miss_gh = ns["get_filtered_base_rate_rows_for_dests"]([{"dest": "Ghana", "scope": "🌐 All"}])
+    assert rows_gh == [] and act_gh == ["Ghana"] and miss_gh == ["Ghana"], f"Non-custom country should show No Base Rate Set, got {rows_gh}"
+
+    rows_af, _, miss_af = ns["get_filtered_base_rate_rows_for_dests"]([{"dest": "Afghanistan", "scope": "🌐 All"}])
+    assert len(rows_af) == 1 and rows_af[0]["Country"] == "Afghanistan" and miss_af == [], f"Expected single Afghanistan row, got {rows_af}"
+
+    rows_au_fix, _, _ = ns["get_filtered_base_rate_rows_for_dests"]([{"dest": "Australia", "scope": "🔒 Fixed"}])
+    assert len(rows_au_fix) == 1 and rows_au_fix[0]["Country"] == "Australia Fix", f"Expected single Australia Fix row, got {rows_au_fix}"
+
+    print("[PASS] 17. Customer no-'Name-' filename preservation & custom-only Base Rate ('No Base Rate Set') verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -1007,4 +1064,5 @@ if __name__ == "__main__":
     test_header_detection_by_content()
     test_receiver_email_survives_deploy_and_scheduler()
     test_audit_fix_regressions()
+    test_customer_deck_no_name_prefix_and_custom_only_base_rate()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")
