@@ -3,3 +3,4 @@ __pycache__/
 scratch/
 server_sessions.json
 used_totp.json
+.sheet_sync_backup/

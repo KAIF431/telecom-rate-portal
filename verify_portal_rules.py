@@ -1081,6 +1081,125 @@ def test_billing_portal_keeps_vendor_dates():
     print("[PASS] 18. Area-code ranges never read as billing; Billing Portal re-dates only rows whose billing changed.")
 
 
+def test_sheet_sync_keeps_links_identical():
+    """GitHub sheet sync: newer/unsaved sheets are taken via checkout, git pull stays clean, no-op when equal; uploads hidden without token."""
+    import shutil
+    import stat
+    import subprocess
+    import tempfile
+    import sheet_sync as ss
+
+    py_compile.compile("sheet_sync.py", doraise=True)
+    assert ss.sync_enabled("off") is False, "SHEET_SYNC_FROM_GITHUB=off must disable sync"
+    assert ss.sync_enabled("") is False, "Sheet sync must never run inside verify_portal_rules.py"
+
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@t", GIT_TERMINAL_PROMPT="0")
+
+    def git(cwd, *args):
+        r = subprocess.run(["git", "-c", "core.autocrlf=false", *args], cwd=cwd, capture_output=True, text=True, env=env)
+        assert r.returncode == 0, f"git {' '.join(args)} failed: {r.stderr}"
+        return r.stdout
+
+    tmp = tempfile.mkdtemp(prefix="sheet_sync_test_")
+    saved = {k: getattr(bm, k) for k in ("TEMPLATES_DIR", "MASTER_JSON_PATH", "MASTER_DEST_JSON", "MASTER_CODE_MAP_JSON", "MANIFEST_PATH")}
+    try:
+        origin = os.path.join(tmp, "origin.git")
+        seed, server, cloud = (os.path.join(tmp, n) for n in ("seed", "server", "cloud"))
+        git(tmp, "init", "--bare", "-b", "main", origin)
+        git(tmp, "clone", "-q", origin, seed)
+        git(seed, "symbolic-ref", "HEAD", "refs/heads/main")
+        os.makedirs(os.path.join(seed, "templates"))
+        for key, meta in bm.SHEET_REGISTRY.items():
+            with open(os.path.join(seed, "templates", meta["file"]), "wb") as f:
+                f.write(b"PK\x03\x04\x00v1-" + key.encode())
+        for name in ("billing_master.json", "templates/master_destinations.json", "templates/master_code_map.json", "templates/templates_manifest.json"):
+            with open(os.path.join(seed, name), "w", encoding="utf-8") as f:
+                f.write('{"v": 1}\n')
+        git(seed, "add", "-A")
+        git(seed, "commit", "-q", "-m", "seed")
+        git(seed, "push", "-q", "origin", "main")
+        git(tmp, "clone", "-q", "-b", "main", origin, server)
+        git(tmp, "clone", "-q", "-b", "main", origin, cloud)
+
+        def point_bm_at(root):
+            bm.TEMPLATES_DIR = os.path.join(root, "templates")
+            bm.MASTER_JSON_PATH = os.path.join(root, "billing_master.json")
+            bm.MASTER_DEST_JSON = os.path.join(root, "templates", "master_destinations.json")
+            bm.MASTER_CODE_MAP_JSON = os.path.join(root, "templates", "master_code_map.json")
+            bm.MANIFEST_PATH = os.path.join(root, "templates", "templates_manifest.json")
+
+        cb_rel = "templates/" + bm.SHEET_REGISTRY["country_billing"]["file"]
+        cc_rel = "templates/" + bm.SHEET_REGISTRY["cc_rates"]["file"]
+        # Server: an old token-less upload left Country Billing modified locally (never saved to GitHub)
+        with open(os.path.join(server, cb_rel), "wb") as f:
+            f.write(b"PK\x03\x04\x00local-unsaved")
+        # Cloud (has token): a new CC sheet + manifest saved to GitHub main
+        with open(os.path.join(cloud, cc_rel), "wb") as f:
+            f.write(b"PK\x03\x04\x00v2-cc")
+        with open(os.path.join(cloud, "templates", "templates_manifest.json"), "w", encoding="utf-8") as f:
+            f.write('{"v": 2}\n')
+        git(cloud, "commit", "-q", "-am", "Admin replaced CC Rates")
+        git(cloud, "push", "-q", "origin", "main")
+        remote_head = git(cloud, "rev-parse", "HEAD").strip()
+
+        point_bm_at(server)
+        sha = ss.fetch_remote_sha(server)
+        assert sha == remote_head, "fetch_remote_sha must return GitHub main"
+
+        # With a token, a local-only sheet is kept; only the newer CC sheet comes in
+        plan_tok = ss.plan_git_sync(server, sha, has_token=True)
+        assert cc_rel in plan_tok and cb_rel not in plan_tok, f"Token deployment plan wrong: {plan_tok}"
+        assert "templates/templates_manifest.json" in plan_tok, "Manifest must travel with the synced sheet"
+
+        # Without a token, the unsaved local upload is replaced by GitHub's copy (after a backup)
+        plan = ss.plan_git_sync(server, sha, has_token=False)
+        assert cc_rel in plan and cb_rel in plan, f"Token-less deployment plan wrong: {plan}"
+        ss.apply_git_sync(server, sha, plan)
+        with open(os.path.join(server, cc_rel), "rb") as f:
+            assert f.read().endswith(b"v2-cc"), "Newer CC sheet was not taken from GitHub"
+        backups = os.listdir(os.path.join(server, ss.BACKUP_DIR_NAME))
+        assert any(b.endswith(os.path.basename(cb_rel)) for b in backups), "Unsaved local sheet must be backed up first"
+        assert ss.plan_git_sync(server, sha, has_token=False) == [], "Second pass must be a no-op"
+
+        # Derived JSON left modified by a local rebuild is also taken from GitHub (no token), so git pull never sticks
+        with open(os.path.join(server, "billing_master.json"), "w", encoding="utf-8") as f:
+            f.write('{"v": "local rebuild"}\n')
+        assert ss.plan_git_sync(server, sha, has_token=True) == [], "With a token, an unchanged-on-GitHub derived file is kept"
+        plan_d = ss.plan_git_sync(server, sha, has_token=False)
+        assert plan_d == ["billing_master.json"], f"Derived file plan wrong: {plan_d}"
+        ss.apply_git_sync(server, sha, plan_d)
+        # Other data files (e.g. email_config.json) are never touched by the sync
+        assert not any("email_config" in r or "daily_download_log" in r or "user_cosmetics" in r or "base_rates" in r
+                       for r in ss._sheet_rels(server) + ss._derived_rels(server)), "Sync must not touch email/cosmetics/base-rate data"
+
+        # The server's own plain git pull still fast-forwards and leaves a clean tree
+        git(server, "pull", "-q", "--ff-only", "origin", "main")
+        assert git(server, "rev-parse", "HEAD").strip() == remote_head, "git pull did not reach GitHub main"
+        dirty = [ln for ln in git(server, "status", "--porcelain").splitlines() if ss.BACKUP_DIR_NAME not in ln]
+        assert dirty == [], f"Tree must be clean after sync + pull: {dirty}"
+    finally:
+        for k, v in saved.items():
+            setattr(bm, k, v)
+        bm.clear_all_module_caches()
+
+        def _rm_ro(func, path, _exc):
+            os.chmod(path, stat.S_IWRITE)
+            func(path)
+        shutil.rmtree(tmp, onerror=_rm_ro)
+
+    # Upload widgets are hidden on a link without GITHUB_TOKEN (Download stays)
+    src = open("web_app.py", encoding="utf-8").read()
+    fn = src[src.index("def render_all_templates_manager"):src.index("def render_billing_rules_tab")]
+    assert "uploads_allowed = github_configured()" in fn and "st.info(UPLOADS_OFF_MESSAGE)" in fn
+    skip_at = fn.rindex("if not uploads_allowed:")
+    assert fn.index("st.download_button(") < skip_at < fn.index("st.file_uploader("), (
+        "Download must stay visible and the uploader must be skipped without GITHUB_TOKEN"
+    )
+    assert "_start_sheet_sync_once()" in src and "SHEET_SYNC_FROM_GITHUB" in src
+    print("[PASS] 19. GitHub sheet sync keeps both links identical (newer/unsaved sheets synced, git pull stays clean, no-op when equal); uploads hidden without GITHUB_TOKEN.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -1100,4 +1219,5 @@ if __name__ == "__main__":
     test_audit_fix_regressions()
     test_customer_deck_no_name_prefix_and_custom_only_base_rate()
     test_billing_portal_keeps_vendor_dates()
+    test_sheet_sync_keeps_links_identical()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

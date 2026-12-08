@@ -1061,6 +1061,12 @@ def github_configured():
     return bool(_get_secret("GITHUB_TOKEN"))
 
 
+UPLOADS_OFF_MESSAGE = (
+    "Uploads are off on this link because GITHUB_TOKEN is not set here. "
+    "Upload the sheet on the link that has GITHUB_TOKEN; it reaches this link automatically within about 5 minutes."
+)
+
+
 def _gh_api(method, url, token, json_body=None):
     import urllib.request, urllib.error, json as _json
     data = _json.dumps(json_body).encode("utf-8") if json_body is not None else None
@@ -1457,6 +1463,25 @@ try:
 except Exception as _sched_ex:
     logging.getLogger("telecom_portal").warning("Daily summary scheduler did not start: %s", _sched_ex)
 
+
+@st.cache_resource
+def _start_sheet_sync_once():
+    """
+    Keeps the official master sheets identical to GitHub main on every link (every 5 minutes).
+    Turn off with env/secret SHEET_SYNC_FROM_GITHUB = off.
+    """
+    import sheet_sync
+    return sheet_sync.start_background_sync(
+        has_token=github_configured(),
+        mode=_get_secret("SHEET_SYNC_FROM_GITHUB", ""),
+    )
+
+
+try:
+    _start_sheet_sync_once()
+except Exception as _sync_ex:
+    logging.getLogger("telecom_portal").warning("Sheet sync did not start: %s", _sync_ex)
+
 _em_notice = st.session_state.pop("_em_flash_notice", None)
 if isinstance(_em_notice, tuple) and len(_em_notice) == 2:
     if _em_notice[0] == "success":
@@ -1781,6 +1806,10 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
         },
     ]
 
+    uploads_allowed = github_configured()
+    if not uploads_allowed:
+        st.info(UPLOADS_OFF_MESSAGE)
+
     if allowed_ids is not None:
         alias_map = {"qc_vlookup": "qc_exception"}
         norm_ids = {alias_map.get(x, x) for x in allowed_ids}
@@ -1824,6 +1853,8 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
                                 use_container_width=True,
                             )
 
+                    if not uploads_allowed:
+                        continue  # Download only; the message above explains why
                     up_f = st.file_uploader(
                         f"Replace {cfg['title']}",
                         type=cfg["types"],
