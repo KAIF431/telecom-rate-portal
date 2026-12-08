@@ -8,10 +8,20 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - EasyVoipCall (Vendor NCLI) A to Z Various inc, dec, same, delete, new Aliba.xlsx"
+    },
+    {
+      "deck_id": "1e10ac4348aab0569fb6",
+      "date_ist": "2026-12-08",
+      "time_ist": "15:26:42",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - EasyVoipCall (Vendor CLI) A to Z Various same, new Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e0456c1c3be0e5716a66"
+    "e0456c1c3be0e5716a66",
+    "1e10ac4348aab0569fb6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
