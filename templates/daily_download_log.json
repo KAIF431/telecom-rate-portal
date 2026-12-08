@@ -1,5 +1,17 @@
 {
-  "events": [],
-  "sent_deck_ids": [],
+  "events": [
+    {
+      "deck_id": "e0456c1c3be0e5716a66",
+      "date_ist": "2026-12-08",
+      "time_ist": "15:23:14",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - EasyVoipCall (Vendor NCLI) A to Z Various inc, dec, same, delete, new Aliba.xlsx"
+    }
+  ],
+  "sent_deck_ids": [
+    "e0456c1c3be0e5716a66"
+  ],
   "last_summary_sent_date": "2026-12-05"
 }
