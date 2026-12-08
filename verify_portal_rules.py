@@ -1200,6 +1200,54 @@ def test_sheet_sync_keeps_links_identical():
     print("[PASS] 19. GitHub sheet sync keeps both links identical (newer/unsaved sheets synced, git pull stays clean, no-op when equal); uploads hidden without GITHUB_TOKEN.")
 
 
+def test_sheet_card_last_updated_line():
+    """Each sheet card shows the uploaded file name, who and when (IST); same on both links via the synced manifest."""
+    import tempfile
+    import sheet_sync as ss
+
+    man = {"events": [
+        {"key": "country_billing", "label": "Country Billing", "by": "kaif", "at": "2026-12-02T06:12:32+00:00"},
+        {"key": "cc_rates", "label": "CC Rates", "by": "kaif", "at": "2026-12-08T10:51:03+00:00",
+         "filename": "CC_Rates_Sheet_2026_12_08.xlsx"},
+        {"key": "cli_rates", "label": "CLI Rates", "by": "system (disk sync)", "at": "2026-12-08T11:00:00+00:00"},
+    ]}
+    got = bm.last_update_text("cc_rates", manifest=man)
+    assert got == "Last updated: CC_Rates_Sheet_2026_12_08.xlsx · by kaif · 08-Dec-2026 04:21 PM IST", got
+    got = bm.last_update_text("country_billing", manifest=man)
+    assert got == "Last updated: by kaif · 02-Dec-2026 11:42 AM IST", got
+    got = bm.last_update_text("cli_rates", manifest=man)
+    assert got == "Last updated: Synced from GitHub · 08-Dec-2026 04:30 PM IST", got
+    assert bm.last_update_text("qc_exception", manifest=man) == "", "No event -> no line"
+
+    # bump_manifest records the uploaded file's original name (in a temp manifest, real one untouched)
+    real_manifest = bm.MANIFEST_PATH
+    tmp_dir = tempfile.mkdtemp(prefix="manifest_test_")
+    try:
+        bm.MANIFEST_PATH = os.path.join(tmp_dir, "templates_manifest.json")
+        bm.bump_manifest("cli_rates", "kaif", filename=r"C:\Users\x\CLI_Rates_Dec.xlsx")
+        bm.bump_manifest("qc_exception", "kaif")
+        evs = bm.read_manifest()["events"]
+        assert evs[-2]["filename"] == "CLI_Rates_Dec.xlsx" and "filename" not in evs[-1], evs
+    finally:
+        bm.MANIFEST_PATH = real_manifest
+        import shutil
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    bm_src = open("billing_manager.py", encoding="utf-8").read()
+    assert 'bump_manifest(key, updated_by, filename=filename)' in bm_src
+    assert 'bump_manifest("country_billing", updated_by, filename=filename)' in bm_src
+    # The manifest travels with every synced sheet, so both links show the same line
+    assert _rel_manifest() in ss._derived_rels(bm.APP_DIR), "Manifest must be synced from GitHub"
+    wa_src = open("web_app.py", encoding="utf-8").read()
+    fn = wa_src[wa_src.index("def render_all_templates_manager"):wa_src.index("def render_billing_rules_tab")]
+    assert "bm.last_update_text(sid, manifest=sheet_manifest)" in fn and "_html.escape(last_upd)" in fn
+    print("[PASS] 20. Sheet cards show 'Last updated: <file> · by <user> · <IST time>' from the synced manifest (same on both links).")
+
+
+def _rel_manifest():
+    return os.path.relpath(bm.MANIFEST_PATH, bm.APP_DIR).replace(os.sep, "/")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -1220,4 +1268,5 @@ if __name__ == "__main__":
     test_customer_deck_no_name_prefix_and_custom_only_base_rate()
     test_billing_portal_keeps_vendor_dates()
     test_sheet_sync_keeps_links_identical()
+    test_sheet_card_last_updated_line()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

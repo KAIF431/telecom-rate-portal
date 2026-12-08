@@ -5,7 +5,7 @@ import re
 import hashlib
 import tempfile
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import pandas as pd
 from collections import Counter
 import logging
@@ -890,7 +890,7 @@ def save_new_master_excel(file_content, filename: str = "Country Billing.xlsx", 
         try:
             _atomic_write_bytes(COUNTRY_BILLING_PATH, uploaded_bytes)
             rebuild_master_from_disk()
-            bump_manifest("country_billing", updated_by)
+            bump_manifest("country_billing", updated_by, filename=filename)
         except Exception:
             if prev is not None:
                 _atomic_write_bytes(COUNTRY_BILLING_PATH, prev)
@@ -912,7 +912,7 @@ def read_manifest():
     return _read_json(MANIFEST_PATH, {}) or {}
 
 
-def bump_manifest(changed_key, updated_by):
+def bump_manifest(changed_key, updated_by, filename=None):
     with _LOCK:
         old = read_manifest()
         events = (old.get("events") or [])[-19:]
@@ -922,6 +922,8 @@ def bump_manifest(changed_key, updated_by):
             "by": updated_by,
             "at": _now_iso(),
         }
+        if filename:
+            ev["filename"] = os.path.basename(str(filename).replace("\\", "/"))
         events.append(ev)
         manifest = {
             "version": int(old.get("version", 0)) + 1,
@@ -934,6 +936,37 @@ def bump_manifest(changed_key, updated_by):
         }
         _atomic_write_json(MANIFEST_PATH, manifest)
         return manifest
+
+
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def last_update_text(key, manifest=None):
+    """
+    One line for an official sheet's card, from its newest manifest event, e.g.
+    'Last updated: CC_Rates_Sheet_2026_12_08.xlsx · by kaif · 08-Dec-2026 04:21 PM IST'.
+    Returns '' when the sheet has no recorded event.
+    """
+    man = manifest if manifest is not None else read_manifest()
+    ev = next((e for e in reversed(man.get("events") or []) if isinstance(e, dict) and e.get("key") == key), None)
+    if not ev:
+        return ""
+    when = ""
+    try:
+        dt = datetime.fromisoformat(str(ev.get("at", "")).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        when = dt.astimezone(_IST).strftime("%d-%b-%Y %I:%M %p IST")
+    except Exception:
+        pass
+    by = str(ev.get("by") or "").strip()
+    if not by or by.lower().startswith("system"):
+        parts = ["Synced from GitHub"]
+    else:
+        parts = ([str(ev["filename"])] if ev.get("filename") else []) + [f"by {by}"]
+    if when:
+        parts.append(when)
+    return "Last updated: " + " · ".join(parts)
 
 
 def reconcile_if_needed():
@@ -1016,7 +1049,7 @@ def install_official_sheet(key, data: bytes, filename: str, updated_by: str):
                 info = {"destinations_count": len(dest_payload.get("destinations", []))}
             else:
                 info = {}
-            bump_manifest(key, updated_by)
+            bump_manifest(key, updated_by, filename=filename)
         except Exception:
             if prev is not None:
                 _atomic_write_bytes(target_path, prev)

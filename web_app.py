@@ -1809,6 +1809,7 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
     uploads_allowed = github_configured()
     if not uploads_allowed:
         st.info(UPLOADS_OFF_MESSAGE)
+    sheet_manifest = bm.read_manifest()
 
     if allowed_ids is not None:
         alias_map = {"qc_vlookup": "qc_exception"}
@@ -1837,9 +1838,15 @@ def render_all_templates_manager(section_key="main", allowed_ids=None, title_tex
                 with st.container(border=True):
                     c_hd, c_dl = st.columns([2.5, 1.3], vertical_alignment="center")
                     with c_hd:
+                        last_upd = bm.last_update_text(sid, manifest=sheet_manifest)
+                        last_upd_html = (
+                            f"<div style='color: #0F766E; font-size: 0.74rem; margin-top: 2px;'>{_html.escape(last_upd)}</div>"
+                            if last_upd else ""
+                        )
                         st.markdown(
                             f"<div style='font-weight: 700; color: #0F172A; font-size: 0.94rem;'>{cfg['title']}</div>"
-                            f"<div style='color: #64748B; font-size: 0.74rem; margin-top: 2px;'>{cfg['filename']} · {size_txt} · {cfg['meta']}</div>",
+                            f"<div style='color: #64748B; font-size: 0.74rem; margin-top: 2px;'>{cfg['filename']} · {size_txt} · {cfg['meta']}</div>"
+                            f"{last_upd_html}",
                             unsafe_allow_html=True,
                         )
                     with c_dl:
