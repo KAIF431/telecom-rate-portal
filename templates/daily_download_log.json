@@ -35,13 +35,23 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Inc Twiching (Vendor CLI) A to Z Various same, new Aliba.xlsx"
+    },
+    {
+      "deck_id": "ed0c6cbb2db127d7dbb0",
+      "date_ist": "2026-12-08",
+      "time_ist": "15:35:06",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Inc Twiching (Vendor NCLI) A to Z Various inc, dec, same, delete, new Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
     "e0456c1c3be0e5716a66",
     "1e10ac4348aab0569fb6",
     "8c750bdf6c3ad6ff646b",
-    "04bb5994c3efa97e5069"
+    "04bb5994c3efa97e5069",
+    "ed0c6cbb2db127d7dbb0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
