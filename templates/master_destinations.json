@@ -1,7 +1,7 @@
 {
-  "cc_sig": "0152ecaa19d8d2846c742e401e2900f9174a1b3c2847adde68e694219b0956c4",
+  "cc_sig": "bb2a1068b3e840cee3cf52e07ddb3cbff3f9ab85bdb58c88b3b2a0e700485aaa",
   "cli_sig": "6644f3026a5538a0813d109d4a708261aa3bbac32c3b62bb5ef6e31a91c8ea13",
-  "built_at": "2026-12-01T13:42:02+00:00",
+  "built_at": "2026-12-08T10:51:03+00:00",
   "destinations": [
     "AFGHANISTAN FIXED",
     "ALBANIA FIXED",
@@ -44,7 +44,6 @@
     "AUSTRALIA SATELLITE OPTUS",
     "AUSTRALIA SATELLITE TELSTRA",
     "AUSTRALIA SPECIAL SERVICES",
-    "AUSTRALIA TERRITORIES ALL",
     "AUSTRIA FIXED",
     "AUSTRIA FIXED VIENNA",
     "AUSTRIA MOBILE",
@@ -235,7 +234,6 @@
     "BOTSWANA MOBILE MTN",
     "BRAZIL FIXED",
     "BRAZIL MOBILE",
-    "BRITISH VIRGIN ISLANDS FIXED",
     "BRUNEI FIXED",
     "BULGARIA FIXED",
     "BULGARIA FIXED OLO",
@@ -349,8 +347,6 @@
     "Botswana mobile Mascom",
     "Botswana mobile Orange",
     "Brazil Mobile",
-    "British Virgin Islands Mobile",
-    "British Virgin Islands Mobile Digicel",
     "Brunei",
     "Brunei Mobile",
     "Brunei mobile",
@@ -1020,7 +1016,6 @@
     "INDONESIA FIXED MALANG",
     "INDONESIA FIXED MEDAN",
     "INDONESIA FIXED SURABAYA",
-    "INMARSAT MINI-M (SNAC) EXCEPT PACIFIC",
     "INTERNATIONAL NETWORKS AEROMOBILE",
     "INTERNATIONAL NETWORKS BANDWITH",
     "INTERNATIONAL NETWORKS GLOBAL NETWORKS",
@@ -1091,14 +1086,6 @@
     "Indonesia mobile Telkomsel",
     "Indonesia mobile Telkomsel roaming",
     "Indonesia mobile others",
-    "Inmarsat",
-    "Inmarsat AERO SNAC",
-    "Inmarsat B (SNAC) Except Pacific",
-    "Inmarsat BGAN HSD SNAC",
-    "Inmarsat BGAN SNAC",
-    "Inmarsat HSD SNAC Except Pacific",
-    "Inmarsat M (SNAC) Except Pacific",
-    "Inmarsat M4 SNAC",
     "International Networks DTAG",
     "International Networks Ellipso",
     "International Networks Inphon",
@@ -1610,7 +1597,6 @@
     "NEPAL FIXED KATHMANDU",
     "NETHERLANDS FIXED",
     "NETHERLANDS MOBILE T-MOBILE",
-    "NEW CALEDONIA FIXED",
     "NEW ZEALAND FIXED",
     "NEW ZEALAND FIXED AUCKLAND",
     "NICARAGUA FIXED",
@@ -1620,7 +1606,6 @@
     "NIGERIA FIXED",
     "NIGERIA FIXED LAGOS",
     "NIGERIA MOBILE OTHERS",
-    "NIUE ISLAND ALL",
     "NORFOLK ISLAND FIXED",
     "NORFOLK ISLAND MOBILE",
     "NORTH KOREA ALL",
@@ -1670,7 +1655,6 @@
     "Netherlands paging",
     "Netherlands special services",
     "New Caledonia",
-    "New Caledonia Mobile",
     "New Zealand",
     "New Zealand Mobile",
     "New Zealand Mobile Vodafone",
@@ -1850,8 +1834,6 @@
     "Qatar mobile",
     "Qatar mobile Vodafone",
     "Qatar mobile Vodafone roaming",
-    "REUNION FIXED",
-    "REUNION MOBILE",
     "ROMANIA FIXED",
     "ROMANIA FIXED BUCHAREST",
     "ROMANIA FIXED OLO",
@@ -1882,8 +1864,6 @@
     "Republic of Kosovo mobile IPKO",
     "Republic of Kosovo mobile Vala",
     "Reunion",
-    "Reunion Mobile Orange",
-    "Reunion Mobile SRR",
     "Reunion mobile",
     "Romania",
     "Romania Bucharest",
@@ -1964,11 +1944,9 @@
     "SERBIA FIXED ORION",
     "SERBIA MOBILE MTS",
     "SERBIA SPECIAL SERVICES",
-    "SEYCHELLES FIXED",
     "SIERRA LEONE FIXED",
     "SIERRA LEONE SPECIAL SERVICES",
     "SINGAPORE FIXED",
-    "SINT MAARTEN ALL",
     "SLOVAKIA FIXED",
     "SLOVAKIA FIXED BRATISLAVA",
     "SLOVAKIA MOBILE OTHERS",
@@ -2013,17 +1991,10 @@
     "SRI LANKA FIXED LANKA BELL",
     "SRI LANKA FIXED SLT",
     "SRI LANKA FIXED SUNTEL",
-    "ST KITTS AND NEVIS FIXED",
-    "ST KITTS AND NEVIS MOBILE",
-    "ST PIERRE & MIQUELON FIXED",
-    "ST.HELENA ALL",
-    "ST.HELENA TRISTAN DE CUNHA",
     "SUDAN FIXED",
     "SUDAN FIXED KANAR",
     "SUDAN MOBILE ZAIN",
     "SUDAN SPECIAL SERVICES",
-    "SURINAME FIXED",
-    "SURINAME MOBILE INTELSUR",
     "SWAZILAND FIXED",
     "SWEDEN FIXED",
     "SWEDEN FIXED STOCKHOLM",
@@ -2084,8 +2055,6 @@
     "Serbia mobile others",
     "Serbia special services",
     "Seychelles",
-    "Seychelles Mobile",
-    "Seychelles Special Services",
     "Seychelles mobile",
     "Seychelles special services",
     "Sierra Leone",
@@ -2210,8 +2179,6 @@
     "Sri Lanka mobile Dialog",
     "Sri Lanka mobile Hutch",
     "Sri Lanka mobile Mobitel",
-    "St Kitts And Nevis mobile Digicel",
-    "St Pierre & Miquelon Mobile",
     "Sudan",
     "Sudan Canar fixed",
     "Sudan Mobile MTN",
@@ -2229,9 +2196,6 @@
     "Sudan mobile Vivacell",
     "Sudan mobile others",
     "Suriname",
-    "Suriname Mobile",
-    "Suriname Mobile Digicel",
-    "Suriname Special Services",
     "Suriname mobile",
     "Suriname mobile Digicel",
     "Swaziland Mobile MTN",
@@ -2288,12 +2252,6 @@
     "TOGO FIXED",
     "TOGO MOBILE",
     "TOGO MOBILE MOOV",
-    "TOKELAU ALL",
-    "TONGA FIXED",
-    "TONGA MOBILE",
-    "TRINIDAD AND TOBAGO FIXED",
-    "TRINIDAD AND TOBAGO MOBILE",
-    "TRINIDAD AND TOBAGO MOBILE DIGICEL",
     "TUNISIA FIXED",
     "TUNISIA FIXED ORANGE",
     "TURKEY FIXED",
@@ -2312,7 +2270,6 @@
     "TURKS AND CAICOS IS FIXED",
     "TURKS AND CAICOS IS MOBILE",
     "TURKS AND CAICOS IS MOBILE DIGICEL",
-    "TUVALU ALL",
     "Taiwan",
     "Taiwan Mobile CHT",
     "Taiwan Special Services",
@@ -2369,7 +2326,6 @@
     "Thailand VOIP",
     "Thailand mobile",
     "Thailand mobile Satellite",
-    "Thuraya Satellite",
     "Togo",
     "Togo Mobile Telecel",
     "Togo Mobile Togocel",
@@ -2457,7 +2413,6 @@
     "UNITED KINGDOM MOBILE PERSONAL NUMBERS",
     "UNITED KINGDOM MOBILE T-MOBILE",
     "UNITED KINGDOM MOBILE VODAFONE",
-    "UNIVERSAL PERSONAL TELECOMMUNICATIONS ALL",
     "URUGUAY FIXED",
     "URUGUAY FIXED MONTEVIDEO",
     "URUGUAY MOBILE CLARO",
@@ -2517,7 +2472,6 @@
     "United Kingdom Mobile O2",
     "United Kingdom Mobile Orange",
     "United Kingdom Mobile Vodafone",
-    "United Nations Ocha",
     "Uruguay",
     "Uruguay Mobile",
     "Uruguay Mobile Ancel",
@@ -2544,8 +2498,6 @@
     "Uzbekistan mobile Ucell roaming",
     "Uzbekistan mobile Uzmobile",
     "Uzbekistan mobile others",
-    "VANUATU FIXED",
-    "VATICAN CITY ALL",
     "VENEZUELA FIXED",
     "VENEZUELA FIXED BARQUISIMETO",
     "VENEZUELA FIXED CARACAS",
@@ -2556,7 +2508,6 @@
     "VIETNAM FIXED",
     "VIETNAM MOBILE GTEL",
     "VIETNAM MOBILE VIETNA",
-    "Vanuatu Mobile",
     "Venezuela",
     "Venezuela Caracas",
     "Venezuela Mobile",
@@ -5275,9 +5226,6 @@
       "61112",
       "61106"
     ],
-    "AUSTRALIA TERRITORIES ALL": [
-      "672"
-    ],
     "Austria Corporate": [
       "4359",
       "4357",
@@ -6880,47 +6828,6 @@
       "55108",
       "55107",
       "55106"
-    ],
-    "BRITISH VIRGIN ISLANDS FIXED": [
-      "1284"
-    ],
-    "British Virgin Islands Mobile": [
-      "1284547",
-      "1284546",
-      "1284545",
-      "1284544",
-      "1284543",
-      "1284542",
-      "1284541",
-      "1284540",
-      "1284499",
-      "12844969",
-      "12844968",
-      "12844967",
-      "12844966",
-      "12844960",
-      "12844689",
-      "1284446",
-      "1284445",
-      "1284444",
-      "1284443",
-      "1284442",
-      "1284441",
-      "1284440"
-    ],
-    "British Virgin Islands Mobile Digicel": [
-      "1284394",
-      "1284393",
-      "1284368",
-      "1284347",
-      "1284346",
-      "1284345",
-      "1284344",
-      "1284343",
-      "1284342",
-      "1284341",
-      "1284340",
-      "1284300"
     ],
     "BRUNEI FIXED": [
       "673"
@@ -14847,49 +14754,6 @@
       "62812",
       "62811"
     ],
-    "Inmarsat": [
-      "870"
-    ],
-    "Inmarsat AERO SNAC": [
-      "8705"
-    ],
-    "Inmarsat B (SNAC) Except Pacific": [
-      "87038",
-      "87037",
-      "87036",
-      "87035",
-      "87034",
-      "87033",
-      "87032",
-      "87031",
-      "87030"
-    ],
-    "Inmarsat BGAN HSD SNAC": [
-      "87078"
-    ],
-    "Inmarsat BGAN SNAC": [
-      "87077"
-    ],
-    "Inmarsat HSD SNAC Except Pacific": [
-      "87039"
-    ],
-    "Inmarsat M (SNAC) Except Pacific": [
-      "87069",
-      "87068",
-      "87067",
-      "87066",
-      "87065",
-      "87064",
-      "87063",
-      "87062",
-      "87061"
-    ],
-    "Inmarsat M4 SNAC": [
-      "87060"
-    ],
-    "INMARSAT MINI-M (SNAC) EXCEPT PACIFIC": [
-      "87076"
-    ],
     "INTERNATIONAL NETWORKS AEROMOBILE": [
       "88299"
     ],
@@ -18033,28 +17897,6 @@
       "3120807",
       "31202626905"
     ],
-    "NEW CALEDONIA FIXED": [
-      "687"
-    ],
-    "New Caledonia Mobile": [
-      "6879",
-      "68789",
-      "68787",
-      "68786",
-      "68785",
-      "68784",
-      "68783",
-      "68782",
-      "68781",
-      "68780",
-      "68779",
-      "68778",
-      "68777",
-      "68776",
-      "68775",
-      "68774",
-      "68773"
-    ],
     "NEW ZEALAND FIXED": [
       "64"
     ],
@@ -18295,9 +18137,6 @@
     ],
     "Nigeria Mobile Smile": [
       "2347020"
-    ],
-    "NIUE ISLAND ALL": [
-      "683"
     ],
     "NORFOLK ISLAND FIXED": [
       "6723"
@@ -21148,66 +20987,6 @@
       "97431",
       "97430"
     ],
-    "REUNION FIXED": [
-      "262"
-    ],
-    "REUNION MOBILE": [
-      "262693",
-      "262692"
-    ],
-    "Reunion Mobile Orange": [
-      "26269393",
-      "26269392",
-      "26269391",
-      "26269390",
-      "26269333",
-      "26269300",
-      "26269244",
-      "26269243",
-      "26269242",
-      "26269241",
-      "26269240",
-      "2626923",
-      "2626922",
-      "26269209",
-      "26269208",
-      "26269207",
-      "26269205",
-      "26269204",
-      "26269203",
-      "26269202",
-      "26269201",
-      "26269200"
-    ],
-    "Reunion Mobile SRR": [
-      "26269397",
-      "26269394",
-      "26269320",
-      "26269313",
-      "26269310",
-      "26269304",
-      "26269303",
-      "26269302",
-      "26269301",
-      "26269299",
-      "26269298",
-      "26269297",
-      "26269296",
-      "26269295",
-      "26269291",
-      "26269290",
-      "2626928",
-      "2626927",
-      "2626926",
-      "2626925",
-      "26269249",
-      "26269248",
-      "26269247",
-      "26269246",
-      "26269245",
-      "2626921",
-      "26269206"
-    ],
     "ROMANIA FIXED": [
       "40"
     ],
@@ -22007,45 +21786,6 @@
       "381114102",
       "381114101"
     ],
-    "SEYCHELLES FIXED": [
-      "248"
-    ],
-    "Seychelles Mobile": [
-      "24828",
-      "24827",
-      "24826",
-      "24825"
-    ],
-    "Seychelles Special Services": [
-      "2489999",
-      "248999663",
-      "248999009",
-      "248999001",
-      "24898",
-      "248901034",
-      "248901033",
-      "248642",
-      "2486417",
-      "2486416",
-      "2486415",
-      "2486414",
-      "2486413",
-      "2486412",
-      "2486411",
-      "2486410",
-      "24843470",
-      "24842710",
-      "24842170",
-      "2484206",
-      "2481",
-      "248093",
-      "24808252",
-      "248080940",
-      "24808011",
-      "248079248",
-      "248065457",
-      "248017284"
-    ],
     "SIERRA LEONE FIXED": [
       "232"
     ],
@@ -22093,12 +21833,6 @@
     "Singapore Mobile": [
       "659",
       "658"
-    ],
-    "SINT MAARTEN ALL": [
-      "1721",
-      "1727",
-      "1724",
-      "1720"
     ],
     "SLOVAKIA FIXED": [
       "421"
@@ -23209,45 +22943,6 @@
       "94702",
       "94701"
     ],
-    "ST KITTS AND NEVIS FIXED": [
-      "1869"
-    ],
-    "ST KITTS AND NEVIS MOBILE": [
-      "1869669",
-      "1869668",
-      "1869667",
-      "1869665",
-      "1869664",
-      "1869663",
-      "1869662",
-      "1869661",
-      "1869660",
-      "1869567",
-      "1869566",
-      "1869565",
-      "1869558",
-      "1869557",
-      "1869556"
-    ],
-    "St Kitts And Nevis mobile Digicel": [
-      "1869765",
-      "1869764",
-      "1869763",
-      "1869762",
-      "1869760"
-    ],
-    "ST PIERRE & MIQUELON FIXED": [
-      "508"
-    ],
-    "St Pierre & Miquelon Mobile": [
-      "50855"
-    ],
-    "ST.HELENA ALL": [
-      "290"
-    ],
-    "ST.HELENA TRISTAN DE CUNHA": [
-      "2908"
-    ],
     "SUDAN FIXED": [
       "249"
     ],
@@ -23274,48 +22969,6 @@
     ],
     "SUDAN SPECIAL SERVICES": [
       "24994"
-    ],
-    "SURINAME FIXED": [
-      "597"
-    ],
-    "Suriname Mobile": [
-      "59789",
-      "59788",
-      "59787",
-      "59786",
-      "59785",
-      "59777",
-      "59775",
-      "597739",
-      "597738",
-      "597737",
-      "597736",
-      "597735",
-      "59768"
-    ],
-    "Suriname Mobile Digicel": [
-      "59782",
-      "59781",
-      "59776",
-      "59774",
-      "59772",
-      "59771"
-    ],
-    "SURINAME MOBILE INTELSUR": [
-      "59784",
-      "59783",
-      "597734",
-      "597733",
-      "597732",
-      "597731",
-      "597730"
-    ],
-    "Suriname Special Services": [
-      "597900",
-      "59780",
-      "597590",
-      "59756",
-      "5971"
     ],
     "SWAZILAND FIXED": [
       "268"
@@ -24017,9 +23670,6 @@
       "668",
       "666"
     ],
-    "Thuraya Satellite": [
-      "88216"
-    ],
     "TOGO FIXED": [
       "228"
     ],
@@ -24051,104 +23701,6 @@
       "228626",
       "228427",
       "228426"
-    ],
-    "TOKELAU ALL": [
-      "690"
-    ],
-    "TONGA FIXED": [
-      "676"
-    ],
-    "TONGA MOBILE": [
-      "67689",
-      "67688",
-      "67687",
-      "67686",
-      "67684",
-      "67683",
-      "67682",
-      "67681",
-      "67678",
-      "67677",
-      "67676",
-      "67675",
-      "67674",
-      "67673",
-      "67672",
-      "67668",
-      "67667",
-      "67666",
-      "67665",
-      "67664",
-      "67663",
-      "67662",
-      "67661",
-      "67659",
-      "67658",
-      "67657",
-      "67656",
-      "67655",
-      "67654",
-      "67653",
-      "67652",
-      "67651",
-      "67649",
-      "67648",
-      "67647",
-      "67646",
-      "67645",
-      "67639",
-      "67619",
-      "67618",
-      "67617",
-      "67616",
-      "67615",
-      "67614",
-      "67613",
-      "67612",
-      "67611"
-    ],
-    "TRINIDAD AND TOBAGO FIXED": [
-      "1868"
-    ],
-    "TRINIDAD AND TOBAGO MOBILE": [
-      "18687",
-      "186868",
-      "1868678",
-      "1868620",
-      "186849",
-      "186848",
-      "186847",
-      "186846",
-      "1868421",
-      "1868420",
-      "1868419",
-      "1868418",
-      "1868417",
-      "1868416",
-      "1868415",
-      "1868414",
-      "1868413",
-      "1868412",
-      "1868410",
-      "1868409",
-      "1868408",
-      "1868407",
-      "1868406",
-      "1868405",
-      "1868404",
-      "1868403",
-      "1868402",
-      "1868401"
-    ],
-    "TRINIDAD AND TOBAGO MOBILE DIGICEL": [
-      "18683",
-      "186829",
-      "186828",
-      "186827",
-      "1868269",
-      "1868268",
-      "1868267",
-      "1868266"
     ],
     "TUNISIA FIXED": [
       "216"
@@ -24475,9 +24027,6 @@
       "1649333",
       "1649332",
       "1649331"
-    ],
-    "TUVALU ALL": [
-      "688"
     ],
     "UGANDA FIXED": [
       "256"
@@ -25402,12 +24951,6 @@
       "447341",
       "447340"
     ],
-    "United Nations Ocha": [
-      "888"
-    ],
-    "UNIVERSAL PERSONAL TELECOMMUNICATIONS ALL": [
-      "878"
-    ],
     "URUGUAY FIXED": [
       "598"
     ],
@@ -25465,30 +25008,6 @@
     "Uzbekistan Special Services": [
       "998711132",
       "998611199"
-    ],
-    "VANUATU FIXED": [
-      "678"
-    ],
-    "Vanuatu Mobile": [
-      "67877",
-      "67876",
-      "67875",
-      "67874",
-      "67873",
-      "67871",
-      "67870",
-      "67859",
-      "678575",
-      "678574",
-      "678573",
-      "678572",
-      "67856",
-      "67855",
-      "67854",
-      "67853"
-    ],
-    "VATICAN CITY ALL": [
-      "379"
     ],
     "VENEZUELA FIXED": [
       "58"
