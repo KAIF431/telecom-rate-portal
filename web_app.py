@@ -1604,12 +1604,13 @@ with st.sidebar:
             cc_b, cc_fn, cc_sig = safe_get_cc_master_bytes()
             cli_b, cli_fn, cli_sig = safe_get_cli_master_bytes()
             cb_live, cb_sig = safe_get_master_excel_bytes()
+            _sb_manifest = bm.read_manifest()
 
             if sample_live:
                 st.download_button(
                     label="Vendor Sample (.xlsx)",
                     data=sample_live,
-                    file_name="Vendor Sample sheet.xlsx",
+                    file_name=bm.display_filename("vendor_sample", manifest=_sb_manifest),
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key=f"sb_dl_vendor_sample_{bm.sig_token(sample_sig)}",
                     use_container_width=True
@@ -1618,7 +1619,7 @@ with st.sidebar:
                 st.download_button(
                     label="Separate Codes (.xls)",
                     data=sep_live,
-                    file_name="Separate_codes_sample_ratesheet.xls",
+                    file_name=bm.display_filename("separate_codes", manifest=_sb_manifest),
                     mime="application/vnd.ms-excel",
                     key=f"sb_dl_sep_codes_{bm.sig_token(sep_sig)}",
                     use_container_width=True
@@ -1627,7 +1628,7 @@ with st.sidebar:
                 st.download_button(
                     label="QC Exception (.xlsx)",
                     data=qc_live,
-                    file_name="QC exception Vlookup.xlsx",
+                    file_name=bm.display_filename("qc_exception", manifest=_sb_manifest),
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key=f"sb_dl_qc_blocked_{bm.sig_token(qc_sig)}",
                     use_container_width=True
@@ -1636,7 +1637,7 @@ with st.sidebar:
                 st.download_button(
                     label="CC Rates (.xlsx)",
                     data=cc_b,
-                    file_name=cc_fn,
+                    file_name=bm.display_filename("cc_rates", manifest=_sb_manifest),
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key=f"sb_dl_cc_master_{bm.sig_token(cc_sig)}",
                     use_container_width=True
@@ -1645,7 +1646,7 @@ with st.sidebar:
                 st.download_button(
                     label="CLI Rates (.xlsx)",
                     data=cli_b,
-                    file_name=cli_fn,
+                    file_name=bm.display_filename("cli_rates", manifest=_sb_manifest),
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key=f"sb_dl_cli_master_{bm.sig_token(cli_sig)}",
                     use_container_width=True
@@ -1654,7 +1655,7 @@ with st.sidebar:
                 st.download_button(
                     label="Country Billing (.xlsx)",
                     data=cb_live,
-                    file_name="Country Billing.xlsx",
+                    file_name=bm.display_filename("country_billing", manifest=_sb_manifest),
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key=f"sb_dl_country_billing_{bm.sig_token(cb_sig)}",
                     use_container_width=True

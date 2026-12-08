@@ -1271,6 +1271,12 @@ def test_sheet_card_last_updated_line():
     assert "bm.last_update_text(sid, manifest=sheet_manifest)" in fn and "_html.escape(last_upd)" in fn
     assert "shown_name = bm.display_filename(sid, manifest=sheet_manifest)" in fn
     assert "file_name=shown_name," in fn and "{_html.escape(shown_name)} · {size_txt}" in fn
+    # Every download of an official sheet, for every role (sidebar Official Templates too), uses the same helper
+    for key in bm.SHEET_REGISTRY:
+        assert f'file_name=bm.display_filename("{key}", manifest=_sb_manifest)' in wa_src, f"Sidebar download for {key} must use display_filename"
+    for meta in bm.SHEET_REGISTRY.values():
+        assert f'file_name="{meta["file"]}"' not in wa_src, f"Hard-coded fixed download name left: {meta['file']}"
+    assert "file_name=cc_fn" not in wa_src and "file_name=cli_fn" not in wa_src, "CC/CLI downloads must use display_filename"
     print("[PASS] 20. Sheet cards show 'Last updated: <file> · by <user> · <IST time>' from the synced manifest (same on both links).")
 
 
