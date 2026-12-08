@@ -1113,6 +1113,8 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         s = str(s).strip().lstrip("'\"").strip()
         if not s or s.lower() in ['nan', 'none', '']: 
             return False
+        if ';' in s or ',' in s:
+            return False  # lists of dial codes (e.g. '6-7; 9'), never a billing pulse
         if '/' in s:
             parts = s.split('/')
         elif '+' in s:
@@ -1131,8 +1133,12 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         return False
 
     combined_pulse_col = None
+    # Never scan columns already identified as something else: split-code sheets keep dial-code
+    # ranges like '20-22' or '77-79' in Area Code, which look like a pulse but are not billing.
+    non_pulse_cols = {code_idx, dest_idx, date_idx, rate_idx, status_idx,
+                      col_map.get('country_code'), col_map.get('area_code')}
     for c_i in range(df_data.shape[1]):
-        if c_i in [code_idx, dest_idx, date_idx]:
+        if c_i in non_pulse_cols:
             continue
         sample_vals = df_data.iloc[:50, c_i].dropna().astype(str).tolist()
         if sum(1 for v in sample_vals if is_pulse_string_sample(v)) >= 3:

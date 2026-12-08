@@ -1047,6 +1047,40 @@ def test_customer_deck_no_name_prefix_and_custom_only_base_rate():
     print("[PASS] 17. Customer no-'Name-' filename preservation & custom-only Base Rate ('No Base Rate Set') verified.")
 
 
+def test_billing_portal_keeps_vendor_dates():
+    """Area-code ranges are never billing, and Billing Portal only re-dates rows whose vendor billing changed."""
+    hdr = ["Destination", "Country Code", "Area Code", "Rate", "Pricing Valid From"]
+    rows = [hdr]
+    areas = ["20-22", "77-79", "6-7; 9", "92-94", "581-584", "422-424"]
+    for i in range(30):
+        rows.append([f"Germany - Mobile {i}", "49", areas[i % len(areas)], "0.0150", "2026-11-01"])
+    df_raw = pd.DataFrame(rows)
+    df_clean, _, _ = ce.fast_process_dataframe(df_raw, set(), "split_codes_sample.xlsx")
+    assert df_clean is not None and len(df_clean) > 0, "Split-code sheet produced no rows"
+    assert df_clean["Minimum"].isna().all() and df_clean["Increment"].isna().all(), (
+        f"Area-code ranges were read as billing: {df_clean[['Minimum', 'Increment']].head().to_dict()}"
+    )
+
+    _, mm, _, _ = bm.audit_dataframe_billing(df_clean, include_missing=True)
+    assert mm, "Blank billing rows should still be flagged so standard billing is filled in"
+    out = bm.apply_standard_billing_to_dataframe(df_clean, mm, new_effective_date=datetime.date(2026, 12, 8))
+    assert list(out["Eff. Date"]) == list(df_clean["Eff. Date"]), "Rows with no vendor billing must keep the vendor date"
+    assert out["Minimum"].notna().any(), "Standard billing should be filled for blank-billing rows"
+
+    # A row whose vendor billing really changes still gets the new date
+    df_b = pd.DataFrame({
+        "Dial Code": [49, 32], "Summary": ["Germany", "Belgium"], "New Rate": [0.01, 0.02],
+        "Eff. Date": ["11/01/2026", "11/01/2026"], "_dt_obj": [None, None],
+        "Minimum": [None, 1], "Increment": [None, 1],
+    })
+    _, mm_b, _, _ = bm.audit_dataframe_billing(df_b, include_missing=True)
+    out_b = bm.apply_standard_billing_to_dataframe(df_b, mm_b, new_effective_date=datetime.date(2026, 12, 8))
+    assert out_b.loc[0, "Eff. Date"] == "11/01/2026", "Blank-billing row must keep its date"
+    if any(m["row_idx"] == 1 for m in mm_b):
+        assert out_b.loc[1, "Eff. Date"] == "12/08/2026", "Changed-billing row must get the new date"
+    print("[PASS] 18. Area-code ranges never read as billing; Billing Portal re-dates only rows whose billing changed.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -1065,4 +1099,5 @@ if __name__ == "__main__":
     test_receiver_email_survives_deploy_and_scheduler()
     test_audit_fix_regressions()
     test_customer_deck_no_name_prefix_and_custom_only_base_rate()
+    test_billing_portal_keeps_vendor_dates()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

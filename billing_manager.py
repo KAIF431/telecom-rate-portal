@@ -726,7 +726,10 @@ def apply_standard_billing_to_dataframe(df_clean, mismatch_list=None, new_effect
         if idx < len(mins):
             mins[idx] = item["standard_min"]
             incs[idx] = item["standard_inc"]
-            if new_effective_date is not None:
+            # New date only where the vendor's own billing was changed. Rows where the sheet had
+            # no billing get the standard billing filled in but keep the vendor's date.
+            vendor_had_billing = item.get("vendor_min") is not None or item.get("vendor_inc") is not None
+            if new_effective_date is not None and vendor_had_billing:
                 if dates_cust is not None and idx < len(dates_cust):
                     dates_cust[idx] = new_eff_raw_str
                 if dates_vend is not None and idx < len(dates_vend):
