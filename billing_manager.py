@@ -969,6 +969,22 @@ def last_update_text(key, manifest=None):
     return "Last updated: " + " · ".join(parts)
 
 
+def display_filename(key, manifest=None):
+    """
+    Name to SHOW for an official sheet: the original file name of its newest upload (from the
+    manifest), else the fixed system name. Display only: the file on disk keeps its fixed name.
+    """
+    fixed = SHEET_REGISTRY[key]["file"]
+    man = manifest if manifest is not None else read_manifest()
+    for ev in reversed(man.get("events") or []):
+        if isinstance(ev, dict) and ev.get("key") == key and ev.get("filename"):
+            name = os.path.basename(str(ev["filename"]).replace("\\", "/")).strip()
+            if name and os.path.splitext(name)[1].lower() == os.path.splitext(fixed)[1].lower():
+                return name
+            break
+    return fixed
+
+
 def reconcile_if_needed():
     """
     Lightweight per-rerun check: if any template file changed on disk outside the app

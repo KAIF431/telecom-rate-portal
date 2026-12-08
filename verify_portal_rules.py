@@ -1239,6 +1239,14 @@ def test_sheet_card_last_updated_line():
     assert got == "Last updated: Synced from GitHub · 08-Dec-2026 04:30 PM IST", got
     assert bm.last_update_text("qc_exception", manifest=man) == "", "No event -> no line"
 
+    # Card shows (and Download uses) the uploaded file's own name; the file on disk keeps its fixed name
+    assert bm.display_filename("cc_rates", manifest=man) == "CC_Rates_Sheet_2026_12_08.xlsx"
+    assert bm.display_filename("country_billing", manifest=man) == "Country Billing.xlsx", "No filename -> fixed name"
+    assert bm.display_filename("qc_exception", manifest={}) == "QC exception Vlookup.xlsx"
+    bad = {"events": [{"key": "separate_codes", "by": "kaif", "at": "2026-12-08T10:00:00+00:00", "filename": "odd.xlsx"}]}
+    assert bm.display_filename("separate_codes", manifest=bad) == "Separate_codes_sample_ratesheet.xls", "Wrong extension -> fixed name"
+    assert bm.path_for("cc_rates").endswith("CC_Rates_Sheet_2026_02_01.xlsx"), "Disk path must stay fixed"
+
     # bump_manifest records the uploaded file's original name (in a temp manifest, real one untouched)
     real_manifest = bm.MANIFEST_PATH
     tmp_dir = tempfile.mkdtemp(prefix="manifest_test_")
@@ -1261,6 +1269,8 @@ def test_sheet_card_last_updated_line():
     wa_src = open("web_app.py", encoding="utf-8").read()
     fn = wa_src[wa_src.index("def render_all_templates_manager"):wa_src.index("def render_billing_rules_tab")]
     assert "bm.last_update_text(sid, manifest=sheet_manifest)" in fn and "_html.escape(last_upd)" in fn
+    assert "shown_name = bm.display_filename(sid, manifest=sheet_manifest)" in fn
+    assert "file_name=shown_name," in fn and "{_html.escape(shown_name)} · {size_txt}" in fn
     print("[PASS] 20. Sheet cards show 'Last updated: <file> · by <user> · <IST time>' from the synced manifest (same on both links).")
 
 
