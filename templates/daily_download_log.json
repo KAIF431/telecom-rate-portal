@@ -233,6 +233,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Bharti Airtel - Meratalk NFS (Vendor Gold) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "0d45979b3e04c3156c83",
+      "date_ist": "2026-12-09",
+      "time_ist": "16:35:02",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "VOXCO COMMUNICATION - TWICHING NFS (VENDOR CLI) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -261,7 +270,8 @@
     "d06ad8cc3257d211fbdd",
     "7bbdd981cc93dfc88d13",
     "d547615e3193c2e0cee0",
-    "75cf0fb92ca0b505f68d"
+    "75cf0fb92ca0b505f68d",
+    "0d45979b3e04c3156c83"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
