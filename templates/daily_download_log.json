@@ -152,6 +152,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - CALL NETWORKS NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "9587be15c60f6539ec59",
+      "date_ist": "2026-12-09",
+      "time_ist": "11:29:43",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Apelby (Vendor New CC) A to Z Various inc, dec, same, delete Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -171,7 +180,8 @@
     "7810e407215c9a8e6d07",
     "888e55f095179f8c2172",
     "f4b128ba7f96e0e1e545",
-    "972522a293721b34d3c4"
+    "972522a293721b34d3c4",
+    "9587be15c60f6539ec59"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
