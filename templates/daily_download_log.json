@@ -98,6 +98,15 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - SubscriptionRatePlans A to Z Updated Aliba.xlsx"
+    },
+    {
+      "deck_id": "b16d6723b0136269aaa0",
+      "date_ist": "2026-12-09",
+      "time_ist": "11:03:18",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Toptel (Vendor Prm) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -111,7 +120,8 @@
     "2566a6d59889f062d22c",
     "4deae413a8ebf47a3071",
     "954dcef6bfd6a70b3b7d",
-    "191ffd017868f5fc0b0c"
+    "191ffd017868f5fc0b0c",
+    "b16d6723b0136269aaa0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
