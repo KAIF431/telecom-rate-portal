@@ -134,6 +134,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Devotel NFS (Vendor CC) A to Z Various inc Arhama.xlsx"
+    },
+    {
+      "deck_id": "f4b128ba7f96e0e1e545",
+      "date_ist": "2026-12-09",
+      "time_ist": "11:20:59",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - 42com International (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -151,7 +160,8 @@
     "b16d6723b0136269aaa0",
     "328a239cc6623dcf12b1",
     "7810e407215c9a8e6d07",
-    "888e55f095179f8c2172"
+    "888e55f095179f8c2172",
+    "f4b128ba7f96e0e1e545"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
