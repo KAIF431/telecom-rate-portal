@@ -170,6 +170,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Mushtech - Twiching NFS (Vendor NCLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "43afde8fd4bf525a8514",
+      "date_ist": "2026-12-09",
+      "time_ist": "11:39:10",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Nuetech - Twiching NFS (Vendor CC) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -191,7 +200,8 @@
     "f4b128ba7f96e0e1e545",
     "972522a293721b34d3c4",
     "9587be15c60f6539ec59",
-    "d1fd36a804c09b2a6d8c"
+    "d1fd36a804c09b2a6d8c",
+    "43afde8fd4bf525a8514"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
