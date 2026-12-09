@@ -116,6 +116,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Apelby (Vendor Premium) A to Z Various inc, same, delete Arhama.xlsx"
+    },
+    {
+      "deck_id": "7810e407215c9a8e6d07",
+      "date_ist": "2026-12-09",
+      "time_ist": "11:13:08",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Global Carrier NFS (Vendor CLI) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -131,7 +140,8 @@
     "954dcef6bfd6a70b3b7d",
     "191ffd017868f5fc0b0c",
     "b16d6723b0136269aaa0",
-    "328a239cc6623dcf12b1"
+    "328a239cc6623dcf12b1",
+    "7810e407215c9a8e6d07"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
