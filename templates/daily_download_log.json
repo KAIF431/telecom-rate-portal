@@ -341,6 +341,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name Eventus Tech NFS (Customer CC) Argentina dec Brazil inc kaif.xlsx"
+    },
+    {
+      "deck_id": "75ad1fd2e3292de25d63",
+      "date_ist": "2026-12-10",
+      "time_ist": "12:57:14",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Name Eventus Tech (Customer CC) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -381,7 +390,8 @@
     "ea34ab1aec8927b6f00f",
     "ddd118f7a142f8a3c413",
     "abc81424993d58b5a577",
-    "872982ecff0ce0742b6d"
+    "872982ecff0ce0742b6d",
+    "75ad1fd2e3292de25d63"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
