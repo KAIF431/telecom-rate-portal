@@ -557,6 +557,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Sihai telecom (Customer CC) Mexico dec kaif.xlsx"
+    },
+    {
+      "deck_id": "edb4accf9600202fb4fc",
+      "date_ist": "2026-12-10",
+      "time_ist": "18:20:01",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Telecall - Techopen Vendor CC A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -621,7 +630,8 @@
     "33ed2713a407f7f6a27e",
     "5cbe75f88b139e89b24a",
     "ca432b5aab9aef79e0cf",
-    "a24c06823389aa980506"
+    "a24c06823389aa980506",
+    "edb4accf9600202fb4fc"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
