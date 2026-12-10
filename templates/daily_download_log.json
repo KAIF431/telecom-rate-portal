@@ -269,6 +269,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "WIC - Techopen NFS (Customer CLI) Various inc kaif.xlsx"
+    },
+    {
+      "deck_id": "091be2b68e20fdc5d0cf",
+      "date_ist": "2026-12-10",
+      "time_ist": "11:36:19",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "TDNT (Customer CC) SWitzerland dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -301,7 +310,8 @@
     "0d45979b3e04c3156c83",
     "9875c4a2855e1a68284e",
     "430282d0c5073321af00",
-    "b74ac71938ff594f9efe"
+    "b74ac71938ff594f9efe",
+    "091be2b68e20fdc5d0cf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
