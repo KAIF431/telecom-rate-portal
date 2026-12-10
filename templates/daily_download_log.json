@@ -242,6 +242,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "VOXCO COMMUNICATION - TWICHING NFS (VENDOR CLI) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "9875c4a2855e1a68284e",
+      "date_ist": "2026-12-10",
+      "time_ist": "11:27:19",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "GO MOBIT (Customer CC) Bangladesh dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -271,7 +280,8 @@
     "7bbdd981cc93dfc88d13",
     "d547615e3193c2e0cee0",
     "75cf0fb92ca0b505f68d",
-    "0d45979b3e04c3156c83"
+    "0d45979b3e04c3156c83",
+    "9875c4a2855e1a68284e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
