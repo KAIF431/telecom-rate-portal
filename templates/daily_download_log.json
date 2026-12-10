@@ -332,6 +332,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - Tecomsa (Customer CC) Various inc dec kaif.xlsx"
+    },
+    {
+      "deck_id": "872982ecff0ce0742b6d",
+      "date_ist": "2026-12-10",
+      "time_ist": "12:47:43",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name Eventus Tech NFS (Customer CC) Argentina dec Brazil inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -371,7 +380,8 @@
     "df38238722ed1edf0549",
     "ea34ab1aec8927b6f00f",
     "ddd118f7a142f8a3c413",
-    "abc81424993d58b5a577"
+    "abc81424993d58b5a577",
+    "872982ecff0ce0742b6d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
