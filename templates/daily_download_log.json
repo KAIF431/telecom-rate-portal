@@ -584,6 +584,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Apex teleco - Meratalk NFS (Vendor CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "6dfc7cf801fdcb750976",
+      "date_ist": "2026-12-10",
+      "time_ist": "18:43:43",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "FrS MERATALK VENDOR A to Z Various inc Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -651,7 +660,8 @@
     "a24c06823389aa980506",
     "edb4accf9600202fb4fc",
     "a05d502ed825340a40d9",
-    "d0aa0962c9a7ed377b11"
+    "d0aa0962c9a7ed377b11",
+    "6dfc7cf801fdcb750976"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
