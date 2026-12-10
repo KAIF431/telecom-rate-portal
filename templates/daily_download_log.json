@@ -386,6 +386,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name AlkaIP (Customer CC) Singapore dec kaif.xlsx"
+    },
+    {
+      "deck_id": "16c30e1fc1adb1cffe1f",
+      "date_ist": "2026-12-10",
+      "time_ist": "13:20:42",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name - Comoretel (Customer CC) Hong Kong dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -431,7 +440,8 @@
     "13efc4a46739036aa20b",
     "31d6a740febee7078782",
     "ae69fcf3b696edc82fc4",
-    "f3240ff27e7fc061a232"
+    "f3240ff27e7fc061a232",
+    "16c30e1fc1adb1cffe1f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
