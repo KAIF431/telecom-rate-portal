@@ -512,6 +512,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Aiwo Networks Techopen (Customer CC) Japan inc kaif.xlsx"
+    },
+    {
+      "deck_id": "54f190ae03cbf229adcf",
+      "date_ist": "2026-12-10",
+      "time_ist": "16:00:52",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Eastberry - Techopen (Customer CC) Taiwan inc Indonesia inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -571,7 +580,8 @@
     "9cb9f8d487d6914a9c5f",
     "fbcfe8d2459c7117ae97",
     "94a6aee19c8a41464220",
-    "b3b768b3c663d1abef97"
+    "b3b768b3c663d1abef97",
+    "54f190ae03cbf229adcf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
