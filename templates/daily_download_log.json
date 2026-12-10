@@ -404,6 +404,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Effebot Ajoxi (Customer CC) Turkey dec kaif.xlsx"
+    },
+    {
+      "deck_id": "240edee88857520d4b3e",
+      "date_ist": "2026-12-10",
+      "time_ist": "13:41:47",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "1 World Technologies Ajoxi (Customer CC) Japan dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -451,7 +460,8 @@
     "ae69fcf3b696edc82fc4",
     "f3240ff27e7fc061a232",
     "16c30e1fc1adb1cffe1f",
-    "dd1fa38cfc1b63ef7612"
+    "dd1fa38cfc1b63ef7612",
+    "240edee88857520d4b3e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
