@@ -422,6 +422,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Comoretel Holdings - Letsdial NFS (Customer CC) Hong Kong dec kaif.xlsx"
+    },
+    {
+      "deck_id": "0255c38649ccc48f7e33",
+      "date_ist": "2026-12-10",
+      "time_ist": "14:17:54",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "EFFEBOT - Meratalk (Customer CC) Turkey new kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -471,7 +480,8 @@
     "16c30e1fc1adb1cffe1f",
     "dd1fa38cfc1b63ef7612",
     "240edee88857520d4b3e",
-    "ff78de115351fe0c7de8"
+    "ff78de115351fe0c7de8",
+    "0255c38649ccc48f7e33"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
