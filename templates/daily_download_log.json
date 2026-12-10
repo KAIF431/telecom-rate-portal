@@ -566,6 +566,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Telecall - Techopen Vendor CC A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "a05d502ed825340a40d9",
+      "date_ist": "2026-12-10",
+      "time_ist": "18:29:03",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "MUSHTECH - VELVOZ CUSTOMER CC A to Z new kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -631,7 +640,8 @@
     "5cbe75f88b139e89b24a",
     "ca432b5aab9aef79e0cf",
     "a24c06823389aa980506",
-    "edb4accf9600202fb4fc"
+    "edb4accf9600202fb4fc",
+    "a05d502ed825340a40d9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
