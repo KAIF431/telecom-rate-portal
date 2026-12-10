@@ -467,6 +467,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Qoolize - NFS (Customer CC) Japan inc kaif.xlsx"
+    },
+    {
+      "deck_id": "5e97c046dbbe4b0c22e6",
+      "date_ist": "2026-12-10",
+      "time_ist": "15:23:31",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Mush (Customer CC) Various dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -521,7 +530,8 @@
     "c3a0c3a8bd38cad9cd36",
     "5a8f1d1b813eb4914d32",
     "7c090f06962783849f66",
-    "0f5d21a3ca70a259b603"
+    "0f5d21a3ca70a259b603",
+    "5e97c046dbbe4b0c22e6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
