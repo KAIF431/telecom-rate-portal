@@ -359,6 +359,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - Real Connect tel Customer CLI Eritrea new with A-Z kaif.xlsx"
+    },
+    {
+      "deck_id": "31d6a740febee7078782",
+      "date_ist": "2026-12-10",
+      "time_ist": "13:11:06",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name DIGINTRA Inc.(Customer CC) Philippines dec United arab dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -401,7 +410,8 @@
     "abc81424993d58b5a577",
     "872982ecff0ce0742b6d",
     "75ad1fd2e3292de25d63",
-    "13efc4a46739036aa20b"
+    "13efc4a46739036aa20b",
+    "31d6a740febee7078782"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
