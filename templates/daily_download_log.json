@@ -287,6 +287,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Caprus IT Inc (Customer CC) MAcao dec kaif.xlsx"
+    },
+    {
+      "deck_id": "aa71db9cd815f27f0814",
+      "date_ist": "2026-12-10",
+      "time_ist": "11:52:35",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Comoretel Holdings Ltd - (Customer CC) Japan dec Japan dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -321,7 +330,8 @@
     "430282d0c5073321af00",
     "b74ac71938ff594f9efe",
     "091be2b68e20fdc5d0cf",
-    "a1fa4b734095ac519289"
+    "a1fa4b734095ac519289",
+    "aa71db9cd815f27f0814"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
