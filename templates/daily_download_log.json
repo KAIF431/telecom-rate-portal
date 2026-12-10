@@ -323,6 +323,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - Ultranet Telecom ( Customer CC ) Various inc dec kaif.xlsx"
+    },
+    {
+      "deck_id": "abc81424993d58b5a577",
+      "date_ist": "2026-12-10",
+      "time_ist": "12:41:58",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name - Tecomsa (Customer CC) Various inc dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -361,7 +370,8 @@
     "aa71db9cd815f27f0814",
     "df38238722ed1edf0549",
     "ea34ab1aec8927b6f00f",
-    "ddd118f7a142f8a3c413"
+    "ddd118f7a142f8a3c413",
+    "abc81424993d58b5a577"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
