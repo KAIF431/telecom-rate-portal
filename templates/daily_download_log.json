@@ -782,6 +782,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Europeer (Vendor CC) A to Z Various inc Arhama.xlsx"
+    },
+    {
+      "deck_id": "bb56b33076589a146f52",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:11:03",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Telebiz (Vendor CLI) 2 A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -871,7 +880,8 @@
     "13375555a88d2432ac8e",
     "1df33d516d38c5076a73",
     "df75caf1b94490593bf3",
-    "0342202c4ac108baff8b"
+    "0342202c4ac108baff8b",
+    "bb56b33076589a146f52"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
