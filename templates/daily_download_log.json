@@ -1304,6 +1304,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "CMI Techopen (Vendor CLI) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "148fd603cbcfed0aee5b",
+      "date_ist": "2026-12-11",
+      "time_ist": "17:57:25",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Nalia Global- Techopen (Vendor NCLI) A to Z Various new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1451,7 +1460,8 @@
     "00239185321563387993",
     "8bea026195ecf92a8322",
     "acb9b50524bc320c6e42",
-    "f4d3f5904487b0dc4063"
+    "f4d3f5904487b0dc4063",
+    "148fd603cbcfed0aee5b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
