@@ -971,6 +971,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "QC Globe (Vendor Std) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "474e9fd891ea12018017",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:53:39",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name- VAZQ (Vendor NCLI) A to Z Various inc Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1081,7 +1090,8 @@
     "cd604cb9bbbd5f215c35",
     "08144d46242658019b72",
     "b2f294e323617a163528",
-    "e68e77c811cde24ac014"
+    "e68e77c811cde24ac014",
+    "474e9fd891ea12018017"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
