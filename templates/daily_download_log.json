@@ -611,6 +611,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "GLM Telecom (Customer Prm) United Kingdom inc kaif.xlsx"
+    },
+    {
+      "deck_id": "9c366147f96641f59822",
+      "date_ist": "2026-12-11",
+      "time_ist": "11:19:36",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name - SterTelco (CUSTOMER CLI) saudi dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -681,7 +690,8 @@
     "d0aa0962c9a7ed377b11",
     "6dfc7cf801fdcb750976",
     "4cff109871886f74586a",
-    "fc57cea4e80882189e68"
+    "fc57cea4e80882189e68",
+    "9c366147f96641f59822"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
