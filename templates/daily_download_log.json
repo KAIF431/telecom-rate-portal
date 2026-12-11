@@ -1007,6 +1007,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Saif (Vendor CLI) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "d44c8c8f0c6dbf20151f",
+      "date_ist": "2026-12-11",
+      "time_ist": "16:15:38",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - C3ntro Telecom (Vendor CLI) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1121,7 +1130,8 @@
     "474e9fd891ea12018017",
     "3886a716e1426e96cb98",
     "ad275253fa277bf4056a",
-    "94f52dd24fac9f121c72"
+    "94f52dd24fac9f121c72",
+    "d44c8c8f0c6dbf20151f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
