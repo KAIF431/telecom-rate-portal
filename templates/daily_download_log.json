@@ -944,6 +944,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "NAME CMI NFS (Vendor OTP Hubbing) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "08144d46242658019b72",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:41:10",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "NAME CMI (Vendor Premium) A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1051,7 +1060,8 @@
     "417002abaa98767981a1",
     "b2cf21b00714546ca58b",
     "ffbb4fbbf06a817c9165",
-    "cd604cb9bbbd5f215c35"
+    "cd604cb9bbbd5f215c35",
+    "08144d46242658019b72"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
