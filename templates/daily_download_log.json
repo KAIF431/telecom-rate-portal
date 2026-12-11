@@ -845,6 +845,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "QBR Telecom (Vendor GOLD) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "ceb69d6ea7567189bac7",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:28:52",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "NBI Telecom ( Vendor CC ) A to Z Various new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -941,7 +950,8 @@
     "6b78949303cf193b589b",
     "fffe5f95527adee621c5",
     "47ea9c32f8d4e2aa817b",
-    "d3f30b436365ef89b08b"
+    "d3f30b436365ef89b08b",
+    "ceb69d6ea7567189bac7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
