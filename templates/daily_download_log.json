@@ -818,6 +818,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Nalia Global (Vendor STD) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "fffe5f95527adee621c5",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:19:45",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "GLM Telecom (Vendor CLI) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -911,7 +920,8 @@
     "bb56b33076589a146f52",
     "111a1f7e90806e2d457f",
     "e8fede6e65cc823aedfe",
-    "6b78949303cf193b589b"
+    "6b78949303cf193b589b",
+    "fffe5f95527adee621c5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
