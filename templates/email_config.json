@@ -1,12 +1,12 @@
 {
   "sender_email": "telecomhub431@gmail.com",
   "recipients": [
-    "rates@sofftop.tech"
+    "rates@softtop.tech"
   ],
   "cc": [],
   "auto_email_on_download": true,
   "daily_summary_enabled": true,
   "daily_summary_time_ist": "20:00",
   "updated_by": "Kaif",
-  "updated_at": "2026-12-08 17:15:13 IST"
+  "updated_at": "2026-12-11 15:15:42 IST"
 }
