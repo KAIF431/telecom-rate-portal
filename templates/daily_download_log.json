@@ -1223,6 +1223,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Twiching Vendor Instant A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "3ad46f1c936557574878",
+      "date_ist": "2026-12-11",
+      "time_ist": "17:18:44",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Magik Telecom - Twiching (Vendor CLI) A to Z Various dec Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1361,7 +1370,8 @@
     "ab24fe3d26421acf77b1",
     "c885bda7888f9e6a3e38",
     "073933184277d038a0c8",
-    "64c4cf088df6a89c3d4c"
+    "64c4cf088df6a89c3d4c",
+    "3ad46f1c936557574878"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
