@@ -1394,6 +1394,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Techopen Vendor Instant A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "2e35105544d6396533cb",
+      "date_ist": "2026-12-11",
+      "time_ist": "18:17:31",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Techopen Vendor Platinum A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1551,7 +1560,8 @@
     "e2a6e1b4e0a45704c4b7",
     "536f63f637c6a7982b78",
     "0b307a44fe5655c5af20",
-    "76d6bced5d21f8527a82"
+    "76d6bced5d21f8527a82",
+    "2e35105544d6396533cb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
