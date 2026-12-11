@@ -1187,6 +1187,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Twiching Vendor Spacial A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "ab24fe3d26421acf77b1",
+      "date_ist": "2026-12-11",
+      "time_ist": "17:15:22",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Twiching Vendor Dialer A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1321,7 +1330,8 @@
     "d7d78eddb84a563d1571",
     "a959bbc7b172d4afbe4a",
     "9cd4bb3d41e6b627701d",
-    "cdb70329981e7964cea5"
+    "cdb70329981e7964cea5",
+    "ab24fe3d26421acf77b1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
