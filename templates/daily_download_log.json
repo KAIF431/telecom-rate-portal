@@ -1340,6 +1340,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Quick Dial- Techopen (Vendor CLI) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "eb675ea81e585eb1a143",
+      "date_ist": "2026-12-11",
+      "time_ist": "18:13:20",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Quickcom Techopen Vendor CC A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1491,7 +1500,8 @@
     "148fd603cbcfed0aee5b",
     "a951eea8f1df5429f0c8",
     "17020eab70f76d244e60",
-    "2afd188fa7ff36a53399"
+    "2afd188fa7ff36a53399",
+    "eb675ea81e585eb1a143"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
