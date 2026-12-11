@@ -917,6 +917,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - 42com International (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "b2cf21b00714546ca58b",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:39:02",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "QC Globe (Vendor Dialer) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1021,7 +1030,8 @@
     "8f95079ee4209efa2e85",
     "fc403d4ebc1706342a2b",
     "535ca4ba097bf1b1f68d",
-    "417002abaa98767981a1"
+    "417002abaa98767981a1",
+    "b2cf21b00714546ca58b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
