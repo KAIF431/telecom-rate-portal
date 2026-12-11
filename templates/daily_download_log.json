@@ -656,6 +656,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Macarena Solutions Twiching (Customer CC) Macao dec kaif.xlsx"
+    },
+    {
+      "deck_id": "3afaefb9e439cfdad176",
+      "date_ist": "2026-12-11",
+      "time_ist": "11:59:43",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Pai telecom Softtop (Customer CC) Singapore inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -731,7 +740,8 @@
     "ac1f239b1c7afe248994",
     "f6f5d0782c3578c73062",
     "1c14a9b357024edaf2e7",
-    "f95c22f407b88cbf4330"
+    "f95c22f407b88cbf4330",
+    "3afaefb9e439cfdad176"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
