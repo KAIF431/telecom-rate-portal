@@ -737,6 +737,24 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "EASYVOIPCALL VENDOR CLI A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "a729e808d707affe7999",
+      "date_ist": "2026-12-11",
+      "time_ist": "14:59:17",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "EASYVOIPCALL VENDOR CC A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "13375555a88d2432ac8e",
+      "date_ist": "2026-12-11",
+      "time_ist": "14:59:16",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "EASYVOIPCALL VENDOR NCLI A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -821,7 +839,9 @@
     "245efd687f5ccba4dcf9",
     "469609d638652db6ada2",
     "ec1d6e9d9b6952b31eea",
-    "aaa03010a1e1e40951bc"
+    "aaa03010a1e1e40951bc",
+    "a729e808d707affe7999",
+    "13375555a88d2432ac8e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
