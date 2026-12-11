@@ -773,6 +773,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "9Eons Vendor PRm A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "0342202c4ac108baff8b",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:09:26",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Europeer (Vendor CC) A to Z Various inc Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -861,7 +870,8 @@
     "a729e808d707affe7999",
     "13375555a88d2432ac8e",
     "1df33d516d38c5076a73",
-    "df75caf1b94490593bf3"
+    "df75caf1b94490593bf3",
+    "0342202c4ac108baff8b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
