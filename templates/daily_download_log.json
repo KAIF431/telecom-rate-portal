@@ -1160,6 +1160,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Ricochet global NFS (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "a959bbc7b172d4afbe4a",
+      "date_ist": "2026-12-11",
+      "time_ist": "16:54:34",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Ricochet global NFS (Vendor NCLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1291,7 +1300,8 @@
     "0a0e625ced21ad00f0b6",
     "c1bacf3ab01bd5a1d22c",
     "6ec0fd8b010493c250e4",
-    "d7d78eddb84a563d1571"
+    "d7d78eddb84a563d1571",
+    "a959bbc7b172d4afbe4a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
