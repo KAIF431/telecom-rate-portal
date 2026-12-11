@@ -854,6 +854,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "NBI Telecom ( Vendor CC ) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "82d8d5647c2dbf00034b",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:28:59",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Vendor Dialer A to Z Various dec, same, delete Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -951,7 +960,8 @@
     "fffe5f95527adee621c5",
     "47ea9c32f8d4e2aa817b",
     "d3f30b436365ef89b08b",
-    "ceb69d6ea7567189bac7"
+    "ceb69d6ea7567189bac7",
+    "82d8d5647c2dbf00034b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
