@@ -1052,6 +1052,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - LEXICO (Vendor CLI) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "5054918a5151b34a9d13",
+      "date_ist": "2026-12-11",
+      "time_ist": "16:25:32",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Galaxy One (Vendor Prm) A to Z Various dec, same, delete Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1171,7 +1180,8 @@
     "d086ef713a5bb7ba6e6e",
     "49fe91871c264feaaf3c",
     "380368c117e1c1cfbedf",
-    "888c3f90da6cf7e7a9cd"
+    "888c3f90da6cf7e7a9cd",
+    "5054918a5151b34a9d13"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
