@@ -800,6 +800,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Tecomsa Telecommunication (Vendor CC) A to Z Various dec Arhama.xlsx"
+    },
+    {
+      "deck_id": "e8fede6e65cc823aedfe",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:15:05",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Kol Telecom (Vendor Gold) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -891,7 +900,8 @@
     "df75caf1b94490593bf3",
     "0342202c4ac108baff8b",
     "bb56b33076589a146f52",
-    "111a1f7e90806e2d457f"
+    "111a1f7e90806e2d457f",
+    "e8fede6e65cc823aedfe"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
