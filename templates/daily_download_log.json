@@ -899,6 +899,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Vendor Spacial A to Z Various same, delete Kaif.xlsx"
+    },
+    {
+      "deck_id": "535ca4ba097bf1b1f68d",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:32:37",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telebiz (Vendor CLI) 2 A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1001,7 +1010,8 @@
     "52a27510bdcd39bc483b",
     "a5305846c5064a6bd85d",
     "8f95079ee4209efa2e85",
-    "fc403d4ebc1706342a2b"
+    "fc403d4ebc1706342a2b",
+    "535ca4ba097bf1b1f68d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
