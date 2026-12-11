@@ -1259,6 +1259,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Twiching Quickcom (Vendor Premium) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "b219da0b205edf9a7faf",
+      "date_ist": "2026-12-11",
+      "time_ist": "17:47:26",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Twiching Quickcom (Vendor Standard) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1401,7 +1410,8 @@
     "3ad46f1c936557574878",
     "a0591ddf36a4c6eed42e",
     "67c275b6e179ba888bd8",
-    "2391ac437b7ec63203b4"
+    "2391ac437b7ec63203b4",
+    "b219da0b205edf9a7faf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
