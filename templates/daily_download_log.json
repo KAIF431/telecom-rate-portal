@@ -638,6 +638,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - Ricochet global (Customer CLI) Nepal Mobile Spice dec Nepal mobile Spice roaming dec kaif.xlsx"
+    },
+    {
+      "deck_id": "1c14a9b357024edaf2e7",
+      "date_ist": "2026-12-11",
+      "time_ist": "11:49:17",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name - Cmaxtel Limited NFS (Customer CC) United kingdom inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -711,7 +720,8 @@
     "fc57cea4e80882189e68",
     "9c366147f96641f59822",
     "ac1f239b1c7afe248994",
-    "f6f5d0782c3578c73062"
+    "f6f5d0782c3578c73062",
+    "1c14a9b357024edaf2e7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
