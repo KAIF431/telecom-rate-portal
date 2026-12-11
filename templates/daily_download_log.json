@@ -1331,6 +1331,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Ricochet Global, LLC - Techopen (Vendor nCLI) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "2afd188fa7ff36a53399",
+      "date_ist": "2026-12-11",
+      "time_ist": "18:09:43",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Quick Dial- Techopen (Vendor CLI) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1481,7 +1490,8 @@
     "f4d3f5904487b0dc4063",
     "148fd603cbcfed0aee5b",
     "a951eea8f1df5429f0c8",
-    "17020eab70f76d244e60"
+    "17020eab70f76d244e60",
+    "2afd188fa7ff36a53399"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
