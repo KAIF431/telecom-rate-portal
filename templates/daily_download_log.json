@@ -1043,6 +1043,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - LEXICO (Vendor CC) A to Z Various inc, dec, same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "888c3f90da6cf7e7a9cd",
+      "date_ist": "2026-12-11",
+      "time_ist": "16:25:15",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - LEXICO (Vendor CLI) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1161,7 +1170,8 @@
     "d44c8c8f0c6dbf20151f",
     "d086ef713a5bb7ba6e6e",
     "49fe91871c264feaaf3c",
-    "380368c117e1c1cfbedf"
+    "380368c117e1c1cfbedf",
+    "888c3f90da6cf7e7a9cd"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
