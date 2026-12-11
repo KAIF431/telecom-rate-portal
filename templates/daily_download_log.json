@@ -1079,6 +1079,24 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Quick - Vendor Std A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "2c3d6ae78c28d0158537",
+      "date_ist": "2026-12-11",
+      "time_ist": "16:29:40",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Quick - Vendor PRM A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "7ba7c1702e42b53dd40e",
+      "date_ist": "2026-12-11",
+      "time_ist": "16:29:42",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Quick - Vendor CC A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1201,7 +1219,9 @@
     "888c3f90da6cf7e7a9cd",
     "5054918a5151b34a9d13",
     "66e782c876c18bf8c3ed",
-    "2e1695e0612dc007a2c5"
+    "2e1695e0612dc007a2c5",
+    "2c3d6ae78c28d0158537",
+    "7ba7c1702e42b53dd40e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
