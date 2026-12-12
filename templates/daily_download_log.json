@@ -1556,6 +1556,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "MMDSmart Meratalk NFS Vendor CC A to Z Various dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "793ddb65e5399db7f628",
+      "date_ist": "2026-12-12",
+      "time_ist": "11:27:19",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "9Eons - Meratalk NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1731,7 +1740,8 @@
     "a6574ee0552cd0ac4669",
     "9fdbf8038dc1c44b498c",
     "398cedce1d140be95ec6",
-    "89b41e96e005eefa95a8"
+    "89b41e96e005eefa95a8",
+    "793ddb65e5399db7f628"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
