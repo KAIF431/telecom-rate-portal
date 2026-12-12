@@ -1466,6 +1466,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Telegeeks - Softtop (VENDOR CC) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "e995601a4194c3d613bf",
+      "date_ist": "2026-12-12",
+      "time_ist": "10:46:40",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MUSHTECH - VELVOZ NFS (VENDOR CC) A to Z Various new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1631,7 +1640,8 @@
     "173e64f17a5d5da0a5de",
     "d61025d0c7e32daf12a8",
     "3c09aff87efa8409254d",
-    "695a223c8adbedc9a97d"
+    "695a223c8adbedc9a97d",
+    "e995601a4194c3d613bf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
