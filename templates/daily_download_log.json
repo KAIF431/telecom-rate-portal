@@ -1601,6 +1601,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Aesun Telecom - Meratalk NFS (Vendor CC) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "717e255dedbb16e82896",
+      "date_ist": "2026-12-12",
+      "time_ist": "12:39:34",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "VocoVox Communication - Meratalk NFS (Vendor CC) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1781,7 +1790,8 @@
     "44773970bd5a4cf3d78e",
     "626f8fc8155b57606b63",
     "d3491a655eb200bca539",
-    "6ccf12c1f1b7dd64fac4"
+    "6ccf12c1f1b7dd64fac4",
+    "717e255dedbb16e82896"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
