@@ -1565,6 +1565,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "9Eons - Meratalk NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "44773970bd5a4cf3d78e",
+      "date_ist": "2026-12-12",
+      "time_ist": "11:30:11",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "9Eons - Meratalk NFS (Vendor CC) A to Z Various inc, dec Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1741,7 +1750,8 @@
     "9fdbf8038dc1c44b498c",
     "398cedce1d140be95ec6",
     "89b41e96e005eefa95a8",
-    "793ddb65e5399db7f628"
+    "793ddb65e5399db7f628",
+    "44773970bd5a4cf3d78e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
