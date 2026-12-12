@@ -1718,6 +1718,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "NAPACHE PARANGON Letsdial (Vendor CC) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "119c0cc8641664bb548b",
+      "date_ist": "2026-12-12",
+      "time_ist": "14:19:33",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "GO Mobit-Rozper NFS (Vendor CLI) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1911,7 +1920,8 @@
     "fca48bec9441e971b9d0",
     "3420caa7b2620c9b882c",
     "ad0097295859076e97d9",
-    "ce1df1e730e65242933b"
+    "ce1df1e730e65242933b",
+    "119c0cc8641664bb548b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
