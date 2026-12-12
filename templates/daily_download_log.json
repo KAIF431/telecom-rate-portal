@@ -1727,6 +1727,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "GO Mobit-Rozper NFS (Vendor CLI) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "947c2422398b06c41f32",
+      "date_ist": "2026-12-12",
+      "time_ist": "14:24:05",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "4G network - ROZPAR NFS (Vendor CLI ) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1921,7 +1930,8 @@
     "3420caa7b2620c9b882c",
     "ad0097295859076e97d9",
     "ce1df1e730e65242933b",
-    "119c0cc8641664bb548b"
+    "119c0cc8641664bb548b",
+    "947c2422398b06c41f32"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
