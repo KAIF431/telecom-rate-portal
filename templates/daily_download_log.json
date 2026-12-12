@@ -1619,6 +1619,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Icon Global - Teloz (Vendor CC) NFS A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "4f3d33c150c4e324d426",
+      "date_ist": "2026-12-12",
+      "time_ist": "13:02:27",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MMDSMART TELOZ NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1801,7 +1810,8 @@
     "d3491a655eb200bca539",
     "6ccf12c1f1b7dd64fac4",
     "717e255dedbb16e82896",
-    "f454b74a176474f3d0a3"
+    "f454b74a176474f3d0a3",
+    "4f3d33c150c4e324d426"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
