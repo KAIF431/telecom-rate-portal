@@ -1808,6 +1808,15 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall - Meratalk (Vendor CC NFS) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "8b78b34219b3e3eb8111",
+      "date_ist": "2026-12-12",
+      "time_ist": "16:30:46",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM Teloz NFS (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2011,7 +2020,8 @@
     "539dfc6d96fd1041c980",
     "bbae81ea781226e5d5b7",
     "47341904225d357c5d04",
-    "2493b5aeedb6df0414db"
+    "2493b5aeedb6df0414db",
+    "8b78b34219b3e3eb8111"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
