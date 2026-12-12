@@ -1583,6 +1583,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "9Eons - Meratalk NFS (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "d3491a655eb200bca539",
+      "date_ist": "2026-12-12",
+      "time_ist": "11:58:36",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Rovex Telecom Meratalk (Vendor NCLI) NFS A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1761,7 +1770,8 @@
     "89b41e96e005eefa95a8",
     "793ddb65e5399db7f628",
     "44773970bd5a4cf3d78e",
-    "626f8fc8155b57606b63"
+    "626f8fc8155b57606b63",
+    "d3491a655eb200bca539"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
