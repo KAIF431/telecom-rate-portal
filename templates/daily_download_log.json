@@ -1421,6 +1421,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Chat Link - Meratalk (Vendor CC) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "a1a054d0c60bb599e594",
+      "date_ist": "2026-12-12",
+      "time_ist": "10:37:01",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Easyvoipcall Softtop Vendor CC A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1581,7 +1590,8 @@
     "76d6bced5d21f8527a82",
     "2e35105544d6396533cb",
     "a8b0055e0ef3e2f2ab1c",
-    "c163d371b6b35c051948"
+    "c163d371b6b35c051948",
+    "a1a054d0c60bb599e594"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
