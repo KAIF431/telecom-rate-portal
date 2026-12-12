@@ -1889,6 +1889,15 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM TELECOM - ROZPER (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "2098b341f14f54bf37cf",
+      "date_ist": "2026-12-12",
+      "time_ist": "17:53:42",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoip Call Rozpar NFS (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2101,7 +2110,8 @@
     "7ce6151352c6220bfe42",
     "47056139182a67c86c37",
     "60563b824d3a6704f2bd",
-    "5fd835e6a560819bd064"
+    "5fd835e6a560819bd064",
+    "2098b341f14f54bf37cf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
