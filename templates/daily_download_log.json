@@ -1799,6 +1799,15 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall - Meratalk (Vendor CLI NFS) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "2493b5aeedb6df0414db",
+      "date_ist": "2026-12-12",
+      "time_ist": "16:22:57",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall - Meratalk (Vendor CC NFS) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2001,7 +2010,8 @@
     "fe6caef335f7c71c2704",
     "539dfc6d96fd1041c980",
     "bbae81ea781226e5d5b7",
-    "47341904225d357c5d04"
+    "47341904225d357c5d04",
+    "2493b5aeedb6df0414db"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
