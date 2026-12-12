@@ -1817,6 +1817,15 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM Teloz NFS (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "82e1c092389417f238e5",
+      "date_ist": "2026-12-12",
+      "time_ist": "16:34:17",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM Teloz NFS (Vendor Std) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2021,7 +2030,8 @@
     "bbae81ea781226e5d5b7",
     "47341904225d357c5d04",
     "2493b5aeedb6df0414db",
-    "8b78b34219b3e3eb8111"
+    "8b78b34219b3e3eb8111",
+    "82e1c092389417f238e5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
