@@ -1673,6 +1673,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Rovex Telecom Limited Teloz NFS(Vendor NCLI ) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "751ebf5f8abd2f404903",
+      "date_ist": "2026-12-12",
+      "time_ist": "13:29:05",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Rovex Telecom Teloz NFS (Vendor CLI) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1861,7 +1870,8 @@
     "d38971f13d3401093aaa",
     "4b70a81634cb288f6472",
     "41e2f5e411c0b590ba5f",
-    "b43d17f51f1ea9c4fcb2"
+    "b43d17f51f1ea9c4fcb2",
+    "751ebf5f8abd2f404903"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
