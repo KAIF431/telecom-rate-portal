@@ -1916,6 +1916,15 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Rovex - Rozper NFS (Vendor NCLI) A to Z Updated Aliba.xlsx"
+    },
+    {
+      "deck_id": "500e449f9ad59c23431e",
+      "date_ist": "2026-12-12",
+      "time_ist": "18:20:29",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Rovex - Rozper NFS (Vendor CLI) A to Z Updated Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2131,7 +2140,8 @@
     "5fd835e6a560819bd064",
     "2098b341f14f54bf37cf",
     "b92102d97d3ca307d3a8",
-    "f0ee05c62b65bd9c0bcf"
+    "f0ee05c62b65bd9c0bcf",
+    "500e449f9ad59c23431e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
