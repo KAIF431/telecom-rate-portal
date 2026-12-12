@@ -1448,6 +1448,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Softtop Vendor Gold A to Z Various dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "9e476e7a20b13912d4b9",
+      "date_ist": "2026-12-12",
+      "time_ist": "10:39:50",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Softtop Vendor Dialer A to Z Various dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1611,7 +1620,8 @@
     "c163d371b6b35c051948",
     "57d55119763ecb6a7e67",
     "ee9554800d2a7cdca427",
-    "5ddc2ff54ed39a9a5faa"
+    "5ddc2ff54ed39a9a5faa",
+    "9e476e7a20b13912d4b9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
