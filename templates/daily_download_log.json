@@ -1423,49 +1423,40 @@
       "filename": "Chat Link - Meratalk (Vendor CC) A to Z Various inc, same Kaif.xlsx"
     },
     {
-      "deck_id": "57d55119763ecb6a7e67",
+      "deck_id": "a1a054d0c60bb599e594",
       "date_ist": "2026-12-12",
-      "time_ist": "10:39:42",
+      "time_ist": "10:37:01",
       "username": "kaif",
       "display_name": "Kaif",
       "portal": "vendor",
-      "filename": "IDT Express Softtop Vendor Platinum A to Z Various same Kaif.xlsx"
+      "filename": "Easyvoipcall Softtop Vendor CC A to Z Various inc, same Kaif.xlsx"
     },
     {
-      "deck_id": "ee9554800d2a7cdca427",
+      "deck_id": "173e64f17a5d5da0a5de",
       "date_ist": "2026-12-12",
-      "time_ist": "10:39:47",
+      "time_ist": "10:37:02",
       "username": "kaif",
       "display_name": "Kaif",
       "portal": "vendor",
-      "filename": "IDT Express Softtop Vendor Instant A to Z Various same Kaif.xlsx"
+      "filename": "Easyvoipcall Softtop Vendor CLI A to Z Various same Kaif.xlsx"
     },
     {
-      "deck_id": "5ddc2ff54ed39a9a5faa",
+      "deck_id": "d61025d0c7e32daf12a8",
       "date_ist": "2026-12-12",
-      "time_ist": "10:39:45",
+      "time_ist": "10:37:03",
       "username": "kaif",
       "display_name": "Kaif",
       "portal": "vendor",
-      "filename": "IDT Express Softtop Vendor Gold A to Z Various dec, same Kaif.xlsx"
+      "filename": "Easyvoipcall Softtop Vendor NCLI A to Z Various inc, dec, same Kaif.xlsx"
     },
     {
-      "deck_id": "9e476e7a20b13912d4b9",
+      "deck_id": "3c09aff87efa8409254d",
       "date_ist": "2026-12-12",
-      "time_ist": "10:39:50",
+      "time_ist": "10:43:43",
       "username": "kaif",
       "display_name": "Kaif",
       "portal": "vendor",
-      "filename": "IDT Express Softtop Vendor Dialer A to Z Various dec, same Kaif.xlsx"
-    },
-    {
-      "deck_id": "2d0468a1c083f1c69c02",
-      "date_ist": "2026-12-12",
-      "time_ist": "10:39:49",
-      "username": "kaif",
-      "display_name": "Kaif",
-      "portal": "vendor",
-      "filename": "IDT Express Softtop Vendor Spacial A to Z Various same Kaif.xlsx"
+      "filename": "Telegeeks - Softtop (VENDOR CC) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -1627,11 +1618,10 @@
     "2e35105544d6396533cb",
     "a8b0055e0ef3e2f2ab1c",
     "c163d371b6b35c051948",
-    "57d55119763ecb6a7e67",
-    "ee9554800d2a7cdca427",
-    "5ddc2ff54ed39a9a5faa",
-    "9e476e7a20b13912d4b9",
-    "2d0468a1c083f1c69c02"
+    "a1a054d0c60bb599e594",
+    "173e64f17a5d5da0a5de",
+    "d61025d0c7e32daf12a8",
+    "3c09aff87efa8409254d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
