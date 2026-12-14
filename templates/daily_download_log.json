@@ -2195,6 +2195,24 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Quickcom Telecom Letsdial (Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "9d6d5409263f5f702fa2",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:54:41",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Quickcom Telecom Letsdial (Vendor DIALER) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "7883c533a4f9236e5faa",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:54:43",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Quickcom Telecom Letsdial (Vendor Standard) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2441,7 +2459,9 @@
     "53efbcadb32e78464b49",
     "890f4357a3a30bcd36e6",
     "3282b0364a1211ad947f",
-    "e1dc1402ad4ec28cc601"
+    "e1dc1402ad4ec28cc601",
+    "9d6d5409263f5f702fa2",
+    "7883c533a4f9236e5faa"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
