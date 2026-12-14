@@ -2402,6 +2402,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "RATE DECK MOKRINA - Rozper Vendor CC A to Z Various dec Kaif.xlsx"
+    },
+    {
+      "deck_id": "535f4527f7fa7b3cdcfa",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:55:41",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Mushtech - Twiching NFS (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2671,7 +2680,8 @@
     "4effa15bb60320b93907",
     "a316fb3add5dd7aaa7fd",
     "0a3ab6a73b11dda4fcd6",
-    "9518a64c33c1c94352fd"
+    "9518a64c33c1c94352fd",
+    "535f4527f7fa7b3cdcfa"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
