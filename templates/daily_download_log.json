@@ -1997,6 +1997,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IVW - SOFTTOP (VENDOR STD) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "e95146911de255afc446",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:06:04",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IVW - SOFTTOP (VENDOR Dialer) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2221,7 +2230,8 @@
     "60ff19793de09860459f",
     "bb70ab6251f3e9d450f6",
     "b6de5eb10f737c85de5e",
-    "04f0c1af6c3a8e5f57fd"
+    "04f0c1af6c3a8e5f57fd",
+    "e95146911de255afc446"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
