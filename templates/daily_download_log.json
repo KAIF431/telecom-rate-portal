@@ -2051,6 +2051,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "EasyVoipCall Letsdial (Vendor NCLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "ab94a2f1cbb17229b092",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:25:29",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Letsdial (Vendor CC) A to Z Various dec Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2281,7 +2290,8 @@
     "c8dbe9ee9832bd14555c",
     "292f67e57a4ba577bc80",
     "7097ad2d241ddbc37e3a",
-    "e1fe6db81fbbfb9615a4"
+    "e1fe6db81fbbfb9615a4",
+    "ab94a2f1cbb17229b092"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
