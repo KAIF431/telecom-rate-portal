@@ -2168,6 +2168,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Quantum Global Letsdial (Vendor CLI) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "890f4357a3a30bcd36e6",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:47:03",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "GeoNet Telecom - Ajoxi NFS (Vendor CC) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2411,7 +2420,8 @@
     "12e0c79aaff87d34f842",
     "85cc8278b8968eb64563",
     "55cd37ffe0fb508bd3de",
-    "53efbcadb32e78464b49"
+    "53efbcadb32e78464b49",
+    "890f4357a3a30bcd36e6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
