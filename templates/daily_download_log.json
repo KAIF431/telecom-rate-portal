@@ -2627,6 +2627,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - EasyVoipCall (Vendor CLI) A to Z Various dec Arhama.xlsx"
+    },
+    {
+      "deck_id": "ee724e49e00d732ad8b0",
+      "date_ist": "2026-12-14",
+      "time_ist": "18:05:01",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - RiggloTel NFS (Vendor CC) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2921,7 +2930,8 @@
     "2667a420eb9bcfc05b9d",
     "6d8f1225d0a808662867",
     "8426dfa178630d9b41d7",
-    "d45d1bda7ae5d8904f39"
+    "d45d1bda7ae5d8904f39",
+    "ee724e49e00d732ad8b0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
