@@ -2456,6 +2456,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name- TELOGO (Vendor CC) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "22e4b41f50cc576a64ba",
+      "date_ist": "2026-12-14",
+      "time_ist": "13:24:55",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Ricochet global NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2731,7 +2740,8 @@
     "20c66623d59b452763ad",
     "4240a5c9e4d8d689e591",
     "acb7cad79d0bf67ff043",
-    "46a952e85b5a45d8b904"
+    "46a952e85b5a45d8b904",
+    "22e4b41f50cc576a64ba"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
