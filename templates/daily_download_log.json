@@ -2267,6 +2267,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "OCEAN TEL- Letsdial (Vendor CLI) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "96807dfc62215570c0a1",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:08:49",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "NESOTELECOM - TECHOPEN NFS (VENDOR STD) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2521,7 +2530,8 @@
     "e67dcfa34c04a26625d7",
     "2e9f04061a7a7a04fde6",
     "6dbe0461bdf67a74b05d",
-    "9aa578e9286cf205c42d"
+    "9aa578e9286cf205c42d",
+    "96807dfc62215570c0a1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
