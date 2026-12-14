@@ -2375,6 +2375,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "SAVOX TELECOM - ROZPER (VENDOR CC) A to Z Various new Kaif.xlsx"
+    },
+    {
+      "deck_id": "a316fb3add5dd7aaa7fd",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:48:32",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Ricochet Global, LLC - Techopen (Vendor CLI) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2641,7 +2650,8 @@
     "a67cbe6987f5acdb3c31",
     "45fea0a65dad2c4ea541",
     "ee68db1779817d602a48",
-    "4effa15bb60320b93907"
+    "4effa15bb60320b93907",
+    "a316fb3add5dd7aaa7fd"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
