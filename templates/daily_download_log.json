@@ -2501,6 +2501,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "9Eons Limited (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "f42b390365d57acbbbc1",
+      "date_ist": "2026-12-14",
+      "time_ist": "13:41:15",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Mush (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2781,7 +2790,8 @@
     "6a280567d11d4474a194",
     "a96d6a3856bfd2b12601",
     "00777d37e15a328e28df",
-    "8b235939e022ad411fcb"
+    "8b235939e022ad411fcb",
+    "f42b390365d57acbbbc1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
