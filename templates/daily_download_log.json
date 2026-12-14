@@ -2420,6 +2420,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "MOKRINA - Twiching NFS (Vendor CC) A to Z Various dec Arhama.xlsx"
+    },
+    {
+      "deck_id": "20c66623d59b452763ad",
+      "date_ist": "2026-12-14",
+      "time_ist": "13:06:30",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name- Mushtech (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2691,7 +2700,8 @@
     "0a3ab6a73b11dda4fcd6",
     "9518a64c33c1c94352fd",
     "535f4527f7fa7b3cdcfa",
-    "e302b5d1a1a2cca6aa1d"
+    "e302b5d1a1a2cca6aa1d",
+    "20c66623d59b452763ad"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
