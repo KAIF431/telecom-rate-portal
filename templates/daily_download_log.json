@@ -2285,6 +2285,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Telvantis Voice LetsDIal (Vendor CLI) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "2077a83da10f9df46c9c",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:13:13",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Letsdial Vendor Dialer A to Z Various dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2541,7 +2550,8 @@
     "6dbe0461bdf67a74b05d",
     "9aa578e9286cf205c42d",
     "96807dfc62215570c0a1",
-    "00722a2f65a395e407ac"
+    "00722a2f65a395e407ac",
+    "2077a83da10f9df46c9c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
