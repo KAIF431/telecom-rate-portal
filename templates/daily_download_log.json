@@ -2096,6 +2096,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT - Ajoxi (Vendor Gold) A to Z Various dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "6b628a3b9b3976c15b60",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:28:07",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT - Ajoxi (Vendor Instant) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2331,7 +2340,8 @@
     "d3c9dac9a2da0b10ed6c",
     "0d82d78824c56f7e3676",
     "ccd0dd5a5b70cd702f8b",
-    "5506d8c18bae8f7655a8"
+    "5506d8c18bae8f7655a8",
+    "6b628a3b9b3976c15b60"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
