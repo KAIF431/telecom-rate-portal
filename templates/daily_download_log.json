@@ -2564,6 +2564,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Telegeeks Rozper NFS (Vendor CLI) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "ed24b9ed92e02fbdc8a0",
+      "date_ist": "2026-12-14",
+      "time_ist": "16:02:30",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telegeeks Rozper NFS (Vendor CC) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2851,7 +2860,8 @@
     "506a2c22b0ce25b7b3ff",
     "c42c6ed6bda6a1482184",
     "bd82d5e21c776bdf3ea4",
-    "f2a6128ca6112170bc82"
+    "f2a6128ca6112170bc82",
+    "ed24b9ed92e02fbdc8a0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
