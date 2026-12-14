@@ -1934,6 +1934,15 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "MUSHTECH - ROZPER NFS (VENDOR CC) A to Z Various new Aliba.xlsx"
+    },
+    {
+      "deck_id": "ee289617e862a5da7f13",
+      "date_ist": "2026-12-14",
+      "time_ist": "10:57:56",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Rozper - (Vendor Platinum) NFS A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2151,7 +2160,8 @@
     "b92102d97d3ca307d3a8",
     "f0ee05c62b65bd9c0bcf",
     "500e449f9ad59c23431e",
-    "59be77d4f82ba51bc5ce"
+    "59be77d4f82ba51bc5ce",
+    "ee289617e862a5da7f13"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
