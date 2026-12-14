@@ -2141,6 +2141,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "CMI Letsdial (Vendor Premium) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "85cc8278b8968eb64563",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:39:23",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Figoria telecom - Ajoxi (Vendor CLI) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2381,7 +2390,8 @@
     "af34daca462804c6edaa",
     "edccff4c3fdc1f274c6a",
     "e9e01b4750c167a5d1aa",
-    "12e0c79aaff87d34f842"
+    "12e0c79aaff87d34f842",
+    "85cc8278b8968eb64563"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
