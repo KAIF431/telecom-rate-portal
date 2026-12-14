@@ -2519,6 +2519,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Toptel (Vendor Std) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "139ba68b54a7b4a40d30",
+      "date_ist": "2026-12-14",
+      "time_ist": "14:00:20",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Rovex Limited (Vendor Std) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2801,7 +2810,8 @@
     "00777d37e15a328e28df",
     "8b235939e022ad411fcb",
     "f42b390365d57acbbbc1",
-    "f04c75e861982986a78a"
+    "f04c75e861982986a78a",
+    "139ba68b54a7b4a40d30"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
