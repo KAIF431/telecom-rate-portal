@@ -2276,6 +2276,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "NESOTELECOM - TECHOPEN NFS (VENDOR STD) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "00722a2f65a395e407ac",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:11:55",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Telvantis Voice LetsDIal (Vendor CLI) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2531,7 +2540,8 @@
     "2e9f04061a7a7a04fde6",
     "6dbe0461bdf67a74b05d",
     "9aa578e9286cf205c42d",
-    "96807dfc62215570c0a1"
+    "96807dfc62215570c0a1",
+    "00722a2f65a395e407ac"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
