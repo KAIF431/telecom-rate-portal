@@ -2258,6 +2258,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IVW - AJOXI (Vendor Std) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "9aa578e9286cf205c42d",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:07:49",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "OCEAN TEL- Letsdial (Vendor CLI) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2511,7 +2520,8 @@
     "ad0b3cb65b6427154fdf",
     "e67dcfa34c04a26625d7",
     "2e9f04061a7a7a04fde6",
-    "6dbe0461bdf67a74b05d"
+    "6dbe0461bdf67a74b05d",
+    "9aa578e9286cf205c42d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
