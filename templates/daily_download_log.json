@@ -2366,6 +2366,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Ricochet Global, LLC - Techopen (Vendor NCLI) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "4effa15bb60320b93907",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:48:17",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "SAVOX TELECOM - ROZPER (VENDOR CC) A to Z Various new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2631,7 +2640,8 @@
     "45bcf9a1d90864a2a88e",
     "a67cbe6987f5acdb3c31",
     "45fea0a65dad2c4ea541",
-    "ee68db1779817d602a48"
+    "ee68db1779817d602a48",
+    "4effa15bb60320b93907"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
