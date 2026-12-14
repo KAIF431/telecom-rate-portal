@@ -2357,6 +2357,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "SAVOX TELECOM - ROZPER NFS (VENDOR CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "ee68db1779817d602a48",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:44:38",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Ricochet Global, LLC - Techopen (Vendor NCLI) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2621,7 +2630,8 @@
     "19a4d8005f68c6efa14f",
     "45bcf9a1d90864a2a88e",
     "a67cbe6987f5acdb3c31",
-    "45fea0a65dad2c4ea541"
+    "45fea0a65dad2c4ea541",
+    "ee68db1779817d602a48"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
