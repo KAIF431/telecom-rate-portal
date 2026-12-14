@@ -2222,6 +2222,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Quickcom Telecom Letsdial (Vendor PRM) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "ad0b3cb65b6427154fdf",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:59:05",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IVW - AJOXI (Vendor Prm) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2471,7 +2480,8 @@
     "e1dc1402ad4ec28cc601",
     "9d6d5409263f5f702fa2",
     "7883c533a4f9236e5faa",
-    "5abb377a2ed3084867ba"
+    "5abb377a2ed3084867ba",
+    "ad0b3cb65b6427154fdf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
