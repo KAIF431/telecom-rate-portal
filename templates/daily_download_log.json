@@ -2339,6 +2339,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "ROVEX TELECOM - TECH OPEN (Vendor STD) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "a67cbe6987f5acdb3c31",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:42:19",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Ricochet Global, LLC - Techopen (Vendor NCLI) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2601,7 +2610,8 @@
     "3eac562176994ec3f397",
     "870f126024d57e86ddb9",
     "19a4d8005f68c6efa14f",
-    "45bcf9a1d90864a2a88e"
+    "45bcf9a1d90864a2a88e",
+    "a67cbe6987f5acdb3c31"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
