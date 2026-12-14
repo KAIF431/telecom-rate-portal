@@ -2321,6 +2321,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Letsdial Vendor Platinum A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "19a4d8005f68c6efa14f",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:13:24",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Letsdial Vendor Spacial A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2581,7 +2590,8 @@
     "2077a83da10f9df46c9c",
     "9566fb0f31a71cb61d90",
     "3eac562176994ec3f397",
-    "870f126024d57e86ddb9"
+    "870f126024d57e86ddb9",
+    "19a4d8005f68c6efa14f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
