@@ -2231,6 +2231,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IVW - AJOXI (Vendor Prm) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "e67dcfa34c04a26625d7",
+      "date_ist": "2026-12-14",
+      "time_ist": "12:01:02",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IVW - AJOXI (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2481,7 +2490,8 @@
     "9d6d5409263f5f702fa2",
     "7883c533a4f9236e5faa",
     "5abb377a2ed3084867ba",
-    "ad0b3cb65b6427154fdf"
+    "ad0b3cb65b6427154fdf",
+    "e67dcfa34c04a26625d7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
