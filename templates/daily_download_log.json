@@ -2015,6 +2015,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Rozper - (Vendor Dialer) NFS A to Z Various dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "c8dbe9ee9832bd14555c",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:12:20",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "CMI - Ajoxi (Vendor CLI) NFS A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2241,7 +2250,8 @@
     "b6de5eb10f737c85de5e",
     "04f0c1af6c3a8e5f57fd",
     "e95146911de255afc446",
-    "2df93a64b9584a802705"
+    "2df93a64b9584a802705",
+    "c8dbe9ee9832bd14555c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
