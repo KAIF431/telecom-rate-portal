@@ -2861,6 +2861,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Astra global Letsdial (Customer CC) Various inc dec kaif.xlsx"
+    },
+    {
+      "deck_id": "b4dbcdecdaa6b37b0c17",
+      "date_ist": "2026-12-15",
+      "time_ist": "12:08:42",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Comoretel Holdings - Letsdial (Customer CC) China dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3181,7 +3190,8 @@
     "8566e17c2d12eefcecde",
     "f41dae39b849404b5dea",
     "f67c7f821d9f78b3daf6",
-    "1a101ad258f32917a6f0"
+    "1a101ad258f32917a6f0",
+    "b4dbcdecdaa6b37b0c17"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
