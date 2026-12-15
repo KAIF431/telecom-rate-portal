@@ -2951,6 +2951,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "TELEVORA - TECHOPEN NFS (VENDOR CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "b050506ec6b311ea6e8f",
+      "date_ist": "2026-12-15",
+      "time_ist": "18:14:00",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Go Mobit Techopen (Vendor ORTP) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3281,7 +3290,8 @@
     "ba24598f8b3a1feeb795",
     "0396d271d7a7478a9f37",
     "d1785ebcb29724814ef1",
-    "59899788e422fa3372af"
+    "59899788e422fa3372af",
+    "b050506ec6b311ea6e8f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
