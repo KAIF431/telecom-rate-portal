@@ -2825,6 +2825,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Comoretel Holdings Ltd - (Customer CC) PAKISTAN WARID dec Pakistan Mobilink dec kaif.xlsx"
+    },
+    {
+      "deck_id": "8566e17c2d12eefcecde",
+      "date_ist": "2026-12-15",
+      "time_ist": "11:53:04",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Fastway LLC - TechOpen (Customer CC) Hungary dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3141,7 +3150,8 @@
     "d5e1765b7d7e7e759808",
     "ede3b92d9b57a1b4485d",
     "39abda420aa1d4018cb7",
-    "46091a5e828a6a7b48c6"
+    "46091a5e828a6a7b48c6",
+    "8566e17c2d12eefcecde"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
