@@ -2969,6 +2969,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "FRS Cloud Techopen (Vendor CC) A to Z Various inc Kaif.xlsx"
+    },
+    {
+      "deck_id": "9048213095e43301c2d1",
+      "date_ist": "2026-12-15",
+      "time_ist": "19:31:47",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Aiwo Networks Techopen (Vendor STD) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3301,7 +3310,8 @@
     "d1785ebcb29724814ef1",
     "59899788e422fa3372af",
     "b050506ec6b311ea6e8f",
-    "1328077c3cdbf41231d4"
+    "1328077c3cdbf41231d4",
+    "9048213095e43301c2d1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
