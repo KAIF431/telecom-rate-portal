@@ -2807,6 +2807,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "rate_deck_Neso__Customer_CLI_ Egypt inc kaif.xlsx"
+    },
+    {
+      "deck_id": "39abda420aa1d4018cb7",
+      "date_ist": "2026-12-15",
+      "time_ist": "11:46:26",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Comoretel Holdings Ltd - (Customer CC) PAKISTAN dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3121,7 +3130,8 @@
     "940deac5e6e61da0218e",
     "e4594f688b5686f793ec",
     "d5e1765b7d7e7e759808",
-    "ede3b92d9b57a1b4485d"
+    "ede3b92d9b57a1b4485d",
+    "39abda420aa1d4018cb7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
