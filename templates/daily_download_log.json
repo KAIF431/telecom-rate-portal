@@ -2645,6 +2645,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "iVAS Communications NFS (Vendor CC) A to Z Various delete, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "490b6da479924af452d2",
+      "date_ist": "2026-12-15",
+      "time_ist": "10:15:15",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Universal Call Limited (Vendor CLI) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2941,7 +2950,8 @@
     "8426dfa178630d9b41d7",
     "d45d1bda7ae5d8904f39",
     "ee724e49e00d732ad8b0",
-    "b9b4613c3856e6663980"
+    "b9b4613c3856e6663980",
+    "490b6da479924af452d2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
