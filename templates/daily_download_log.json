@@ -2798,6 +2798,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - Ventel Limited Customer CC Hong Kong China new with A-Z kaif.xlsx"
+    },
+    {
+      "deck_id": "ede3b92d9b57a1b4485d",
+      "date_ist": "2026-12-15",
+      "time_ist": "11:41:16",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "rate_deck_Neso__Customer_CLI_ Egypt inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3111,7 +3120,8 @@
     "0cdd443612246984fd87",
     "940deac5e6e61da0218e",
     "e4594f688b5686f793ec",
-    "d5e1765b7d7e7e759808"
+    "d5e1765b7d7e7e759808",
+    "ede3b92d9b57a1b4485d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
