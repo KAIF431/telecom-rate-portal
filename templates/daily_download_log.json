@@ -2654,6 +2654,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Universal Call Limited (Vendor CLI) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "238de8585d97d79c0d73",
+      "date_ist": "2026-12-15",
+      "time_ist": "10:16:55",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "EZ MOBILE, LLC (Vendor CC) A to Z Various inc, same, delete Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2951,7 +2960,8 @@
     "d45d1bda7ae5d8904f39",
     "ee724e49e00d732ad8b0",
     "b9b4613c3856e6663980",
-    "490b6da479924af452d2"
+    "490b6da479924af452d2",
+    "238de8585d97d79c0d73"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
