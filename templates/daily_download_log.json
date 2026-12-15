@@ -2870,6 +2870,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Comoretel Holdings - Letsdial (Customer CC) China dec kaif.xlsx"
+    },
+    {
+      "deck_id": "315e58d2a35b7ae1a0ec",
+      "date_ist": "2026-12-15",
+      "time_ist": "12:14:38",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - execall NFS (Vendor PRM) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3191,7 +3200,8 @@
     "f41dae39b849404b5dea",
     "f67c7f821d9f78b3daf6",
     "1a101ad258f32917a6f0",
-    "b4dbcdecdaa6b37b0c17"
+    "b4dbcdecdaa6b37b0c17",
+    "315e58d2a35b7ae1a0ec"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
