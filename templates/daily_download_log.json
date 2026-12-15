@@ -2879,6 +2879,24 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - execall NFS (Vendor PRM) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "9efeb1932061f1149e01",
+      "date_ist": "2026-12-15",
+      "time_ist": "12:14:39",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - execall NFS (Vendor STD) A to Z Various dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "66925d51670a1b5ccab1",
+      "date_ist": "2026-12-15",
+      "time_ist": "12:14:40",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - execall NFS (Vendor CC) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3201,7 +3219,9 @@
     "f67c7f821d9f78b3daf6",
     "1a101ad258f32917a6f0",
     "b4dbcdecdaa6b37b0c17",
-    "315e58d2a35b7ae1a0ec"
+    "315e58d2a35b7ae1a0ec",
+    "9efeb1932061f1149e01",
+    "66925d51670a1b5ccab1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
