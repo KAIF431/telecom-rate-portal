@@ -2906,6 +2906,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name-Timor Telecom (Vendor CLI) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "391ec14af70e2dcc7376",
+      "date_ist": "2026-12-15",
+      "time_ist": "14:34:24",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Betacals - Techopen NFS (Customer CC) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3231,7 +3240,8 @@
     "315e58d2a35b7ae1a0ec",
     "9efeb1932061f1149e01",
     "66925d51670a1b5ccab1",
-    "eb23e27ab9a1a7c8ac32"
+    "eb23e27ab9a1a7c8ac32",
+    "391ec14af70e2dcc7376"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
