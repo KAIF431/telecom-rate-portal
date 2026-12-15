@@ -2690,6 +2690,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - ExeCall NFS (Vendor CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "a07f48fa2cc1a615091b",
+      "date_ist": "2026-12-15",
+      "time_ist": "10:21:01",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - ExeCall NFS (Vendor PRM) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -2991,7 +3000,8 @@
     "238de8585d97d79c0d73",
     "930bff3a69a130912640",
     "769582ef33b8c26a02aa",
-    "bb5339e2c29e6b1b399f"
+    "bb5339e2c29e6b1b399f",
+    "a07f48fa2cc1a615091b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
