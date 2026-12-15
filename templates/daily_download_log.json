@@ -2771,6 +2771,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "SKYLINE TELECOM - ROZPER NFS (VENDOR CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "940deac5e6e61da0218e",
+      "date_ist": "2026-12-15",
+      "time_ist": "11:13:12",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name - Neso (Customer CLI) Lebanon new kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3081,7 +3090,8 @@
     "dcad49761d82d854920a",
     "fb7456497a9cdd85bb7e",
     "72788c83c17349df703a",
-    "0cdd443612246984fd87"
+    "0cdd443612246984fd87",
+    "940deac5e6e61da0218e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
