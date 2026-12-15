@@ -2933,6 +2933,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - rate_deck_SKYLINE_TELECOM___ROZPER__VENDOR_CC_ A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "d1785ebcb29724814ef1",
+      "date_ist": "2026-12-15",
+      "time_ist": "16:41:13",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "MY CALL CONNECT - VELVOZ NFS (CUSTOMER CC) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3261,7 +3270,8 @@
     "eb23e27ab9a1a7c8ac32",
     "391ec14af70e2dcc7376",
     "ba24598f8b3a1feeb795",
-    "0396d271d7a7478a9f37"
+    "0396d271d7a7478a9f37",
+    "d1785ebcb29724814ef1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
