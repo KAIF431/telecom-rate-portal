@@ -2942,6 +2942,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "MY CALL CONNECT - VELVOZ NFS (CUSTOMER CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "59899788e422fa3372af",
+      "date_ist": "2026-12-15",
+      "time_ist": "18:12:18",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "TELEVORA - TECHOPEN NFS (VENDOR CC) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3271,7 +3280,8 @@
     "391ec14af70e2dcc7376",
     "ba24598f8b3a1feeb795",
     "0396d271d7a7478a9f37",
-    "d1785ebcb29724814ef1"
+    "d1785ebcb29724814ef1",
+    "59899788e422fa3372af"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
