@@ -2753,6 +2753,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "SKYLINE TELECOM - ROZPER (VENDOR CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "72788c83c17349df703a",
+      "date_ist": "2026-12-15",
+      "time_ist": "11:02:23",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "SKYLINE TELECOM - ROZPER (VENDOR CC) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3061,7 +3070,8 @@
     "f89c6b11293311650c09",
     "780089c20f8cf930f61c",
     "dcad49761d82d854920a",
-    "fb7456497a9cdd85bb7e"
+    "fb7456497a9cdd85bb7e",
+    "72788c83c17349df703a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
