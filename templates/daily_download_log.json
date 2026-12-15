@@ -2717,6 +2717,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Global Carrier (Vendor CC) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "f89c6b11293311650c09",
+      "date_ist": "2026-12-15",
+      "time_ist": "10:28:48",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Global Carrier (Vendor 1CC) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3021,7 +3030,8 @@
     "bb5339e2c29e6b1b399f",
     "a07f48fa2cc1a615091b",
     "3653dda2efc8b33731d9",
-    "89febfea4bdfe93ce628"
+    "89febfea4bdfe93ce628",
+    "f89c6b11293311650c09"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
