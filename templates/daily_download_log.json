@@ -3050,6 +3050,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "FLYFONE TALK - AJOXI NFS (CUSTOMER CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "95b091893256a91e77f7",
+      "date_ist": "2026-12-16",
+      "time_ist": "16:29:04",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Creative Global Letsdial (Vendor CC-CRTP) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3391,7 +3400,8 @@
     "7e842bf9cee46b8a6931",
     "cde94d8493aa295aecb3",
     "f4ec0df8ba43a328caa4",
-    "bb0befcc2e9b5bb8df2f"
+    "bb0befcc2e9b5bb8df2f",
+    "95b091893256a91e77f7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
