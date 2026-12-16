@@ -3005,6 +3005,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "ANT - VELVOZ (CUSTOMER CC) Hong kong dec Macau dec kaif.xlsx"
+    },
+    {
+      "deck_id": "383addc60791fb3c0f8e",
+      "date_ist": "2026-12-16",
+      "time_ist": "15:49:59",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Conecta2 Soporte - Ajoxi (Customer CC) Mexico dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3341,7 +3350,8 @@
     "9048213095e43301c2d1",
     "c86a7cf47929b4a09bb8",
     "472cdcb2ac3798fa6374",
-    "e70407e192bcc717daf3"
+    "e70407e192bcc717daf3",
+    "383addc60791fb3c0f8e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
