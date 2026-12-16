@@ -2987,6 +2987,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "NAME - MOBEX SOLUTION (CUSTOMER CC) Various dec kaif.xlsx"
+    },
+    {
+      "deck_id": "472cdcb2ac3798fa6374",
+      "date_ist": "2026-12-16",
+      "time_ist": "15:10:40",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "7TEL - VELVOZ CUSTOMER CC Brazil new with A-Z kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3321,7 +3330,8 @@
     "b050506ec6b311ea6e8f",
     "1328077c3cdbf41231d4",
     "9048213095e43301c2d1",
-    "c86a7cf47929b4a09bb8"
+    "c86a7cf47929b4a09bb8",
+    "472cdcb2ac3798fa6374"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
