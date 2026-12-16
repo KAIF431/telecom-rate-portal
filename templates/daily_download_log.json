@@ -3023,6 +3023,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Conecta2 Soporte - Ajoxi (Mexico CC) Mexico dec kaif.xlsx"
+    },
+    {
+      "deck_id": "cde94d8493aa295aecb3",
+      "date_ist": "2026-12-16",
+      "time_ist": "16:18:48",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "NAME - COMMUNSOLUTION NFS (VENDOR CLI) A to Z Various new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3361,7 +3370,8 @@
     "472cdcb2ac3798fa6374",
     "e70407e192bcc717daf3",
     "383addc60791fb3c0f8e",
-    "7e842bf9cee46b8a6931"
+    "7e842bf9cee46b8a6931",
+    "cde94d8493aa295aecb3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
