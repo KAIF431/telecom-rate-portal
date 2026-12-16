@@ -3077,6 +3077,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Alfacall Techopen(Customer CC) Macao dec Indonesia inc kaif.xlsx"
+    },
+    {
+      "deck_id": "1dc443cb6b09c764d01c",
+      "date_ist": "2026-12-16",
+      "time_ist": "17:07:46",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "TRANGO PTE LTD - Techopen (Customer NCLI) Indonesia dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3421,7 +3430,8 @@
     "bb0befcc2e9b5bb8df2f",
     "95b091893256a91e77f7",
     "2a257b970ff6bcb6bed0",
-    "9788964502018bd2f36f"
+    "9788964502018bd2f36f",
+    "1dc443cb6b09c764d01c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
