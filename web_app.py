@@ -2192,16 +2192,72 @@ def render_super_admin_accounts_tabs():
 
 MASTER_TRUNK_ENTITIES = [
     {"code": "MCM", "name": "🏛️ My Country Mobile (MCM)"},
-    {"code": "ACE", "name": "🏛️ Ace Peak Investment (ACE)"},
-    {"code": "TECH", "name": "🏛️ Techknowledge Open Systems (TECH)"},
-    {"code": "TWICH", "name": "🏛️ Twiching General Trading (TWICH)"},
-    {"code": "SOFT", "name": "🏛️ Softtop Limited (SOFT)"},
-    {"code": "LETS", "name": "🏛️ Lets Dial SG (LETS)"},
-    {"code": "AJX", "name": "🏛️ Ajoxi Limited (AJX)"},
-    {"code": "MERA", "name": "🏛️ MeraTalk LLC (MERA)"},
-    {"code": "TEL", "name": "🏛️ Teloz Limited (TEL)"},
-    {"code": "ROZ", "name": "🏛️ Rozper Limited (ROZ)"},
+    {"code": "ACEPEAK", "name": "🏛️ Ace Peak Investment (ACEPEAK)"},
+    {"code": "TECHOPEN", "name": "🏛️ Techknowledge Open Systems (TECHOPEN)"},
+    {"code": "TWICHING", "name": "🏛️ Twiching General Trading (TWICHING)"},
+    {"code": "SOFTTOP", "name": "🏛️ Softtop Limited (SOFTTOP)"},
+    {"code": "LETSDIAL", "name": "🏛️ Lets Dial SG (LETSDIAL)"},
+    {"code": "AJOXI", "name": "🏛️ Ajoxi Limited (AJOXI)"},
+    {"code": "MERATALK", "name": "🏛️ MeraTalk LLC (MERATALK)"},
+    {"code": "TELOZ", "name": "🏛️ Teloz Limited (TELOZ)"},
+    {"code": "ROZPER", "name": "🏛️ Rozper Limited (ROZPER)"},
+    {"code": "VELVOZ", "name": "🏛️ Velvoz (VELVOZ)"},
 ]
+
+_TRUNK_COLUMN_ALIASES = {
+    "MCM": ("MCM",),
+    "ACEPEAK": ("ACEPEAK", "ACE"),
+    "ACE": ("ACEPEAK", "ACE"),
+    "TECHOPEN": ("TECHOPEN", "TECH"),
+    "TECH": ("TECHOPEN", "TECH"),
+    "TWICHING": ("TWICHING", "TWICH"),
+    "TWICH": ("TWICHING", "TWICH"),
+    "SOFTTOP": ("SOFTTOP", "SOFT"),
+    "SOFT": ("SOFTTOP", "SOFT"),
+    "LETSDIAL": ("LETSDIAL", "LETS"),
+    "LETS": ("LETSDIAL", "LETS"),
+    "AJOXI": ("AJOXI", "AJX"),
+    "AJX": ("AJOXI", "AJX"),
+    "MERATALK": ("MERATALK", "MERA"),
+    "MERA": ("MERATALK", "MERA"),
+    "TELOZ": ("TELOZ", "TEL"),
+    "TEL": ("TELOZ", "TEL"),
+    "ROZPER": ("ROZPER", "ROZ"),
+    "ROZ": ("ROZPER", "ROZ"),
+    "VELVOZ": ("VELVOZ",),
+}
+
+_MASTER_NON_ENTITY_COLS = {
+    "dial code", "dialcode", "summary", "rate summary", "eff. date",
+    "effective date", "eff date", "minimum", "increment", "billing",
+}
+
+
+def _resolve_master_trunk_column(columns, trunk_code):
+    """Matches a trunk code against cleaned Master CC/CLI sheet headers (with short-code aliases)."""
+    col_map = {str(c).strip().upper(): c for c in columns if str(c).strip()}
+    key = str(trunk_code or "").strip().upper()
+    if key in col_map:
+        return col_map[key]
+    for alias in _TRUNK_COLUMN_ALIASES.get(key, ()):
+        if alias in col_map:
+            return col_map[alias]
+    return None
+
+
+def _get_master_trunk_entities(df_ref=None):
+    """Returns configured trunk profiles plus any extra entity columns found in the active Master sheet."""
+    entities = list(MASTER_TRUNK_ENTITIES)
+    known_upper = {e["code"].upper() for e in entities}
+    if df_ref is not None and not df_ref.empty:
+        for col in df_ref.columns:
+            col_clean = str(col).strip()
+            col_u = col_clean.upper()
+            if not col_clean or col_clean.lower() in _MASTER_NON_ENTITY_COLS or col_u in known_upper:
+                continue
+            entities.append({"code": col_clean, "name": f"🏛️ {col_clean.title()} ({col_u})"})
+            known_upper.add(col_u)
+    return entities
 
 def format_telecom_rate(val):
     """
@@ -3451,10 +3507,12 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
 
     try:
         df_master = _read_excel_fast(p_master, dtype=str)
+        df_master.columns = [str(c).strip() for c in df_master.columns]
     except Exception as e:
         return False, f"Could not load Master {service_type} sheet: {e}", None
 
-    if trunk_code not in df_master.columns:
+    resolved_trunk_col = _resolve_master_trunk_column(df_master.columns, trunk_code)
+    if not resolved_trunk_col:
         return False, f"Trunk column '{trunk_code}' not found in Master {service_type} sheet.", None
 
     initial_rows = len(df_master)
@@ -3464,7 +3522,7 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     df = pd.DataFrame()
     df['Dial Code'] = df_master['Dial Code'].astype(str).str.strip()
     df['Summary'] = df_master['Summary'].astype(str).str.strip()
-    df['New Rate'] = df_master[trunk_code].apply(format_telecom_rate)
+    df['New Rate'] = df_master[resolved_trunk_col].apply(format_telecom_rate)
     df['Minimum'] = df_master['Minimum'].astype(str).str.strip() if 'Minimum' in df_master.columns else '1'
     df['Increment'] = df_master['Increment'].astype(str).str.strip() if 'Increment' in df_master.columns else '1'
     df['Effective Date'] = eff_date_str
@@ -4706,10 +4764,12 @@ def render_customer_standardizer_view():
                     format_func=lambda x: "📊 CC Master (Call Center)" if x == "CC" else "📊 CLI Master (Pure Routes)",
                     key="new_cust_service_sel"
                 )
+            master_ref_df = get_master_reference_df(sel_service)
+            trunk_options = _get_master_trunk_entities(master_ref_df)
             with c_n2:
                 sel_trunk_obj = st.selectbox(
                     "🎯 Trunk Reference Profile:",
-                    MASTER_TRUNK_ENTITIES,
+                    trunk_options,
                     format_func=lambda x: x["name"],
                     key="new_cust_trunk_sel"
                 )
@@ -4730,7 +4790,7 @@ def render_customer_standardizer_view():
 
             all_new_ready = _render_progressive_dest_rows(
                 st.session_state.cust_new_dest_items,
-                get_master_reference_df(sel_service),
+                master_ref_df,
                 is_new=True
             )
 
