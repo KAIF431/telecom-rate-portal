@@ -3635,6 +3635,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - EasyVoipCall (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "a45bf922b3357b84b4fb",
+      "date_ist": "2026-12-17",
+      "time_ist": "14:29:05",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name DIGINTRA Inc.(Customer CC) Thailand dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4041,7 +4050,8 @@
     "71ccf78d7dbdc86619cc",
     "d45ee2ca7bbad8d6ac75",
     "f3a3e29d0047179f0392",
-    "9d6b66c78cdaf3b6105a"
+    "9d6b66c78cdaf3b6105a",
+    "a45bf922b3357b84b4fb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
