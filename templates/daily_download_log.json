@@ -3455,6 +3455,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Express (Instant) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "2a2d37e853c4534074a5",
+      "date_ist": "2026-12-17",
+      "time_ist": "13:26:25",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Express (Vendor Special) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3841,7 +3850,8 @@
     "e14462397e1710985c88",
     "1f9b40f06572ff2d4b2f",
     "ddb0719a714ab5529295",
-    "3dca1c172834b3e66e94"
+    "3dca1c172834b3e66e94",
+    "2a2d37e853c4534074a5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
