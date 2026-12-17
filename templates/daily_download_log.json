@@ -3275,6 +3275,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - Apex Telecom (Customer CC) Singapore inc kaif.xlsx"
+    },
+    {
+      "deck_id": "07041c763a2067086aa5",
+      "date_ist": "2026-12-17",
+      "time_ist": "12:10:09",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Tecomsa - TechOpen (Vendor CC) A to Z Various new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3641,7 +3650,8 @@
     "dfe5cdc2785a9d54741c",
     "98d675a3973f646476b9",
     "f905db892627587b7914",
-    "54fce578b8217aa01548"
+    "54fce578b8217aa01548",
+    "07041c763a2067086aa5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
