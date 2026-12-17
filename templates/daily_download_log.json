@@ -3743,6 +3743,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - Neso Telecom Tanzania inc oman new kaif.xlsx"
+    },
+    {
+      "deck_id": "85aaf4f3f0873aafcdd7",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:31:01",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name DIGINTRA Inc.(Vendor CLI) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4161,7 +4170,8 @@
     "dfdcc85e933b45b9fa8a",
     "997af0ee4aaedf7b2719",
     "317776a1e93eb181cbe4",
-    "eb41108fd52e410823af"
+    "eb41108fd52e410823af",
+    "85aaf4f3f0873aafcdd7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
