@@ -3239,6 +3239,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "trwsting Standardized kaif.xlsx"
+    },
+    {
+      "deck_id": "dfe5cdc2785a9d54741c",
+      "date_ist": "2026-12-17",
+      "time_ist": "11:50:05",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name - Nobel (Customer Prm) Myanmar inc Tunisia Mobile Tuntel dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3601,7 +3610,8 @@
     "f685166b5d38ec60e089",
     "cc67fcd74ce084462e30",
     "aaf0d13701d00f29dedf",
-    "e97f4c37d3797a53260a"
+    "e97f4c37d3797a53260a",
+    "dfe5cdc2785a9d54741c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
