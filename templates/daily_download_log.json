@@ -3788,6 +3788,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Quick - Vendor CC A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "095ce8ce6fceb8720c25",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:54:47",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Quick - Vendor Std A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4211,7 +4220,8 @@
     "cba53e21afa39dfdff9d",
     "c1f360896907c6050a6d",
     "0b25bb6cd31436466299",
-    "66523e4c92ef8adc5ad6"
+    "66523e4c92ef8adc5ad6",
+    "095ce8ce6fceb8720c25"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
