@@ -3662,6 +3662,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name AlkaIP (Vendor Ncli) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "ebd143bf4f5762f784f2",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:11:02",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - 9ENOS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4071,7 +4080,8 @@
     "9d6b66c78cdaf3b6105a",
     "a45bf922b3357b84b4fb",
     "5ce4c86ce4b3321d59db",
-    "6c6d6df1de53663005f3"
+    "6c6d6df1de53663005f3",
+    "ebd143bf4f5762f784f2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
