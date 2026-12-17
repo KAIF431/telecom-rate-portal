@@ -3176,6 +3176,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "NAME - WHISL (Customer CC) Mexico dec kaif.xlsx"
+    },
+    {
+      "deck_id": "f5199941cfa7e970c81b",
+      "date_ist": "2026-12-17",
+      "time_ist": "11:14:08",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name - Neso (Customer CC) Indonesia inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3531,7 +3540,8 @@
     "07faa8fd8b931789e852",
     "ebe8898f3545276b2fc4",
     "32bbbebd02d49ebd8dc8",
-    "6fb586d640b0d3eb49a8"
+    "6fb586d640b0d3eb49a8",
+    "f5199941cfa7e970c81b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
