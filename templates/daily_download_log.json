@@ -3320,6 +3320,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Quantcom - Letsdial (Customer CC) Various inc dec kaif.xlsx"
+    },
+    {
+      "deck_id": "1a91855b307d5947527d",
+      "date_ist": "2026-12-17",
+      "time_ist": "12:56:41",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Mush (Vendor TDM) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3691,7 +3700,8 @@
     "7f76e6d7d09cc746c324",
     "906180a6ad91b26e0754",
     "1ae22c4c5d01d01ed048",
-    "e817bf805ec0944f2841"
+    "e817bf805ec0944f2841",
+    "1a91855b307d5947527d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
