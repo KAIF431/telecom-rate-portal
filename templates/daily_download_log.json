@@ -3779,6 +3779,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Quick - Vendor Prm A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "66523e4c92ef8adc5ad6",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:53:30",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Quick - Vendor CC A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4201,7 +4210,8 @@
     "85aaf4f3f0873aafcdd7",
     "cba53e21afa39dfdff9d",
     "c1f360896907c6050a6d",
-    "0b25bb6cd31436466299"
+    "0b25bb6cd31436466299",
+    "66523e4c92ef8adc5ad6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
