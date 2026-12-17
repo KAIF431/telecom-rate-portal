@@ -3194,6 +3194,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - SterTelco (Customer CC) Indonesia dec kaif.xlsx"
+    },
+    {
+      "deck_id": "452e2ef419dce6b5fe14",
+      "date_ist": "2026-12-17",
+      "time_ist": "11:27:42",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "NAME - WE2STARS (Customer CC) Various inc dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3551,7 +3560,8 @@
     "32bbbebd02d49ebd8dc8",
     "6fb586d640b0d3eb49a8",
     "f5199941cfa7e970c81b",
-    "ae4f0295b9e12be232ef"
+    "ae4f0295b9e12be232ef",
+    "452e2ef419dce6b5fe14"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
