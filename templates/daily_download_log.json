@@ -3365,6 +3365,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "VARIUM NFS (VENDOR CLI) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "80cbd97aa801744e974c",
+      "date_ist": "2026-12-17",
+      "time_ist": "13:08:59",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Mobik (Vendor Prm) A to Z Various inc, dec Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3741,7 +3750,8 @@
     "76a8ec3c1e453e0f5592",
     "307f639dba37ff19db4e",
     "26fbb9a0f7ebe09e6c63",
-    "af1ddcb461ccaef76272"
+    "af1ddcb461ccaef76272",
+    "80cbd97aa801744e974c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
