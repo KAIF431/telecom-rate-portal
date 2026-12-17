@@ -4058,6 +4058,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "MOKRINA - Twiching NFS (Vendor CC) A to Z Various dec, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "45a39366f60c472d41f9",
+      "date_ist": "2026-12-17",
+      "time_ist": "17:06:43",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "ECHOLINK TEL LTD - ROZPER NFS CUSTOMER CC Turkey new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4511,7 +4520,8 @@
     "6cb7fe2cab46f7c8caa6",
     "fb1b56c3ff2ced7248ae",
     "cddb15523f5bc11ef8c4",
-    "0184134613efd690112b"
+    "0184134613efd690112b",
+    "45a39366f60c472d41f9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
