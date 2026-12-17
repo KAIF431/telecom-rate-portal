@@ -3608,6 +3608,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Zhongda Customer New CC  Macao new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "d45ee2ca7bbad8d6ac75",
+      "date_ist": "2026-12-17",
+      "time_ist": "14:19:40",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - EasyVoipCall (Vendor NCLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4011,7 +4020,8 @@
     "2abf3e33d0664459d8c8",
     "4c9cd745b4e3af83d889",
     "d0f8b6a15c8f66a79489",
-    "71ccf78d7dbdc86619cc"
+    "71ccf78d7dbdc86619cc",
+    "d45ee2ca7bbad8d6ac75"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
