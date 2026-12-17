@@ -3518,6 +3518,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Magik Twiching (Customer CC) Malaysia dec Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "9955c4cfbdcb3185bc27",
+      "date_ist": "2026-12-17",
+      "time_ist": "13:44:27",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Magik Twiching (Customer CC) Malaysia dec Indonesia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3911,7 +3920,8 @@
     "42c2a999612b3348696a",
     "63d32ef7f145d89d2b95",
     "15fc97bf88d5a28fdffb",
-    "4a238ada34f98cdf7a18"
+    "4a238ada34f98cdf7a18",
+    "9955c4cfbdcb3185bc27"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
