@@ -4067,6 +4067,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "ECHOLINK TEL LTD - ROZPER NFS CUSTOMER CC Turkey new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "7c46b411a54b207d520f",
+      "date_ist": "2026-12-17",
+      "time_ist": "17:58:52",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "PLANET ALPHA - ROZPER NFS CUSTOMER CC Bangladesh new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4521,7 +4530,8 @@
     "fb1b56c3ff2ced7248ae",
     "cddb15523f5bc11ef8c4",
     "0184134613efd690112b",
-    "45a39366f60c472d41f9"
+    "45a39366f60c472d41f9",
+    "7c46b411a54b207d520f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
