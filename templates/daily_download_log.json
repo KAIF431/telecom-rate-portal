@@ -3212,6 +3212,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "NAME - WE2STARS (Customer CC) Indonesia inc kaif.xlsx"
+    },
+    {
+      "deck_id": "cc67fcd74ce084462e30",
+      "date_ist": "2026-12-17",
+      "time_ist": "11:35:52",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "rate_deck_WII_TELECOM___TECHOPEN__CUSTOMER_CC_ (1) Indonesia dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3571,7 +3580,8 @@
     "f5199941cfa7e970c81b",
     "ae4f0295b9e12be232ef",
     "452e2ef419dce6b5fe14",
-    "f685166b5d38ec60e089"
+    "f685166b5d38ec60e089",
+    "cc67fcd74ce084462e30"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
