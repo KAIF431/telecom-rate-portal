@@ -4130,6 +4130,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Telecall Teloz NFS (Customer CC) Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "016658216bbf731a287c",
+      "date_ist": "2026-12-17",
+      "time_ist": "19:28:55",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Chat Link - Meratalk (Customer CC) India dec lebanon inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4591,7 +4600,8 @@
     "bf3e014208554ba59ba6",
     "df063dd3dab050c89cf0",
     "fc12d9aacc42481489b4",
-    "1d728a7b17aa61419cd2"
+    "1d728a7b17aa61419cd2",
+    "016658216bbf731a287c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
