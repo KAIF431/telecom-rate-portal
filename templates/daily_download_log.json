@@ -4103,6 +4103,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "ECT TELECOM - AJOXI NFS CUSTOMER CC India new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "df063dd3dab050c89cf0",
+      "date_ist": "2026-12-17",
+      "time_ist": "18:37:02",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "VOIPBOXX - Ajoxi (Cusomter CC) Kenya Mobile Safaricom inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4561,7 +4570,8 @@
     "7c46b411a54b207d520f",
     "7bd52961162ae3e54f7a",
     "7fbd5741b8777bedef31",
-    "bf3e014208554ba59ba6"
+    "bf3e014208554ba59ba6",
+    "df063dd3dab050c89cf0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
