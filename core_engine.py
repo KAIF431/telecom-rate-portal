@@ -1789,40 +1789,150 @@ def safe_rate_float(value):
 
 
 _EXCEL_EPOCH = datetime.date(1899, 12, 30)
+_XML_CTRL_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
+_XLSX_TEMPLATE_CACHE = {}
+
+
+def _clean_xml_str(val):
+    s = str(val)
+    if _XML_CTRL_RE.search(s):
+        s = _XML_CTRL_RE.sub('', s)
+    return _xml_escape(s)
+
+
+def _get_xlsx_template_shell(sheet_name, headers, widths, date_col_idx):
+    """
+    Build once and cache an authentic openpyxl-generated .xlsx ZIP skeleton
+    (styles.xml, theme1.xml, workbook.xml, docProps, [Content_Types].xml, .rels,
+    and sheet1.xml header/footer around <sheetData>...</sheetData>).
+    Ensures 100% Microsoft Excel compatibility with zero repair prompts.
+    """
+    key = (
+        str(sheet_name),
+        tuple(str(h) for h in headers),
+        tuple(widths) if widths else None,
+        date_col_idx,
+    )
+    cached = _XLSX_TEMPLATE_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    import openpyxl
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.utils import get_column_letter
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = str(sheet_name)[:31] or 'Sheet1'
+
+    header_fill = PatternFill(start_color='D9D9D9', end_color='D9D9D9', fill_type='solid')
+    header_font = Font(name='Calibri', size=11, bold=True, color='000000')
+    header_align = Alignment(horizontal='center', vertical='center')
+    thin_side = Side(style='thin', color='BFBFBF')
+    cell_border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
+
+    n_cols = len(headers)
+    for ci, h in enumerate(headers, 1):
+        c = ws.cell(row=1, column=ci, value=str(h))
+        c.font = header_font
+        c.fill = header_fill
+        c.alignment = header_align
+        c.border = cell_border
+        if widths and ci - 1 < len(widths):
+            ws.column_dimensions[get_column_letter(ci)].width = widths[ci - 1]
+
+    if date_col_idx is not None and 0 <= date_col_idx < n_cols:
+        dc = ws.cell(row=2, column=date_col_idx + 1, value=datetime.date(2026, 1, 1))
+        dc.number_format = 'mm-dd-yy'
+
+    last_col = get_column_letter(max(1, n_cols))
+    ws.auto_filter.ref = f'A1:{last_col}2'
+
+    bio = io.BytesIO()
+    wb.save(bio)
+    bio.seek(0)
+
+    static_files = []
+    sheet_raw = ''
+    with zipfile.ZipFile(bio, 'r') as zf:
+        for info in zf.infolist():
+            data = zf.read(info.filename)
+            if info.filename == 'xl/worksheets/sheet1.xml':
+                sheet_raw = data.decode('utf-8')
+            else:
+                static_files.append((info.filename, data))
+
+    m_hdr = re.search(r'<c r="A1"[^>]*\bs="(\d+)"', sheet_raw)
+    hdr_style = m_hdr.group(1) if m_hdr else '1'
+
+    date_style = '2'
+    if date_col_idx is not None and 0 <= date_col_idx < n_cols:
+        d_col_letter = get_column_letter(date_col_idx + 1)
+        m_dt = re.search(rf'<c r="{d_col_letter}2"[^>]*\bs="(\d+)"', sheet_raw)
+        if m_dt:
+            date_style = m_dt.group(1)
+
+    sd_start = sheet_raw.index('<sheetData>')
+    sd_end = sheet_raw.index('</sheetData>') + len('</sheetData>')
+    sheet_prefix = sheet_raw[:sd_start]
+    sheet_suffix = sheet_raw[sd_end:]
+
+    dim_re = re.compile(r'<dimension ref="[^"]*"\s*/>')
+    af_re = re.compile(r'<autoFilter ref="[^"]*"\s*/>')
+
+    col_letters = [get_column_letter(i + 1) for i in range(n_cols)]
+
+    result = {
+        'static_files': static_files,
+        'sheet_prefix': sheet_prefix,
+        'sheet_suffix': sheet_suffix,
+        'hdr_style': hdr_style,
+        'date_style': date_style,
+        'dim_re': dim_re,
+        'af_re': af_re,
+        'col_letters': col_letters,
+        'last_col': last_col,
+    }
+    _XLSX_TEMPLATE_CACHE[key] = result
+    return result
 
 
 def write_fast_xlsx_bytes(sheet_name, headers, cols_data, widths=None, date_col_idx=3):
     """
     Ultra-fast OOXML ZIP Excel writer (~0.6s for 65,000 rows vs ~25-35s in openpyxl).
-    Produces standard .xlsx files with Calibri 11 bold silver header (#D9D9D9), thin grid
-    borders, AutoFilter, column widths, native Excel date serials ('mm-dd-yy'), and numeric rates.
+    Uses a cached openpyxl-generated workbook skeleton (styles.xml, theme1.xml, workbook.xml,
+    docProps, sheetViews, cols) combined with streamed <sheetData> rows so Microsoft Excel
+    opens the file cleanly with zero repair warnings, native 'mm-dd-yy' dates, and AutoFilter.
     """
+    import math
+
+    tpl = _get_xlsx_template_shell(sheet_name, headers, widths, date_col_idx)
     n_rows = len(cols_data[0]) if cols_data else 0
     n_cols = len(headers)
-    col_letters = [chr(65 + i) for i in range(n_cols)]
-    last_col = col_letters[-1]
+    col_letters = tpl['col_letters']
+    last_col = tpl['last_col']
     dims = f'A1:{last_col}{n_rows + 1}'
 
-    parts = [
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-        f'<dimension ref="{dims}"/>'
-    ]
-    if widths:
-        parts.append('<cols>')
-        for i, w in enumerate(widths[:n_cols], 1):
-            parts.append(f'<col min="{i}" max="{i}" width="{w}" customWidth="1"/>')
-        parts.append('</cols>')
-    parts.append('<sheetData>')
+    sheet_prefix = tpl['dim_re'].sub(f'<dimension ref="{dims}"/>', tpl['sheet_prefix'], count=1)
+    sheet_suffix = tpl['af_re'].sub(f'<autoFilter ref="{dims}"/>', tpl['sheet_suffix'], count=1)
+
+    hdr_style = tpl['hdr_style']
+    date_style = tpl['date_style']
+
+    parts = [sheet_prefix, '<sheetData>']
 
     hdr_xml = ['<row r="1">']
     for ci, h in enumerate(headers):
-        hdr_xml.append(f'<c r="{col_letters[ci]}1" s="1" t="inlineStr"><is><t>{_xml_escape(str(h))}</t></is></c>')
+        hdr_xml.append(
+            f'<c r="{col_letters[ci]}1" s="{hdr_style}" t="inlineStr"><is><t>{_clean_xml_str(h)}</t></is></c>'
+        )
     hdr_xml.append('</row>')
     parts.append(''.join(hdr_xml))
 
     d_serial_cache = {}
+    nat_obj = pd.NaT
     append_part = parts.append
+    isfinite = math.isfinite
     row_buf = []
     for r_idx in range(n_rows):
         r_num = r_idx + 2
@@ -1830,22 +1940,30 @@ def write_fast_xlsx_bytes(sheet_name, headers, cols_data, widths=None, date_col_
         for ci in range(n_cols):
             val = cols_data[ci][r_idx]
             ref = f'{col_letters[ci]}{r_num}'
+            if val is None or val is nat_obj:
+                continue
             if ci == date_col_idx:
-                if val is None:
-                    continue
                 if isinstance(val, datetime.datetime):
                     val = val.date()
-                if isinstance(val, datetime.date):
-                    ser = d_serial_cache.get(val)
-                    if ser is None:
+                elif not isinstance(val, datetime.date):
+                    continue
+                if val is nat_obj:
+                    continue
+                ser = d_serial_cache.get(val)
+                if ser is None:
+                    try:
                         ser = (val - _EXCEL_EPOCH).days
-                        d_serial_cache[val] = ser
-                    cells.append(f'<c r="{ref}" s="2"><v>{ser}</v></c>')
+                    except TypeError:
+                        continue
+                    d_serial_cache[val] = ser
+                cells.append(f'<c r="{ref}" s="{date_style}" t="n"><v>{ser}</v></c>')
             elif isinstance(val, (int, float)) and not isinstance(val, bool):
-                if val == val:
-                    cells.append(f'<c r="{ref}"><v>{val}</v></c>')
-            elif val is not None and val != '':
-                cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{_xml_escape(str(val))}</t></is></c>')
+                if isfinite(val):
+                    cells.append(f'<c r="{ref}" t="n"><v>{val}</v></c>')
+            elif val != '':
+                s_val = _clean_xml_str(val)
+                if s_val:
+                    cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{s_val}</t></is></c>')
         cells.append('</row>')
         row_buf.append(''.join(cells))
         if len(row_buf) >= 2000:
@@ -1853,76 +1971,14 @@ def write_fast_xlsx_bytes(sheet_name, headers, cols_data, widths=None, date_col_
             row_buf.clear()
     if row_buf:
         append_part(''.join(row_buf))
-    parts.append(f'</sheetData><autoFilter ref="{dims}"/></worksheet>')
+    parts.append('</sheetData>')
+    parts.append(sheet_suffix)
     sheet_xml = ''.join(parts).encode('utf-8')
-
-    styles_xml = (
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-        '<numFmts count="1"><numFmt numFmtId="164" formatCode="mm-dd-yy"/></numFmts>'
-        '<fonts count="2">'
-        '<font><sz val="11"/><name val="Calibri"/></font>'
-        '<font><b/><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font>'
-        '</fonts>'
-        '<fills count="3">'
-        '<fill><patternFill patternType="none"/></fill>'
-        '<fill><patternFill patternType="gray125"/></fill>'
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/><bgColor indexed="64"/></patternFill></fill>'
-        '</fills>'
-        '<borders count="2">'
-        '<border><left/><right/><top/><bottom/><diagonal/></border>'
-        '<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom></border>'
-        '</borders>'
-        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        '<cellXfs count="3">'
-        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-        '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-        '</cellXfs>'
-        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
-        '</styleSheet>'
-    ).encode('utf-8')
-
-    content_types = (
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-        '<Default Extension="xml" ContentType="application/xml"/>'
-        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.styles+xml"/>'
-        '</Types>'
-    ).encode('utf-8')
-
-    root_rels = (
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-        '</Relationships>'
-    ).encode('utf-8')
-
-    wb_xml = (
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-        f'<sheets><sheet name="{_xml_escape(sheet_name)}" sheetId="1" r:id="rId1"/></sheets>'
-        '</workbook>'
-    ).encode('utf-8')
-
-    wb_rels = (
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-        '</Relationships>'
-    ).encode('utf-8')
 
     out = io.BytesIO()
     with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zf:
-        zf.writestr('[Content_Types].xml', content_types)
-        zf.writestr('_rels/.rels', root_rels)
-        zf.writestr('xl/workbook.xml', wb_xml)
-        zf.writestr('xl/_rels/workbook.xml.rels', wb_rels)
-        zf.writestr('xl/styles.xml', styles_xml)
+        for fname, fdata in tpl['static_files']:
+            zf.writestr(fname, fdata)
         zf.writestr('xl/worksheets/sheet1.xml', sheet_xml)
     return out.getvalue()
 

@@ -1577,10 +1577,51 @@ def test_customer_shorthands_fast_xlsx_and_24h_summary():
     print("[PASS] 23. Customer 12 country aliases, cached fast OOXML writer, and 24h Auto-Email merge verified.")
 
 
+def test_fast_xlsx_excel_compliance_and_dates():
+    import io, zipfile, warnings, datetime, openpyxl
+    import xml.etree.ElementTree as ET
+    import pandas as pd
+    import core_engine
+
+    df_edge = pd.DataFrame({
+        "Dial Code": [93, "9370", 12345],
+        "Summary": ["AFGHAN & <TEST>\x0b", "  spaced  ", "NORMAL"],
+        "New Rate": [0.05, float("nan"), float("inf")],
+        "Eff. Date": [datetime.date(2026, 12, 17), None, datetime.date(2026, 12, 20)],
+        "Minimum": [1, 60, None],
+        "Increment": [1, 1, None],
+    })
+    df_edge["_dt_obj"] = [datetime.date(2026, 12, 17), pd.NaT, datetime.date(2026, 12, 20)]
+    b6 = core_engine.generate_target_excel_bytes(df_edge)
+    b4 = core_engine.generate_target_excel_bytes(df_edge[["Dial Code", "Summary", "New Rate", "Eff. Date", "_dt_obj"]])
+    b0 = core_engine.generate_target_excel_bytes(df_edge.iloc[0:0])
+
+    for label, raw in [("6col_edge", b6), ("4col_edge", b4), ("0row", b0)]:
+        with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+            names = set(zf.namelist())
+            assert "xl/styles.xml" in names and "xl/worksheets/sheet1.xml" in names
+            for nm in names:
+                if nm.endswith(".xml") or nm.endswith(".rels"):
+                    ET.fromstring(zf.read(nm))
+            s_xml = zf.read("xl/worksheets/sheet1.xml").decode("utf-8")
+            assert "<sheetViews>" in s_xml and "<sheetPr>" in s_xml, f"{label}: missing Excel sheetViews/sheetPr"
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            wb = openpyxl.load_workbook(io.BytesIO(raw))
+            assert not w, f"{label} openpyxl warnings: {[str(x.message) for x in w]}"
+            ws = wb.active
+            if ws.max_row >= 2:
+                assert ws["D2"].number_format == "mm-dd-yy", f"{label}: bad numFmt {ws['D2'].number_format}"
+                assert isinstance(ws["D2"].value, datetime.datetime), f"{label}: expected datetime, got {type(ws['D2'].value)}"
+                assert ws["D3"].value is None, f"{label}: pd.NaT row should remain blank, got {ws['D3'].value!r}"
+    print("[PASS] 24. Fast OOXML Excel compliance (zero openpyxl warnings, mm-dd-yy dates, NaT/XML-ctrl safety) verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_parse_bulk_rate_text()
     test_customer_shorthands_fast_xlsx_and_24h_summary()
+    test_fast_xlsx_excel_compliance_and_dates()
     test_no_billing_and_multisheet_synthetic()
     test_split_billing_increment_synthetic()
     test_date_parsing_dec1()
