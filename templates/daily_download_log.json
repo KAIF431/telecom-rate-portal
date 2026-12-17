@@ -3869,6 +3869,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "EasyVoipCall Inc Twiching (Vendor NCLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "b72ec954510c66683f67",
+      "date_ist": "2026-12-17",
+      "time_ist": "16:09:33",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Inc Twiching (Vendor CC) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4301,7 +4310,8 @@
     "071e641f8fdc819ae878",
     "75337dcb7f1c498a192b",
     "9eb1b87b875100d6c0ab",
-    "5c33d4add81ac21af1e5"
+    "5c33d4add81ac21af1e5",
+    "b72ec954510c66683f67"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
