@@ -3437,6 +3437,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Express (Platinum OUT) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "ddb0719a714ab5529295",
+      "date_ist": "2026-12-17",
+      "time_ist": "13:25:52",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Express (Gold OUT) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3821,7 +3830,8 @@
     "e7c98d9f56d71187a9b2",
     "1887096152982641e773",
     "e14462397e1710985c88",
-    "1f9b40f06572ff2d4b2f"
+    "1f9b40f06572ff2d4b2f",
+    "ddb0719a714ab5529295"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
