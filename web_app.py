@@ -372,7 +372,44 @@ _brand_initial_page()
 # Custom Styling (Theme 4: Deep Ocean Teal & Frost - Cloud Terminal / Tech Precision)
 st.markdown("""
 <style>
-    /* Complete True Full-Screen Layout */
+    /* ===== TH COLOR TOKENS (single source of truth) ===== */
+    :root {
+        --th-primary: #0E7490;
+        --th-primary-dark: #0C4A6E;
+        --th-primary-light: #0891B2;
+        --th-primary-100: #E0F2FE;
+        --th-primary-200: #BAE6FD;
+        --th-primary-50: #F0F9FF;
+        --th-bg: #F0F9FF;
+        --th-surface: #FFFFFF;
+        --th-border: #BAE6FD;
+        --th-border-strong: #7DD3FC;
+        --th-text: #0F172A;
+        --th-text-muted: #475569;
+        --th-success: #16A34A;
+        --th-success-bg: #F0FDF4;
+        --th-success-border: #BBF7D0;
+        --th-warning: #D97706;
+        --th-warning-bg: #FEF3C7;
+        --th-warning-border: #FDE68A;
+        --th-danger: #DC2626;
+        --th-danger-bg: #FEF2F2;
+        --th-danger-border: #FECACA;
+        --th-info: #0284C7;
+        --th-info-bg: #EFF6FF;
+        --th-info-border: #BFDBFE;
+        --th-radius-sm: 6px;
+        --th-radius-md: 8px;
+        --th-radius-lg: 10px;
+        --th-shadow-sm: 0 1px 4px rgba(12, 74, 110, 0.04);
+        --th-shadow-md: 0 4px 12px rgba(14, 116, 144, 0.12);
+        --th-shadow-lg: 0 8px 22px rgba(14, 116, 144, 0.16);
+        --th-transition-fast: 0.14s ease;
+        --th-transition-normal: 0.2s ease;
+        --th-transition-slow: 0.3s ease;
+    }
+
+    /* ===== FULL-SCREEN LAYOUT ===== */
     [data-testid="stAppViewContainer"] {
         width: 100% !important;
         max-width: 100vw !important;
@@ -395,12 +432,12 @@ st.markdown("""
         padding-right: 2rem !important;
     }
     .stApp {
-        background-color: #F0F9FF !important;
+        background-color: var(--th-bg) !important;
     }
     .main-title {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0C4A6E !important;
+        color: var(--th-primary-dark) !important;
         margin-bottom: 0.35rem;
     }
     [data-testid="stFileUploaderDropzoneInstructions"] small,
@@ -450,8 +487,8 @@ st.markdown("""
         transform: none !important;
         visibility: visible !important;
         display: block !important;
-        background-color: #F8FAFC !important;
-        border-right: 1.5px solid #E2E8F0 !important;
+        background-color: var(--th-surface) !important;
+        border-right: 1.5px solid var(--th-border) !important;
         z-index: 999999 !important;
     }
 
@@ -487,9 +524,9 @@ st.markdown("""
         position: fixed !important;
         top: 10px !important;
         left: 12px !important;
-        background: #0E7490 !important;
+        background: var(--th-primary) !important;
         color: #FFFFFF !important;
-        border: 1.5px solid #0891B2 !important;
+        border: 1.5px solid var(--th-primary-light) !important;
         border-radius: 8px !important;
         box-shadow: 0 2px 8px rgba(14, 116, 144, 0.3) !important;
         z-index: 99999999 !important;
@@ -505,7 +542,7 @@ st.markdown("""
     }
     [data-testid="stExpandSidebarButton"]:hover,
     button[data-testid="stExpandSidebarButton"]:hover {
-        background: #0891B2 !important;
+        background: var(--th-primary-light) !important;
         transform: scale(1.04) !important;
     }
     [data-testid="stExpandSidebarButton"] svg,
@@ -521,15 +558,15 @@ st.markdown("""
     section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] {
         position: static !important;
         background: transparent !important;
-        color: #0E7490 !important;
+        color: var(--th-primary) !important;
         box-shadow: none !important;
         border: none !important;
         cursor: pointer !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] svg {
-        fill: #0E7490 !important;
-        stroke: #0E7490 !important;
-        color: #0E7490 !important;
+        fill: var(--th-primary) !important;
+        stroke: var(--th-primary) !important;
+        color: var(--th-primary) !important;
     }
 
     /* Simple Clean PORTALS Radio List + Full-Width Official Templates + Bottom-Pinned Profile/Logout */
@@ -585,22 +622,26 @@ st.markdown("""
         width: 100% !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label {
-        padding: 4px 8px !important;
+        padding: 5px 10px !important;
         border-radius: 6px !important;
         font-size: 0.88rem !important;
-        color: #1E293B !important;
+        color: var(--th-text) !important;
         background: transparent !important;
         border: none !important;
+        border-left: 3px solid transparent !important;
         box-shadow: none !important;
+        transition: transform var(--th-transition-fast), background var(--th-transition-fast), color var(--th-transition-fast), border-color var(--th-transition-fast) !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
-        background: #F0F9FF !important;
-        color: #0E7490 !important;
+        background: var(--th-bg) !important;
+        color: var(--th-primary) !important;
+        transform: translateX(3px) !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] [data-selected="true"],
     section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
-        background: #E0F2FE !important;
-        color: #0C4A6E !important;
+        background: var(--th-primary-100) !important;
+        color: var(--th-primary-dark) !important;
+        border-left: 3px solid var(--th-primary) !important;
         font-weight: 600 !important;
     }
     /* Single-Line Full-Width Sidebar Expander */
@@ -614,7 +655,7 @@ st.markdown("""
     section[data-testid="stSidebar"] [data-testid="stExpander"] summary {
         font-size: 0.84rem !important;
         font-weight: 600 !important;
-        color: #1E293B !important;
+        color: var(--th-text) !important;
         padding: 0.48rem 0.75rem !important;
         white-space: nowrap !important;
     }
@@ -628,16 +669,16 @@ st.markdown("""
     section[data-testid="stSidebar"] .st-key-sb_btn_logout button {
         width: 100% !important;
         border: 1px solid #FECACA !important;
-        color: #B91C1C !important;
-        background: #FEF2F2 !important;
+        color: var(--th-danger) !important;
+        background: var(--th-danger-bg) !important;
         font-size: 0.82rem !important;
         font-weight: 600 !important;
         min-height: 36px !important;
         border-radius: 8px !important;
     }
     section[data-testid="stSidebar"] .st-key-sb_btn_logout button:hover {
-        background: #FEE2E2 !important;
-        border-color: #EF4444 !important;
+        background: var(--th-danger-bg) !important;
+        border-color: var(--th-danger) !important;
         color: #991B1B !important;
     }
 
@@ -651,8 +692,8 @@ st.markdown("""
     [class*="st-key-cust_date_selector"] div[data-baseweb="base-input"],
     [class*="st-key-cust_new_date_selector"] div[data-baseweb="input"],
     [class*="st-key-cust_new_date_selector"] div[data-baseweb="base-input"] {
-        background: #FEF3C7 !important;
-        border: 2px solid #D97706 !important;
+        background: var(--th-warning-bg) !important;
+        border: 2px solid var(--th-warning) !important;
         border-radius: 8px !important;
         box-shadow: 0 2px 6px rgba(217, 119, 6, 0.16) !important;
     }
@@ -666,8 +707,8 @@ st.markdown("""
     section[data-testid="stMain"] [data-testid="stRadioGroup"],
     section[data-testid="stMain"] div[role="radiogroup"],
     section.main div[role="radiogroup"] {
-        background: #E0F2FE !important;
-        border: 1px solid #BAE6FD !important;
+        background: var(--th-primary-100) !important;
+        border: 1px solid var(--th-border) !important;
         border-radius: 8px !important;
         padding: 3px !important;
         display: inline-flex !important;
@@ -685,7 +726,7 @@ st.markdown("""
         border-radius: 6px !important;
         font-weight: 500 !important;
         font-size: 0.88rem !important;
-        color: #475569 !important;
+        color: var(--th-text-muted) !important;
         cursor: pointer !important;
         transition: all 0.15s ease !important;
         margin: 0 !important;
@@ -694,25 +735,31 @@ st.markdown("""
     section[data-testid="stMain"] [data-testid="stRadioOption"][data-selected="true"],
     section[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked) {
         background: #FFFFFF !important;
-        color: #0C4A6E !important;
+        color: var(--th-primary-dark) !important;
         font-weight: 600 !important;
         box-shadow: 0 1px 3px rgba(14, 116, 144, 0.16) !important;
     }
 
-    /* Clean SaaS Card Container Styling */
+    /* Clean SaaS Card Container Styling + 60fps Hover Elevation */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background: #FFFFFF !important;
-        border: 1px solid #BAE6FD !important;
+        border: 1px solid var(--th-border) !important;
         border-radius: 10px !important;
-        box-shadow: 0 1px 4px rgba(12, 74, 110, 0.04) !important;
+        box-shadow: var(--th-shadow-sm) !important;
         padding: 16px 20px !important;
         margin-bottom: 12px !important;
+        animation: fadeInUp 0.24s ease-out both;
+        transition: border-color var(--th-transition-normal), box-shadow var(--th-transition-normal) !important;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"]:hover {
+        border-color: var(--th-border-strong) !important;
+        box-shadow: var(--th-shadow-md) !important;
     }
 
     /* Executive Deck Result Card & Structured KPI Strip */
     .deck-result-card {
         background: #FFFFFF !important;
-        border: 1px solid #BAE6FD !important;
+        border: 1px solid var(--th-border) !important;
         border-radius: 10px !important;
         box-shadow: 0 1px 4px rgba(12, 74, 110, 0.04) !important;
         padding: 16px 20px !important;
@@ -726,12 +773,12 @@ st.markdown("""
         gap: 8px !important;
         margin-bottom: 12px !important;
         padding-bottom: 10px !important;
-        border-bottom: 1px solid #E0F2FE !important;
+        border-bottom: 1px solid var(--th-primary-100) !important;
     }
     .deck-name {
         font-size: 1.02rem !important;
         font-weight: 700 !important;
-        color: #0C4A6E !important;
+        color: var(--th-primary-dark) !important;
         word-break: break-all !important;
     }
     .kpi-strip {
@@ -761,11 +808,11 @@ st.markdown("""
         line-height: 1.2 !important;
     }
     .kpi-neutral {
-        background: #F0F9FF !important;
-        border: 1px solid #BAE6FD !important;
+        background: var(--th-bg) !important;
+        border: 1px solid var(--th-border) !important;
     }
-    .kpi-neutral .kpi-label { color: #475569 !important; }
-    .kpi-neutral .kpi-val { color: #0C4A6E !important; }
+    .kpi-neutral .kpi-label { color: var(--th-text-muted) !important; }
+    .kpi-neutral .kpi-val { color: var(--th-primary-dark) !important; }
 
     .kpi-success {
         background: #F0FDF4 !important;
@@ -775,7 +822,7 @@ st.markdown("""
     .kpi-success .kpi-val { color: #15803D !important; }
 
     .kpi-danger {
-        background: #FEF2F2 !important;
+        background: var(--th-danger-bg) !important;
         border: 1px solid #FECACA !important;
     }
     .kpi-danger .kpi-label { color: #991B1B !important; }
@@ -792,8 +839,39 @@ st.markdown("""
             transform: translateY(0);
         }
     }
+    @keyframes thOnlinePulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); transform: scale(1); }
+        50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); transform: scale(1.08); }
+    }
+    @keyframes thToastIn {
+        from { opacity: 0; transform: translateX(18px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes thGlassSweep {
+        0% { background-position: -180% 0; }
+        100% { background-position: 220% 0; }
+    }
+    .sb-online-dot {
+        width: 9px !important;
+        height: 9px !important;
+        border-radius: 50% !important;
+        background: #22C55E !important;
+        border: 1.5px solid #FFFFFF !important;
+        animation: thOnlinePulse 2s ease-in-out infinite !important;
+    }
+    [data-testid="stToast"] {
+        animation: thToastIn 0.22s ease-out both !important;
+    }
     [data-testid="stDataFrame"], .stTabs {
-        animation: fadeInUp 0.3s ease-out;
+        animation: fadeInUp 0.28s ease-out;
+    }
+    button[data-baseweb="tab"] {
+        transition: color var(--th-transition-fast), border-color var(--th-transition-fast), background var(--th-transition-fast) !important;
+    }
+    .th-banner-shimmer {
+        background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.65) 50%, transparent 65%);
+        background-size: 220% 100%;
+        animation: thGlassSweep 1.3s ease-out 1;
     }
     @keyframes thTopSweep {
         0% { background-position: 200% 0; }
@@ -811,65 +889,82 @@ st.markdown("""
         right: 0;
         height: 3px;
         z-index: 999999;
-        background: linear-gradient(90deg, #E0F2FE 0%, #38BDF8 35%, #0E7490 50%, #38BDF8 65%, #E0F2FE 100%);
+        background: linear-gradient(90deg, var(--th-primary-100) 0%, #38BDF8 35%, var(--th-primary) 50%, #38BDF8 65%, var(--th-primary-100) 100%);
         background-size: 200% 100%;
         animation: thTopSweep 1.15s linear infinite;
     }
     [data-testid="stStatusWidget"] {
-        background: #F0F9FF !important;
-        border: 1px solid #BAE6FD !important;
+        background: var(--th-bg) !important;
+        border: 1px solid var(--th-border) !important;
         border-radius: 999px !important;
         padding: 2px 10px !important;
-        color: #0C4A6E !important;
+        color: var(--th-primary-dark) !important;
         box-shadow: 0 2px 8px rgba(14, 116, 144, 0.12) !important;
     }
     [data-testid="stSpinner"] > div > i,
     [data-testid="stSpinner"] svg {
-        border-top-color: #0E7490 !important;
+        border-top-color: var(--th-primary) !important;
         animation: thSpinnerRing 0.85s linear infinite !important;
     }
     [data-testid="stSpinner"] {
-        background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 100%) !important;
-        border: 1px solid #BAE6FD !important;
+        background: linear-gradient(135deg, var(--th-bg) 0%, #FFFFFF 100%) !important;
+        border: 1px solid var(--th-border) !important;
         border-radius: 10px !important;
         padding: 10px 14px !important;
-        color: #0C4A6E !important;
+        color: var(--th-primary-dark) !important;
         font-weight: 600 !important;
     }
     button[kind="primary"] {
-        background-color: #0E7490 !important;
+        position: relative !important;
+        overflow: hidden !important;
+        background: linear-gradient(135deg, #0E7490 0%, #0891B2 100%) !important;
         color: #FFFFFF !important;
-        border: 1px solid #0E7490 !important;
+        border: 1px solid var(--th-primary) !important;
         transition: transform 0.15s ease, box-shadow 0.15s ease !important;
     }
+    button[kind="primary"]::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -75%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+        transform: skewX(-22deg);
+        transition: left 0.45s ease;
+        pointer-events: none;
+    }
+    button[kind="primary"]:hover::after {
+        left: 130%;
+    }
     button[kind="primary"]:hover {
-        background-color: #155E75 !important;
+        background: linear-gradient(135deg, #155E75 0%, #0E7490 100%) !important;
         color: #FFFFFF !important;
         transform: translateY(-1.5px) !important;
-        box-shadow: 0 4px 12px rgba(14, 116, 144, 0.25) !important;
+        box-shadow: 0 4px 12px rgba(14, 116, 144, 0.28) !important;
     }
     button[kind="secondary"] {
-        border: 1px solid #7DD3FC !important;
-        color: #0C4A6E !important;
+        border: 1px solid var(--th-border-strong) !important;
+        color: var(--th-primary-dark) !important;
         background: #FFFFFF !important;
         transition: transform 0.15s ease, box-shadow 0.15s ease !important;
     }
     button[kind="secondary"]:hover {
-        background-color: #F0F9FF !important;
-        border-color: #0E7490 !important;
+        background-color: var(--th-bg) !important;
+        border-color: var(--th-primary) !important;
         color: #083344 !important;
         transform: translateY(-1.5px) !important;
         box-shadow: 0 4px 10px rgba(14, 116, 144, 0.08) !important;
     }
     [data-testid="stFileUploaderDropzone"] {
         transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
-        background: #F0F9FF !important;
-        border: 2px dashed #BAE6FD !important;
+        background: var(--th-bg) !important;
+        border: 2px dashed var(--th-border) !important;
         border-radius: 8px !important;
     }
     [data-testid="stFileUploaderDropzone"]:hover {
         transform: translateY(-2px) !important;
-        border-color: #0E7490 !important;
+        border-color: var(--th-primary) !important;
         box-shadow: 0 6px 14px rgba(14, 116, 144, 0.1) !important;
     }
 
@@ -899,11 +994,11 @@ def _render_login_box():
     login_c1, login_c2, login_c3 = st.columns([1, 1.8, 1])
     with login_c2:
         st.markdown("""
-        <div style="background: white; padding: 26px 30px; border-radius: 12px; border: 1px solid #BAE6FD; box-shadow: 0 4px 6px -1px rgba(12, 74, 110, 0.06); margin-top: 30px; margin-bottom: 20px;">
-            <div style="text-align: center; margin-bottom: 18px;">
-                <div style="font-size: 2.3rem;">🔐</div>
-                <div style="font-size: 1.55rem; font-weight: 700; color: #0C4A6E; margin-top: 4px;">Rate Standardizer Portal</div>
-                <div style="font-size: 0.88rem; color: #475569;">Authorized access with Password + Authy 2FA.</div>
+        <div style="background: radial-gradient(circle at top right, rgba(224,242,254,0.65), rgba(255,255,255,0.96) 65%); backdrop-filter: blur(8px); padding: 26px 30px; border-radius: 14px; border: 1.5px solid var(--th-border); box-shadow: var(--th-shadow-lg); margin-top: 24px; margin-bottom: 18px;">
+            <div style="text-align: center; margin-bottom: 16px;">
+                <div style="display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.04em; box-shadow: 0 4px 12px rgba(14, 116, 144, 0.28); margin-bottom: 8px;">TH</div>
+                <div style="font-size: 1.55rem; font-weight: 800; color: #0C4A6E; margin-top: 2px;">Telecom Hub Portal</div>
+                <div style="font-size: 0.86rem; color: var(--th-text-muted);">Authorized access with Password + Authy 2FA.</div>
             </div>
         """, unsafe_allow_html=True)
 
@@ -1044,6 +1139,21 @@ def _auth_gate_user_loader(username):
         "avatar": rec.get("avatar", ""),
     }
 
+
+@st.cache_resource
+def _boot_daily_summary_before_auth():
+    """Starts the daily 8 PM IST scheduler on always-on server even before any user logs in."""
+    try:
+        mode = str(em.get_secret_value("DAILY_SUMMARY_SCHEDULER", "") or "").strip().lower()
+        enabled = (mode == "on") or (mode != "off" and os.name == "nt")
+        if not enabled:
+            return False
+        return em.start_daily_summary_scheduler()
+    except Exception:
+        return False
+
+
+_boot_daily_summary_before_auth()
 
 auth_gate.set_user_loader(_auth_gate_user_loader)
 
@@ -1359,15 +1469,30 @@ def bootstrap_email_data_from_branch():
 
 
 def _sync_email_files_bg(paths, commit_msg):
-    """Best-effort async sync of non-secret email config / daily log to data branch (never blocks downloads)."""
+    """Best-effort async merge-and-sync of non-secret email config / daily log to data branch (never overwrites)."""
     import threading
     if not github_configured():
         return
-    threading.Thread(target=sync_to_github, args=(list(paths), commit_msg), kwargs={"branch": "data"}, daemon=True).start()
+    path_list = list(paths or [])
+
+    def _run_merge_push():
+        try:
+            # Always merge remote events from the other link BEFORE pushing so 10am-2pm & 2pm-7pm never overwrite
+            if any(os.path.basename(str(p)) == "daily_download_log.json" for p in path_list):
+                try:
+                    em.pull_shared_email_state()
+                except Exception:
+                    pass
+            sync_to_github(path_list, commit_msg, branch="data")
+        except Exception:
+            pass
+
+    threading.Thread(target=_run_merge_push, daemon=True).start()
 
 
 def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=None):
-    """Triggered ONLY when user clicks a processed Excel/CSV/Partial Download button; sends max 1 email per deck."""
+    """Triggered when user clicks Download: locks dedup & sends Auto-Email in background for instant 0.1s download."""
+    import threading
     try:
         if not isinstance(item, dict):
             return
@@ -1381,24 +1506,24 @@ def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=Non
         cu = st.session_state.get("user") or {}
         u_login = (cu.get("username") or "kaif").strip().lower()
         u_disp = (cu.get("name") or u_login).strip()
-        res = em.dispatch_download_email_once(portal, item, u_login, u_disp, xl_bytes=xl_b, csv_bytes=csv_b)
-        st_status = res.get("status")
-        if res.get("log_changed"):
-            # Downloads are counted in the daily summary even when Auto-Email is off or sending failed
-            _sync_email_files_bg([em.DAILY_LOG_JSON], f"Log {portal} download by {u_login}")
-        if st_status == "sent":
-            sent_set.add(deck_id)
-            item["_email_sent_for_id"] = deck_id
-            _det = str(res.get("detail", ""))
-            _lvl = "warning" if "NOT attached" in _det else "success"
-            st.session_state["_em_flash_notice"] = (_lvl, f"📧 Auto-Email sent for `{xl_name}` ({_det})")
-        elif st_status == "already_sent":
-            sent_set.add(deck_id)
-            item["_email_sent_for_id"] = deck_id
-        elif st_status == "missing_password":
-            st.session_state["_em_flash_notice"] = ("warning", "⚠️ Sheet downloaded, please set `SMTP_PASSWORD` in Streamlit Secrets to enable Auto-Email.")
-        elif st_status == "error":
-            st.session_state["_em_flash_notice"] = ("warning", f"⚠️ Sheet downloaded, Email failed: {res.get('detail', '')}")
+        # Optimistically lock this deck in session so double-clicks never double-send while SMTP runs async
+        sent_set.add(deck_id)
+        item["_email_sent_for_id"] = deck_id
+        item_copy = {k: v for k, v in item.items() if k not in ("df_clean", "xl_bytes", "csv_bytes")}
+
+        def _bg_dispatch():
+            try:
+                res = em.dispatch_download_email_once(portal, item_copy, u_login, u_disp, xl_bytes=xl_b, csv_bytes=csv_b)
+                if res.get("log_changed"):
+                    try:
+                        em.pull_shared_email_state()
+                    except Exception:
+                        pass
+                    sync_to_github([em.DAILY_LOG_JSON], f"Log {portal} download by {u_login}", branch="data")
+            except Exception:
+                pass
+
+        threading.Thread(target=_bg_dispatch, daemon=True).start()
     except Exception as ex:
         st.session_state["_em_flash_notice"] = ("warning", f"⚠️ Sheet downloaded (email hook note: {ex})")
 
@@ -1631,7 +1756,7 @@ def safe_get_cli_master_bytes():
 with st.sidebar:
     st.markdown("""
     <div style="display: flex; align-items: center; gap: 10px; padding: 2px 2px 12px 2px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;">
-        <div style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.03em; box-shadow: 0 2px 6px rgba(14, 116, 144, 0.25);">TH</div>
+        <div style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: linear-gradient(135deg, var(--th-primary), var(--th-primary-light)); color: #FFFFFF; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.03em; box-shadow: 0 2px 6px rgba(14, 116, 144, 0.25);">TH</div>
         <div style="min-width: 0;">
             <div style="font-size: 0.96rem; font-weight: 800; color: #0F172A; line-height: 1.15; white-space: nowrap;">Telecom Hub</div>
             <div style="font-size: 0.68rem; font-weight: 600; color: #64748B; white-space: nowrap;">Rate &amp; Billing Console</div>
@@ -1740,13 +1865,16 @@ with st.sidebar:
     disp_name = str(active_member or curr_u or "U").strip()
     user_initial = disp_name[0].upper() if disp_name else "U"
     role_badge_txt = "Super Admin" if is_super_admin else ("Admin" if is_admin else "User")
-    role_badge_bg = "#E0F2FE" if is_super_admin else ("#EEF2FF" if is_admin else "#F1F5F9")
-    role_badge_fg = "#0369A1" if is_super_admin else ("#4338CA" if is_admin else "#475569")
+    role_badge_bg = "var(--th-primary-100)" if is_super_admin else ("#EEF2FF" if is_admin else "#F1F5F9")
+    role_badge_fg = "#0369A1" if is_super_admin else ("#4338CA" if is_admin else "var(--th-text-muted)")
 
     st.markdown(f"""
     <div class="sb-profile-footer" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 4px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 700; font-size: 0.94rem; display: flex; align-items: center; justify-content: center;">{_html.escape(user_initial)}</div>
+            <div style="position: relative; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg, var(--th-primary), var(--th-primary-light)); color: #FFFFFF; font-weight: 700; font-size: 0.94rem; display: flex; align-items: center; justify-content: center;">
+                {_html.escape(user_initial)}
+                <span class="sb-online-dot" style="position: absolute; bottom: 2px; right: 2px;"></span>
+            </div>
             <div style="overflow: hidden; min-width: 0; flex: 1;">
                 <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{_html.escape(disp_name)}</div>
                 <span style="display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 700; color: {role_badge_fg}; background: {role_badge_bg}; padding: 1px 7px; border-radius: 999px;">{role_badge_txt}</span>
@@ -2260,6 +2388,68 @@ def render_super_admin_accounts_tabs():
                         st.error(msg_d)
 
 
+PIPELINE_STEPS = [
+    ("Reading & Indexing", "📖"),
+    ("Matching & Rate Rules", "⚙️"),
+    ("Country Billing & Audit", "🏷️"),
+    ("Generating Excel & CSV", "📦"),
+]
+
+
+def _render_pipeline_progress(placeholder, active_step, elapsed=None):
+    """Renders animated 4-step pipeline progress stepper with shimmer track."""
+    step_blocks = []
+    for i, (label, icon) in enumerate(PIPELINE_STEPS):
+        step_num = i + 1
+        if step_num < active_step:
+            state = "completed"
+        elif step_num == active_step:
+            state = "active"
+        else:
+            state = "pending"
+
+        c_bg = (
+            "background: var(--th-primary); color: #fff; box-shadow: 0 0 0 3px var(--th-primary-100);"
+            if state == "active" else
+            "background: var(--th-success); color: #fff;"
+            if state == "completed" else
+            "background: var(--th-border); color: var(--th-text-muted);"
+        )
+        l_col = (
+            "var(--th-primary-dark)" if state == "active"
+            else "var(--th-success)" if state == "completed"
+            else "var(--th-text-muted)"
+        )
+        c_inner = f'<span style="animation: thPulse 1s ease-in-out infinite;">{icon}</span>' if state == "active" else ("✓" if state == "completed" else str(step_num))
+        step_blocks.append(
+            f'<div style="display:flex;flex-direction:column;align-items:center;flex:1;">'
+            f'<div style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;font-weight:700;margin-bottom:6px;{c_bg}">{c_inner}</div>'
+            f'<div style="font-size:0.72rem;font-weight:600;color:{l_col};text-align:center;white-space:nowrap;">{label}</div>'
+            f'</div>'
+        )
+        if i < len(PIPELINE_STEPS) - 1:
+            line_bg = (
+                "linear-gradient(90deg, var(--th-success) 0%, var(--th-primary) 100%)"
+                if state == "completed" else
+                "linear-gradient(90deg, var(--th-primary) 0%, #38BDF8 50%, var(--th-border) 100%); background-size: 200% 100%; animation: thGlassSweep 1.2s linear infinite"
+                if state == "active" else
+                "var(--th-border)"
+            )
+            step_blocks.append(f'<div style="flex:1;height:3px;border-radius:2px;margin-top:-18px;background:{line_bg};"></div>')
+
+    elapsed_html = f'<div style="margin-left:auto;color:var(--th-text-muted);font-size:0.78rem;font-weight:600;">⏱️ {elapsed:.1f}s</div>' if elapsed is not None else ""
+    html = (
+        '<div style="background:#FFFFFF;border:1px solid var(--th-border);border-radius:10px;padding:12px 16px;margin:10px 0;">'
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">'
+        '<div style="font-weight:700;color:var(--th-primary-dark);font-size:0.86rem;">⚡ Processing Pipeline</div>'
+        f'{elapsed_html}'
+        '</div>'
+        f'<div style="display:flex;align-items:center;">{"".join(step_blocks)}</div>'
+        '</div>'
+    )
+    placeholder.markdown(html, unsafe_allow_html=True)
+
+
 # ==============================================================================
 # 👥 CUSTOMER RATE DECK STANDARDIZER ENGINE
 # ==============================================================================
@@ -2549,6 +2739,14 @@ def smart_spell_check_destination(query, top_n=3):
     q = str(query or "").strip().lower()
     if not q or len(q) < 2:
         return []
+    # Do not show "Did you mean" popup when the user types an intentional country shortcut
+    _shortcut_keys = {
+        "aus", "bd", "kazak", "kyrg", "kyrgistan", "luxe", "luxemurge",
+        "hk", "nz", "philip", "philiphines", "sk", "swiss", "uae", "uk",
+    }
+    q_base = re.sub(r'\b(?:fix|fixed|landline|proper|mob|mobile|cellular|cell)\b', '', q, flags=re.I).strip()
+    if q in _shortcut_keys or q_base in _shortcut_keys:
+        return []
     sc = globals().get("_SPELL_MEM_CACHE")
     if isinstance(sc, dict) and (q, top_n) in sc:
         return sc[(q, top_n)]
@@ -2594,6 +2792,7 @@ def resolve_destination_and_scope(dest_str, explicit_scope="All"):
       strips keyword and sets scope = 'Fixed' (unless explicit_scope was already Mobile)
     - If dest_str contains 'mob', 'mobile', 'cell', 'cellular':
       strips keyword and sets scope = 'Mobile' (unless explicit_scope was already Fixed)
+    - Expands Telecom Hub shorthand aliases (aus, bd, kazak, kyrg, luxe, hk, nz, philip, sk, swiss, uae, uk).
     - Otherwise uses explicit_scope.
     """
     import re
@@ -2619,6 +2818,27 @@ def resolve_destination_and_scope(dest_str, explicit_scope="All"):
     clean_q = re.sub(r'\s+', ' ', clean_q).strip()
     if not clean_q:
         clean_q = q
+
+    _alias_map = {
+        "aus": "Australia",
+        "bd": "Bangladesh",
+        "kazak": "Kazakhstan",
+        "kyrg": "Kyrgyzstan",
+        "kyrgistan": "Kyrgyzstan",
+        "luxe": "Luxembourg",
+        "luxemurge": "Luxembourg",
+        "hk": "Hong Kong",
+        "nz": "New Zealand",
+        "philip": "Philippines",
+        "philiphines": "Philippines",
+        "sk": "South Korea",
+        "swiss": "Switzerland",
+        "uae": "United Arab Emirates",
+        "united arab emirit": "United Arab Emirates",
+        "united arab emirits": "United Arab Emirates",
+        "uk": "United Kingdom",
+    }
+    clean_q = _alias_map.get(clean_q.lower(), clean_q)
     return clean_q, eff_scope
 
 def parse_billing_pulse(pulse_str):
@@ -2669,6 +2889,21 @@ def match_destination_rows(df, target_dest, scope="All"):
     clean_low = clean_dest.lower()
     match_mask = tiered_destination_mask(sum_lower, clean_low)
     matched_count = int(match_mask.sum())
+
+    # Alternate spelling fallbacks (Luxembourg <-> Luxemburg, Kyrgyzstan <-> Kyrgistan)
+    _ALT_SPELLINGS = {
+        "luxembourg": "luxemburg",
+        "luxemburg": "luxembourg",
+        "kyrgyzstan": "kyrgistan",
+        "kyrgistan": "kyrgyzstan",
+        "philippines": "philipines",
+    }
+    if matched_count == 0 and clean_low in _ALT_SPELLINGS:
+        alt_q = _ALT_SPELLINGS[clean_low]
+        alt_mask = tiered_destination_mask(sum_lower, alt_q)
+        if int(alt_mask.sum()) > 0:
+            match_mask = alt_mask
+            matched_count = int(alt_mask.sum())
 
     # 2. Vectorized multi-word token match on word starts (e.g. 'ghana mtn' -> 'Ghana Mobile MTN')
     if matched_count == 0:
@@ -2939,7 +3174,8 @@ def get_country_breakouts_from_df(df, query):
         return {'fixed': [], 'mobile': []}
 
     q = str(query or '').strip().lower()
-    clean_q = re.sub(r'\b(?:fix|fixed|landline|proper|mob|mobile|cellular|cell)\b', '', q, flags=re.I).strip()
+    clean_q, _ = resolve_destination_and_scope(q, "All")
+    clean_q = clean_q.lower()
     if not clean_q or len(clean_q) < 2:
         clean_q = q
     if len(clean_q) < 2:
@@ -3064,23 +3300,24 @@ def lookup_destination_current_pulse(df, target_dest, scope="All", dial_codes=No
 
 def generate_customer_excel_bytes(df_clean, sheet_name="Rate_Amendment"):
     """
-    Lightning-fast vectorized Excel generator matching 'Vendor Sample sheet.xlsx' exactly (<1.5s for 15,000 rows):
+    Ultra-fast OOXML Excel generator matching 'Vendor Sample sheet.xlsx' (<0.7s for 65,000 rows):
     - Sheet Name: 'Rate_Amendment'
     - Headers: ['Dial Code', 'Summary', 'New Rate', 'Eff. Date', 'Minimum', 'Increment']
     - AutoFilter, Column widths, and Silver Header styling.
     - Eff. Date: Native datetime.date with number_format = 'mm-dd-yy'
     - New Rate: Numeric float matching standard template
     """
-    import io, gc, datetime
+    import datetime
     import pandas as pd
-    from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
 
-    out_df = pd.DataFrame()
-    out_df['Dial Code'] = df_clean['Dial Code'].astype(str).str.split('.').str[0].str.strip() if 'Dial Code' in df_clean.columns else ''
-    out_df['Summary'] = df_clean['Summary'].astype(str).str.strip() if 'Summary' in df_clean.columns else ''
-    # Blank / non-numeric rates stay blank (never 0.0); an explicit -1 is kept as -1
-    out_df['New Rate'] = pd.to_numeric(df_clean['New Rate'].map(core_engine.safe_rate_float), errors='coerce') if 'New Rate' in df_clean.columns else None
-    
+    codes = df_clean['Dial Code'].astype(str).str.split('.').str[0].str.strip().tolist() if 'Dial Code' in df_clean.columns else [''] * len(df_clean)
+    sums = df_clean['Summary'].astype(str).str.strip().tolist() if 'Summary' in df_clean.columns else [''] * len(df_clean)
+    if 'New Rate' in df_clean.columns:
+        safe_fn = core_engine.safe_rate_float
+        rates = [safe_fn(v) for v in df_clean['New Rate'].tolist()]
+    else:
+        rates = [None] * len(df_clean)
+
     ist_today = core_engine.get_ist_today() if hasattr(core_engine, "get_ist_today") else (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
     date_col = 'Eff. Date' if 'Eff. Date' in df_clean.columns else ('Effective Date' if 'Effective Date' in df_clean.columns else None)
     if '_dt_obj' in df_clean.columns:
@@ -3088,54 +3325,67 @@ def generate_customer_excel_bytes(df_clean, sheet_name="Rate_Amendment"):
         if date_col and any(x is None for x in parsed_objs):
             fb_objs, _ = core_engine.parse_date_series_smart(df_clean[date_col])
             parsed_objs = [o if o is not None else fb for o, fb in zip(parsed_objs, fb_objs)]
-        out_df['Eff. Date'] = [o if o is not None else ist_today for o in parsed_objs]
+        eff_dates = [o if o is not None else ist_today for o in parsed_objs]
     elif date_col:
         parsed_objs, _ = core_engine.parse_date_series_smart(df_clean[date_col])
-        out_df['Eff. Date'] = [o if o is not None else ist_today for o in parsed_objs]
+        eff_dates = [o if o is not None else ist_today for o in parsed_objs]
     else:
-        out_df['Eff. Date'] = ist_today
-        
-    out_df['Minimum'] = pd.to_numeric(df_clean['Minimum'], errors='coerce').fillna(1).astype(int) if 'Minimum' in df_clean.columns else 1
-    out_df['Increment'] = pd.to_numeric(df_clean['Increment'], errors='coerce').fillna(1).astype(int) if 'Increment' in df_clean.columns else 1
+        eff_dates = [ist_today] * len(df_clean)
 
+    if 'Minimum' in df_clean.columns:
+        mins = pd.to_numeric(df_clean['Minimum'], errors='coerce').fillna(1).astype(int).tolist()
+    else:
+        mins = [1] * len(df_clean)
+    if 'Increment' in df_clean.columns:
+        incs = pd.to_numeric(df_clean['Increment'], errors='coerce').fillna(1).astype(int).tolist()
+    else:
+        incs = [1] * len(df_clean)
+
+    if hasattr(core_engine, "write_fast_xlsx_bytes"):
+        return core_engine.write_fast_xlsx_bytes(
+            sheet_name,
+            ['Dial Code', 'Summary', 'New Rate', 'Eff. Date', 'Minimum', 'Increment'],
+            [codes, sums, rates, eff_dates, mins, incs],
+            widths=[11.0, 44.0, 14.5, 13.0, 10.0, 10.5],
+            date_col_idx=3,
+        )
+
+    import io, gc
+    from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
+    out_df = pd.DataFrame({
+        'Dial Code': codes, 'Summary': sums, 'New Rate': rates,
+        'Eff. Date': eff_dates, 'Minimum': mins, 'Increment': incs,
+    })
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine='openpyxl') as writer:
         out_df.to_excel(writer, sheet_name=sheet_name, index=False)
         ws = writer.sheets[sheet_name]
         ws.auto_filter.ref = ws.dimensions
-        
         fill_22 = PatternFill(fill_type='solid', start_color='D9D9D9', end_color='D9D9D9')
         font_hdr = Font(name='Calibri', size=11, bold=True, color='000000')
         align_hdr = Alignment(horizontal='center', vertical='center')
         thin_border = Border(
-            left=Side(style='thin', color='BFBFBF'),
-            right=Side(style='thin', color='BFBFBF'),
-            top=Side(style='thin', color='BFBFBF'),
-            bottom=Side(style='thin', color='BFBFBF')
+            left=Side(style='thin', color='BFBFBF'), right=Side(style='thin', color='BFBFBF'),
+            top=Side(style='thin', color='BFBFBF'), bottom=Side(style='thin', color='BFBFBF'),
         )
         for col_idx in range(1, 7):
             cell = ws.cell(row=1, column=col_idx)
-            cell.fill = fill_22
-            cell.font = font_hdr
-            cell.alignment = align_hdr
-            cell.border = thin_border
-            
+            cell.fill, cell.font, cell.alignment, cell.border = fill_22, font_hdr, align_hdr, thin_border
         for cell in ws['D'][1:]:
             cell.number_format = 'mm-dd-yy'
-
         ws.column_dimensions['A'].width = 11.0
         ws.column_dimensions['B'].width = 44.0
         ws.column_dimensions['C'].width = 14.5
         ws.column_dimensions['D'].width = 13.0
         ws.column_dimensions['E'].width = 10.0
         ws.column_dimensions['F'].width = 10.5
-
     output.seek(0)
     data = output.getvalue()
     gc.collect()
     return data
 
-def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effective_date_val, current_username="kaif", custom_deck_name=None):
+
+def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effective_date_val, current_username="kaif", custom_deck_name=None, cached_df=None):
     import io, re, datetime, time
     import pandas as pd
     import billing_manager as bm
@@ -3143,7 +3393,9 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
 
     t0 = time.time()
     try:
-        if str(original_filename).lower().endswith(".csv"):
+        if cached_df is not None and isinstance(cached_df, pd.DataFrame) and len(cached_df) > 0:
+            df = cached_df.copy()
+        elif str(original_filename).lower().endswith(".csv"):
             df = load_csv_safely(io.BytesIO(file_bytes))
         else:
             df = _read_excel_fast(io.BytesIO(file_bytes), dtype=str)
@@ -3371,8 +3623,8 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
     nanp_excluded_count = int(mask_nanp.sum())
     df = df[~mask_nanp]
 
-    # Format all rates to max 6 decimal places (no floating point glitches)
-    df['New Rate'] = df['New Rate'].apply(format_telecom_rate)
+    # Format all rates to max 6 decimal places (fast list pass)
+    df['New Rate'] = [format_telecom_rate(v) for v in df['New Rate'].tolist()]
 
     # 4. Extract only standard 6 columns in exact order
     target_cols = ['Dial Code', 'Summary', 'New Rate', 'Minimum', 'Increment', 'Effective Date']
@@ -3944,7 +4196,7 @@ def _render_bulk_rate_paste_box(items_key, prefix, key_suffix, heading_title="�
     st.markdown(f"""
     <style>
     div.st-key-{toggle_btn_key} button {{
-        background: {'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)' if is_open else 'linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)'} !important;
+        background: {'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)' if is_open else 'linear-gradient(135deg, var(--th-primary-100) 0%, var(--th-border) 100%)'} !important;
         border: 1.5px solid #0284C7 !important;
         color: {'#FFFFFF' if is_open else '#0369A1'} !important;
         font-weight: 700 !important;
@@ -4108,6 +4360,7 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
     if prefix == "cust":
         st.session_state.pop("cust_dest_items", None)
         st.session_state.pop("cust_raw_df", None)
+        st.session_state.pop("cust_full_parsed_df", None)
         st.session_state.pop("cust_raw_file_name", None)
         st.session_state.pop("cust_raw_file_sig", None)
         st.session_state.pop("cust_deck_name_in", None)
@@ -4412,7 +4665,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     if suggs and dest_val.lower() != suggs[0].lower():
                         c_sg1, c_sg2 = st.columns([2.8, 1.2], vertical_alignment="center")
                         with c_sg1:
-                            st.markdown(f"<span style='font-size: 0.74rem; color: #0E7490; font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
+                            st.markdown(f"<span style='font-size: 0.74rem; color: var(--th-primary); font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
                         with c_sg2:
                             st.button(
                                 "Apply",
@@ -4568,7 +4821,7 @@ def render_customer_standardizer_view():
         with col_hdr:
             elapsed_badge = f'<span style="background: #DCFCE7; color: #166534; font-weight: 700; font-size: 0.78rem; padding: 2px 10px; border-radius: 12px; border: 1px solid #86EFAC;">⏱️ {elapsed_sec:.2f}s</span>' if elapsed_sec is not None else ""
             st.markdown(
-                f'<div style="display: inline-flex; align-items: center; gap: 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 20px; padding: 4px 14px; margin: 2px 0;">'
+                f'<div class="th-banner-shimmer" style="display: inline-flex; align-items: center; gap: 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 20px; padding: 4px 14px; margin: 2px 0;">'
                 f'<span style="font-weight: 700; color: #166534; font-size: 0.88rem;">🎉 Customer Rate Sheet Standardized Successfully</span>'
                 f'{elapsed_badge}'
                 f'</div>',
@@ -4607,7 +4860,7 @@ def render_customer_standardizer_view():
                     font-size: 0.78rem !important;
                 }
                 div.st-key-cust_popover_mm button:hover {
-                    background-color: #FEF3C7 !important;
+                    background-color: var(--th-warning-bg) !important;
                     border-color: #F59E0B !important;
                     color: #78350F !important;
                 }
@@ -4640,7 +4893,7 @@ def render_customer_standardizer_view():
                             f'📊 Row Breakdown & Stats'
                             f'</div>'
                             f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 6px;">'
+                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--th-bg); border: 1px solid var(--th-border); border-radius: 6px;">'
                             f'<span style="color: #0369A1; font-weight: 700;">📥 INPUT ROWS</span>'
                             f'<span style="color: #0C4A6E; font-weight: 800; font-size: 0.95rem;">{stats.get("initial_rows", 0):,}</span>'
                             f'</div>'
@@ -4653,7 +4906,7 @@ def render_customer_standardizer_view():
                             f'<span style="color: #B45309; font-weight: 800; font-size: 0.95rem;">{stats.get("deleted_comments_count", 0):,}</span>'
                             f'</div>'
                             f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
-                            f'<span style="color: #475569; font-weight: 700;">🚫 USA/CANADA/PR</span>'
+                            f'<span style="color: var(--th-text-muted); font-weight: 700;">🚫 USA/CANADA/PR</span>'
                             f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{stats.get("nanp_excluded_count", 0):,}</span>'
                             f'</div>'
                             f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
@@ -4915,6 +5168,8 @@ def render_customer_standardizer_view():
                                     parsed_df.columns = [str(c).strip() for c in parsed_df.iloc[r_idx].values]
                                     parsed_df = parsed_df.iloc[r_idx + 1:].copy().reset_index(drop=True)
                                     break
+                        # Keep full parsed DataFrame in session cache so clicking Standardize avoids re-reading Excel (~20s saved)
+                        st.session_state["cust_full_parsed_df"] = parsed_df
                         cols_lower = {str(c).lower().strip(): c for c in parsed_df.columns}
                         sum_col = next((cols_lower[k] for k in ['rate summary', 'summary', 'destination', 'rate sumr', 'country', 'description', 'dest'] if k in cols_lower), None)
                         if not sum_col:
@@ -4937,6 +5192,7 @@ def render_customer_standardizer_view():
                         st.session_state.cust_raw_file_name = uploaded_cust_file.name
                     except Exception:
                         st.session_state.cust_raw_df = None
+                        st.session_state["cust_full_parsed_df"] = None
 
                 # 1. Deck / Customer Name Configuration + subtle side file badge
                 default_deck_name = os.path.splitext(uploaded_cust_file.name)[0].strip()
@@ -4947,7 +5203,7 @@ def render_customer_standardizer_view():
                     st.markdown("<div style='font-size: 1.05rem; font-weight: 700; color: #0F172A; margin: 2px 0;'>📝 Customer / Trunk Deck Name</div>", unsafe_allow_html=True)
                 with c_hdr_r:
                     st.markdown(
-                        f"<div style='text-align: right; font-size: 0.78rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' title='{_html.escape(uploaded_cust_file.name, quote=True)}'>"
+                        f"<div style='text-align: right; font-size: 0.78rem; color: var(--th-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' title='{_html.escape(uploaded_cust_file.name, quote=True)}'>"
                         f"📄 <code>{_html.escape(uploaded_cust_file.name)}</code> ({size_lbl})"
                         f"</div>",
                         unsafe_allow_html=True,
@@ -5061,27 +5317,36 @@ def render_customer_standardizer_view():
                                 "source": fb_mode
                             })
                             
-                    with st.spinner("Processing customer rate deck, filtering NANP & rounding rates to 6 digits..."):
-                        try:
-                            ok, msg, res = process_customer_rate_deck(
-                                uploaded_cust_file.getvalue(),
-                                uploaded_cust_file.name,
-                                valid_updates,
-                                sel_eff_date,
-                                curr_u,
-                                custom_deck_name=cust_deck_name_in
-                            )
-                        except Exception as _cust_err:
-                            logging.getLogger("telecom_portal").exception("Customer deck processing failed")
-                            ok, msg, res = False, f"Could not process this customer sheet: {_cust_err}", None
-                        if ok:
-                            st.session_state.cust_processed_result = res
-                            st.session_state.cust_just_processed = True
-                            st.success("✅ Customer rate deck standardized successfully!")
-                            time.sleep(0.3)
-                            st.rerun()
-                        else:
-                            st.error(msg)
+                    pipeline_placeholder = st.empty()
+                    t_start = time.time()
+                    _render_pipeline_progress(pipeline_placeholder, 1, 0.0)
+
+                    try:
+                        _cached_cust_df = st.session_state.get("cust_full_parsed_df") if st.session_state.get("cust_raw_file_sig") == cur_file_sig else None
+                        _render_pipeline_progress(pipeline_placeholder, 2, round(time.time() - t_start, 1))
+                        ok, msg, res = process_customer_rate_deck(
+                            uploaded_cust_file.getvalue() if _cached_cust_df is None else b"",
+                            uploaded_cust_file.name,
+                            valid_updates,
+                            sel_eff_date,
+                            curr_u,
+                            custom_deck_name=cust_deck_name_in,
+                            cached_df=_cached_cust_df,
+                        )
+                    except Exception as _cust_err:
+                        logging.getLogger("telecom_portal").exception("Customer deck processing failed")
+                        ok, msg, res = False, f"Could not process this customer sheet: {_cust_err}", None
+
+                    if ok:
+                        _render_pipeline_progress(pipeline_placeholder, 5, round(time.time() - t_start, 1))
+                        st.session_state.cust_processed_result = res
+                        st.session_state.cust_just_processed = True
+                        st.success("✅ Customer rate deck standardized successfully!")
+                        time.sleep(0.15)
+                        st.rerun()
+                    else:
+                        pipeline_placeholder.empty()
+                        st.error(msg)
 
     with cust_tab2:
         with st.container(border=True):
@@ -5188,27 +5453,31 @@ def render_customer_standardizer_view():
                         if d_val and r_val:
                             valid_n_updates.append({"destination": d_val, "scope": s_val, "rate": r_val, "pulse": p_val})
 
-                    with st.spinner(f"Generating rate deck for {clean_cname} from Master {sel_service} ({sel_trunk_code})..."):
-                        try:
-                            ok, msg, res = generate_new_customer_deck_from_master(
-                                sel_service,
-                                sel_trunk_code,
-                                clean_cname,
-                                valid_n_updates,
-                                sel_n_eff_date,
-                                curr_u
-                            )
-                        except Exception as _new_err:
-                            logging.getLogger("telecom_portal").exception("New customer deck generation failed")
-                            ok, msg, res = False, f"Could not generate the rate deck: {_new_err}", None
-                        if ok:
-                            st.session_state.cust_processed_result = res
-                            st.session_state.cust_just_processed = True
-                            st.success(f"✅ Rate deck for '{clean_cname}' generated successfully!")
-                            time.sleep(0.3)
-                            st.rerun()
-                        else:
-                            st.error(msg)
+                    pipeline_new_ph = st.empty()
+                    t_new_0 = time.time()
+                    _render_pipeline_progress(pipeline_new_ph, 2, 0.0)
+                    try:
+                        ok, msg, res = generate_new_customer_deck_from_master(
+                            sel_service,
+                            sel_trunk_code,
+                            clean_cname,
+                            valid_n_updates,
+                            sel_n_eff_date,
+                            curr_u
+                        )
+                    except Exception as _new_err:
+                        logging.getLogger("telecom_portal").exception("New customer deck generation failed")
+                        ok, msg, res = False, f"Could not generate the rate deck: {_new_err}", None
+                    if ok:
+                        _render_pipeline_progress(pipeline_new_ph, 5, round(time.time() - t_new_0, 1))
+                        st.session_state.cust_processed_result = res
+                        st.session_state.cust_just_processed = True
+                        st.success(f"✅ Rate deck for '{clean_cname}' generated successfully!")
+                        time.sleep(0.15)
+                        st.rerun()
+                    else:
+                        pipeline_new_ph.empty()
+                        st.error(msg)
 
 
 def render_billing_portal_view():
@@ -5452,7 +5721,7 @@ def render_billing_portal_view():
             csv_name = item.get("csv_filename", "rate_deck.csv")
             sum_badges = " • ".join([f"{lbl} ({cnt:,})" for lbl, cnt in item.get("summary_map", [])])
 
-            badge_bg = "#FEF3C7" if n_changed > 0 else "#DCFCE7"
+            badge_bg = "var(--th-warning-bg)" if n_changed > 0 else "#DCFCE7"
             badge_col = "#92400E" if n_changed > 0 else "#166534"
             badge_txt = f"⚡ {n_changed:,} Changed" if n_changed > 0 else "✅ 0 Changes"
 
@@ -5462,8 +5731,8 @@ def render_billing_portal_view():
                     <div style="font-weight: 800; color: #0C4A6E; font-size: 0.92rem;">📁 {_html.escape(str(xl_name))}</div>
                     <div style="display: flex; gap: 6px; align-items: center;">
                         <span style="background: {badge_bg}; color: {badge_col}; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{badge_txt}</span>
-                        <span style="background: #E0F2FE; color: #075985; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{n_total:,} Rows</span>
-                        <span style="background: #F1F5F9; color: #475569; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">🛡️ {n_prot:,} Prot</span>
+                        <span style="background: var(--th-primary-100); color: #075985; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{n_total:,} Rows</span>
+                        <span style="background: #F1F5F9; color: var(--th-text-muted); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">🛡️ {n_prot:,} Prot</span>
                     </div>
                 </div>
                 <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">
@@ -5658,7 +5927,8 @@ def _compute_vendor_date_badge(eff_date_obj, today_dt=None):
 
 
 def _apply_vendor_missing_date(item, picked_date):
-    """Applies a user-selected Effective Date to a dateless Vendor deck and refreshes Excel/CSV bytes on disk."""
+    """Applies a user-selected Effective Date to a dateless Vendor deck and refreshes Excel/CSV bytes on disk.
+    Preserves Country Billing fallback pulses if they were applied."""
     if not isinstance(item, dict) or picked_date is None:
         return
     if isinstance(picked_date, datetime.datetime):
@@ -5724,17 +5994,27 @@ def render_executive_deck_card(idx, item, is_single=False):
     date_badge_type = item.get("date_badge_type", "green")
     date_badge_label = item.get("date_badge_label", "Live")
     if date_badge_type == "red":
-        date_pill = f'<span style="background: #FEF2F2; color: #DC2626; border: 1.5px solid #F87171; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap; display: inline-block;">🔴 {date_badge_label}</span>'
+        date_pill = f'<span style="background: var(--th-danger-bg); color: #DC2626; border: 1.5px solid #F87171; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap; display: inline-block;">🔴 {date_badge_label}</span>'
     elif date_badge_type == "orange":
         date_pill = f'<span style="background: #FFF7ED; color: #EA580C; border: 1.5px solid #FB923C; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap; display: inline-block;">🟠 {date_badge_label}</span>'
     else:
         date_pill = f'<span style="background: #F0FDF4; color: #16A34A; border: 1.5px solid #4ADE80; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap; display: inline-block;">🟢 {date_badge_label}</span>'
 
+    # Country Billing fallback info banner
+    fallback_banner = ""
+    if stats.get('billing_from_country_fallback'):
+        fallback_banner = (
+            f'<div style="margin-bottom: 8px; padding: 10px 12px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; display: flex; align-items: center; gap: 8px;">'
+            f'<span style="font-size: 1.1rem;">ℹ️</span>'
+            f'<span style="color: #1D4ED8; font-weight: 600; font-size: 0.85rem;">Vendor sheet had no billing columns — Minimum &amp; Increment filled from Country Billing.</span>'
+            f'</div>'
+        )
+
     mismatches = item.get("mismatches", [])
     has_mm = len(mismatches) > 0
 
     dedup_chip = (
-        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 6px;">'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--th-danger-bg); border: 1px solid #FECACA; border-radius: 6px;">'
         f'<span style="color: #991B1B; font-weight: 700;">✂️ DUPLICATES REMOVED</span>'
         f'<span style="color: #DC2626; font-weight: 800; font-size: 0.95rem;">{dedup_ex:,}</span>'
         f'</div>'
@@ -5760,12 +6040,13 @@ def render_executive_deck_card(idx, item, is_single=False):
 
     stats_html = (
         f'<div style="min-width: 260px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">'
+        f'{fallback_banner}'
         f'<div style="font-weight: 700; color: #0C4A6E; font-size: 0.88rem; margin-bottom: 8px; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px;">'
         f'📊 Row Breakdown & QC Stats'
         f'</div>'
         f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
         f'{meta_chips}'
-        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 6px;">'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--th-bg); border: 1px solid var(--th-border); border-radius: 6px;">'
         f'<span style="color: #0369A1; font-weight: 700;">📥 VENDOR INPUT</span>'
         f'<span style="color: #0C4A6E; font-weight: 800; font-size: 0.95rem;">{initial_rows:,}</span>'
         f'</div>'
@@ -5778,11 +6059,11 @@ def render_executive_deck_card(idx, item, is_single=False):
         f'<span style="color: #B45309; font-weight: 800; font-size: 0.95rem;">{qc_ex:,}</span>'
         f'</div>'
         f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
-        f'<span style="color: #475569; font-weight: 700;">🚫 NANP (+1)</span>'
+        f'<span style="color: var(--th-text-muted); font-weight: 700;">🚫 NANP (+1)</span>'
         f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{nanp_ex:,}</span>'
         f'</div>'
         f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
-        f'<span style="color: #475569; font-weight: 700;">🚫 RATES TO -1</span>'
+        f'<span style="color: var(--th-text-muted); font-weight: 700;">🚫 RATES TO -1</span>'
         f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{minus1_ex:,}</span>'
         f'</div>'
         f'{dedup_chip}'
@@ -5790,10 +6071,12 @@ def render_executive_deck_card(idx, item, is_single=False):
         f'</div>'
     )
 
-    prefix_tag = f'<span style="background: #E2E8F0; color: #475569; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-right: 4px;">#{idx+1}</span>' if not is_single else ""
+    prefix_tag = f'<span style="background: #E2E8F0; color: var(--th-text-muted); font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-right: 4px;">#{idx+1}</span>' if not is_single else ""
     orig_name = item.get("original_filename") or item.get("vendor_name") or out_name
 
     with st.container(border=True):
+        if fallback_banner:
+            st.markdown(fallback_banner, unsafe_allow_html=True)
         if has_mm:
             st.markdown(f"""
             <style>
@@ -5805,7 +6088,7 @@ def render_executive_deck_card(idx, item, is_single=False):
                 font-size: 0.78rem !important;
             }}
             div.st-key-popover_mm_{idx}_{is_single} button:hover {{
-                background-color: #FEF3C7 !important;
+                background-color: var(--th-warning-bg) !important;
                 border-color: #F59E0B !important;
                 color: #78350F !important;
             }}
@@ -5953,7 +6236,7 @@ if st.session_state.processed_results:
     with col_hdr:
         elapsed_badge = f'<span style="background: #DCFCE7; color: #166534; font-weight: 700; font-size: 0.78rem; padding: 2px 10px; border-radius: 12px; border: 1px solid #86EFAC;">⏱️ {elapsed_sec:.2f}s</span>' if elapsed_sec is not None else ""
         st.markdown(
-            f'<div style="display: inline-flex; align-items: center; gap: 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 20px; padding: 4px 14px; margin: 2px 0;">'
+            f'<div class="th-banner-shimmer" style="display: inline-flex; align-items: center; gap: 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 20px; padding: 4px 14px; margin: 2px 0;">'
             f'<span style="font-weight: 700; color: #166534; font-size: 0.88rem;">🎉 {len(results)} Sheet(s) Standardized Successfully</span>'
             f'{elapsed_badge}'
             f'</div>',
@@ -6064,224 +6347,221 @@ if uploaded_files:
         vendor_names[idx] = v_name
 
     st.write("")
-    
+
     # User's explicit requested button name: Proceed for Download
     btn_label = f"⚡ Proceed for Download ({len(raw_files)} Sheets)" if len(raw_files) > 1 else "⚡ Proceed for Download"
     if st.button(btn_label, type="primary", use_container_width=True, key=f"proceed_btn_{st.session_state.uploader_key}"):
-        with st.spinner(f"⚡ Processing {len(raw_files)} sheet(s)... Standardizing rows, please wait..."):
-            t_start = time.time()
-            processed_list = []
-            progress_bar = st.progress(0)
-            prune_generated_output()
+        pipeline_placeholder = st.empty()
+        t_start = time.time()
+        processed_list = []
+        progress_bar = st.progress(0)
+        prune_generated_output()
 
-            user_dl_dir = os.path.join(os.path.expanduser('~'), 'Downloads')
-            kaif_dir = r"C:\Kaif\Standardized_Sheets"
-            os.makedirs(kaif_dir, exist_ok=True)
+        user_dl_dir = os.path.join(os.path.expanduser('~'), 'Downloads')
+        kaif_dir = r"C:\Kaif\Standardized_Sheets"
+        os.makedirs(kaif_dir, exist_ok=True)
 
-            for f_idx, (fname, f_content) in enumerate(raw_files):
-                f_content.seek(0)
-                df_raw = None
-                xl = None
-                try:
-                    if fname.lower().endswith(('.xlsx', '.xlsm', '.xls', '.xlsb')):
-                        xl = load_excel_safely(f_content, fname)
-                        target_sheet = core_engine.select_best_excel_sheet(xl)
-                        df_raw = xl.parse(target_sheet, header=None)
-                    elif fname.lower().endswith('.csv'):
-                        target_sheet = 'CSV'
-                        df_raw = load_csv_safely(f_content)
-                except Exception as e:
-                    st.error(f"Could not parse file '{fname}': {e}")
-                    continue
-                finally:
-                    if xl is not None:
-                        try:
-                            xl.close()
-                        except Exception:
-                            pass
-                        del xl
+        for f_idx, (fname, f_content) in enumerate(raw_files):
+            _render_pipeline_progress(pipeline_placeholder, 1, round(time.time() - t_start, 1))
+            f_content.seek(0)
+            df_raw = None
+            xl = None
+            try:
+                if fname.lower().endswith(('.xlsx', '.xlsm', '.xls', '.xlsb')):
+                    xl = load_excel_safely(f_content, fname)
+                    target_sheet = core_engine.select_best_excel_sheet(xl)
+                    df_raw = xl.parse(target_sheet, header=None)
+                elif fname.lower().endswith('.csv'):
+                    target_sheet = 'CSV'
+                    df_raw = load_csv_safely(f_content)
+            except Exception as e:
+                st.error(f"Could not parse file '{fname}': {e}")
+                continue
+            finally:
+                if xl is not None:
+                    try:
+                        xl.close()
+                    except Exception:
+                        pass
+                    del xl
 
-                if df_raw is None or len(df_raw) == 0:
-                    st.warning(f"File '{fname}' is empty.")
-                    continue
+            if df_raw is None or len(df_raw) == 0:
+                st.warning(f"File '{fname}' is empty.")
+                continue
 
-                df_clean, df_excluded, stats = core_engine.fast_process_dataframe(df_raw, qc_codes, fname)
-                stats['selected_sheet'] = target_sheet
-                del df_raw, df_excluded
-                gc.collect()
+            _render_pipeline_progress(pipeline_placeholder, 2, round(time.time() - t_start, 1))
+            df_clean, df_excluded, stats = core_engine.fast_process_dataframe(df_raw, qc_codes, fname)
+            stats['selected_sheet'] = target_sheet
+            del df_raw, df_excluded
+            gc.collect()
 
-                user_base = vendor_names.get(f_idx, f"Name - {fname}")
-                final_filename = core_engine.build_output_filename(user_base, stats['comments_tag'], active_member)
-                final_csv_filename = core_engine.build_csv_output_filename(user_base)
+            user_base = vendor_names.get(f_idx, f"Name - {fname}")
+            final_filename = core_engine.build_output_filename(user_base, stats['comments_tag'], active_member)
+            final_csv_filename = core_engine.build_csv_output_filename(user_base)
 
-                # Audit billing against master standard & Auto-learn new dial codes
-                try:
-                    if hasattr(bm, "audit_dataframe_billing"):
-                        res_audit = bm.audit_dataframe_billing(df_clean)
-                        if isinstance(res_audit, tuple) and len(res_audit) == 4:
-                            has_mm, mm_list, mm_summary, learned_count = res_audit
-                        elif isinstance(res_audit, tuple) and len(res_audit) == 3:
-                            has_mm, mm_list, mm_summary = res_audit
-                            learned_count = 0
-                        else:
-                            has_mm, mm_list, mm_summary, learned_count = False, [], {}, 0
+            # Pipeline step 3: Country Billing & Audit
+            _render_pipeline_progress(pipeline_placeholder, 3, round(time.time() - t_start, 1))
+            try:
+                if hasattr(bm, "audit_dataframe_billing"):
+                    res_audit = bm.audit_dataframe_billing(df_clean)
+                    if isinstance(res_audit, tuple) and len(res_audit) == 4:
+                        has_mm, mm_list, mm_summary, learned_count = res_audit
+                    elif isinstance(res_audit, tuple) and len(res_audit) == 3:
+                        has_mm, mm_list, mm_summary = res_audit
+                        learned_count = 0
                     else:
                         has_mm, mm_list, mm_summary, learned_count = False, [], {}, 0
-                except Exception:
-                    has_mm, mm_list, mm_summary, learned_count = False, [], {}, 0
-                if learned_count > 0:
-                    st.toast(f"🧠 Auto-learned & added {learned_count} new dial code(s) to Master Billing!", icon="✅")
-
-                # Compute accurate date badge
-                today_dt = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                
-                def extract_fn_date(filename):
-                    return extract_date_from_filename(filename)
-
-                eff_date_obj = None
-                if '_dt_obj' in df_clean.columns:
-                    v_dates = [d.date() if isinstance(d, datetime.datetime) else d for d in df_clean['_dt_obj'] if d is not None and isinstance(d, (datetime.date, datetime.datetime))]
-                    if v_dates:
-                        future_v_dates = [d for d in v_dates if d > today_dt]
-                        if future_v_dates:
-                            # 1. Priority to FUTURE dates: Always take latest future effective date
-                            eff_date_obj = max(future_v_dates)
-                        elif any(d == today_dt for d in v_dates):
-                            # 2. Priority to TODAY / Live dates
-                            eff_date_obj = today_dt
-                        else:
-                            # 3. Check filename date: If vendor named file with today's or recent date
-                            fn_d = extract_fn_date(fname)
-                            if fn_d and fn_d >= max(v_dates):
-                                eff_date_obj = fn_d
-                            else:
-                                # Pick latest date in the sheet (NEVER Counter most_common which picks ancient dates!)
-                                eff_date_obj = max(v_dates)
-
-                date_from_filename_only = None
-                if not eff_date_obj:
-                    fn_d = extract_fn_date(fname)
-                    if fn_d:
-                        eff_date_obj = fn_d
-                        date_from_filename_only = fn_d
-
-                raw_dates = df_clean['Eff. Date'].dropna().tolist() if 'Eff. Date' in df_clean.columns else []
-                raw_dates = [d for d in raw_dates if str(d).strip() and str(d).strip().lower() not in ('nan', 'none', 'nat')]
-                date_missing = False
-                suggested_date_iso = ""
-                if date_from_filename_only and not raw_dates:
-                    # Sheet itself has no date: Excel/CSV stay blank until the user clicks Apply Date;
-                    # the picker is shown and pre-filled with the file-name date.
-                    date_missing = True
-                    suggested_date_iso = date_from_filename_only.strftime("%Y-%m-%d")
-                    date_badge_type = "orange"
-                    date_badge_label = f"File name date {date_from_filename_only.strftime('%m-%d-%y')}: not applied"
-                elif eff_date_obj:
-                    date_badge_type, date_badge_label = _compute_vendor_date_badge(eff_date_obj, today_dt=today_dt)
-                elif raw_dates:
-                    date_badge_type = "green"
-                    date_badge_label = f"Date: {raw_dates[0]}"
                 else:
-                    date_missing = True
-                    date_badge_type = "orange"
-                    date_badge_label = "No Date in Sheet"
+                    has_mm, mm_list, mm_summary, learned_count = False, [], {}, 0
+            except Exception:
+                has_mm, mm_list, mm_summary, learned_count = False, [], {}, 0
+            if learned_count > 0:
+                st.toast(f"🧠 Auto-learned & added {learned_count} new dial code(s) to Master Billing!", icon="✅")
 
-                excel_bytes = core_engine.generate_target_excel_bytes(df_clean)
-                csv_bytes = core_engine.generate_target_csv_bytes(df_clean)
-                clean_rows_count = len(df_clean)
+            # Compute accurate date badge
+            today_dt = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
 
-                # Guaranteed Instant Auto-Save directly to user's Windows Downloads folder
-                saved_paths = []
-                try:
-                    dl_path = os.path.join(user_dl_dir, final_filename)
-                    with open(dl_path, "wb") as f_out:
-                        f_out.write(excel_bytes)
-                    saved_paths.append(dl_path)
-                except Exception:
-                    pass
+            def extract_fn_date(filename):
+                return extract_date_from_filename(filename)
 
-                try:
-                    dl_csv_path = os.path.join(user_dl_dir, final_csv_filename)
-                    with open(dl_csv_path, "wb") as f_out:
-                        f_out.write(csv_bytes)
-                    saved_paths.append(dl_csv_path)
-                except Exception:
-                    pass
+            eff_date_obj = None
+            if '_dt_obj' in df_clean.columns:
+                v_dates = [d.date() if isinstance(d, datetime.datetime) else d for d in df_clean['_dt_obj'] if d is not None and isinstance(d, (datetime.date, datetime.datetime))]
+                if v_dates:
+                    future_v_dates = [d for d in v_dates if d > today_dt]
+                    if future_v_dates:
+                        eff_date_obj = max(future_v_dates)
+                    elif any(d == today_dt for d in v_dates):
+                        eff_date_obj = today_dt
+                    else:
+                        fn_d = extract_fn_date(fname)
+                        if fn_d and fn_d >= max(v_dates):
+                            eff_date_obj = fn_d
+                        else:
+                            eff_date_obj = max(v_dates)
 
-                try:
-                    kaif_path = os.path.join(kaif_dir, final_filename)
-                    with open(kaif_path, "wb") as f_out:
-                        f_out.write(excel_bytes)
-                    saved_paths.append(kaif_path)
-                except Exception:
-                    pass
+            date_from_filename_only = None
+            if not eff_date_obj:
+                fn_d = extract_fn_date(fname)
+                if fn_d:
+                    eff_date_obj = fn_d
+                    date_from_filename_only = fn_d
 
-                try:
-                    kaif_csv_path = os.path.join(kaif_dir, final_csv_filename)
-                    with open(kaif_csv_path, "wb") as f_out:
-                        f_out.write(csv_bytes)
-                    saved_paths.append(kaif_csv_path)
-                except Exception:
-                    pass
+            raw_dates = df_clean['Eff. Date'].dropna().tolist() if 'Eff. Date' in df_clean.columns else []
+            raw_dates = [d for d in raw_dates if str(d).strip() and str(d).strip().lower() not in ('nan', 'none', 'nat')]
+            date_missing = False
+            suggested_date_iso = ""
+            if date_from_filename_only and not raw_dates:
+                date_missing = True
+                suggested_date_iso = date_from_filename_only.strftime("%Y-%m-%d")
+                date_badge_type = "orange"
+                date_badge_label = f"File name date {date_from_filename_only.strftime('%m-%d-%y')}: not applied"
+            elif eff_date_obj:
+                date_badge_type, date_badge_label = _compute_vendor_date_badge(eff_date_obj, today_dt=today_dt)
+            elif raw_dates:
+                date_badge_type = "green"
+                date_badge_label = f"Date: {raw_dates[0]}"
+            else:
+                date_missing = True
+                date_badge_type = "orange"
+                date_badge_label = "No Date in Sheet"
 
-                # Guaranteed Save to OUTPUT_DIR (unique disk name per run; download name stays final_filename)
-                cached_path = unique_output_path(final_filename)
-                cached_csv_path = unique_output_path(final_csv_filename)
-                try:
-                    with open(cached_path, "wb") as f_out:
-                        f_out.write(excel_bytes)
-                except Exception as _w_err:
-                    logging.getLogger("telecom_portal").warning("Could not save Excel output %s: %s", cached_path, _w_err)
-                    st.warning(f"⚠️ Could not save the Excel file for {fname}: {_w_err}")
-                try:
-                    with open(cached_csv_path, "wb") as f_out:
-                        f_out.write(csv_bytes)
-                except Exception as _w_err:
-                    logging.getLogger("telecom_portal").warning("Could not save CSV output %s: %s", cached_csv_path, _w_err)
-                    st.warning(f"⚠️ Could not save the CSV file for {fname}: {_w_err}")
+            # Pipeline step 4: Generating Excel & CSV
+            _render_pipeline_progress(pipeline_placeholder, 4, round(time.time() - t_start, 1))
 
-                # Free byte arrays from memory immediately after saving to disk!
-                del excel_bytes, csv_bytes
-                gc.collect()
+            excel_bytes = core_engine.generate_target_excel_bytes(df_clean)
+            csv_bytes = core_engine.generate_target_csv_bytes(df_clean)
+            clean_rows_count = len(df_clean)
 
-                processed_list.append({
-                    "filename": final_filename,
-                    "original_filename": fname,
-                    "csv_filename": final_csv_filename,
-                    "vendor_name": user_base,
-                    "bytes": None,
-                    "csv_bytes": None,
-                    "cached_path": cached_path,
-                    "cached_csv_path": cached_csv_path,
-                    "stats": stats,
-                    "rows_count": clean_rows_count,
-                    "saved_paths": saved_paths,
-                    "df_clean": df_clean,
-                    "date_badge_type": date_badge_type,
-                    "date_badge_label": date_badge_label,
-                    "date_missing": date_missing,
-                    "suggested_date_iso": suggested_date_iso,
-                    "has_mismatch": has_mm,
-                    "mismatches": mm_list,
-                    "mismatch_summary": mm_summary
-                })
+            saved_paths = []
+            try:
+                dl_path = os.path.join(user_dl_dir, final_filename)
+                with open(dl_path, "wb") as f_out:
+                    f_out.write(excel_bytes)
+                saved_paths.append(dl_path)
+            except Exception:
+                pass
 
-                progress_bar.progress((f_idx + 1) / len(raw_files))
+            try:
+                dl_csv_path = os.path.join(user_dl_dir, final_csv_filename)
+                with open(dl_csv_path, "wb") as f_out:
+                    f_out.write(csv_bytes)
+                saved_paths.append(dl_csv_path)
+            except Exception:
+                pass
 
-            t_end = time.time()
-            elapsed_sec = round(t_end - t_start, 2)
+            try:
+                kaif_path = os.path.join(kaif_dir, final_filename)
+                with open(kaif_path, "wb") as f_out:
+                    f_out.write(excel_bytes)
+                saved_paths.append(kaif_path)
+            except Exception:
+                pass
 
-            st.session_state.batch_zip_xl_path = None
-            st.session_state.batch_zip_csv_path = None
+            try:
+                kaif_csv_path = os.path.join(kaif_dir, final_csv_filename)
+                with open(kaif_csv_path, "wb") as f_out:
+                    f_out.write(csv_bytes)
+                saved_paths.append(kaif_csv_path)
+            except Exception:
+                pass
 
-            # Store in session state for this user's browser & disk cache
-            st.session_state.pop("cache_cleared", None)
-            st.session_state.processed_results = processed_list
-            st.session_state.elapsed_time = elapsed_sec
-            st.session_state.just_processed = True
-            save_user_processed_cache(current_user.get("username", "kaif"), processed_list, elapsed_sec)
-            
-            # Reset file uploader so next batch starts with a fresh, clean uploader!
-            st.session_state.uploader_key += 1
+            cached_path = unique_output_path(final_filename)
+            cached_csv_path = unique_output_path(final_csv_filename)
+            try:
+                with open(cached_path, "wb") as f_out:
+                    f_out.write(excel_bytes)
+            except Exception as _w_err:
+                logging.getLogger("telecom_portal").warning("Could not save Excel output %s: %s", cached_path, _w_err)
+                st.warning(f"⚠️ Could not save the Excel file for {fname}: {_w_err}")
+            try:
+                with open(cached_csv_path, "wb") as f_out:
+                    f_out.write(csv_bytes)
+            except Exception as _w_err:
+                logging.getLogger("telecom_portal").warning("Could not save CSV output %s: %s", cached_csv_path, _w_err)
+                st.warning(f"⚠️ Could not save the CSV file for {fname}: {_w_err}")
+
+            del excel_bytes, csv_bytes
             gc.collect()
-            st.rerun()
+
+            processed_list.append({
+                "filename": final_filename,
+                "original_filename": fname,
+                "csv_filename": final_csv_filename,
+                "vendor_name": user_base,
+                "bytes": None,
+                "csv_bytes": None,
+                "cached_path": cached_path,
+                "cached_csv_path": cached_csv_path,
+                "stats": stats,
+                "rows_count": clean_rows_count,
+                "saved_paths": saved_paths,
+                "df_clean": df_clean,
+                "date_badge_type": date_badge_type,
+                "date_badge_label": date_badge_label,
+                "date_missing": date_missing,
+                "suggested_date_iso": suggested_date_iso,
+                "has_mismatch": has_mm,
+                "mismatches": mm_list,
+                "mismatch_summary": mm_summary
+            })
+
+            progress_bar.progress((f_idx + 1) / len(raw_files))
+
+        t_end = time.time()
+        elapsed_sec = round(t_end - t_start, 2)
+
+        _render_pipeline_progress(pipeline_placeholder, 5, elapsed_sec)
+
+        st.session_state.batch_zip_xl_path = None
+        st.session_state.batch_zip_csv_path = None
+
+        st.session_state.pop("cache_cleared", None)
+        st.session_state.processed_results = processed_list
+        st.session_state.elapsed_time = elapsed_sec
+        st.session_state.just_processed = True
+        save_user_processed_cache(current_user.get("username", "kaif"), processed_list, elapsed_sec)
+
+        st.session_state.uploader_key += 1
+        gc.collect()
+        st.rerun()

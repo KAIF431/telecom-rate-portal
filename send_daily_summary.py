@@ -16,8 +16,8 @@ _BENIGN_SKIP_PREFIXES = (
 
 def main() -> int:
     force = "--force" in sys.argv[1:]
+    ok, detail = em.send_daily_summary_email(target_date_ist=None, force=force)
     d_str = em.ist_now().strftime("%Y-%m-%d")
-    ok, detail = em.send_daily_summary_email(target_date_ist=d_str, force=force)
     print(f"[daily_summary {d_str}] ok={ok} :: {detail}")
     if ok:
         return 0

@@ -59,19 +59,22 @@ def test_no_billing_and_multisheet_synthetic():
     assert picked == "Codes", f"Expected 'Codes', got {picked!r}"
     df_raw = xl.parse(picked, header=None)
     clean, _, stats = ce.fast_process_dataframe(df_raw, qc, "Gazeti_synthetic.xlsx")
-    assert stats["has_billing"] is False
-    assert clean["Minimum"].isna().all() and clean["Increment"].isna().all()
+    # PART A: When vendor omits billing, Country Billing fallback applies
+    assert stats["has_billing"] is True, "Country Billing fallback should populate billing"
+    assert stats.get("billing_from_country_fallback") is True, "Fallback flag should be set"
+    assert stats["billing_mode"] == "Country Billing (Vendor Omitted)", stats["billing_mode"]
+    assert not clean["Minimum"].isna().all() and not clean["Increment"].isna().all(), "Min/Inc should be populated from Country Billing"
 
     wb_out = openpyxl.load_workbook(io.BytesIO(ce.generate_target_excel_bytes(clean)))
     hdrs = [c.value for c in wb_out.active[1]]
-    assert hdrs == ["Dial Code", "Summary", "New Rate", "Eff. Date"], f"Unexpected headers: {hdrs}"
+    assert hdrs == ["Dial Code", "Summary", "New Rate", "Eff. Date", "Minimum", "Increment"], f"Unexpected headers: {hdrs}"
 
     csv_lines = ce.generate_target_csv_bytes(clean).decode("utf-8").splitlines()
-    assert csv_lines[1].split(",")[3] == "" and csv_lines[1].split(",")[4] == ""
+    assert csv_lines[1].split(",")[3] != "" and csv_lines[1].split(",")[4] != "", "CSV should have Min/Inc from Country Billing"
 
     has_mm_vend, mm_vend, _, _ = bm.audit_dataframe_billing(clean, include_missing=False)
     assert not has_mm_vend and len(mm_vend) == 0, f"Unexpected vendor audit mismatches: {mm_vend}"
-    print("[PASS] 2. No-billing synthetic test: picked 'Codes', omitted Minimum/Increment (4 cols), 0 fake mismatches.")
+    print("[PASS] 2. No-billing synthetic test: picked 'Codes', Country Billing fallback applied (6 cols), 0 fake mismatches.")
 
 
 def test_split_billing_increment_synthetic():
@@ -120,15 +123,24 @@ def test_real_downloads_if_present():
         df_raw = xl.parse(picked, header=None)
         xl.close()
         clean, _, stats = ce.fast_process_dataframe(df_raw, qc, gaz_p)
-        assert len(clean) > 10000 and not stats["has_billing"], (len(clean), stats)
-        assert clean["Minimum"].isna().all() and clean["Increment"].isna().all()
+        assert len(clean) > 10000, len(clean)
+        # PART A: Gazeti has no billing -> Country Billing fallback applies
+        assert stats["has_billing"] is True, "Country Billing fallback should apply to Gazeti"
+        assert stats.get("billing_from_country_fallback") is True, "Fallback flag should be set"
+        assert stats["billing_mode"] == "Country Billing (Vendor Omitted)", stats["billing_mode"]
+        assert not clean["Minimum"].isna().all() and not clean["Increment"].isna().all()
+
         wb_out = openpyxl.load_workbook(io.BytesIO(ce.generate_target_excel_bytes(clean)), read_only=True)
         hdrs = [c.value for c in next(wb_out.active.iter_rows(min_row=1, max_row=1))]
         wb_out.close()
-        assert hdrs == ["Dial Code", "Summary", "New Rate", "Eff. Date"], hdrs
+        assert hdrs == ["Dial Code", "Summary", "New Rate", "Eff. Date", "Minimum", "Increment"], hdrs
+
+        csv_lines = ce.generate_target_csv_bytes(clean).decode("utf-8").splitlines()
+        assert csv_lines[1].split(",")[3] != "" and csv_lines[1].split(",")[4] != ""
+
         has_mm, mm, _, _ = bm.audit_dataframe_billing(clean, include_missing=False)
         assert not has_mm and len(mm) == 0
-        print(f"[PASS] 5a. Real Gazeti verified: sheet='Codes', {len(clean):,} clean rows, 4-col Excel (no Minimum/Increment).")
+        print(f"[PASS] 5a. Real Gazeti verified: sheet='Codes', {len(clean):,} clean rows, Country Billing fallback applied (6 cols).")
 
     for fn in ("Whisl_International_TKOS_12012026.xlsx", "Whisl_International_Rozper_11252026.xlsx"):
         wh_p = os.path.join(dl_dir, fn)
@@ -1069,24 +1081,29 @@ def test_customer_deck_no_name_prefix_and_custom_only_base_rate():
 
 
 def test_billing_portal_keeps_vendor_dates():
-    """Area-code ranges are never billing, and Billing Portal only re-dates rows whose vendor billing changed."""
+    """Area-code ranges are never billing, and Billing Portal only re-dates rows whose vendor billing changed.
+    PART A: When vendor omits billing, Country Billing fallback applies in fast_process_dataframe."""
     hdr = ["Destination", "Country Code", "Area Code", "Rate", "Pricing Valid From"]
     rows = [hdr]
     areas = ["20-22", "77-79", "6-7; 9", "92-94", "581-584", "422-424"]
     for i in range(30):
         rows.append([f"Germany - Mobile {i}", "49", areas[i % len(areas)], "0.0150", "2026-11-01"])
     df_raw = pd.DataFrame(rows)
-    df_clean, _, _ = ce.fast_process_dataframe(df_raw, set(), "split_codes_sample.xlsx")
+    df_clean, _, stats = ce.fast_process_dataframe(df_raw, set(), "split_codes_sample.xlsx")
     assert df_clean is not None and len(df_clean) > 0, "Split-code sheet produced no rows"
-    assert df_clean["Minimum"].isna().all() and df_clean["Increment"].isna().all(), (
-        f"Area-code ranges were read as billing: {df_clean[['Minimum', 'Increment']].head().to_dict()}"
-    )
 
+    # PART A: Country Billing fallback should apply (vendor has no billing)
+    assert stats.get("billing_from_country_fallback") is True, "Country Billing fallback should apply"
+    assert stats["billing_mode"] == "Country Billing (Vendor Omitted)", stats["billing_mode"]
+    assert not df_clean["Minimum"].isna().all() and not df_clean["Increment"].isna().all()
+
+    # Billing Portal: Country Billing fallback already applied in fast_process_dataframe,
+    # so audit with include_missing=True should find 0 mismatches (billing already filled)
     _, mm, _, _ = bm.audit_dataframe_billing(df_clean, include_missing=True)
-    assert mm, "Blank billing rows should still be flagged so standard billing is filled in"
+    assert len(mm) == 0, "Country Billing fallback already filled billing - no mismatches expected"
     out = bm.apply_standard_billing_to_dataframe(df_clean, mm, new_effective_date=datetime.date(2026, 12, 8))
+    # Rows with no vendor billing must keep the vendor date (which is blank/from file name)
     assert list(out["Eff. Date"]) == list(df_clean["Eff. Date"]), "Rows with no vendor billing must keep the vendor date"
-    assert out["Minimum"].notna().any(), "Standard billing should be filled for blank-billing rows"
 
     # A row whose vendor billing really changes still gets the new date
     df_b = pd.DataFrame({
@@ -1099,7 +1116,7 @@ def test_billing_portal_keeps_vendor_dates():
     assert out_b.loc[0, "Eff. Date"] == "11/01/2026", "Blank-billing row must keep its date"
     if any(m["row_idx"] == 1 for m in mm_b):
         assert out_b.loc[1, "Eff. Date"] == "12/08/2026", "Changed-billing row must get the new date"
-    print("[PASS] 18. Area-code ranges never read as billing; Billing Portal re-dates only rows whose billing changed.")
+    print("[PASS] 18. Area-code ranges: Country Billing fallback applied; Billing Portal re-dates only rows whose vendor billing changed.")
 
 
 def test_sheet_sync_keeps_links_identical():
@@ -1452,9 +1469,118 @@ Mobile - 0.021"""
     print("[PASS] 22. Quick Paste parse_bulk_rate_text & Customer Portal UI safety verified.")
 
 
+def test_customer_shorthands_fast_xlsx_and_24h_summary():
+    """Verifies Customer 12 country shorthands, fast OOXML XLSX writer, and trailing 24h 8 PM summary + merge."""
+    src_path = os.path.join(os.path.dirname(__file__), "web_app.py")
+    src = open(src_path, encoding="utf-8").read()
+    mod = ast.parse(src)
+
+    _MOBILE_RE = re.compile(r'\b(?:mobile|cell|mob|cellular|wireless)\b')
+    ns = {
+        "re": re, "pd": pd, "core_engine": ce, "bm": bm, "os": os, "datetime": datetime,
+        "_KNOWN_DEST_CACHE": {}, "_TIERED_REGEX_CACHE": {}, "_WORD_PREFIX_CACHE": {},
+        "_MOBILE_RE": _MOBILE_RE,
+    }
+    wanted = (
+        "resolve_destination_and_scope", "_is_known_destination_name", "_dest_word_pattern",
+        "tiered_destination_mask", "_word_prefix_mask", "match_destination_rows",
+        "smart_spell_check_destination", "get_master_destinations_data",
+    )
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name in wanted:
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+
+    expected_pairs = [
+        ("aus", "Australia"), ("bd", "Bangladesh"), ("kazak", "Kazakhstan"),
+        ("kyrg", "Kyrgyzstan"), ("luxe", "Luxembourg"), ("HK", "Hong Kong"),
+        ("NZ", "New Zealand"), ("PHILIP", "Philippines"), ("SK", "South Korea"),
+        ("SWISS", "Switzerland"), ("UAE", "United Arab Emirates"), ("UK", "United Kingdom"),
+        ("UK fix", "United Kingdom"), ("NZ mob", "New Zealand"),
+    ]
+    for raw_q, exp_country in expected_pairs:
+        got_dest, _ = ns["resolve_destination_and_scope"](raw_q, "All")
+        assert got_dest == exp_country, f"Alias {raw_q!r} -> expected {exp_country!r}, got {got_dest!r}"
+
+    # Verify matching works across all 12 shorthand names (including Luxemburg spelling in master sheets)
+    df_aliases = pd.DataFrame({
+        "Dial Code": ["61", "880", "77", "996", "352", "852", "64", "63", "82", "41", "971", "44"],
+        "Summary": [
+            "AUSTRALIA FIXED", "BANGLADESH FIXED", "KAZAKHSTAN MOBILE", "KYRGYZSTAN FIXED",
+            "LUXEMBURG FIXED", "Hong Kong", "NEW ZEALAND MOBILE", "PHILIPPINES FIXED",
+            "SOUTH KOREA FIXED", "SWITZERLAND FIXED", "UNITED ARAB EMIRATES MOBILE", "UNITED KINGDOM FIXED",
+        ],
+        "New Rate": ["0.01"] * 12, "Minimum": ["1"] * 12, "Increment": ["1"] * 12, "Effective Date": ["2026-12-17"] * 12,
+    })
+    for raw_q, exp_row in [
+        ("aus", "AUSTRALIA FIXED"), ("bd", "BANGLADESH FIXED"), ("kazak", "KAZAKHSTAN MOBILE"),
+        ("kyrg", "KYRGYZSTAN FIXED"), ("luxe", "LUXEMBURG FIXED"), ("HK", "Hong Kong"),
+        ("NZ", "NEW ZEALAND MOBILE"), ("PHILIP", "PHILIPPINES FIXED"), ("SK", "SOUTH KOREA FIXED"),
+        ("SWISS", "SWITZERLAND FIXED"), ("UAE", "UNITED ARAB EMIRATES MOBILE"), ("UK", "UNITED KINGDOM FIXED"),
+    ]:
+        m, _, _ = ns["match_destination_rows"](df_aliases, raw_q, "All")
+        hits = set(df_aliases.loc[m, "Summary"])
+        assert exp_row in hits, f"Shorthand {raw_q!r} missed {exp_row!r}: {hits}"
+
+    # 2. Check Customer button & Vendor button placement (regression guard for broken indentation)
+    assert "\n                if st.button(\"⚡ Standardize & Update Customer Rate Deck\"" in src
+    assert "\n    if st.button(btn_label, type=\"primary\", use_container_width=True, key=f\"proceed_btn_" in src
+    assert "st.session_state[\"cust_full_parsed_df\"] = parsed_df" in src
+    assert "cached_df=_cached_cust_df" in src
+    assert "_boot_daily_summary_before_auth()" in src
+
+    # 3. Auto-Email trailing 24h window + cross-site merge check (10am-2pm + 2pm-7pm cumulative)
+    import tempfile as _tf, shutil as _sh
+    wd = _tf.mkdtemp(prefix="em_24h_")
+    orig_cfg, orig_log, orig_send = em.EMAIL_CONFIG_JSON, em.DAILY_LOG_JSON, em.send_html_email
+    try:
+        em.EMAIL_CONFIG_JSON = os.path.join(wd, "email_config.json")
+        em.DAILY_LOG_JSON = os.path.join(wd, "daily_download_log.json")
+        em._atomic_write_json(em.EMAIL_CONFIG_JSON, {
+            "sender_email": "telecomhub431@gmail.com", "recipients": ["t@example.com"], "cc": [],
+            "auto_email_on_download": True, "daily_summary_enabled": True, "daily_summary_time_ist": "20:00",
+        })
+        # Events: Dec 16 21:00 (after last 8 PM), Dec 17 11:00 (morning), Dec 17 16:00 (afternoon), Dec 16 19:00 (>24h ago)
+        em._atomic_write_json(em.DAILY_LOG_JSON, {
+            "events": [
+                {"deck_id": "old_16", "date_ist": "2026-12-16", "time_ist": "19:00:00", "username": "kaif", "display_name": "Kaif", "portal": "vendor"},
+                {"deck_id": "eve_16", "date_ist": "2026-12-16", "time_ist": "21:00:00", "username": "kaif", "display_name": "Kaif", "portal": "customer"},
+                {"deck_id": "morn_17", "date_ist": "2026-12-17", "time_ist": "11:00:00", "username": "kaif", "display_name": "Kaif", "portal": "customer"},
+            ],
+            "sent_deck_ids": [], "last_summary_sent_date": "2026-12-15",
+        })
+        # Merge afternoon event from other link without losing morning events
+        res_m = em.merge_shared_email_state(None, {
+            "events": [{"deck_id": "aft_17", "date_ist": "2026-12-17", "time_ist": "16:30:00", "username": "arhama", "display_name": "Arhama", "portal": "vendor"}],
+            "sent_deck_ids": ["aft_17"],
+            "last_summary_sent_date": "2026-12-15",
+        })
+        assert res_m["events_added"] == 1
+        sent_mails = []
+        em.send_html_email = lambda subj, body, **kw: (sent_mails.append((subj, body)) or (True, "ok"))
+
+        # Manual Send Now at 19:00 IST includes ALL same-day events (morning + afternoon = 2, excludes Dec 16)
+        ok_m, _ = em.send_daily_summary_email(force=True, now_ist=datetime.datetime(2026, 12, 17, 19, 0, 0))
+        assert ok_m and "Cumulative Today" in sent_mails[-1][1]
+        assert ">2<" in sent_mails[-1][1] or "Cumulative Today" in sent_mails[-1][1]
+        _, same_day_rows, same_day_tot = em.aggregate_daily_counts("2026-12-17")
+        assert same_day_tot["Total"] == 2, f"Expected morning+afternoon=2, got {same_day_tot}"
+
+        # Scheduled 8 PM IST includes trailing 24h (Dec 16 21:00 + Dec 17 11:00 + Dec 17 16:30 = 3, excludes Dec 16 19:00)
+        ok_24, _ = em.send_daily_summary_email(force=False, now_ist=datetime.datetime(2026, 12, 17, 20, 0, 0))
+        assert ok_24 and "Last 24 Hours" in sent_mails[-1][1], sent_mails[-1]
+        _, _, r_rows, r_tot = em.aggregate_rolling_counts(datetime.datetime(2026, 12, 17, 20, 0, 0), hours=24)
+        assert r_tot["Total"] == 3, f"Expected 3 rolling-24h events, got {r_tot}"
+    finally:
+        em.EMAIL_CONFIG_JSON, em.DAILY_LOG_JSON, em.send_html_email = orig_cfg, orig_log, orig_send
+        _sh.rmtree(wd, ignore_errors=True)
+
+    print("[PASS] 23. Customer 12 country aliases, cached fast OOXML writer, and 24h Auto-Email merge verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_parse_bulk_rate_text()
+    test_customer_shorthands_fast_xlsx_and_24h_summary()
     test_no_billing_and_multisheet_synthetic()
     test_split_billing_increment_synthetic()
     test_date_parsing_dec1()

@@ -27,15 +27,18 @@
 ## 4. Non-Negotiable Feature Invariants
 - **Vendor Portal (`core_engine.py`, `web_app.py`):**
   - Never invent `1/1` billing/pulse when omitted; export 4 columns (omit `Minimum` and `Increment`).
+  - **When vendor sheet omits billing columns entirely: auto-fill Minimum & Increment from Country Billing.xlsx across df_clean; export 6-column Excel (Dial Code, Summary, New Rate, Eff. Date, Minimum, Increment) AND Switch CSV (initial_increment, subsequent_increment) with these pulses; set `stats['billing_mode'] = "Country Billing (Vendor Omitted)"` and `stats['billing_from_country_fallback'] = True`; show info banner in executive card.**
   - Pair split Billing + Increment columns cleanly and preserve multi-sheet dial-code tab selection (`Codes`, never summary tabs).
   - Preserve Country Billing LPM rules (`billing_manager.py`).
-  - Only show the manual Effective Date picker when an uploaded vendor sheet has no date (`date_missing = True`); when shown and applied, update both Excel (`Eff. Date`) and CSV (`effective_date`).
+  - Only show the manual Effective Date picker when an uploaded vendor sheet has no date (`date_missing = True`); when shown and applied, update both Excel (`Eff. Date`) and CSV (`effective_date`) while preserving Country Billing fallback pulses.
 - **Customer Portal (`web_app.py`, `base_rate_manager.py`):**
   - Base Rate popover filters strictly to active destination(s) entered.
   - Show `If missing in sheet:` import controls only when entered destination(s) are absent from the sheet.
   - Keep `<dest> new` naming on missing-destination import and single rate input box.
+  - Support 12 shorthand destination aliases (`aus`→Australia, `bd`→Bangladesh, `kazak`→Kazakhstan, `kyrg`→Kyrgyzstan, `luxe`→Luxembourg, `HK`→Hong Kong, `NZ`→New Zealand, `PHILIP`→Philippines, `SK`→South Korea, `SWISS`→Switzerland, `UAE`→United Arab Emirates, `UK`→United Kingdom).
 - **Auto-Email (`email_manager.py`, `send_daily_summary.py`, `templates/email_config.json`):**
   - Zero-cost Gmail SMTP (`telecomhub431@gmail.com`) sending 1 email per processed & downloaded deck with both `.xlsx` and `.csv` attached, deduplicated by `deck_id`.
+  - Scheduled 8:00 PM IST daily summary reports trailing **24 hours** (always merging `data` branch log before pushing so neither site overwrites the other); manual `Send Today's Summary Now` reports full cumulative same-day totals.
   - Keep receiver email(s) and `daily_summary_time_ist` live-editable in **Super Admin -> Auto-Email** (synced to GitHub `data` branch).
   - Do not re-add the `Today's Activity` preview card in `Super Admin -> Auto-Email`.
 - **Auth & Security (`auth_gate.py`, `auth_manager.py`):**

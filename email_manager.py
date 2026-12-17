@@ -25,6 +25,7 @@ TEMPLATES_DIR = os.path.join(APP_DIR, "templates")
 EMAIL_CONFIG_JSON = os.path.join(TEMPLATES_DIR, "email_config.json")
 DAILY_LOG_JSON = os.path.join(TEMPLATES_DIR, "daily_download_log.json")
 _DEFAULT_EMAIL_CONFIG_JSON = EMAIL_CONFIG_JSON
+_DEFAULT_DAILY_LOG_JSON = DAILY_LOG_JSON
 # Durable copy kept OUTSIDE the git checkout, so a deploy / git pull of main can never
 # put the receiver email(s) back to the default.
 EMAIL_CONFIG_BACKUP_JSON = os.path.join(os.path.expanduser("~"), ".telecom_hub", "email_config.json")
@@ -558,10 +559,22 @@ def dispatch_download_email_once(portal: str, item: dict, actor_username: str, a
             _IN_FLIGHT_DECK_IDS.discard(deck_id)
 
 
-def aggregate_daily_counts(target_date_ist: str = None, log_obj: dict = None) -> tuple:
-    d_str = target_date_ist or ist_now().strftime("%Y-%m-%d")
-    log = log_obj if isinstance(log_obj, dict) else _read_json(DAILY_LOG_JSON, {})
-    events = [ev for ev in (log.get("events") or []) if str(ev.get("date_ist")) == d_str]
+def _event_dt_ist(ev: dict):
+    """Parses date_ist + time_ist from a log event into a naive IST datetime, or None."""
+    d_s = str(ev.get("date_ist") or "").strip()
+    if not d_s:
+        return None
+    t_s = str(ev.get("time_ist") or "00:00:00").strip() or "00:00:00"
+    try:
+        return datetime.datetime.strptime(f"{d_s} {t_s}", "%Y-%m-%d %H:%M:%S")
+    except Exception:
+        try:
+            return datetime.datetime.strptime(d_s, "%Y-%m-%d")
+        except Exception:
+            return None
+
+
+def _summarize_events(events: list) -> tuple:
     by_user = {}
     for ev in events:
         u = str(ev.get("display_name") or ev.get("username") or "Unknown").strip()
@@ -581,11 +594,34 @@ def aggregate_daily_counts(target_date_ist: str = None, log_obj: dict = None) ->
         "Billing": sum(r["Billing"] for r in rows),
         "Total": sum(r["Total"] for r in rows),
     }
+    return rows, totals
+
+
+def aggregate_daily_counts(target_date_ist: str = None, log_obj: dict = None) -> tuple:
+    d_str = target_date_ist or ist_now().strftime("%Y-%m-%d")
+    log = log_obj if isinstance(log_obj, dict) else _read_json(DAILY_LOG_JSON, {})
+    events = [ev for ev in (log.get("events") or []) if str(ev.get("date_ist")) == d_str]
+    rows, totals = _summarize_events(events)
     return d_str, rows, totals
 
 
-def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict, time_label: str = None) -> str:
+def aggregate_rolling_counts(end_dt_ist: datetime.datetime = None, hours: int = 24, log_obj: dict = None) -> tuple:
+    """Aggregates all rate updates within the trailing `hours` window ending at end_dt_ist (default now)."""
+    end_dt = end_dt_ist or ist_now()
+    start_dt = end_dt - datetime.timedelta(hours=max(1, int(hours)))
+    log = log_obj if isinstance(log_obj, dict) else _read_json(DAILY_LOG_JSON, {})
+    matched = []
+    for ev in (log.get("events") or []):
+        ev_dt = _event_dt_ist(ev)
+        if ev_dt is not None and start_dt <= ev_dt <= end_dt:
+            matched.append(ev)
+    rows, totals = _summarize_events(matched)
+    return start_dt, end_dt, rows, totals
+
+
+def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict, time_label: str = None, window_label: str = None) -> str:
     t_lbl = time_label or format_time_12h_ist(DEFAULT_DAILY_SUMMARY_TIME_IST)
+    win_txt = window_label or f"Same-Day {t_lbl} Report"
     tr_list = []
     for r in rows:
         tr_list.append(
@@ -599,7 +635,7 @@ def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict, tim
         )
     if not tr_list:
         tr_list.append(
-            "<tr><td colspan='5' style='padding:10px 12px;border:1px solid #CBD5E1;text-align:center;color:#64748B;'>No sheets downloaded today.</td></tr>"
+            "<tr><td colspan='5' style='padding:10px 12px;border:1px solid #CBD5E1;text-align:center;color:#64748B;'>No sheets downloaded in this window.</td></tr>"
         )
     total_row = (
         "<tr style='background:#F0F9FF;font-weight:800;color:#0C4A6E;'>"
@@ -613,7 +649,7 @@ def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict, tim
     return (
         "<div style='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#0F172A;line-height:1.5;'>"
         "<p style='margin:0 0 12px 0;'>Hello Team,</p>"
-        f"<p style='margin:0 0 12px 0;'>Daily Rate Sheet Summary for <b>{_esc(target_date_ist)} (IST)</b> — Same-Day {_esc(t_lbl)} Report:</p>"
+        f"<p style='margin:0 0 12px 0;'>Daily Rate Sheet Summary for <b>{_esc(target_date_ist)} (IST)</b> &mdash; {_esc(win_txt)}:</p>"
         "<table style='border-collapse:collapse;width:100%;max-width:620px;font-size:13px;'>"
         "<thead><tr style='background:#0E7490;color:#FFFFFF;'>"
         "<th style='padding:8px 12px;text-align:left;border:1px solid #0E7490;'>User</th>"
@@ -624,13 +660,25 @@ def build_daily_summary_html(target_date_ist: str, rows: list, totals: dict, tim
         "</tr></thead>"
         f"<tbody>{''.join(tr_list)}{total_row}</tbody>"
         "</table>"
-        f"<p style='margin:16px 0 0 0;color:#64748B;font-size:12px;'>Sent automatically at {_esc(t_lbl)} from Telecom Hub.</p>"
+        f"<p style='margin:16px 0 0 0;color:#64748B;font-size:12px;'>Sent automatically from Telecom Hub ({_esc(t_lbl)} IST).</p>"
         "</div>"
     )
 
 
-def send_daily_summary_email(target_date_ist: str = None, force: bool = False, now_ist: datetime.datetime = None) -> tuple:
+def _log_in_production_path() -> bool:
+    try:
+        return os.path.abspath(DAILY_LOG_JSON) == os.path.abspath(_DEFAULT_DAILY_LOG_JSON)
+    except Exception:
+        return False
+
+
+def send_daily_summary_email(target_date_ist: str = None, force: bool = False, now_ist: datetime.datetime = None, rolling_hours: int = 24) -> tuple:
     ensure_email_files_exist()
+    if _log_in_production_path():
+        try:
+            pull_shared_email_state()
+        except Exception:
+            pass
     cfg = load_email_config()
     cur_dt = now_ist or ist_now()
     sched_hhmm = normalize_time_hhmm(cfg.get("daily_summary_time_ist"), DEFAULT_DAILY_SUMMARY_TIME_IST)
@@ -638,22 +686,48 @@ def send_daily_summary_email(target_date_ist: str = None, force: bool = False, n
     if not force and not cfg.get("daily_summary_enabled", True):
         return False, "Daily summary is disabled in Auto-Email settings."
     log = _read_json(DAILY_LOG_JSON, {"events": [], "sent_deck_ids": [], "last_summary_sent_date": ""})
-    d_str, rows, totals = aggregate_daily_counts(target_date_ist=target_date_ist or cur_dt.strftime("%Y-%m-%d"), log_obj=log)
-    if not force and log.get("last_summary_sent_date") == d_str:
-        return False, f"Daily summary for {d_str} was already sent."
-    if not force and d_str == cur_dt.strftime("%Y-%m-%d"):
+    today_str = cur_dt.strftime("%Y-%m-%d")
+    d_str = target_date_ist or today_str
+    last_sent = str(log.get("last_summary_sent_date") or "").strip()
+
+    if not force:
         cur_hhmm = cur_dt.strftime("%H:%M")
-        if cur_hhmm < sched_hhmm:
+        # Catch up yesterday's missed 8 PM summary on live server if a full day was missed
+        if target_date_ist is None and cur_hhmm < sched_hhmm and last_sent:
+            yest_str = (cur_dt.date() - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+            if last_sent < yest_str:
+                d_str = yest_str
+        if d_str == today_str and cur_hhmm < sched_hhmm:
             return False, f"Not due yet for {d_str}: {cur_hhmm} IST < scheduled {sched_hhmm} IST"
-    subject = f"Daily Rate Sheet Summary - {d_str} ({t_lbl})"
-    body_html = build_daily_summary_html(d_str, rows, totals, time_label=t_lbl)
+        if last_sent >= d_str:
+            return False, f"Daily summary for {d_str} was already sent."
+
+    if force:
+        # Manual "Send Today's Summary Now": full cumulative same-day totals (00:00 AM -> Now IST)
+        d_str, rows, totals = aggregate_daily_counts(target_date_ist=d_str, log_obj=log)
+        now_lbl = cur_dt.strftime("%I:%M %p IST")
+        win_lbl = f"Cumulative Today (12:00 AM - {now_lbl})"
+        subject = f"Daily Rate Sheet Summary - {d_str} (Today up to {now_lbl})"
+    else:
+        # Scheduled 8 PM summary: full trailing 24-hour window ending at scheduled time
+        if d_str == today_str:
+            win_end = cur_dt
+        else:
+            sh, sm = (int(x) for x in sched_hhmm.split(":"))
+            win_end = datetime.datetime.combine(datetime.date.fromisoformat(d_str), datetime.time(sh, sm, 59))
+        st_dt, en_dt, rows, totals = aggregate_rolling_counts(end_dt_ist=win_end, hours=rolling_hours, log_obj=log)
+        win_lbl = f"Last {int(rolling_hours)} Hours ({st_dt.strftime('%d-%b %I:%M %p')} - {en_dt.strftime('%d-%b %I:%M %p IST')})"
+        subject = f"Daily Rate Sheet Summary - {d_str} ({t_lbl} - Last {int(rolling_hours)}h)"
+
+    body_html = build_daily_summary_html(d_str, rows, totals, time_label=t_lbl, window_label=win_lbl)
     ok, detail = send_html_email(subject, body_html, attachments=None, cfg=cfg)
     # A manual "Send Now" (force=True) must not stop the scheduled summary later that day
     if ok and not force:
         with _LOCK:
             fresh = _read_json(DAILY_LOG_JSON, log)
-            fresh["last_summary_sent_date"] = d_str
-            _atomic_write_json(DAILY_LOG_JSON, fresh)
+            if str(fresh.get("last_summary_sent_date") or "") < d_str:
+                fresh["last_summary_sent_date"] = d_str
+                _atomic_write_json(DAILY_LOG_JSON, fresh)
     return ok, detail
 
 
@@ -701,9 +775,21 @@ def merge_shared_email_state(remote_cfg=None, remote_log=None) -> dict:
                     events.append(ev)
                     have.add(ev.get("deck_id"))
                     out["events_added"] += 1
+            sent_ids = list(log.get("sent_deck_ids") or [])
+            sent_set = set(sent_ids)
+            sent_added = False
+            for sid in remote_log.get("sent_deck_ids") or []:
+                if sid and sid not in sent_set:
+                    sent_ids.append(sid)
+                    sent_set.add(sid)
+                    sent_added = True
+            if len(sent_ids) > 500:
+                sent_ids = sent_ids[-500:]
             last_sent = max(str(log.get("last_summary_sent_date") or ""), str(remote_log.get("last_summary_sent_date") or ""))
-            if out["events_added"] or last_sent != str(log.get("last_summary_sent_date") or ""):
+            if out["events_added"] or sent_added or last_sent != str(log.get("last_summary_sent_date") or ""):
+                events.sort(key=lambda e: (str(e.get("date_ist") or ""), str(e.get("time_ist") or "")))
                 log["events"] = events
+                log["sent_deck_ids"] = sent_ids
                 log["last_summary_sent_date"] = last_sent
                 _atomic_write_json(DAILY_LOG_JSON, log)
     return out

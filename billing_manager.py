@@ -204,9 +204,17 @@ def normalize_dest_key(text):
 
 
 def clean_dial_code_str(code):
-    if code is None or pd.isna(code):
+    if code is None:
         return ""
-    s = str(code).split('.')[0].strip()
+    if isinstance(code, int):
+        return str(code) if code >= 0 else str(-code)
+    s = str(code).strip()
+    if not s or s in ("nan", "NaN", "None", "null"):
+        return ""
+    if "." in s:
+        s = s.split(".", 1)[0].strip()
+    if s.isdigit():
+        return s
     return re.sub(r'[^\d]', '', s)
 
 
@@ -480,6 +488,76 @@ def load_master_billing(force_reload=False, primary_source=None):
             }
 
 
+def _resolve_standard_billing_fast(c_clean, dest_str, data):
+    """Core billing resolver operating directly on pre-loaded master billing dict."""
+    prim_rules = data.get("primary_rules") or data["code_rules"]
+    sec_rules = data.get("secondary_rules") or {}
+    dest_rules = data["dest_rules"]
+    countries = data["countries"]
+
+    if c_clean:
+        r = prim_rules.get(c_clean)
+        if r is not None:
+            return (r[0], r[1]), f"code_exact({c_clean})", (r[2] if len(r) > 2 else "")
+        for l in range(len(c_clean) - 1, 0, -1):
+            pref = c_clean[:l]
+            r = prim_rules.get(pref)
+            if r is not None:
+                return (r[0], r[1]), f"code_lpm({pref})", (r[2] if len(r) > 2 else "")
+
+        if sec_rules:
+            r = sec_rules.get(c_clean)
+            if r is not None:
+                return (r[0], r[1]), f"sec_code_exact({c_clean})", (r[2] if len(r) > 2 else "")
+            for l in range(len(c_clean) - 1, 0, -1):
+                pref = c_clean[:l]
+                r = sec_rules.get(pref)
+                if r is not None:
+                    return (r[0], r[1]), f"sec_code_lpm({pref})", (r[2] if len(r) > 2 else "")
+
+    norm = normalize_dest_key(dest_str)
+    if norm:
+        r = dest_rules.get(norm)
+        if r is not None:
+            return (r[0], r[1]), "dest_exact", dest_str
+
+    if norm and len(norm) >= 4:
+        # Memoize dest_rules longest-prefix lookup inside data dict so 65k rows never scan all keys repeatedly
+        norm_cache = data.get("_norm_prefix_cache")
+        if norm_cache is None:
+            norm_cache = {}
+            data["_norm_prefix_cache"] = norm_cache
+        hit = norm_cache.get(norm)
+        if hit is not None:
+            return hit if hit is not False else (None, "none", "")
+
+        sorted_keys = data.get("_sorted_dest_keys")
+        if sorted_keys is None:
+            sorted_keys = sorted((k for k in dest_rules.keys() if len(k) >= 4), key=len, reverse=True)
+            data["_sorted_dest_keys"] = sorted_keys
+
+        best_k = next((k for k in sorted_keys if (k in norm or norm.startswith(k))), None)
+        if best_k:
+            r = dest_rules[best_k]
+            res_hit = ((r[0], r[1]), f"dest_prefix({best_k})", best_k.title())
+            if len(norm_cache) < 8192:
+                norm_cache[norm] = res_hit
+            return res_hit
+
+        first_w = norm.split(" ", 1)[0]
+        if len(first_w) >= 4 and first_w in countries:
+            r = countries[first_w]
+            res_hit = ((r[0], r[1]), f"country({first_w})", first_w.title())
+            if len(norm_cache) < 8192:
+                norm_cache[norm] = res_hit
+            return res_hit
+
+        if len(norm_cache) < 8192:
+            norm_cache[norm] = False
+
+    return None, "none", ""
+
+
 def resolve_standard_billing(dial_code=None, dest_str=""):
     """
     Intelligently resolves standard (minimum, increment, canonical_dest) for any rate sheet row:
@@ -490,64 +568,8 @@ def resolve_standard_billing(dial_code=None, dest_str=""):
     5. Safe country fallback (len >= 4)
     """
     data = load_master_billing()
-    prim_rules = data.get("primary_rules") or data["code_rules"]
-    sec_rules = data.get("secondary_rules") or {}
-    dest_rules = data["dest_rules"]
-    countries = data["countries"]
-
     c_clean = clean_dial_code_str(dial_code)
-
-    # 1. Primary Exact Dial Code Match & Primary LPM
-    if c_clean:
-        if c_clean in prim_rules:
-            r = prim_rules[c_clean]
-            return (r[0], r[1]), f"code_exact({c_clean})", (r[2] if len(r) > 2 else "")
-        for l in range(len(c_clean) - 1, 0, -1):
-            pref = c_clean[:l]
-            if pref in prim_rules:
-                r = prim_rules[pref]
-                return (r[0], r[1]), f"code_lpm({pref})", (r[2] if len(r) > 2 else "")
-
-        # 2. Secondary Exact Dial Code Match & Secondary LPM (only if Primary had NO match)
-        if c_clean in sec_rules:
-            r = sec_rules[c_clean]
-            return (r[0], r[1]), f"sec_code_exact({c_clean})", (r[2] if len(r) > 2 else "")
-        for l in range(len(c_clean) - 1, 0, -1):
-            pref = c_clean[:l]
-            if pref in sec_rules:
-                r = sec_rules[pref]
-                return (r[0], r[1]), f"sec_code_lpm({pref})", (r[2] if len(r) > 2 else "")
-
-    # STRICT CODE-FIRST: If dial code was provided but not found, only then try destination
-    norm = normalize_dest_key(dest_str)
-
-    # 3. Exact Destination Match
-    if norm and norm in dest_rules:
-        r = dest_rules[norm]
-        return (r[0], r[1]), "dest_exact", dest_str
-
-    # 4. Longest master key matching prefix or contained in destination
-    # GUARDED: Require len >= 4 to prevent 2-3 letter abbreviations like 'sk' from matching 'slovakia' or 'minsk'
-    if norm and len(norm) >= 4:
-        best_k = None
-        best_len = 0
-        for k in dest_rules.keys():
-            if len(k) >= 4 and (k in norm or norm.startswith(k)):
-                if len(k) > best_len:
-                    best_len = len(k)
-                    best_k = k
-
-        if best_k:
-            r = dest_rules[best_k]
-            return (r[0], r[1]), f"dest_prefix({best_k})", best_k.title()
-
-        # 5. Country fallback (GUARDED: len >= 4)
-        first_w = norm.split()[0] if norm.split() else ""
-        if len(first_w) >= 4 and first_w in countries:
-            r = countries[first_w]
-            return (r[0], r[1]), f"country({first_w})", first_w.title()
-
-    return None, "none", ""
+    return _resolve_standard_billing_fast(c_clean, dest_str, data)
 
 def learn_new_dial_codes(*args, **kwargs):
     """
@@ -577,6 +599,7 @@ def audit_dataframe_billing(df_clean, include_missing=False):
 
     data = load_master_billing()
     code_rules = data["code_rules"]
+    _std_cache = {}
 
     for i in range(len(df_clean)):
         d_name = dest_list[i] if i < len(dest_list) else ""
@@ -585,8 +608,16 @@ def audit_dataframe_billing(df_clean, include_missing=False):
         v_inc = inc_list[i] if i < len(inc_list) else None
 
         c_clean = clean_dial_code_str(c_code)
-        v_m_val = int(v_m) if pd.notna(v_m) and str(v_m).isdigit() else (None if pd.isna(v_m) else v_m)
-        v_i_val = int(v_inc) if pd.notna(v_inc) and str(v_inc).isdigit() else (None if pd.isna(v_inc) else v_inc)
+        if pd.notna(v_m):
+            v_m_s = str(v_m).strip()
+            v_m_val = int(v_m_s) if v_m_s.isdigit() else v_m
+        else:
+            v_m_val = None
+        if pd.notna(v_inc):
+            v_i_s = str(v_inc).strip()
+            v_i_val = int(v_i_s) if v_i_s.isdigit() else v_inc
+        else:
+            v_i_val = None
 
         if not include_missing and v_m_val is None and v_i_val is None:
             continue
@@ -596,18 +627,20 @@ def audit_dataframe_billing(df_clean, include_missing=False):
         d_lower = str(d_name).lower()
         c_str = str(c_clean)
         is_protected = (
-            any(k in d_lower for k in ['colombia', 'philippine', 'phili', 'indonesia', 'russia', 'china']) or
-            c_str.startswith('57') or  # Colombia
-            c_str.startswith('63') or  # Philippines
-            c_str.startswith('62') or  # Indonesia
-            c_str.startswith('86') or  # China
-            (c_str.startswith('7') and not c_str.startswith('76') and not c_str.startswith('77'))  # Russia (excluding Kazakhstan 76/77)
+            'colombia' in d_lower or 'philippine' in d_lower or 'phili' in d_lower or
+            'indonesia' in d_lower or 'russia' in d_lower or 'china' in d_lower or
+            c_str.startswith(('57', '63', '62', '86')) or
+            (c_str.startswith('7') and not c_str.startswith(('76', '77')))  # Russia (excluding Kazakhstan 76/77)
         )
         if is_protected:
             continue
 
-        # Resolve expected standard billing (Strict Code-First LPM, then safe Destination)
-        res_std = resolve_standard_billing(c_code, d_name)
+        # Resolve expected standard billing (memoized per code + destination inside this pass, zero repeat load_master_billing)
+        cache_k = (c_str, d_lower)
+        res_std = _std_cache.get(cache_k)
+        if res_std is None:
+            res_std = _resolve_standard_billing_fast(c_clean, d_name, data)
+            _std_cache[cache_k] = res_std
         if len(res_std) == 3:
             std_pulse, match_method, canonical_dest = res_std
         else:
