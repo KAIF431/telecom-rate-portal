@@ -3671,6 +3671,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - 9ENOS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "bc00b9c5a8c6b2e20e21",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:13:48",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name- Mushtech (Vendor TDM) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4081,7 +4090,8 @@
     "a45bf922b3357b84b4fb",
     "5ce4c86ce4b3321d59db",
     "6c6d6df1de53663005f3",
-    "ebd143bf4f5762f784f2"
+    "ebd143bf4f5762f784f2",
+    "bc00b9c5a8c6b2e20e21"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
