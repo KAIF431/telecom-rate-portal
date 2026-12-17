@@ -3392,6 +3392,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Nalia Global (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "5cb2e5ef7d397a05a113",
+      "date_ist": "2026-12-17",
+      "time_ist": "13:22:23",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "kaiftesting Various inc dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3771,7 +3780,8 @@
     "af1ddcb461ccaef76272",
     "80cbd97aa801744e974c",
     "81f76dcefe2dccfc9f1e",
-    "7447a47613f0e7381ca7"
+    "7447a47613f0e7381ca7",
+    "5cb2e5ef7d397a05a113"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
