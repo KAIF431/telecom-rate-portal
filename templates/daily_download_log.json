@@ -3653,6 +3653,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Annecto (Vendor Prm) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "6c6d6df1de53663005f3",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:08:46",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name AlkaIP (Vendor Ncli) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4061,7 +4070,8 @@
     "f3a3e29d0047179f0392",
     "9d6b66c78cdaf3b6105a",
     "a45bf922b3357b84b4fb",
-    "5ce4c86ce4b3321d59db"
+    "5ce4c86ce4b3321d59db",
+    "6c6d6df1de53663005f3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
