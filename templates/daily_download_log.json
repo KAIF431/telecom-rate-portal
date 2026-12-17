@@ -3887,6 +3887,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "AlkaIP Twiching (Vendor CLI) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "012e0d4303df9ab46f73",
+      "date_ist": "2026-12-17",
+      "time_ist": "16:14:59",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "1 world technologies pte ltd. - MeraTalk NFS A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4321,7 +4330,8 @@
     "9eb1b87b875100d6c0ab",
     "5c33d4add81ac21af1e5",
     "b72ec954510c66683f67",
-    "b5519da0ae58b1737ea8"
+    "b5519da0ae58b1737ea8",
+    "012e0d4303df9ab46f73"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
