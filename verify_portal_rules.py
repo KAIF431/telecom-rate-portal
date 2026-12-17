@@ -506,10 +506,24 @@ def test_customer_ui_and_brazil_new_filename_rules():
     gb_src = ast.get_source_segment(src, gb_node) or ""
     assert "iterrows" not in gb_src, "get_country_breakouts_from_df must be vectorized without iterrows()!"
 
+    # Build namespace with all required globals for the imported functions
+    import billing_manager as bm
+    import base_rate_manager as brm
+    import core_engine
+    import re
+
+    # Pre-compiled regex that the functions use
+    _MOBILE_RE = re.compile(r'\b(?:mobile|cell|mob|cellular|wireless)\b')
+
     ns = {
-        "pd": pd, "re": __import__("re"), "brm": brm, "core_engine": core_engine,
+        "pd": pd, "re": re, "bm": bm, "brm": brm, "core_engine": core_engine,
         "_DF_INDEX_CACHE": {}, "_PULSE_MEM_CACHE": {},
+        "_TIERED_REGEX_CACHE": {}, "_WORD_PREFIX_CACHE": {},
+        "_SPELL_MEM_CACHE": {}, "_KNOWN_DEST_CACHE": {},
+        "_MOBILE_RE": _MOBILE_RE,
         "smart_spell_check_destination": lambda q, top_n=2: [],
+        "get_master_reference_df": lambda source="CC": pd.DataFrame(),
+        "get_master_destinations_data": lambda: {"destinations": [], "details": {}},
     }
     wanted = (
         "_get_df_lookup_index",
@@ -543,7 +557,7 @@ def test_customer_ui_and_brazil_new_filename_rules():
     # 2. If missing in sheet dropdown only appears when entered dest is absent & 100k-row lookup stays fast (<1s)
     import time as _t
     df_big = pd.DataFrame({
-        "Destination": ["Portugal Fixed", "Portugal Mobile", "Kuwait Mobile Zain", "France Fixed"] * 25000,
+        "Summary": ["Portugal Fixed", "Portugal Mobile", "Kuwait Mobile Zain", "France Fixed"] * 25000,
         "Dial Code": ["3512", "3519", "9659", "331"] * 25000,
         "Rate": ["0.0281", "0.0281", "0.02", "0.01"] * 25000,
         "Minimum": ["1", "1", "1", "1"] * 25000,
@@ -865,7 +879,10 @@ def test_audit_fix_regressions():
         "_audit_mismatches_filtered", "_apply_selective_mismatches", "generate_customer_excel_bytes",
         "_commit_portal_billing_fix", "extract_date_from_filename", "clear_user_processed_cache",
     }
-    ns = {"re": re, "pd": pd, "bm": bm, "core_engine": ce, "os": os, "datetime": datetime, "_KNOWN_DEST_CACHE": {}}
+    _MOBILE_RE = re.compile(r'\b(?:mobile|cell|mob|cellular|wireless)\b')
+    _TIERED_REGEX_CACHE = {}
+    _WORD_PREFIX_CACHE = {}
+    ns = {"re": re, "pd": pd, "bm": bm, "core_engine": ce, "os": os, "datetime": datetime, "_KNOWN_DEST_CACHE": {}, "_MOBILE_RE": _MOBILE_RE, "_TIERED_REGEX_CACHE": _TIERED_REGEX_CACHE, "_WORD_PREFIX_CACHE": _WORD_PREFIX_CACHE}
     for n in mod.body:
         if isinstance(n, ast.FunctionDef) and n.name in wanted:
             exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
@@ -996,8 +1013,12 @@ def test_customer_deck_no_name_prefix_and_custom_only_base_rate():
     mod = ast.parse(src)
     assert '"💰 No Base Rate Set"' in src, "Missing 'No Base Rate Set' button label when country has no custom base rate!"
 
+    _MOBILE_RE = re.compile(r'\b(?:mobile|cell|mob|cellular|wireless)\b')
+    _TIERED_REGEX_CACHE = {}
+    _WORD_PREFIX_CACHE = {}
     ns = {"re": re, "os": os, "io": io, "pd": pd, "datetime": datetime, "time": _time,
-          "logging": _logging, "core_engine": ce, "bm": bm, "brm": brm, "_KNOWN_DEST_CACHE": {}}
+          "logging": _logging, "core_engine": ce, "bm": bm, "brm": brm, "_KNOWN_DEST_CACHE": {},
+          "_MOBILE_RE": _MOBILE_RE, "_TIERED_REGEX_CACHE": _TIERED_REGEX_CACHE, "_WORD_PREFIX_CACHE": _WORD_PREFIX_CACHE}
     wanted = (
         "parse_billing_pulse", "resolve_destination_and_scope", "_word_in_text", "_word_prefix_mask",
         "_dest_word_pattern", "tiered_destination_mask", "_is_known_destination_name", "get_master_destinations",
@@ -1351,8 +1372,89 @@ def test_china_high_rate_customer_billing_and_animated_splash():
     print("[PASS] 21. China >= $1 allowed, Customer & Billing blank->-1 and non-China >= $1 removed, and animated splash verified.")
 
 
+def test_parse_bulk_rate_text():
+    """Tests parse_bulk_rate_text helper & Customer Portal Quick Paste safety via AST (zero side effects)."""
+    import ast
+    import re
+
+    src_path = os.path.join(os.path.dirname(__file__), "web_app.py")
+    with open(src_path, encoding="utf-8") as fh:
+        src = fh.read()
+    mod = ast.parse(src)
+
+    # Guard against unsupported st.text_area(..., autocomplete=...) TypeError across Streamlit versions
+    for node in ast.walk(mod):
+        if isinstance(node, ast.Call):
+            fn = node.func
+            if isinstance(fn, ast.Attribute) and fn.attr == "text_area":
+                bad_kw = [kw.arg for kw in node.keywords if kw.arg == "autocomplete"]
+                assert not bad_kw, "st.text_area does not accept autocomplete= keyword!"
+
+    ns = {"re": re}
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name == "parse_bulk_rate_text":
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+            break
+    parse_fn = ns["parse_bulk_rate_text"]
+
+    # Test 1: Full Gmail block from recording
+    text1 = """Chile - 0.004
+South Korea - 0.0151
+Japan - Fix - 0.014 / Mobile - 0.021
+New Zealand - Fix - 0.0169 / Mobile - 0.0151
+Pakistan - 0.028
+United Kingdom - Fix 0.068 / Mobile 0.016
+Luxembourg - 0.03
+Turkey - 0.17
+France - 0.02"""
+    parsed1 = parse_fn(text1, "cust_dest_items")
+    assert len(parsed1) == 12, f"Expected 12 items, got {len(parsed1)}: {parsed1}"
+    assert parsed1[0]["dest"] == "Chile" and parsed1[0]["rate"] == "0.004" and parsed1[0]["scope"] == "🌐 All"
+    assert parsed1[2]["dest"] == "Japan" and parsed1[2]["rate"] == "0.014" and parsed1[2]["scope"] == "☎️ Fixed Only"
+    assert parsed1[3]["dest"] == "Japan" and parsed1[3]["rate"] == "0.021" and parsed1[3]["scope"] == "📱 Mobile Only"
+    assert parsed1[7]["dest"] == "United Kingdom" and parsed1[7]["rate"] == "0.068" and parsed1[7]["scope"] == "☎️ Fixed Only"
+    assert parsed1[8]["dest"] == "United Kingdom" and parsed1[8]["rate"] == "0.016" and parsed1[8]["scope"] == "📱 Mobile Only"
+    assert all(it.get("breakout_label") == it["scope"] for it in parsed1), "breakout_label must match scope!"
+
+    # Test 2: Noise, currency, tabs, and country names containing 'rate' (e.g. United Arab Emirates)
+    text2 = """Hi Kaif,
+Rate List:
+$USA - 0.005
+Canada USD 0.012
+United Arab Emirates - 0.045
+Chile\t0.004
+Guinea-Bissau - 0.12
+
+Thanks,
+John"""
+    parsed2 = parse_fn(text2, "cust_dest_items")
+    assert len(parsed2) == 5, f"Expected 5 items, got {len(parsed2)}: {parsed2}"
+    assert parsed2[0]["dest"] == "USA" and parsed2[0]["rate"] == "0.005"
+    assert parsed2[1]["dest"] == "Canada" and parsed2[1]["rate"] == "0.012"
+    assert parsed2[2]["dest"] == "United Arab Emirates" and parsed2[2]["rate"] == "0.045"
+    assert parsed2[3]["dest"] == "Chile" and parsed2[3]["rate"] == "0.004"
+    assert parsed2[4]["dest"] == "Guinea-Bissau" and parsed2[4]["rate"] == "0.12"
+
+    # Test 3: Multi-line header + Fix/Mobile rows
+    text3 = """Japan
+Fix - 0.014
+Mobile - 0.021"""
+    parsed3 = parse_fn(text3, "cust_dest_items")
+    assert len(parsed3) == 2 and parsed3[0]["dest"] == "Japan" and parsed3[1]["dest"] == "Japan"
+
+    # Test 4: Empty/None & invalid lines
+    assert parse_fn("", "cust_dest_items") == []
+    assert parse_fn(None, "cust_dest_items") == []
+    assert parse_fn("   \n\n  ", "cust_dest_items") == []
+    parsed_bad = parse_fn("Valid Country - 0.01\nNot a valid line\nAnother Valid - 0.02", "cust_dest_items")
+    assert len(parsed_bad) == 2
+
+    print("[PASS] 22. Quick Paste parse_bulk_rate_text & Customer Portal UI safety verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
+    test_parse_bulk_rate_text()
     test_no_billing_and_multisheet_synthetic()
     test_split_billing_increment_synthetic()
     test_date_parsing_dec1()

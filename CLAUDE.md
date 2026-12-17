@@ -2,7 +2,7 @@
 
 ## 1. Git, Branch, Deployment & Mirror Sync Workflow
 - **Workspace root:** `C:\Kaif_Website_Files`
-- **Live Deployments (Auto-Synced from `origin main`):** Every push to `origin main` auto-deploys to **both** Streamlit Community Cloud and Kaif's dedicated Windows Server (`http://70.36.107.109:8501/`, auto-pulling from GitHub `main`). Therefore, NEVER push untested or broken code to `main`, and always preserve dual `st.secrets` + environment variable lookups (`SMTP_PASSWORD`, `SESSION_HMAC_SECRET`, optional `GITHUB_TOKEN` / `MASTER_TOTP_SECRET`) which live in `.streamlit/secrets.toml` on the server/cloud.
+- **Live Deployments (Must Stay 100% Identical):** Every push to `origin main` auto-deploys to **both** `https://telecom-hub.expresspin.com/` (Kaif's dedicated Windows Server `http://70.36.107.109:8501/` behind Cloudflare, auto-pulling from GitHub `main`) AND **Streamlit Community Cloud**. Both sites MUST always match cleanly and behave identically: never push untested/broken code to `main`, never use Streamlit APIs unavailable across the two runtimes (`streamlit>=1.35.0`), and always preserve dual `st.secrets` + environment variable lookups (`SMTP_PASSWORD`, `SESSION_HMAC_SECRET`, optional `GITHUB_TOKEN` / `MASTER_TOTP_SECRET`) which live in `.streamlit/secrets.toml` on the server/cloud.
 - **Branch rule:** Work directly on `main` and commit + push directly to `origin main`. Never create `claude/...` feature branches or pull requests.
 - **No secrets in Git:** Never commit `.streamlit/secrets.toml`, `SMTP_PASSWORD`, `SESSION_HMAC_SECRET`, `GITHUB_TOKEN`, `server_sessions.json`, or `used_totp.json`.
 - **GitHub workflow scope note:** Do not `git add .github/` unless the configured GitHub token has `workflow` OAuth scope.

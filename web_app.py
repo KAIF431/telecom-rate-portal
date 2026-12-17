@@ -2381,7 +2381,8 @@ _SPELL_MEM_CACHE = {}
 
 
 def _get_df_lookup_index(df):
-    """Builds and caches lowered string columns once per uploaded sheet for ~1ms destination filtering."""
+    """Builds and caches lowered string columns once per uploaded sheet for ~1ms destination filtering.
+    Optimized for 60k+ rows: pre-computes everything, uses faster regex, caches by dataframe identity."""
     cols = list(df.columns)
     sum_col = 'Summary' if 'Summary' in cols else next((c for c in cols if str(c).strip().lower() in ['summary', 'rate summary', 'ratesummary', 'rate sumr', 'destination', 'country', 'description']), None)
     if not sum_col:
@@ -2395,16 +2396,23 @@ def _get_df_lookup_index(df):
     if isinstance(cache_dict, dict) and ck in cache_dict:
         return cache_dict[ck]
 
-    sum_str = df[sum_col].fillna("").astype(str)
-    sum_lower = sum_str.str.lower()
-    code_str = df[code_col].fillna("").astype(str).str.strip()
-    is_mob_mask = sum_lower.str.contains(r'\b(?:mobile|cell|mob|cellular|wireless)\b', regex=True, na=False)
+    # Vectorized operations - avoid .apply() and lambda for speed
+    sum_series = df[sum_col].fillna("").astype(str)
+    code_series = df[code_col].fillna("").astype(str).str.strip()
+
+    # Pre-compute lowercase once
+    sum_lower = sum_series.str.lower()
+
+    # Pre-compiled mobile regex for speed
+    _MOBILE_RE = re.compile(r'\b(?:mobile|cell|mob|cellular|wireless)\b')
+    is_mob_mask = sum_lower.str.contains(_MOBILE_RE, regex=True, na=False)
+
     idx_obj = {
         "sum_col": sum_col,
         "code_col": code_col,
-        "sum_str": sum_str,
+        "sum_str": sum_series,
         "sum_lower": sum_lower,
-        "code_str": code_str,
+        "code_str": code_series,
         "is_mob_mask": is_mob_mask,
     }
     if isinstance(cache_dict, dict):
@@ -2452,6 +2460,10 @@ def _is_known_destination_name(query):
     return res
 
 
+# Pre-compiled regex cache for tiered_destination_mask and _word_prefix_mask
+_TIERED_REGEX_CACHE = {}
+_WORD_PREFIX_CACHE = {}
+
 def tiered_destination_mask(sum_lower, query):
     """
     Destination match on a lower-cased Summary series:
@@ -2459,25 +2471,42 @@ def tiered_destination_mask(sum_lower, query):
     Tier 1b: whole word(s) anywhere.
     Tier 2 (only when Tier 1 finds nothing and the query is not itself a real destination name):
     word-prefix then plain substring, so shorthand like 'kazak' still finds Kazakhstan.
+    Optimized for 60k+ rows: uses cached compiled regex patterns.
     """
     q = str(query or "").strip().lower()
     if not q:
         return pd.Series(False, index=sum_lower.index)
-    m = sum_lower.str.contains(_dest_word_pattern(q, True), regex=True, na=False)
+
+    # Check cache for compiled patterns
+    cache_key = (q, True)  # anchored=True
+    if cache_key not in _TIERED_REGEX_CACHE:
+        esc = re.escape(q)
+        esc = re.sub(r"(?:\\\s)+", r"\\s+", esc)
+        _TIERED_REGEX_CACHE[(q, True)] = re.compile(r"^\s*" + esc + r"(?![a-z0-9])")
+        _TIERED_REGEX_CACHE[(q, False)] = re.compile(r"(?<![a-z0-9])" + esc + r"(?![a-z0-9])")
+        _TIERED_REGEX_CACHE[(q, 'prefix')] = re.compile(r"(?<![a-z0-9])" + esc)
+
+    m = sum_lower.str.contains(_TIERED_REGEX_CACHE[(q, True)], regex=True, na=False)
     if m.any():
         return m
-    m = sum_lower.str.contains(_dest_word_pattern(q, False), regex=True, na=False)
+    m = sum_lower.str.contains(_TIERED_REGEX_CACHE[(q, False)], regex=True, na=False)
     if m.any() or _is_known_destination_name(q):
         return m
-    m = sum_lower.str.contains(r"(?<![a-z0-9])" + re.escape(q), regex=True, na=False)
+    m = sum_lower.str.contains(_TIERED_REGEX_CACHE[(q, 'prefix')], regex=True, na=False)
     if m.any():
         return m
     return sum_lower.str.contains(q, regex=False, na=False)
 
 
 def _word_prefix_mask(sum_lower, word):
-    """True where any word in Summary starts with word ('kazak' -> 'kazakhstan', never 'oman' -> 'romania')."""
-    return sum_lower.str.contains(r"(?<![a-z0-9])" + re.escape(str(word).lower()), regex=True, na=False)
+    """True where any word in Summary starts with word ('kazak' -> 'kazakhstan', never 'oman' -> 'romania').
+    Optimized with compiled regex cache for 60k+ rows."""
+    w = str(word or "").strip().lower()
+    if not w:
+        return pd.Series(False, index=sum_lower.index)
+    if w not in _WORD_PREFIX_CACHE:
+        _WORD_PREFIX_CACHE[w] = re.compile(r"(?<![a-z0-9])" + re.escape(w))
+    return sum_lower.str.contains(_WORD_PREFIX_CACHE[w], regex=True, na=False)
 
 
 def get_master_reference_df(source="CC"):
@@ -2607,6 +2636,9 @@ def parse_billing_pulse(pulse_str):
         return int(m.group(1)), int(m.group(2))
     return None, None
 
+# Pre-compiled mobile regex for match_destination_rows
+_MOBILE_RE = re.compile(r'\b(?:mobile|cell|mob|cellular|wireless)\b')
+
 def match_destination_rows(df, target_dest, scope="All"):
     """
     Returns (boolean Series mask, clean_destination_name, effective_scope).
@@ -2617,9 +2649,8 @@ def match_destination_rows(df, target_dest, scope="All"):
     4. Dial Code prefix
     5. Smart spell-checking fallback
     6. Telecom Fixed definition (~is_mobile) vs Mobile definition (is_mobile)
+    Optimized for 60k+ rows: uses cached index and pre-compiled regex.
     """
-    import re
-    import pandas as pd
     clean_dest, eff_scope = resolve_destination_and_scope(target_dest, scope)
     idx_fn = globals().get("_get_df_lookup_index")
     if callable(idx_fn):
@@ -2632,7 +2663,7 @@ def match_destination_rows(df, target_dest, scope="All"):
         code_col = 'Dial Code' if 'Dial Code' in df.columns else next((c for c in df.columns if any(k in str(c).lower() for k in ['dial', 'code', 'prefix', 'key'])), df.columns[0])
         sum_lower = df[sum_col].fillna("").astype(str).str.lower()
         code_str = df[code_col].fillna("").astype(str).str.strip()
-        is_mob_mask = sum_lower.str.contains(r'\b(?:mobile|cell|mob|cellular|wireless)\b', regex=True, na=False)
+        is_mob_mask = sum_lower.str.contains(_MOBILE_RE, regex=True, na=False)
 
     # 1. Tiered whole-word match ('Oman' never hits 'Romania'; 'kazak' still finds Kazakhstan)
     clean_low = clean_dest.lower()
@@ -2643,6 +2674,7 @@ def match_destination_rows(df, target_dest, scope="All"):
     if matched_count == 0:
         words = [w.lower() for w in re.split(r'[\s\-_]+', clean_dest) if len(w) > 1]
         if words and not (len(words) == 1 and _is_known_destination_name(words[0])):
+            # Use cached prefix mask for speed
             w_mask = _word_prefix_mask(sum_lower, words[0])
             for w in words[1:]:
                 w_mask = w_mask & _word_prefix_mask(sum_lower, w)
@@ -3770,6 +3802,173 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     }
     return True, "Success", result
 
+def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
+    """
+    Parses bulk pasted rate text from Email/WhatsApp/Excel into destination items.
+    Handles multi-line entries, '/' separated Fix/Mobile pairs, tab/space/dash/colon
+    separators, and strips currency/email noise while preserving country names cleanly.
+    Returns list of dicts with dest, scope, breakout_label, rate, and pulse.
+    """
+    if not raw_text or not str(raw_text).strip():
+        return []
+
+    _SCOPE_FIX = "☎️ Fixed Only"
+    _SCOPE_MOB = "📱 Mobile Only"
+    _SCOPE_ALL = "🌐 All"
+
+    _NOISE_LINE_RE = re.compile(
+        r"^(?:"
+        r"(?:rate|price|tariff|offer)\s*(?:list|sheet|deck|update|table)?|"
+        r"(?:please\s+find|pfa|kindly|below\s+are|updated\s+rates).*|"
+        r"(?:hi|hello|dear|hey)(?:[\s,!].*)?|"
+        r"(?:thanks|thank\s+you|regards|best(?:\s+regards)?|warm\s+regards|cheers)(?:[\s,&!].*)?|"
+        r"(?:sent\s+from|sent\s+via)\b.*|"
+        r"destination\s+rate.*|country\s+rate.*"
+        r"):?$",
+        re.IGNORECASE,
+    )
+    _NOISE_NAME_WORDS = {"hi", "hello", "dear", "hey", "thanks", "thank you", "regards", "best", "cheers", "rate", "rates", "list", "price", "effective", "date"}
+
+    def _scope_from_token(tok):
+        t = str(tok or "").strip().lower()
+        if any(k in t for k in ("fix", "proper", "landline")):
+            return _SCOPE_FIX
+        if any(k in t for k in ("mob", "cell", "wireless")):
+            return _SCOPE_MOB
+        return _SCOPE_ALL
+
+    def _clean_dest_name(name):
+        s = re.sub(r"[\$€£¥]", " ", str(name or ""))
+        s = re.sub(r"\b(?:USD|EUR|GBP|INR|AED)\b", " ", s, flags=re.IGNORECASE)
+        s = re.sub(r"^[\-\:\=\|\•\*\d\.\)\(\s]+(?=[A-Za-z])", "", s)
+        s = re.sub(r"[\s\-:=|]+$", "", s)
+        return re.sub(r"\s+", " ", s).strip()
+
+    parsed_items = []
+    block_country = ""
+
+    for raw_line in re.split(r"[\n\r]+", str(raw_text).strip()):
+        line = raw_line.strip()
+        if not line:
+            block_country = ""
+            continue
+        if _NOISE_LINE_RE.match(line):
+            continue
+
+        # Strip currency tokens globally per line before segment splitting
+        clean_line = re.sub(r"[\$€£¥]", " ", line)
+        clean_line = re.sub(r"\b(?:USD|EUR|GBP)\b", " ", clean_line, flags=re.IGNORECASE)
+        clean_line = re.sub(r"\s+", " ", clean_line.replace("\t", " ")).strip()
+        if not clean_line or _NOISE_LINE_RE.match(clean_line):
+            continue
+
+        # Handle standalone country heading line followed by Fix/Mobile lines below it
+        if not re.search(r"\d", clean_line) and "/" not in clean_line and len(clean_line) >= 2:
+            cand_hdr = _clean_dest_name(clean_line)
+            if cand_hdr and cand_hdr.lower() not in _NOISE_NAME_WORDS:
+                block_country = cand_hdr
+            continue
+
+        parts = [p.strip() for p in clean_line.split("/") if p.strip()]
+        line_country = ""
+
+        for part in parts:
+            dest = ""
+            scope = _SCOPE_ALL
+            rate = ""
+
+            # 1) Continuation without country: "Fix - 0.014" or "Mobile 0.021" (after / or header line)
+            m_cont = re.match(
+                r"^(Fix(?:ed)?|Proper|Landline|Mobile|Mob|Cell|Wireless)\s*[-:=]?\s*(\d+(?:\.\d+)?)\s*$",
+                part,
+                re.IGNORECASE,
+            )
+            if m_cont:
+                ctx_country = line_country or block_country
+                if not ctx_country:
+                    continue
+                dest = ctx_country
+                scope = _scope_from_token(m_cont.group(1))
+                rate = m_cont.group(2).strip()
+            else:
+                # 2) Country + Fix/Mobile breakout + rate:
+                #    "Japan - Fix - 0.014", "United Kingdom - Fix 0.068", "Japan Fix: 0.014"
+                m_bo = re.match(
+                    r"^(.+?)(?:\s*[-:=]\s*|\s+)(Fix(?:ed)?|Proper|Landline|Mobile|Mob|Cell|Wireless)\s*[-:=]?\s*(\d+(?:\.\d+)?)\s*$",
+                    part,
+                    re.IGNORECASE,
+                )
+                if m_bo:
+                    dest = _clean_dest_name(m_bo.group(1))
+                    scope = _scope_from_token(m_bo.group(2))
+                    rate = m_bo.group(3).strip()
+                else:
+                    # 3) Country + separator (or space) + rate:
+                    #    "Chile - 0.004", "Canada 0.012", "Guinea-Bissau - 0.12"
+                    m_std = re.match(
+                        r"^(.+?)\s*(?:[-:=]\s*|\s+)(\d+(?:\.\d+)?)\s*$",
+                        part,
+                        re.IGNORECASE,
+                    )
+                    if m_std:
+                        dest = _clean_dest_name(m_std.group(1))
+                        scope = _SCOPE_ALL
+                        rate = m_std.group(2).strip()
+
+            if not dest or not rate or dest.lower() in _NOISE_NAME_WORDS:
+                continue
+            try:
+                float(rate)
+            except ValueError:
+                continue
+
+            line_country = dest
+            block_country = dest
+            parsed_items.append({
+                "dest": dest,
+                "scope": scope,
+                "breakout_label": scope,
+                "rate": rate,
+                "pulse": "⚙️ Keep Standard",
+            })
+
+    return parsed_items
+
+
+def _render_bulk_rate_paste_box(items_key, prefix, key_suffix):
+    """Shared Quick Paste Rate List expander for Existing & New Customer Deck tabs."""
+    with st.expander("📋 Quick Paste Rate List (Email / WhatsApp)", expanded=False):
+        st.caption("Paste raw text like: `Chile - 0.004` or `Japan - Fix - 0.014 / Mobile - 0.021` (one per line)")
+        bulk_text = st.text_area(
+            "Paste rates here:",
+            value="",
+            height=120,
+            key=f"{prefix}_bulk_paste_{key_suffix}",
+            placeholder="Chile - 0.004\nSouth Korea - 0.0151\nJapan - Fix - 0.014 / Mobile - 0.021\nNew Zealand - Fix - 0.0169 / Mobile - 0.0151\nPakistan - 0.028\nUnited Kingdom - Fix 0.068 / Mobile 0.016\nLuxembourg - 0.03\nTurkey - 0.17\nFrance - 0.02",
+            label_visibility="collapsed",
+        )
+        if st.button("⚡ Parse & Populate", key=f"{prefix}_btn_parse_bulk_{key_suffix}", type="secondary", use_container_width=True):
+            if not str(bulk_text or "").strip():
+                st.warning("⚠️ Please paste some rate text first.")
+                return
+            parsed = parse_bulk_rate_text(bulk_text, items_key)
+            if not parsed:
+                st.warning("⚠️ No valid rates found in pasted text. Check format.")
+                return
+            cur_items = st.session_state.get(items_key) or []
+            existing = [it for it in cur_items if it.get("dest", "").strip() or it.get("rate", "").strip()]
+            new_items = existing + parsed
+            st.session_state[items_key] = new_items
+            for idx, it in enumerate(new_items):
+                rk = _dest_row_key(it, idx)
+                st.session_state[f"{prefix}_dest_in_{rk}"] = it.get("dest", "")
+                st.session_state[f"{prefix}_rate_in_{rk}"] = it.get("rate", "")
+                if it.get("breakout_label"):
+                    st.session_state[f"{prefix}_breakout_sel_{rk}"] = it["breakout_label"]
+            st.success(f"✅ Parsed {len(parsed)} destination(s) from paste!")
+            st.rerun()
+
+
 def _dest_row_key(item, idx):
     """Stable id of a destination row: widget keys follow the row, not its position,
     so removing a row never shows the deleted row's values in the next one."""
@@ -4144,6 +4343,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                         key=w_dest_key,
                         on_change=_finish_dest_edit,
                         args=(d_item, w_dest_key),
+                        autocomplete="off",
                     )
                 with c_del:
                     if len(items_list) > 1:
@@ -4170,6 +4370,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     key=w_dest_key,
                     on_change=_finish_dest_edit,
                     args=(d_item, w_dest_key),
+                    autocomplete="off",
                 )
                 dest_val = d_item.get("dest", "").strip()
                 if dest_val and len(dest_val) >= 2:
@@ -4207,6 +4408,7 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     key=w_rate_key,
                     on_change=_finish_rate_edit,
                     args=(d_item, w_rate_key),
+                    autocomplete="off",
                 )
                 d_item["rate"] = str(new_r or "").strip()
                 d_item["rate_editing"] = False
@@ -4577,34 +4779,40 @@ def render_customer_standardizer_view():
                         st.toast("✅ Filename updated!")
                         st.rerun()
 
-            # Download Buttons Row (Excel + CSV)
-            if _is_deck_email_locked("customer", item):
-                st.caption("📧 Auto-Email sent for this deck (locked against duplicate sends).")
-            c_dl1, c_dl2 = st.columns([3.2, 1.8])
-            with c_dl1:
-                st.download_button(
-                    label=f"📊 Download: {item['filename']}",
-                    data=item["xl_bytes"],
-                    file_name=item["filename"],
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key="cust_exec_dl_excel",
-                    type="primary",
-                    use_container_width=True,
-                    on_click=_on_portal_download_click,
-                    args=("customer", item),
-                )
-            with c_dl2:
-                st.download_button(
-                    label="📄 Download CSV",
-                    data=item["csv_bytes"],
-                    file_name=item["csv_filename"],
-                    mime="text/csv",
-                    key="cust_exec_dl_csv",
-                    type="secondary",
-                    use_container_width=True,
-                    on_click=_on_portal_download_click,
-                    args=("customer", item),
-                )
+            # Download Buttons Row (Excel + CSV) - wrapped in fragment to prevent screen blur/rerun
+            _st_frag = getattr(st, "fragment", None) or getattr(st, "experimental_fragment", None) or (lambda fn: fn)
+
+            @_st_frag
+            def _cust_download_buttons(item_local):
+                if _is_deck_email_locked("customer", item_local):
+                    st.caption("📧 Auto-Email sent for this deck (locked against duplicate sends).")
+                c_dl1, c_dl2 = st.columns([3.2, 1.8])
+                with c_dl1:
+                    st.download_button(
+                        label=f"📊 Download: {item_local['filename']}",
+                        data=item_local["xl_bytes"],
+                        file_name=item_local["filename"],
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        key="cust_exec_dl_excel",
+                        type="primary",
+                        use_container_width=True,
+                        on_click=_on_portal_download_click,
+                        args=("customer", item_local),
+                    )
+                with c_dl2:
+                    st.download_button(
+                        label="📄 Download CSV",
+                        data=item_local["csv_bytes"],
+                        file_name=item_local["csv_filename"],
+                        mime="text/csv",
+                        key="cust_exec_dl_csv",
+                        type="secondary",
+                        use_container_width=True,
+                        on_click=_on_portal_download_click,
+                        args=("customer", item_local),
+                    )
+
+            _cust_download_buttons(item)
 
         return
 
@@ -4719,12 +4927,19 @@ def render_customer_standardizer_view():
                         "Customer / Deck Name:",
                         value=default_deck_name,
                         key=deck_name_widget_key,
-                        help=f"Original File: {uploaded_cust_file.name}"
+                        help=f"Original File: {uploaded_cust_file.name}",
+                        autocomplete="off",
                     )
                 with c_fn2:
                     sel_eff_date = st.date_input("📅 Effective Date:", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
 
                 st.markdown("##### 🎯 Destinations & Rates (Optional)")
+
+                _render_bulk_rate_paste_box(
+                    "cust_dest_items",
+                    "cust",
+                    f"{st.session_state.get('cust_uploader_key', 0)}_{cur_file_sig}",
+                )
 
                 if "cust_dest_items" not in st.session_state:
                     st.session_state.cust_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
@@ -4873,12 +5088,14 @@ def render_customer_standardizer_view():
             ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
             c_nc1, c_nc2 = st.columns([2.6, 1.4], vertical_alignment="bottom")
             with c_nc1:
-                new_c_name = st.text_input("New Customer Name:", placeholder="e.g. Dexatel VoIP or Zadarma", key="new_cust_name_in")
+                new_c_name = st.text_input("New Customer Name:", placeholder="e.g. Dexatel VoIP or Zadarma", key="new_cust_name_in", autocomplete="off")
             with c_nc2:
                 sel_n_eff_date = st.date_input("📅 Effective Date:", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
 
             st.markdown("---")
             st.markdown("##### 🎯 Custom Destination Overrides (Optional)")
+
+            _render_bulk_rate_paste_box("cust_new_dest_items", "cust_new", "new")
 
             if "cust_new_dest_items" not in st.session_state:
                 st.session_state.cust_new_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
