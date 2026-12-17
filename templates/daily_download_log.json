@@ -3401,6 +3401,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "kaiftesting Various inc dec aliba.xlsx"
+    },
+    {
+      "deck_id": "e7c98d9f56d71187a9b2",
+      "date_ist": "2026-12-17",
+      "time_ist": "13:22:48",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Inc. (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3781,7 +3790,8 @@
     "80cbd97aa801744e974c",
     "81f76dcefe2dccfc9f1e",
     "7447a47613f0e7381ca7",
-    "5cb2e5ef7d397a05a113"
+    "5cb2e5ef7d397a05a113",
+    "e7c98d9f56d71187a9b2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
