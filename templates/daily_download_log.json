@@ -3950,6 +3950,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Express Twiching (Vendor Dialer) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "8834f93a3024497f079e",
+      "date_ist": "2026-12-17",
+      "time_ist": "16:19:33",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Bluestar Communication LLC Rozper NFS (Customer CC) China dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4391,7 +4400,8 @@
     "7eec2c442c8cad3d164b",
     "6f14b935052f7d0c8651",
     "9227dc36db5ea2d805c0",
-    "941e77fd52f4e5ae9ae9"
+    "941e77fd52f4e5ae9ae9",
+    "8834f93a3024497f079e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
