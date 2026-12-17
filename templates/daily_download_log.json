@@ -3293,6 +3293,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "NAME - WHISL (Customer CC) United Kingdom dec Australia dec kaif.xlsx"
+    },
+    {
+      "deck_id": "906180a6ad91b26e0754",
+      "date_ist": "2026-12-17",
+      "time_ist": "12:15:01",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "DODI TELECOM - AJOXI NFS (VENDOR CC) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3661,7 +3670,8 @@
     "f905db892627587b7914",
     "54fce578b8217aa01548",
     "07041c763a2067086aa5",
-    "7f76e6d7d09cc746c324"
+    "7f76e6d7d09cc746c324",
+    "906180a6ad91b26e0754"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
