@@ -3698,6 +3698,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "SubscriptionRatePlans_20261217_150543 United Kingdom new aliba.xlsx"
+    },
+    {
+      "deck_id": "2e10d1a6f81455026b76",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:19:07",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "ablaj telecom - Rozpar NFS (Customer CC) Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4111,7 +4120,8 @@
     "ebd143bf4f5762f784f2",
     "bc00b9c5a8c6b2e20e21",
     "5abf1ad253db4b2bbcb3",
-    "5ae011f36add481ecebd"
+    "5ae011f36add481ecebd",
+    "2e10d1a6f81455026b76"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
