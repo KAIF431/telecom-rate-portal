@@ -3689,6 +3689,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Network Creative (Vendor CC) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "5ae011f36add481ecebd",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:17:00",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "SubscriptionRatePlans_20261217_150543 United Kingdom new aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4101,7 +4110,8 @@
     "6c6d6df1de53663005f3",
     "ebd143bf4f5762f784f2",
     "bc00b9c5a8c6b2e20e21",
-    "5abf1ad253db4b2bbcb3"
+    "5abf1ad253db4b2bbcb3",
+    "5ae011f36add481ecebd"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
