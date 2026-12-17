@@ -3536,6 +3536,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Vinculum (Vendor Premium) A to Z Various inc, dec, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "6f9089631668358e5dfb",
+      "date_ist": "2026-12-17",
+      "time_ist": "13:48:27",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Vinculum (Vendor Standard) A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3931,7 +3940,8 @@
     "15fc97bf88d5a28fdffb",
     "4a238ada34f98cdf7a18",
     "9955c4cfbdcb3185bc27",
-    "440c8b0cc106853246ea"
+    "440c8b0cc106853246ea",
+    "6f9089631668358e5dfb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
