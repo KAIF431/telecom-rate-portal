@@ -3131,6 +3131,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - TDNT (Customer CC) Various inc dec kaif.xlsx"
+    },
+    {
+      "deck_id": "cf3584e773203e7167b2",
+      "date_ist": "2026-12-17",
+      "time_ist": "10:52:49",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name-Starlinkidr (Customer CC) Malaysia dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3481,7 +3490,8 @@
     "0459849def42fb8db5bb",
     "4fb13365abc3784f3de4",
     "2bf3de9703a88453d2ad",
-    "a5534697f946b92b0a3f"
+    "a5534697f946b92b0a3f",
+    "cf3584e773203e7167b2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
