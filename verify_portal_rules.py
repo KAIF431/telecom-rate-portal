@@ -1284,6 +1284,73 @@ def _rel_manifest():
     return os.path.relpath(bm.MANIFEST_PATH, bm.APP_DIR).replace(os.sep, "/")
 
 
+def test_china_high_rate_customer_billing_and_animated_splash():
+    # 1. Vendor Portal: China >= $1.00 accepted (NOT -1); non-China >= $1.00 -> -1; blank -> -1
+    rows = [
+        ["Dial Code", "Summary", "Rate", "Effective Date"],
+        ["8613", "China Mobile", "1.00", "2026-12-17"],
+        ["8610", "China Beijing", "1.45", "2026-12-17"],
+        ["331", "France Fixed", "1.00", "2026-12-17"],
+        ["49", "Germany Fixed", "1.25", "2026-12-17"],
+        ["91", "India Mobile", "", "2026-12-17"],
+        ["44", "UK Fixed", "0.025", "2026-12-17"],
+    ]
+    clean_v, _, st_v = ce.fast_process_dataframe(pd.DataFrame(rows), set(), "vendor_china.xlsx")
+    rmap_v = dict(zip(clean_v["Dial Code"].astype(str), clean_v["New Rate"].tolist()))
+    assert abs(rmap_v["8613"] - 1.0) < 1e-9 and abs(rmap_v["8610"] - 1.45) < 1e-9, rmap_v
+    assert rmap_v["331"] == -1.0 and rmap_v["49"] == -1.0 and rmap_v["91"] == -1.0, rmap_v
+    assert abs(rmap_v["44"] - 0.025) < 1e-9, rmap_v
+
+    # 2. Billing Portal mode (drop_high_non_china=True): blank -> -1, non-China >= $1 removed, China >= $1 kept
+    clean_b, excl_b, st_b = ce.fast_process_dataframe(pd.DataFrame(rows), set(), "bill_china.xlsx", drop_high_non_china=True)
+    rmap_b = dict(zip(clean_b["Dial Code"].astype(str), clean_b["New Rate"].tolist()))
+    assert set(rmap_b.keys()) == {"8613", "8610", "91", "44"}, rmap_b
+    assert abs(rmap_b["8613"] - 1.0) < 1e-9 and abs(rmap_b["8610"] - 1.45) < 1e-9, rmap_b
+    assert rmap_b["91"] == -1.0 and abs(rmap_b["44"] - 0.025) < 1e-9, rmap_b
+    assert st_b["high_rate_removed"] == 2 and st_b["verification_passed"] is True, st_b
+    assert "Rate >= $1.00 (Non-China)" in set(excl_b["Reason"].tolist()), excl_b
+
+    # 3. Customer Portal (Existing Deck + Master Generator): blank -> -1 in Excel (blank in CSV), non-China >= $1 removed, China >= $1 kept
+    import logging as _logging
+    import time as _time
+    wa_src = open("web_app.py", encoding="utf-8").read()
+    mod = ast.parse(wa_src)
+    ns = {"re": re, "os": os, "io": io, "pd": pd, "datetime": datetime, "time": _time,
+          "logging": _logging, "core_engine": ce, "bm": bm, "brm": brm, "_KNOWN_DEST_CACHE": {}}
+    wanted = (
+        "parse_billing_pulse", "resolve_destination_and_scope", "_word_in_text", "_word_prefix_mask",
+        "_dest_word_pattern", "tiered_destination_mask", "_is_known_destination_name", "get_master_destinations",
+        "smart_spell_check_destination", "match_destination_rows", "_extract_parent_country_name",
+        "match_parent_destination_mask", "_read_excel_fast", "load_csv_safely", "format_telecom_rate",
+        "_audit_mismatches_filtered", "generate_customer_excel_bytes", "process_customer_rate_deck",
+    )
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name in wanted:
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+
+    df_c_in = pd.DataFrame([
+        {"Dial Code": "8613", "Summary": "China Mobile", "New Rate": "1.20", "Minimum": 1, "Increment": 1, "Eff. Date": "12-17-26"},
+        {"Dial Code": "331", "Summary": "France Fixed", "New Rate": "1.00", "Minimum": 60, "Increment": 1, "Eff. Date": "12-17-26"},
+        {"Dial Code": "49", "Summary": "Germany Fixed", "New Rate": "2.50", "Minimum": 1, "Increment": 1, "Eff. Date": "12-17-26"},
+        {"Dial Code": "91", "Summary": "India Mobile", "New Rate": "", "Minimum": 1, "Increment": 1, "Eff. Date": "12-17-26"},
+        {"Dial Code": "44", "Summary": "UK Fixed", "New Rate": "0.02", "Minimum": 1, "Increment": 1, "Eff. Date": "12-17-26"},
+    ])
+    xbytes = _mk_xlsx_bytes({"Rate_Amendment": df_c_in})
+    ok_c, msg_c, res_c = ns["process_customer_rate_deck"](xbytes, "Cust_China_Test.xlsx", [], datetime.date(2026, 12, 17), "kaif")
+    assert ok_c, msg_c
+    ws_c = openpyxl.load_workbook(io.BytesIO(res_c["xl_bytes"])).active
+    xl_map = {str(ws_c.cell(row=r, column=1).value): ws_c.cell(row=r, column=3).value for r in range(2, ws_c.max_row + 1)}
+    assert set(xl_map.keys()) == {"8613", "91", "44"}, xl_map
+    assert abs(xl_map["8613"] - 1.2) < 1e-9 and xl_map["91"] == -1 and abs(xl_map["44"] - 0.02) < 1e-9, xl_map
+    assert res_c["stats"]["blank_to_minus1_count"] == 1 and res_c["stats"]["high_rate_removed_count"] == 2, res_c["stats"]
+    csv_c = {r[1]: r[2] for r in list(csv.reader(io.StringIO(res_c["csv_bytes"].decode("utf-8"))))[1:]}
+    assert csv_c["8613"] == "1.2" and csv_c["91"] == "" and csv_c["44"] == "0.02", csv_c
+
+    # 4. Animated loading splash & portal-switch top sweep CSS verified
+    assert "telecom-hub-branding-v2" in wa_src and "th-ring-outer" in wa_src and "th-bar-fill" in wa_src and "thTopSweep" in wa_src
+    print("[PASS] 21. China >= $1 allowed, Customer & Billing blank->-1 and non-China >= $1 removed, and animated splash verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_no_billing_and_multisheet_synthetic()
@@ -1305,4 +1372,5 @@ if __name__ == "__main__":
     test_billing_portal_keeps_vendor_dates()
     test_sheet_sync_keeps_links_identical()
     test_sheet_card_last_updated_line()
+    test_china_high_rate_customer_billing_and_animated_splash()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")

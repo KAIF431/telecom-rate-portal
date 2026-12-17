@@ -1054,14 +1054,57 @@ def parse_date_series_smart(series, source_filename="", header_names=None):
         date_strs.append(d_val.strftime('%m/%d/%Y') if d_val else '')
     return date_objs, date_strs
 
-def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
+def is_china_destination(summary_series, dial_code_series):
+    """Returns a boolean Series marking rows that belong to China (+86 or 'China' in Summary)."""
+    s_u = pd.Series(summary_series).fillna('').astype(str).str.upper()
+    c_u = pd.Series(dial_code_series).fillna('').astype(str).str.replace(r'\D', '', regex=True)
+    return s_u.str.contains(r'\bCHINA\b', regex=True, na=False) | c_u.str.startswith('86', na=False)
+
+
+def apply_customer_billing_rate_policy(df, summary_col='Summary', code_col='Dial Code', rate_col='New Rate', format_fn=None):
+    """
+    Applies the unified Customer & Billing rate policy on a standardized DataFrame:
+    1. Blank / non-numeric rate cells -> '-1'
+    2. Non-China rows with rate >= $1.00 -> removed from the sheet
+    3. China rows (+86 / China) with rate >= $1.00 -> accepted and kept
+    """
+    if df is None or len(df) == 0 or rate_col not in df.columns:
+        return df, {'blank_to_minus1': 0, 'high_rate_removed': 0}
+
+    rate_floats = pd.Series(df[rate_col].map(safe_rate_float), index=df.index)
+    is_china = is_china_destination(
+        df[summary_col] if summary_col in df.columns else pd.Series('', index=df.index),
+        df[code_col] if code_col in df.columns else pd.Series('', index=df.index),
+    )
+    is_china = pd.Series(is_china.values, index=df.index)
+
+    blank_mask = rate_floats.isna()
+    drop_mask = rate_floats.notna() & (rate_floats >= 1.00) & ~is_china
+
+    blank_count = int(blank_mask.sum())
+    removed_count = int(drop_mask.sum())
+
+    out = df.copy()
+    if blank_count > 0:
+        out.loc[blank_mask, rate_col] = '-1'
+    if format_fn is not None and not blank_mask.all():
+        keep_fmt = ~blank_mask & ~drop_mask
+        if keep_fmt.any():
+            out.loc[keep_fmt, rate_col] = out.loc[keep_fmt, rate_col].apply(format_fn)
+    if removed_count > 0:
+        out = out.loc[~drop_mask].reset_index(drop=True)
+
+    return out, {'blank_to_minus1': blank_count, 'high_rate_removed': removed_count}
+
+
+def fast_process_dataframe(df_raw, qc_codes, source_filename="", drop_high_non_china=False):
     """
     High-speed vectorized data transformation engine (< 2 seconds):
     - Explodes comma-separated dial codes if present
     - Strictly filters out rows without valid dial codes (drops footer notes, disclaimers, blanks)
     - Vectorized QC Exception filtering
     - Vectorized USA/Canada/Puerto Rico NANP (+1) filtering
-    - Vectorized Rate conversion (>=1.00 -> -1, <1.00 -> original, empty/block/delete -> -1)
+    - Vectorized Rate conversion (China >=1.00 kept; non-China >=1.00 -> -1 by default or dropped if drop_high_non_china=True; <1.00 -> original; empty/block/delete -> -1)
     - Preserves vendor's exact Effective Date (never invents today's date)
     - Preserves vendor's exact Billing Pulse (never invents 1/1 if vendor didn't provide)
     - Output: Dial Code, Summary, New Rate, Eff. Date, Minimum, Increment
@@ -1359,7 +1402,7 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
                     has_comments, comments_tag = analyze_vendor_comments(df_data, status_idx)
                     break
 
-    # 5. Vectorized Rate Logic (>= 1.00 -> -1, <= 0.0 -> -1, empty/block/delete -> -1)
+    # 5. Vectorized Rate Logic (China >= 1.00 accepted; non-China >= 1.00 -> -1 or dropped if drop_high_non_china; <= 0.0 -> -1; empty/block/delete -> -1)
     raw_rates_str = df_valid.iloc[:, rate_idx].fillna('').astype(str).str.lower().str.strip()
     clean_rates_str = raw_rates_str.str.replace(r'[\$€£₹\s]', '', regex=True)
     # Handle European comma decimal (e.g. 0,2766 -> 0.2766)
@@ -1377,7 +1420,14 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         is_delete_status = pd.Series(False, index=df_valid.index)
         
     is_zero = (clean_nums <= 0)
-    is_minus_1 = is_empty_or_block | is_delete_status | (clean_nums >= 1.00) | is_zero | clean_nums.isna()
+    valid_summaries_raw = dest_display_series[valid_mask].fillna('').astype(str).str.strip().reset_index(drop=True)
+    is_china_valid = is_china_destination(valid_summaries_raw, valid_codes)
+    is_high_non_china = (~is_empty_or_block & ~is_delete_status & clean_nums.notna() & (clean_nums >= 1.00) & ~is_china_valid)
+
+    if drop_high_non_china:
+        is_minus_1 = is_empty_or_block | is_delete_status | is_zero | clean_nums.isna()
+    else:
+        is_minus_1 = is_empty_or_block | is_delete_status | is_high_non_china | is_zero | clean_nums.isna()
     final_rates = np.where(is_minus_1, -1.0, clean_nums)
 
     # 6. Date Logic (Strict: Never invent today's date!)
@@ -1502,6 +1552,20 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         'Increment': incs
     })
 
+    high_rate_removed_count = 0
+    df_high_excluded = pd.DataFrame(columns=['Dial Code', 'Destination', 'Raw Rate', 'Reason'])
+    if drop_high_non_china and len(df_clean) > 0 and bool(is_high_non_china.any()):
+        keep_mask_bp = ~is_high_non_china.values
+        high_rate_removed_count = int((~keep_mask_bp).sum())
+        df_high_excluded = pd.DataFrame({
+            'Dial Code': df_clean.loc[~keep_mask_bp, 'Dial Code'].tolist(),
+            'Destination': df_clean.loc[~keep_mask_bp, 'Summary'].tolist(),
+            'Raw Rate': df_valid.loc[~keep_mask_bp, df_valid.columns[rate_idx]].tolist(),
+            'Reason': ['Rate >= $1.00 (Non-China)'] * high_rate_removed_count,
+        })
+        df_clean = df_clean.loc[keep_mask_bp].reset_index(drop=True)
+        is_minus_1 = is_minus_1[keep_mask_bp].reset_index(drop=True)
+
     # DEDUPLICATION BY DIAL CODE:
     # Dial codes must be strictly unique. If duplicate dial codes exist, keep the row
     # with the latest / most future Effective Date. If dates are equal, keep the later row in file.
@@ -1534,12 +1598,14 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         'Raw Rate': df_data.iloc[is_excluded_mask, rate_idx],
         'Reason': np.where(is_qc_mask[is_excluded_mask], 'QC Exception Code', 'USA/Canada/Puerto Rico (+1)')
     })
+    if len(df_high_excluded) > 0:
+        df_excluded = pd.concat([df_excluded, df_high_excluded], ignore_index=True)
 
     final_row_count = len(df_clean)
     qc_count = int(is_qc_mask.sum())
     nanp_count = int(is_nanp_mask.sum())
-    rates_minus1_count = int(is_minus_1.sum())
-    total_excluded = int(is_excluded_mask.sum()) + dedup_dropped_count
+    rates_minus1_count = int((df_clean['New Rate'] == -1.0).sum()) if len(df_clean) > 0 else 0
+    total_excluded = int(is_excluded_mask.sum()) + high_rate_removed_count + dedup_dropped_count
     verification_passed = (initial_row_count - total_excluded == final_row_count)
 
     # Calculate Last Effective Date from deduplicated clean rows (only if future date exists)
@@ -1565,6 +1631,7 @@ def fast_process_dataframe(df_raw, qc_codes, source_filename=""):
         'qc_excluded': qc_count,
         'nanp_excluded': nanp_count,
         'dedup_excluded': dedup_dropped_count,
+        'high_rate_removed': high_rate_removed_count,
         'rates_minus1_count': rates_minus1_count,
         'final_clean_rows': final_row_count,
         'verification_passed': verification_passed,

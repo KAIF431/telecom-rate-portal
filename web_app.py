@@ -282,30 +282,55 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-_BRAND_MARKER = "<!-- telecom-hub-branding -->"
+_BRAND_MARKER = "<!-- telecom-hub-branding-v2 -->"
 _BRAND_FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E"
     "%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E"
 )
 _BRAND_HEAD = (
-    "<style>html,body{background:#F0F9FF;}</style>"
+    "<style>"
+    "html,body{background:#F0F9FF;margin:0;}"
+    "@keyframes thSpin{to{transform:rotate(360deg);}}"
+    "@keyframes thSpinRev{to{transform:rotate(-360deg);}}"
+    "@keyframes thPulse{0%,100%{transform:scale(1);opacity:.95;}50%{transform:scale(1.09);opacity:1;}}"
+    "@keyframes thRipple{0%{transform:scale(.85);opacity:.55;}100%{transform:scale(1.65);opacity:0;}}"
+    "@keyframes thBar{0%{transform:translateX(-110%);}100%{transform:translateX(260%);}}"
+    "#th-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;"
+    "background:radial-gradient(circle at 50% 42%,#FFFFFF 0%,#F0F9FF 55%,#E0F2FE 100%);"
+    "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0C4A6E;transition:opacity .32s ease,visibility .32s ease;}"
+    "#th-splash.th-hide{opacity:0;visibility:hidden;pointer-events:none;}"
+    ".th-orb-wrap{position:relative;width:88px;height:88px;display:flex;align-items:center;justify-content:center;}"
+    ".th-ring-outer{position:absolute;inset:0;border-radius:50%;border:2.5px solid rgba(14,116,144,.14);border-top-color:#0E7490;border-right-color:#38BDF8;animation:thSpin 1.1s linear infinite;}"
+    ".th-ring-inner{position:absolute;inset:10px;border-radius:50%;border:2px dashed rgba(14,116,144,.28);border-bottom-color:#0284C7;animation:thSpinRev 2.2s linear infinite;}"
+    ".th-pulse-halo{position:absolute;inset:12px;border-radius:50%;background:rgba(56,189,248,.18);animation:thRipple 1.6s ease-out infinite;}"
+    ".th-globe{position:relative;font-size:2.15rem;line-height:1;animation:thPulse 1.5s ease-in-out infinite;}"
+    ".th-title{margin-top:16px;font-size:1.3rem;font-weight:800;letter-spacing:.35px;color:#0C4A6E;}"
+    ".th-sub{margin-top:4px;font-size:.82rem;font-weight:600;color:#0E7490;letter-spacing:.2px;}"
+    ".th-bar-track{margin-top:16px;width:168px;height:4px;border-radius:999px;background:rgba(14,116,144,.12);overflow:hidden;}"
+    ".th-bar-fill{width:46%;height:100%;border-radius:999px;background:linear-gradient(90deg,#38BDF8,#0E7490,#0284C7);animation:thBar 1.25s cubic-bezier(.4,0,.2,1) infinite;}"
+    "</style>"
 )
-# Splash sits next to #root (React would wipe it if it were inside) and is removed as soon as
+# Splash sits next to #root (React would wipe it if it were inside) and fades out smoothly as soon as
 # the app's first real content (text, input or button) appears, or after 15 seconds at most.
 _BRAND_SPLASH_SCRIPT = (
-    "<script>(function(){var t0=Date.now();var iv=setInterval(function(){"
+    "<script id=\"th-splash-js\">(function(){var t0=Date.now();var iv=setInterval(function(){"
     "var s=document.getElementById('th-splash');"
     "if(!s){clearInterval(iv);return;}"
     "if(document.querySelector('[data-testid=\"stMarkdownContainer\"],[data-testid=\"stTextInput\"],[data-testid=\"stButton\"]')||Date.now()-t0>15000){"
-    "s.parentNode.removeChild(s);clearInterval(iv);}},100);})();</script>"
+    "clearInterval(iv);s.classList.add('th-hide');setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s);},340);}},90);})();</script>"
 )
 _BRAND_SPLASH = (
-    '<div id="th-splash" style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;'
-    'justify-content:center;background:#F0F9FF;font-family:-apple-system,BlinkMacSystemFont,'
-    "'Segoe UI',sans-serif;color:#0C4A6E;\">"
-    '<div style="font-size:2.4rem;line-height:1;">🌐</div>'
-    '<div style="margin-top:10px;font-size:1.25rem;font-weight:800;letter-spacing:.3px;">Telecom Hub</div>'
-    '<div style="margin-top:6px;font-size:.85rem;color:#0E7490;">Loading…</div></div>'
+    '<div id="th-splash">'
+    '<div class="th-orb-wrap">'
+    '<div class="th-pulse-halo"></div>'
+    '<div class="th-ring-outer"></div>'
+    '<div class="th-ring-inner"></div>'
+    '<div class="th-globe">🌐</div>'
+    '</div>'
+    '<div class="th-title">Telecom Hub</div>'
+    '<div class="th-sub">Syncing portals &amp; rate engine...</div>'
+    '<div class="th-bar-track"><div class="th-bar-fill"></div></div>'
+    '</div>'
 )
 
 
@@ -314,15 +339,23 @@ def _brand_initial_page():
     """
     Before the app script runs, the browser gets Streamlit's own index.html, whose tab title is
     'Streamlit' on a blank white page. Rewrite that file once per process so the very first paint
-    already shows 'Telecom Hub', the globe icon and a branded loading screen. Safe no-op on failure.
+    already shows 'Telecom Hub', the animated orbital globe and loading bar. Safe no-op on failure.
     """
     try:
         idx_p = os.path.join(os.path.dirname(st.__file__), "static", "index.html")
         with open(idx_p, "r", encoding="utf-8") as f:
             html_src = f.read()
-        if _BRAND_MARKER in html_src or "<title>Streamlit</title>" not in html_src or '<div id="root"></div>' not in html_src:
+        if _BRAND_MARKER in html_src or '<div id="root"></div>' not in html_src:
             return False
-        new_src = html_src.replace("<title>Streamlit</title>", f"<title>Telecom Hub</title>\n    {_BRAND_MARKER}\n    {_BRAND_HEAD}", 1)
+        new_src = html_src
+        if "<!-- telecom-hub-branding -->" in new_src:
+            new_src = re.sub(r"<!-- telecom-hub-branding -->\s*<style>.*?</style>", "", new_src, count=1, flags=re.S)
+            new_src = re.sub(r'<div id="th-splash".*?</div></div>\s*<script>.*?</script>', "", new_src, count=1, flags=re.S)
+            new_src = new_src.replace("<title>Telecom Hub</title>", f"<title>Telecom Hub</title>\n    {_BRAND_MARKER}\n    {_BRAND_HEAD}", 1)
+        elif "<title>Streamlit</title>" in new_src:
+            new_src = new_src.replace("<title>Streamlit</title>", f"<title>Telecom Hub</title>\n    {_BRAND_MARKER}\n    {_BRAND_HEAD}", 1)
+        else:
+            return False
         new_src = new_src.replace('href="./favicon.png"', f'href="{_BRAND_FAVICON}"', 1)
         new_src = new_src.replace('<div id="root"></div>', f'<div id="root"></div>\n    {_BRAND_SPLASH}{_BRAND_SPLASH_SCRIPT}', 1)
         tmp_p = idx_p + ".tmp_brand"
@@ -761,6 +794,47 @@ st.markdown("""
     }
     [data-testid="stDataFrame"], .stTabs {
         animation: fadeInUp 0.3s ease-out;
+    }
+    @keyframes thTopSweep {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+    @keyframes thSpinnerRing {
+        to { transform: rotate(360deg); }
+    }
+    /* Smooth Ocean Teal animated top bar during portal switches & reruns */
+    [data-testid="stAppViewContainer"]:has([data-testid="stStatusWidget"])::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        z-index: 999999;
+        background: linear-gradient(90deg, #E0F2FE 0%, #38BDF8 35%, #0E7490 50%, #38BDF8 65%, #E0F2FE 100%);
+        background-size: 200% 100%;
+        animation: thTopSweep 1.15s linear infinite;
+    }
+    [data-testid="stStatusWidget"] {
+        background: #F0F9FF !important;
+        border: 1px solid #BAE6FD !important;
+        border-radius: 999px !important;
+        padding: 2px 10px !important;
+        color: #0C4A6E !important;
+        box-shadow: 0 2px 8px rgba(14, 116, 144, 0.12) !important;
+    }
+    [data-testid="stSpinner"] > div > i,
+    [data-testid="stSpinner"] svg {
+        border-top-color: #0E7490 !important;
+        animation: thSpinnerRing 0.85s linear infinite !important;
+    }
+    [data-testid="stSpinner"] {
+        background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 100%) !important;
+        border: 1px solid #BAE6FD !important;
+        border-radius: 10px !important;
+        padding: 10px 14px !important;
+        color: #0C4A6E !important;
+        font-weight: 600 !important;
     }
     button[kind="primary"] {
         background-color: #0E7490 !important;
@@ -3328,7 +3402,8 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
                         manual_override_codes.add(c_str)
 
                 existing_rates_series = pd.to_numeric(df.loc[match_mask, 'New Rate'], errors='coerce')
-                old_avg_rate = existing_rates_series.dropna().mean()
+                existing_rates_pos = existing_rates_series[existing_rates_series > 0].dropna()
+                old_avg_rate = existing_rates_pos.mean() if len(existing_rates_pos) > 0 else 0.0
                 if pd.isna(old_avg_rate) or old_avg_rate == 0:
                     old_avg_rate = 0.0
 
@@ -3411,6 +3486,9 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
                         "reason": "Not found in Customer deck"
                     })
 
+    # Enforce unified Customer/Billing rate policy (blank -> -1; non-China >= $1.00 removed; China >= $1.00 kept)
+    df, rate_policy_stats = core_engine.apply_customer_billing_rate_policy(df, format_fn=format_telecom_rate)
+
     # FINAL STRICT DEDUPLICATION: Guarantees 0 duplicate dial codes in entire deck!
     df = df.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
 
@@ -3454,6 +3532,8 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
 
     stats = {
         "blank_rate_rows": blank_rate_rows,
+        "blank_to_minus1_count": rate_policy_stats.get("blank_to_minus1", 0),
+        "high_rate_removed_count": rate_policy_stats.get("high_rate_removed", 0),
         "initial_rows": initial_rows,
         "clean_rows": len(df),
         "deleted_comments_count": deleted_comments_count,
@@ -3580,7 +3660,8 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
                         manual_override_codes_new.add(str(c_code).strip())
 
                 existing_rates_series = pd.to_numeric(df.loc[match_mask, 'New Rate'], errors='coerce')
-                old_avg_rate = existing_rates_series.dropna().mean()
+                existing_rates_pos = existing_rates_series[existing_rates_series > 0].dropna()
+                old_avg_rate = existing_rates_pos.mean() if len(existing_rates_pos) > 0 else 0.0
                 if pd.isna(old_avg_rate) or old_avg_rate == 0:
                     old_avg_rate = 0.0
 
@@ -3608,6 +3689,9 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
                     "date_rows_updated": int(date_mask.sum()),
                     "is_new_deck": True
                 })
+
+    # Enforce unified Customer/Billing rate policy (blank -> -1; non-China >= $1.00 removed; China >= $1.00 kept)
+    df, rate_policy_stats_new = core_engine.apply_customer_billing_rate_policy(df, format_fn=format_telecom_rate)
 
     # FINAL STRICT DEDUPLICATION: Guarantees 0 duplicate dial codes in entire deck!
     df = df.drop_duplicates(subset=['Dial Code'], keep='last').reset_index(drop=True)
@@ -3659,6 +3743,8 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
 
     stats = {
         "blank_rate_rows": blank_rate_rows,
+        "blank_to_minus1_count": rate_policy_stats_new.get("blank_to_minus1", 0),
+        "high_rate_removed_count": rate_policy_stats_new.get("high_rate_removed", 0),
         "initial_rows": initial_rows,
         "clean_rows": len(df),
         "deleted_comments_count": 0,
@@ -4259,6 +4345,15 @@ def render_customer_standardizer_view():
                 _reset_customer_dest_state("cust_new", clear_result=True)
                 st.rerun()
 
+        _blank_m1 = int(stats.get("blank_to_minus1_count", 0) or 0)
+        _high_rem = int(stats.get("high_rate_removed_count", 0) or 0)
+        if _blank_m1 or _high_rem:
+            notes = []
+            if _blank_m1:
+                notes.append(f"{_blank_m1:,} blank/invalid rate row(s) set to -1")
+            if _high_rem:
+                notes.append(f"{_high_rem:,} non-China row(s) with rate >= $1.00 removed (China $1+ kept)")
+            st.info("ℹ️ " + " · ".join(notes) + ".")
         _blank_rates = int(stats.get("blank_rate_rows", 0) or 0)
         if _blank_rates:
             st.warning(f"⚠️ {_blank_rates:,} rows had no rate (blank or not a number). They are left blank in the Excel and CSV files; please check them before sending.")
@@ -4970,7 +5065,7 @@ def render_billing_portal_view():
                     st.warning(f"File '{fname}' is empty.")
                     continue
 
-                df_clean, _, _ = core_engine.fast_process_dataframe(df_raw, qc_codes, fname)
+                df_clean, _, bp_stats = core_engine.fast_process_dataframe(df_raw, qc_codes, fname, drop_high_non_china=True)
                 del df_raw
                 if df_clean is None or len(df_clean) == 0:
                     st.warning(f"No valid rate rows extracted from '{fname}'.")
@@ -5057,6 +5152,8 @@ def render_billing_portal_view():
                     "base_disk_p": base_disk_p,
                     "total_rows": n_tot,
                     "protected_count": prot_count,
+                    "rates_minus1_count": int((bp_stats or {}).get("rates_minus1_count", 0) or 0),
+                    "high_rate_removed": int((bp_stats or {}).get("high_rate_removed", 0) or 0),
                     "changed_count": len(mm_list),
                     "changed_preview": changed_preview,
                     "summary_map": [(f"{k[0]} → {k[1]}", v) for k, v in mm_summary.items()] if mm_summary else [],
@@ -5117,7 +5214,7 @@ def render_billing_portal_view():
                     </div>
                 </div>
                 <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">
-                    Source: {_html.escape(str(item.get('source_name', '')))} • {item.get('elapsed', 0):.2f}s • Date: <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + sum_badges) if sum_badges else ''}
+                    Source: {_html.escape(str(item.get('source_name', '')))} • {item.get('elapsed', 0):.2f}s • Date: <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + str(item['rates_minus1_count']) + ' blank→-1') if item.get('rates_minus1_count') else ''}{(' • ' + str(item['high_rate_removed']) + ' >$1 removed') if item.get('high_rate_removed') else ''}{(' • ' + sum_badges) if sum_badges else ''}
                 </div>
             </div>
             """, unsafe_allow_html=True)
