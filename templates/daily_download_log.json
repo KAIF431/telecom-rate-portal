@@ -3572,6 +3572,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Signal point (Customer CC) India dec aliba.xlsx"
+    },
+    {
+      "deck_id": "2abf3e33d0664459d8c8",
+      "date_ist": "2026-12-17",
+      "time_ist": "14:09:16",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Sigmatel (Customer CC) Saudi Arabia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3971,7 +3980,8 @@
     "6f9089631668358e5dfb",
     "69ed0fa344a7bd6766c2",
     "2a43d0a27df5efa37169",
-    "809a985c4e75b1196cd1"
+    "809a985c4e75b1196cd1",
+    "2abf3e33d0664459d8c8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
