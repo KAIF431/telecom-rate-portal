@@ -3230,6 +3230,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "TELECOM - TECHOPEN NFS (CUSTOMER CC Indonesia dec kaif.xlsx"
+    },
+    {
+      "deck_id": "e97f4c37d3797a53260a",
+      "date_ist": "2026-12-17",
+      "time_ist": "11:37:10",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "trwsting Standardized kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -3591,7 +3600,8 @@
     "452e2ef419dce6b5fe14",
     "f685166b5d38ec60e089",
     "cc67fcd74ce084462e30",
-    "aaf0d13701d00f29dedf"
+    "aaf0d13701d00f29dedf",
+    "e97f4c37d3797a53260a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
