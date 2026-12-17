@@ -3896,6 +3896,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "1 world technologies pte ltd. - MeraTalk NFS A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "9257db634ddf7ec220b8",
+      "date_ist": "2026-12-17",
+      "time_ist": "16:15:55",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Quickcom TKOS A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4331,7 +4340,8 @@
     "5c33d4add81ac21af1e5",
     "b72ec954510c66683f67",
     "b5519da0ae58b1737ea8",
-    "012e0d4303df9ab46f73"
+    "012e0d4303df9ab46f73",
+    "9257db634ddf7ec220b8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
