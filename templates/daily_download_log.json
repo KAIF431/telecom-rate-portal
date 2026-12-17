@@ -3815,6 +3815,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "ACE - IDT (Vendor Gold) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "ff3cf1c18008ea5a2c39",
+      "date_ist": "2026-12-17",
+      "time_ist": "15:56:26",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "ACE - IDT (Vendor Instant) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4241,7 +4250,8 @@
     "66523e4c92ef8adc5ad6",
     "095ce8ce6fceb8720c25",
     "28b29f574154d83e7345",
-    "c22791955e5c02fdf69e"
+    "c22791955e5c02fdf69e",
+    "ff3cf1c18008ea5a2c39"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
