@@ -3935,25 +3935,58 @@ def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
     return parsed_items
 
 
-def _render_bulk_rate_paste_box(items_key, prefix, key_suffix):
-    """Shared Quick Paste Rate List expander for Existing & New Customer Deck tabs."""
-    with st.expander("📋 Quick Paste Rate List (Email / WhatsApp)", expanded=False):
-        st.caption("Paste raw text like: `Chile - 0.004` or `Japan - Fix - 0.014 / Mobile - 0.021` (one per line)")
+def _render_bulk_rate_paste_box(items_key, prefix, key_suffix, heading_title="🎯 Destinations & Rates (Optional)"):
+    """Clean, high-visibility Quick Paste header + toggleable paste box for Customer Portal."""
+    open_key = f"{prefix}_quick_paste_open_{key_suffix}"
+    toggle_btn_key = f"{prefix}_btn_toggle_paste_{key_suffix}"
+    is_open = bool(st.session_state.get(open_key, False))
+
+    st.markdown(f"""
+    <style>
+    div.st-key-{toggle_btn_key} button {{
+        background: {'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)' if is_open else 'linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)'} !important;
+        border: 1.5px solid #0284C7 !important;
+        color: {'#FFFFFF' if is_open else '#0369A1'} !important;
+        font-weight: 700 !important;
+        font-size: 0.85rem !important;
+        box-shadow: 0 1px 4px rgba(2, 132, 199, 0.18) !important;
+    }}
+    div.st-key-{toggle_btn_key} button:hover {{
+        background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+        color: #FFFFFF !important;
+        border-color: #0369A1 !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+
+    c_hdr, c_qp = st.columns([2.8, 1.1], vertical_alignment="center")
+    with c_hdr:
+        st.markdown(f"<h5 style='margin: 0; padding: 0; color: #0F172A; font-weight: 700;'>{heading_title}</h5>", unsafe_allow_html=True)
+    with c_qp:
+        lbl = "✖ Close Quick Paste" if is_open else "📋 Quick Paste"
+        if st.button(lbl, key=toggle_btn_key, type="secondary", use_container_width=True):
+            st.session_state[open_key] = not is_open
+            st.rerun()
+
+    if not is_open:
+        return
+
+    with st.container(border=True):
         bulk_text = st.text_area(
-            "Paste rates here:",
+            "Quick Paste",
             value="",
-            height=120,
+            height=96,
             key=f"{prefix}_bulk_paste_{key_suffix}",
-            placeholder="Chile - 0.004\nSouth Korea - 0.0151\nJapan - Fix - 0.014 / Mobile - 0.021\nNew Zealand - Fix - 0.0169 / Mobile - 0.0151\nPakistan - 0.028\nUnited Kingdom - Fix 0.068 / Mobile 0.016\nLuxembourg - 0.03\nTurkey - 0.17\nFrance - 0.02",
+            placeholder="Paste rate list here...",
             label_visibility="collapsed",
         )
-        if st.button("⚡ Parse & Populate", key=f"{prefix}_btn_parse_bulk_{key_suffix}", type="secondary", use_container_width=True):
+        if st.button("⚡ Apply Rates", key=f"{prefix}_btn_parse_bulk_{key_suffix}", type="primary", use_container_width=True):
             if not str(bulk_text or "").strip():
                 st.warning("⚠️ Please paste some rate text first.")
                 return
             parsed = parse_bulk_rate_text(bulk_text, items_key)
             if not parsed:
-                st.warning("⚠️ No valid rates found in pasted text. Check format.")
+                st.warning("⚠️ No valid rates found in pasted text.")
                 return
             cur_items = st.session_state.get(items_key) or []
             existing = [it for it in cur_items if it.get("dest", "").strip() or it.get("rate", "").strip()]
@@ -3965,7 +3998,8 @@ def _render_bulk_rate_paste_box(items_key, prefix, key_suffix):
                 st.session_state[f"{prefix}_rate_in_{rk}"] = it.get("rate", "")
                 if it.get("breakout_label"):
                     st.session_state[f"{prefix}_breakout_sel_{rk}"] = it["breakout_label"]
-            st.success(f"✅ Parsed {len(parsed)} destination(s) from paste!")
+            st.session_state[open_key] = False
+            st.toast(f"✅ Added {len(parsed)} destination(s)!")
             st.rerun()
 
 
@@ -4933,12 +4967,11 @@ def render_customer_standardizer_view():
                 with c_fn2:
                     sel_eff_date = st.date_input("📅 Effective Date:", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
 
-                st.markdown("##### 🎯 Destinations & Rates (Optional)")
-
                 _render_bulk_rate_paste_box(
                     "cust_dest_items",
                     "cust",
                     f"{st.session_state.get('cust_uploader_key', 0)}_{cur_file_sig}",
+                    heading_title="🎯 Destinations & Rates (Optional)",
                 )
 
                 if "cust_dest_items" not in st.session_state:
@@ -5093,9 +5126,12 @@ def render_customer_standardizer_view():
                 sel_n_eff_date = st.date_input("📅 Effective Date:", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
 
             st.markdown("---")
-            st.markdown("##### 🎯 Custom Destination Overrides (Optional)")
-
-            _render_bulk_rate_paste_box("cust_new_dest_items", "cust_new", "new")
+            _render_bulk_rate_paste_box(
+                "cust_new_dest_items",
+                "cust_new",
+                "new",
+                heading_title="🎯 Custom Destination Overrides (Optional)",
+            )
 
             if "cust_new_dest_items" not in st.session_state:
                 st.session_state.cust_new_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
