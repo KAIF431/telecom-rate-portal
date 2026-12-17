@@ -3842,6 +3842,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "ACE - IDT (Vendor Dialer) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "75337dcb7f1c498a192b",
+      "date_ist": "2026-12-17",
+      "time_ist": "16:05:02",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "PE TELECOM - ROZPER NFS CUSTOMER CC australia new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4271,7 +4280,8 @@
     "c22791955e5c02fdf69e",
     "ff3cf1c18008ea5a2c39",
     "582044d972bd707ae2dd",
-    "071e641f8fdc819ae878"
+    "071e641f8fdc819ae878",
+    "75337dcb7f1c498a192b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
