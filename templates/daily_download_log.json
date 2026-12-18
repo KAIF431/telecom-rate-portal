@@ -4436,6 +4436,24 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Softtop Vendor Gold A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "f6305b704b59ca654a98",
+      "date_ist": "2026-12-18",
+      "time_ist": "11:37:10",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Softtop Vendor Instant A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "40adc7fd667c2cc9b58b",
+      "date_ist": "2026-12-18",
+      "time_ist": "11:37:12",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Softtop Vendor Platinum A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4931,7 +4949,9 @@
     "84dc0eeef809e25a7b54",
     "f038162552559eb1b2f5",
     "83728afba9500892ae4c",
-    "9f7a41640fd24d54784b"
+    "9f7a41640fd24d54784b",
+    "f6305b704b59ca654a98",
+    "40adc7fd667c2cc9b58b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
