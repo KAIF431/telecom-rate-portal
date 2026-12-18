@@ -4760,11 +4760,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "VOIPBOXX (Customer Prm) Taiwan inc aliba.xlsx"
+    },
+    {
+      "deck_id": "82408d1ca85a96913fa5",
+      "date_ist": "2026-12-18",
+      "time_ist": "13:06:47",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "COMSOL - Letsdial NFS (Vendor CC) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a5305846c5064a6bd85d",
-    "8f95079ee4209efa2e85",
     "fc403d4ebc1706342a2b",
     "535ca4ba097bf1b1f68d",
     "417002abaa98767981a1",
@@ -5262,7 +5269,9 @@
     "8d52a6fa4303314c18ed",
     "d3f30b436365ef89b08b",
     "9bdfd08aa15e8d674d5c",
-    "82d8d5647c2dbf00034b"
+    "82d8d5647c2dbf00034b",
+    "82408d1ca85a96913fa5",
+    "a5305846c5064a6bd85d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
