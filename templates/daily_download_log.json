@@ -4328,6 +4328,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Hayo - TechOpen (Vendor Platinum) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "f0e59fa8d078d3a92de5",
+      "date_ist": "2026-12-18",
+      "time_ist": "11:10:20",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "TELECALL - TECHOPEN VENDOR CC A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4811,7 +4820,8 @@
     "c9fa9fd6308ef2b08a9f",
     "50bc8bb985809d2e08de",
     "8e99da4fb18baf65f2c1",
-    "a5aba56426f10dddaaad"
+    "a5aba56426f10dddaaad",
+    "f0e59fa8d078d3a92de5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
