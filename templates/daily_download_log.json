@@ -4841,15 +4841,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT - Ajoxi (Vendor Instant) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "d010be55cea5eba60c5b",
+      "date_ist": "2026-12-18",
+      "time_ist": "13:30:39",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT - Ajoxi (Vendor Special) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "66e782c876c18bf8c3ed",
-    "2e1695e0612dc007a2c5",
-    "2c3d6ae78c28d0158537",
-    "7ba7c1702e42b53dd40e",
-    "8c78da68c7d56d5c8e3a",
-    "4f59ab211afe852e1f16",
     "d4203b929155f9aa9fad",
     "0a0e625ced21ad00f0b6",
     "c1bacf3ab01bd5a1d22c",
@@ -5343,7 +5346,13 @@
     "94f52dd24fac9f121c72",
     "d44c8c8f0c6dbf20151f",
     "95e9bf96f1629c1bef6c",
-    "888c3f90da6cf7e7a9cd"
+    "888c3f90da6cf7e7a9cd",
+    "d010be55cea5eba60c5b",
+    "d086ef713a5bb7ba6e6e",
+    "49fe91871c264feaaf3c",
+    "380368c117e1c1cfbedf",
+    "5054918a5151b34a9d13",
+    "66e782c876c18bf8c3ed"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
