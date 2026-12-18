@@ -5210,11 +5210,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Mushtech - Teloz NFS (Vendor TDM) A to Z Various dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "98871287fe353ff7f48d",
+      "date_ist": "2026-12-18",
+      "time_ist": "17:35:45",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Teloz NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "3282b0364a1211ad947f",
-    "e1dc1402ad4ec28cc601",
     "9d6d5409263f5f702fa2",
     "7883c533a4f9236e5faa",
     "5abb377a2ed3084867ba",
@@ -5712,7 +5719,9 @@
     "edccff4c3fdc1f274c6a",
     "e9e01b4750c167a5d1aa",
     "9c27e690f10064df10f2",
-    "53efbcadb32e78464b49"
+    "53efbcadb32e78464b49",
+    "98871287fe353ff7f48d",
+    "3282b0364a1211ad947f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
