@@ -5264,11 +5264,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM - Meratalk (Vendor Std NFS) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "fd3446dcb249f9723a51",
+      "date_ist": "2026-12-18",
+      "time_ist": "17:55:11",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM - Meratalk (Vendor CC NFS) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9566fb0f31a71cb61d90",
-    "3eac562176994ec3f397",
     "870f126024d57e86ddb9",
     "19a4d8005f68c6efa14f",
     "45bcf9a1d90864a2a88e",
@@ -5766,7 +5773,9 @@
     "cccc4ef5ef49a38323f3",
     "9aa578e9286cf205c42d",
     "982ec9c4cac742609e61",
-    "00722a2f65a395e407ac"
+    "00722a2f65a395e407ac",
+    "fd3446dcb249f9723a51",
+    "9566fb0f31a71cb61d90"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
