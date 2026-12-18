@@ -5174,11 +5174,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Rozper - (Vendor Dialer) NFS A to Z Various inc, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "596bab3cfdb296505657",
+      "date_ist": "2026-12-18",
+      "time_ist": "17:10:07",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM Teloz NFS (Vendor Std) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5506d8c18bae8f7655a8",
-    "6b628a3b9b3976c15b60",
     "af34daca462804c6edaa",
     "edccff4c3fdc1f274c6a",
     "e9e01b4750c167a5d1aa",
@@ -5676,7 +5683,9 @@
     "e95146911de255afc446",
     "2df93a64b9584a802705",
     "c8dbe9ee9832bd14555c",
-    "292f67e57a4ba577bc80"
+    "292f67e57a4ba577bc80",
+    "596bab3cfdb296505657",
+    "5506d8c18bae8f7655a8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
