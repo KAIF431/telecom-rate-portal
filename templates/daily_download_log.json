@@ -4220,6 +4220,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Sigma (Customer CC) Saudi Arabia dec kaif.xlsx"
+    },
+    {
+      "deck_id": "760f95688c355b35b48e",
+      "date_ist": "2026-12-18",
+      "time_ist": "10:54:55",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "A1 Telecom LLC - Techopen (Vendor CC) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4691,7 +4700,8 @@
     "ff088499425e9b510a70",
     "9e82f255c41a259fdef3",
     "6a2eb320a0625b888f10",
-    "efee725fcebeac109d94"
+    "efee725fcebeac109d94",
+    "760f95688c355b35b48e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
