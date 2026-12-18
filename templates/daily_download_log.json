@@ -4967,11 +4967,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Telegeeks Rozper NFS (Vendor CC) A to Z Various dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "6316b8cc0c93d8afc113",
+      "date_ist": "2026-12-18",
+      "time_ist": "15:39:41",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name HAYO TELECOM (Customer CC) Indonesia dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ce8a7153723e2effc4f5",
-    "fd9a84a813ea452e935c",
     "2e60939de52c9a5ee1d2",
     "893d8c971928f929063f",
     "4214815df77b9561b6b6",
@@ -5469,7 +5476,9 @@
     "173e64f17a5d5da0a5de",
     "7b09dc98a573774a69cd",
     "d61025d0c7e32daf12a8",
-    "3c09aff87efa8409254d"
+    "3c09aff87efa8409254d",
+    "6316b8cc0c93d8afc113",
+    "ce8a7153723e2effc4f5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
