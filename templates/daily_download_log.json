@@ -4571,12 +4571,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IVW - SOFTTOP (VENDOR PRM) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "1eed5c93615039c7d930",
+      "date_ist": "2026-12-18",
+      "time_ist": "12:08:37",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IVW - SOFTTOP (VENDOR DIALER) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7bbdd981cc93dfc88d13",
-    "d547615e3193c2e0cee0",
-    "75cf0fb92ca0b505f68d",
     "0d45979b3e04c3156c83",
     "9875c4a2855e1a68284e",
     "430282d0c5073321af00",
@@ -5073,7 +5079,10 @@
     "f9f6135263c1fdaebf0a",
     "43afde8fd4bf525a8514",
     "78ffb0754e7de2be4dca",
-    "cd448fcbfefc2b063bd5"
+    "cd448fcbfefc2b063bd5",
+    "1eed5c93615039c7d930",
+    "d06ad8cc3257d211fbdd",
+    "7bbdd981cc93dfc88d13"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
