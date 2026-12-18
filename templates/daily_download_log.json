@@ -712,15 +712,6 @@
       "filename": "Effebot Ajoxi (Customer CC) Various dec kaif.xlsx"
     },
     {
-      "deck_id": "469609d638652db6ada2",
-      "date_ist": "2026-12-11",
-      "time_ist": "14:59:13",
-      "username": "kaif",
-      "display_name": "Kaif",
-      "portal": "vendor",
-      "filename": "CMI VENDOR PRM A to Z Various same Kaif.xlsx"
-    },
-    {
       "deck_id": "ec1d6e9d9b6952b31eea",
       "date_ist": "2026-12-11",
       "time_ist": "14:59:11",
@@ -728,6 +719,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "MOBIK VENDOR PRM A to Z Various inc, dec Kaif.xlsx"
+    },
+    {
+      "deck_id": "469609d638652db6ada2",
+      "date_ist": "2026-12-11",
+      "time_ist": "14:59:13",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "CMI VENDOR PRM A to Z Various same Kaif.xlsx"
     },
     {
       "deck_id": "aaa03010a1e1e40951bc",
@@ -739,15 +739,6 @@
       "filename": "EASYVOIPCALL VENDOR CLI A to Z Various inc, dec, same Kaif.xlsx"
     },
     {
-      "deck_id": "a729e808d707affe7999",
-      "date_ist": "2026-12-11",
-      "time_ist": "14:59:17",
-      "username": "kaif",
-      "display_name": "Kaif",
-      "portal": "vendor",
-      "filename": "EASYVOIPCALL VENDOR CC A to Z Various inc, dec, same Kaif.xlsx"
-    },
-    {
       "deck_id": "13375555a88d2432ac8e",
       "date_ist": "2026-12-11",
       "time_ist": "14:59:16",
@@ -757,13 +748,13 @@
       "filename": "EASYVOIPCALL VENDOR NCLI A to Z Various inc, dec, same Kaif.xlsx"
     },
     {
-      "deck_id": "1df33d516d38c5076a73",
+      "deck_id": "a729e808d707affe7999",
       "date_ist": "2026-12-11",
-      "time_ist": "15:07:39",
+      "time_ist": "14:59:17",
       "username": "kaif",
       "display_name": "Kaif",
       "portal": "vendor",
-      "filename": "9Eons Vendor CC A to Z Various inc, dec Kaif.xlsx"
+      "filename": "EASYVOIPCALL VENDOR CC A to Z Various inc, dec, same Kaif.xlsx"
     },
     {
       "deck_id": "df75caf1b94490593bf3",
@@ -773,6 +764,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "9Eons Vendor PRm A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "1df33d516d38c5076a73",
+      "date_ist": "2026-12-11",
+      "time_ist": "15:07:39",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "9Eons Vendor CC A to Z Various inc, dec Kaif.xlsx"
     },
     {
       "deck_id": "0342202c4ac108baff8b",
@@ -1072,15 +1072,6 @@
       "filename": "Name - Telecom Italia Sparkle (Vendor Platinum) A to Z Various inc, dec, same Arhama.xlsx"
     },
     {
-      "deck_id": "2e1695e0612dc007a2c5",
-      "date_ist": "2026-12-11",
-      "time_ist": "16:29:41",
-      "username": "kaif",
-      "display_name": "Kaif",
-      "portal": "vendor",
-      "filename": "Name - Quick - Vendor Std A to Z Various inc, dec, same Kaif.xlsx"
-    },
-    {
       "deck_id": "2c3d6ae78c28d0158537",
       "date_ist": "2026-12-11",
       "time_ist": "16:29:40",
@@ -1090,6 +1081,15 @@
       "filename": "Name - Quick - Vendor PRM A to Z Various inc, dec, same Kaif.xlsx"
     },
     {
+      "deck_id": "2e1695e0612dc007a2c5",
+      "date_ist": "2026-12-11",
+      "time_ist": "16:29:41",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Quick - Vendor Std A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
       "deck_id": "7ba7c1702e42b53dd40e",
       "date_ist": "2026-12-11",
       "time_ist": "16:29:42",
@@ -1097,6 +1097,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Quick - Vendor CC A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "c1bacf3ab01bd5a1d22c",
+      "date_ist": "2026-12-11",
+      "time_ist": "16:47:04",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "ACE IDT Express Vendor Dialer A to Z Various inc, same Kaif.xlsx"
     },
     {
       "deck_id": "8c78da68c7d56d5c8e3a",
@@ -1133,15 +1142,6 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "ACE IDT Express Vendor Instant A to Z Various same Kaif.xlsx"
-    },
-    {
-      "deck_id": "c1bacf3ab01bd5a1d22c",
-      "date_ist": "2026-12-11",
-      "time_ist": "16:47:04",
-      "username": "kaif",
-      "display_name": "Kaif",
-      "portal": "vendor",
-      "filename": "ACE IDT Express Vendor Dialer A to Z Various inc, same Kaif.xlsx"
     },
     {
       "deck_id": "6ec0fd8b010493c250e4",
@@ -1207,15 +1207,6 @@
       "filename": "IDT Express Twiching Vendor Gold A to Z Various dec, same Kaif.xlsx"
     },
     {
-      "deck_id": "073933184277d038a0c8",
-      "date_ist": "2026-12-11",
-      "time_ist": "17:16:02",
-      "username": "kaif",
-      "display_name": "Kaif",
-      "portal": "vendor",
-      "filename": "IDT Express Twiching Vendor Platinum A to Z Various same Kaif.xlsx"
-    },
-    {
       "deck_id": "64c4cf088df6a89c3d4c",
       "date_ist": "2026-12-11",
       "time_ist": "17:16:01",
@@ -1223,6 +1214,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Twiching Vendor Instant A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "073933184277d038a0c8",
+      "date_ist": "2026-12-11",
+      "time_ist": "17:16:02",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Twiching Vendor Platinum A to Z Various same Kaif.xlsx"
     },
     {
       "deck_id": "3ad46f1c936557574878",
@@ -1999,15 +1999,6 @@
       "filename": "IVW - SOFTTOP (VENDOR STD) A to Z Various inc, dec, same Kaif.xlsx"
     },
     {
-      "deck_id": "e95146911de255afc446",
-      "date_ist": "2026-12-14",
-      "time_ist": "11:06:04",
-      "username": "kaif",
-      "display_name": "Kaif",
-      "portal": "vendor",
-      "filename": "IVW - SOFTTOP (VENDOR Dialer) A to Z Various inc, dec, same Kaif.xlsx"
-    },
-    {
       "deck_id": "2df93a64b9584a802705",
       "date_ist": "2026-12-14",
       "time_ist": "11:06:03",
@@ -2015,6 +2006,15 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Rozper - (Vendor Dialer) NFS A to Z Various dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "e95146911de255afc446",
+      "date_ist": "2026-12-14",
+      "time_ist": "11:06:04",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IVW - SOFTTOP (VENDOR Dialer) A to Z Various inc, dec, same Kaif.xlsx"
     },
     {
       "deck_id": "c8dbe9ee9832bd14555c",
@@ -3961,15 +3961,6 @@
       "filename": "Bluestar Communication LLC Rozper NFS (Customer CC) China dec aliba.xlsx"
     },
     {
-      "deck_id": "8cae8f69e10803f26120",
-      "date_ist": "2026-12-17",
-      "time_ist": "16:21:44",
-      "username": "arhama",
-      "display_name": "Arhama",
-      "portal": "vendor",
-      "filename": "Twiching Quickcom (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
-    },
-    {
       "deck_id": "289f0403847dc9db7393",
       "date_ist": "2026-12-17",
       "time_ist": "16:21:43",
@@ -3977,6 +3968,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "dialer A to Z Various inc, same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "8cae8f69e10803f26120",
+      "date_ist": "2026-12-17",
+      "time_ist": "16:21:44",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Twiching Quickcom (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     },
     {
       "deck_id": "18ff2161db00f0109a59",
@@ -4499,11 +4499,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "AlkaIP Telecom Softtop (Vendor Prm) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "b06dec5720f13b0f958f",
+      "date_ist": "2026-12-18",
+      "time_ist": "11:46:02",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Inc. - TechOpen (Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e0456c1c3be0e5716a66",
-    "1e10ac4348aab0569fb6",
     "8c750bdf6c3ad6ff646b",
     "04bb5994c3efa97e5069",
     "ed0c6cbb2db127d7dbb0",
@@ -5001,7 +5008,9 @@
     "33d3c22c2d3065038a6f",
     "24bff3ee180093ba8d9b",
     "fc5a21cd33ca5db42b7d",
-    "e02ade0d545c468afd51"
+    "e02ade0d545c468afd51",
+    "b06dec5720f13b0f958f",
+    "e0456c1c3be0e5716a66"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
