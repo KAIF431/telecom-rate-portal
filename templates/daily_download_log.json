@@ -4607,13 +4607,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "WII Telecom - Letsdial (Vendor CC) A to Z Various inc, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "705ee6973177c218c871",
+      "date_ist": "2026-12-18",
+      "time_ist": "12:35:35",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Letsdial (Vendor Ncli) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ddd118f7a142f8a3c413",
-    "abc81424993d58b5a577",
-    "872982ecff0ce0742b6d",
-    "75ad1fd2e3292de25d63",
     "13efc4a46739036aa20b",
     "31d6a740febee7078782",
     "ae69fcf3b696edc82fc4",
@@ -5109,7 +5114,11 @@
     "091be2b68e20fdc5d0cf",
     "d61edfc79b654294d272",
     "a1fa4b734095ac519289",
-    "aa71db9cd815f27f0814"
+    "aa71db9cd815f27f0814",
+    "705ee6973177c218c871",
+    "df38238722ed1edf0549",
+    "ea34ab1aec8927b6f00f",
+    "ddd118f7a142f8a3c413"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
