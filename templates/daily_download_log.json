@@ -4175,6 +4175,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "A2Z telecom - Softtop (Customer CC) Various dec kaif.xlsx"
+    },
+    {
+      "deck_id": "973afb361d0d9a229ccd",
+      "date_ist": "2026-12-18",
+      "time_ist": "10:43:09",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Digital Wholesale Solution Techopen (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4641,7 +4650,8 @@
     "78866a04d409b7883fed",
     "78d58c9d1408c8dde5a1",
     "217d032409f021f72691",
-    "671f08320bf0c350257b"
+    "671f08320bf0c350257b",
+    "973afb361d0d9a229ccd"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
