@@ -4463,6 +4463,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Softtop Vendor Spacial A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "33d3c22c2d3065038a6f",
+      "date_ist": "2026-12-18",
+      "time_ist": "11:37:28",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "QUICKCOM TELECOM - TECHOPEN (Vendor Std) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4961,7 +4970,8 @@
     "9f7a41640fd24d54784b",
     "f6305b704b59ca654a98",
     "40adc7fd667c2cc9b58b",
-    "821022ffff1348992260"
+    "821022ffff1348992260",
+    "33d3c22c2d3065038a6f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
