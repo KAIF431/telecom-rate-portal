@@ -4994,11 +4994,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "AlkaIP - TechOpen (Customer CC) Indonesia dec aliba.xlsx"
+    },
+    {
+      "deck_id": "8761c3b35eaad42d08ee",
+      "date_ist": "2026-12-18",
+      "time_ist": "15:59:09",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Network Creative Solutions - TechOpen (Customer CC) South Africa inc Ghana inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "398cedce1d140be95ec6",
-    "89b41e96e005eefa95a8",
     "793ddb65e5399db7f628",
     "44773970bd5a4cf3d78e",
     "626f8fc8155b57606b63",
@@ -5496,7 +5503,9 @@
     "fd9a84a813ea452e935c",
     "2e60939de52c9a5ee1d2",
     "c50378803cc35ed182ac",
-    "a6574ee0552cd0ac4669"
+    "a6574ee0552cd0ac4669",
+    "8761c3b35eaad42d08ee",
+    "398cedce1d140be95ec6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
