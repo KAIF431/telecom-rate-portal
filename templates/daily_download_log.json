@@ -4778,11 +4778,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Bharti Airtel - Letsdial NFS (Vendor Gold) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "bc637d4ff0e34236c4f9",
+      "date_ist": "2026-12-18",
+      "time_ist": "13:12:06",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Synthinc Technologies - Teloz NFS (Customer CC) indonesia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b2cf21b00714546ca58b",
-    "ffbb4fbbf06a817c9165",
     "cd604cb9bbbd5f215c35",
     "08144d46242658019b72",
     "b2f294e323617a163528",
@@ -5280,7 +5287,9 @@
     "a5305846c5064a6bd85d",
     "0020019507ffb5b950c0",
     "8f95079ee4209efa2e85",
-    "fc403d4ebc1706342a2b"
+    "fc403d4ebc1706342a2b",
+    "bc637d4ff0e34236c4f9",
+    "b2cf21b00714546ca58b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
