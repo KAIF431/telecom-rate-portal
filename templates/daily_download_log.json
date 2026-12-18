@@ -4661,11 +4661,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "FRS Cloud Letsdial (Vendor CC) A to Z Various inc, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "84cfdcf55e565191e69f",
+      "date_ist": "2026-12-18",
+      "time_ist": "12:45:01",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Express Letsdial (Platinum OUT) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5cbe75f88b139e89b24a",
-    "ca432b5aab9aef79e0cf",
     "a24c06823389aa980506",
     "edb4accf9600202fb4fc",
     "a05d502ed825340a40d9",
@@ -5163,7 +5170,9 @@
     "da6d0c64d5b99576b824",
     "9cb9f8d487d6914a9c5f",
     "fbcfe8d2459c7117ae97",
-    "94a6aee19c8a41464220"
+    "94a6aee19c8a41464220",
+    "84cfdcf55e565191e69f",
+    "5cbe75f88b139e89b24a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
