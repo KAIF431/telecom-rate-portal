@@ -4166,6 +4166,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name Eventus Tech (Customer CC) Indonesia inc kaif.xlsx"
+    },
+    {
+      "deck_id": "671f08320bf0c350257b",
+      "date_ist": "2026-12-18",
+      "time_ist": "10:41:58",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "A2Z telecom - Softtop (Customer CC) Various dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4631,7 +4640,8 @@
     "016658216bbf731a287c",
     "78866a04d409b7883fed",
     "78d58c9d1408c8dde5a1",
-    "217d032409f021f72691"
+    "217d032409f021f72691",
+    "671f08320bf0c350257b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
