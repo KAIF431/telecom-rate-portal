@@ -4148,6 +4148,15 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Reazsoft-Meratalk (Customer CC) Thailand inc Bangladesh new kaif.xlsx"
+    },
+    {
+      "deck_id": "78d58c9d1408c8dde5a1",
+      "date_ist": "2026-12-18",
+      "time_ist": "10:33:16",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "NAME - COMMUNSOLUTION (CUSTOMER CC) Japan inc Japan dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4611,7 +4620,8 @@
     "fc12d9aacc42481489b4",
     "1d728a7b17aa61419cd2",
     "016658216bbf731a287c",
-    "78866a04d409b7883fed"
+    "78866a04d409b7883fed",
+    "78d58c9d1408c8dde5a1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
