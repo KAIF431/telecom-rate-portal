@@ -4643,12 +4643,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "MONTNETS INTERNATIONAL - Letsdial (Vendor CC) A to Z Various new Kaif.xlsx"
+    },
+    {
+      "deck_id": "0fb42050b68f4a1ef2d1",
+      "date_ist": "2026-12-18",
+      "time_ist": "12:39:16",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "MONTNETS INTERNATIONAL - Letsdial (Vendor CC) A to Z Various new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5e97c046dbbe4b0c22e6",
-    "9cb9f8d487d6914a9c5f",
-    "fbcfe8d2459c7117ae97",
     "94a6aee19c8a41464220",
     "b3b768b3c663d1abef97",
     "54f190ae03cbf229adcf",
@@ -5145,7 +5151,10 @@
     "16c30e1fc1adb1cffe1f",
     "dd1fa38cfc1b63ef7612",
     "ab73d2befbb892d3d9e5",
-    "7c090f06962783849f66"
+    "7c090f06962783849f66",
+    "0fb42050b68f4a1ef2d1",
+    "0f5d21a3ca70a259b603",
+    "5e97c046dbbe4b0c22e6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
