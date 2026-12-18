@@ -4706,11 +4706,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Express Letsdial (Dialer) A to Z Various inc, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "c4718b4eff35bf1957f0",
+      "date_ist": "2026-12-18",
+      "time_ist": "12:51:49",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "IVOIPE TWICHING CUSTOMER CC A to Z new aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "469609d638652db6ada2",
-    "ec1d6e9d9b6952b31eea",
     "aaa03010a1e1e40951bc",
     "a729e808d707affe7999",
     "13375555a88d2432ac8e",
@@ -5208,7 +5215,9 @@
     "f6f5d0782c3578c73062",
     "1c14a9b357024edaf2e7",
     "f95c22f407b88cbf4330",
-    "3afaefb9e439cfdad176"
+    "3afaefb9e439cfdad176",
+    "c4718b4eff35bf1957f0",
+    "469609d638652db6ada2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
