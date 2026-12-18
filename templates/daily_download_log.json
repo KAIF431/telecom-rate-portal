@@ -5201,11 +5201,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM Teloz NFS (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "9c27e690f10064df10f2",
+      "date_ist": "2026-12-18",
+      "time_ist": "17:34:21",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Mushtech - Teloz NFS (Vendor TDM) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "53efbcadb32e78464b49",
-    "890f4357a3a30bcd36e6",
     "3282b0364a1211ad947f",
     "e1dc1402ad4ec28cc601",
     "9d6d5409263f5f702fa2",
@@ -5703,7 +5710,9 @@
     "4a50c8c590a91e8069a1",
     "6b628a3b9b3976c15b60",
     "edccff4c3fdc1f274c6a",
-    "e9e01b4750c167a5d1aa"
+    "e9e01b4750c167a5d1aa",
+    "9c27e690f10064df10f2",
+    "53efbcadb32e78464b49"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
