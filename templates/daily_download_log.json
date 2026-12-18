@@ -5084,11 +5084,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "EasyVoip Call Rozpar NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "26d2c5dfe58c07ec998a",
+      "date_ist": "2026-12-18",
+      "time_ist": "16:33:42",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Quickcom Telecom Rozper NFS (Vendor NCLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fe6caef335f7c71c2704",
-    "539dfc6d96fd1041c980",
     "bbae81ea781226e5d5b7",
     "47341904225d357c5d04",
     "2493b5aeedb6df0414db",
@@ -5586,7 +5593,9 @@
     "119c0cc8641664bb548b",
     "d74370fc313613d0fc7d",
     "947c2422398b06c41f32",
-    "89170a6162a660f2714f"
+    "89170a6162a660f2714f",
+    "26d2c5dfe58c07ec998a",
+    "fe6caef335f7c71c2704"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
