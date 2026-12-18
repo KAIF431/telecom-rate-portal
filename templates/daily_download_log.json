@@ -4814,11 +4814,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Shori Telecom Teloz NFS (Customer CC) Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "a7fffd38a310e445685c",
+      "date_ist": "2026-12-18",
+      "time_ist": "13:30:06",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT - Ajoxi (Vendor Platinum) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ad275253fa277bf4056a",
-    "94f52dd24fac9f121c72",
     "d44c8c8f0c6dbf20151f",
     "d086ef713a5bb7ba6e6e",
     "49fe91871c264feaaf3c",
@@ -5316,7 +5323,9 @@
     "599c5bcf725ff7f84ba5",
     "b2f294e323617a163528",
     "9a7e8fb4535226314d99",
-    "474e9fd891ea12018017"
+    "474e9fd891ea12018017",
+    "a7fffd38a310e445685c",
+    "ad275253fa277bf4056a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
