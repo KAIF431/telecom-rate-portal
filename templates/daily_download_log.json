@@ -5291,11 +5291,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall - Meratalk (Vendor STD NFS) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "499adf98430d1c0c9d52",
+      "date_ist": "2026-12-18",
+      "time_ist": "18:00:35",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "mokrina - Teloz NFS (Vendor CC) A to Z Various dec, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4effa15bb60320b93907",
-    "a316fb3add5dd7aaa7fd",
     "0a3ab6a73b11dda4fcd6",
     "9518a64c33c1c94352fd",
     "535f4527f7fa7b3cdcfa",
@@ -5793,7 +5800,9 @@
     "3eac562176994ec3f397",
     "870f126024d57e86ddb9",
     "7a3732d29a63197da5b5",
-    "45fea0a65dad2c4ea541"
+    "45fea0a65dad2c4ea541",
+    "499adf98430d1c0c9d52",
+    "4effa15bb60320b93907"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
