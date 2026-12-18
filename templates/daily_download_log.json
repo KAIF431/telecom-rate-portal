@@ -5120,14 +5120,27 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "QUICKCOM TELECOM - ROZPER (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "a1cbd0dcbb8e3c24f58a",
+      "date_ist": "2026-12-18",
+      "time_ist": "16:42:01",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Rozper - (Vendor Platinum) NFS A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "82f1da59d3ce065ed816",
+      "date_ist": "2026-12-18",
+      "time_ist": "16:42:16",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Smartbiz - Meratalk NFS (Customer CC) Mexico dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "50e033689d146bbcd970",
-    "7ce6151352c6220bfe42",
-    "47056139182a67c86c37",
-    "60563b824d3a6704f2bd",
-    "5fd835e6a560819bd064",
     "2098b341f14f54bf37cf",
     "b92102d97d3ca307d3a8",
     "f0ee05c62b65bd9c0bcf",
@@ -5622,7 +5635,12 @@
     "a00ddd93c492bee9aec2",
     "8b78b34219b3e3eb8111",
     "a30d10d869deafd4f71e",
-    "0dbc5932aefce06f3784"
+    "0dbc5932aefce06f3784",
+    "82f1da59d3ce065ed816",
+    "50e033689d146bbcd970",
+    "a1cbd0dcbb8e3c24f58a",
+    "7ce6151352c6220bfe42",
+    "47056139182a67c86c37"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
