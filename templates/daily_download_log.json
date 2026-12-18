@@ -4796,11 +4796,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Synthinc Technologies - Teloz NFS (Customer CC) Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "599c5bcf725ff7f84ba5",
+      "date_ist": "2026-12-18",
+      "time_ist": "13:20:20",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "AlkaIP Telecom - Ajoxi (Vendor CC) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b2f294e323617a163528",
-    "e68e77c811cde24ac014",
     "474e9fd891ea12018017",
     "3886a716e1426e96cb98",
     "ad275253fa277bf4056a",
@@ -5298,7 +5305,9 @@
     "bc637d4ff0e34236c4f9",
     "b2cf21b00714546ca58b",
     "8d55d1943a85fa8194a4",
-    "cd604cb9bbbd5f215c35"
+    "cd604cb9bbbd5f215c35",
+    "599c5bcf725ff7f84ba5",
+    "b2f294e323617a163528"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
