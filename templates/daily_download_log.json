@@ -5012,12 +5012,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Saarctel Limited LetsDial (Customer CC) Bangladesh dec aliba.xlsx"
+    },
+    {
+      "deck_id": "1cd7f520cba7c1e77ef9",
+      "date_ist": "2026-12-18",
+      "time_ist": "16:07:46",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "AlkaIP Telecom Rozper NFS (Vendor CLI) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "626f8fc8155b57606b63",
-    "d3491a655eb200bca539",
-    "6ccf12c1f1b7dd64fac4",
     "717e255dedbb16e82896",
     "f454b74a176474f3d0a3",
     "4f3d33c150c4e324d426",
@@ -5514,7 +5520,10 @@
     "8761c3b35eaad42d08ee",
     "398cedce1d140be95ec6",
     "06c37d934a8dea3c2e80",
-    "793ddb65e5399db7f628"
+    "793ddb65e5399db7f628",
+    "1cd7f520cba7c1e77ef9",
+    "44773970bd5a4cf3d78e",
+    "626f8fc8155b57606b63"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
