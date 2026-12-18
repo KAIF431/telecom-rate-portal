@@ -5318,12 +5318,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "NG NETWORKS Teloz (Vendor CLI) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "1fdba6db4207d5c4e219",
+      "date_ist": "2026-12-18",
+      "time_ist": "18:16:01",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall - Meratalk (Vendor CLI NFS) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "20c66623d59b452763ad",
-    "4240a5c9e4d8d689e591",
-    "acb7cad79d0bf67ff043",
     "46a952e85b5a45d8b904",
     "22e4b41f50cc576a64ba",
     "6a280567d11d4474a194",
@@ -5820,7 +5826,10 @@
     "eb51b0373228abd5ffb5",
     "0a3ab6a73b11dda4fcd6",
     "5d07c3a23fd47b09b00c",
-    "535f4527f7fa7b3cdcfa"
+    "535f4527f7fa7b3cdcfa",
+    "1fdba6db4207d5c4e219",
+    "e302b5d1a1a2cca6aa1d",
+    "20c66623d59b452763ad"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
