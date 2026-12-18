@@ -4805,11 +4805,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "AlkaIP Telecom - Ajoxi (Vendor CC) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "9a7e8fb4535226314d99",
+      "date_ist": "2026-12-18",
+      "time_ist": "13:26:51",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Shori Telecom Teloz NFS (Customer CC) Indonesia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "474e9fd891ea12018017",
-    "3886a716e1426e96cb98",
     "ad275253fa277bf4056a",
     "94f52dd24fac9f121c72",
     "d44c8c8f0c6dbf20151f",
@@ -5307,7 +5314,9 @@
     "8d55d1943a85fa8194a4",
     "cd604cb9bbbd5f215c35",
     "599c5bcf725ff7f84ba5",
-    "b2f294e323617a163528"
+    "b2f294e323617a163528",
+    "9a7e8fb4535226314d99",
+    "474e9fd891ea12018017"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
