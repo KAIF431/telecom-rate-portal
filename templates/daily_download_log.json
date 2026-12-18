@@ -5048,11 +5048,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Vorux Telecom - Rozpar NFS (Customer CC) Bangladesh inc aliba.xlsx"
+    },
+    {
+      "deck_id": "061abf7d4039c12e8de5",
+      "date_ist": "2026-12-18",
+      "time_ist": "16:22:14",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Bharti Airtel - Rozper NFS Vendor A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "751ebf5f8abd2f404903",
-    "fca48bec9441e971b9d0",
     "3420caa7b2620c9b882c",
     "ad0097295859076e97d9",
     "ce1df1e730e65242933b",
@@ -5550,7 +5557,9 @@
     "5ca5bf7515e2ac791af4",
     "d38971f13d3401093aaa",
     "7f77b31b2a8d81ccdd4a",
-    "41e2f5e411c0b590ba5f"
+    "41e2f5e411c0b590ba5f",
+    "061abf7d4039c12e8de5",
+    "751ebf5f8abd2f404903"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
