@@ -4904,12 +4904,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "GeoNet Telecom - Ajoxi NFS (Vendor CC) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "d387fd17cc3c01565532",
+      "date_ist": "2026-12-18",
+      "time_ist": "13:50:22",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "VoxPace (Customer Prm) Pakistan dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "17020eab70f76d244e60",
-    "2afd188fa7ff36a53399",
-    "eb675ea81e585eb1a143",
     "59d690db35477846d411",
     "e2a6e1b4e0a45704c4b7",
     "536f63f637c6a7982b78",
@@ -5406,7 +5412,10 @@
     "2391ac437b7ec63203b4",
     "b219da0b205edf9a7faf",
     "cdf834685b2bc467a315",
-    "148fd603cbcfed0aee5b"
+    "148fd603cbcfed0aee5b",
+    "d387fd17cc3c01565532",
+    "a951eea8f1df5429f0c8",
+    "17020eab70f76d244e60"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
