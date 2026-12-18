@@ -4922,11 +4922,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Zhongda (CUSTOMER CC ) China inc aliba.xlsx"
+    },
+    {
+      "deck_id": "ce4e5946edd50c799829",
+      "date_ist": "2026-12-18",
+      "time_ist": "15:12:35",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Manor It - Twiching ( Customer CC ) Belgium dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "536f63f637c6a7982b78",
-    "0b307a44fe5655c5af20",
     "76d6bced5d21f8527a82",
     "2e35105544d6396533cb",
     "a8b0055e0ef3e2f2ab1c",
@@ -5424,7 +5431,9 @@
     "a951eea8f1df5429f0c8",
     "17020eab70f76d244e60",
     "578db37e28fc5a275165",
-    "59d690db35477846d411"
+    "59d690db35477846d411",
+    "ce4e5946edd50c799829",
+    "536f63f637c6a7982b78"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
