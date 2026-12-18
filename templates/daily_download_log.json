@@ -4364,6 +4364,15 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Telecall - Techopen Vendor CLI A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "bbb2df857368f0c5a907",
+      "date_ist": "2026-12-18",
+      "time_ist": "11:16:36",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "NESOTELECOM - TECHOPEN (VENDOR CC) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4851,7 +4860,8 @@
     "f0e59fa8d078d3a92de5",
     "3025aa64853fb5512c16",
     "b542317938c334c12a8c",
-    "807af6968072f7941ff9"
+    "807af6968072f7941ff9",
+    "bbb2df857368f0c5a907"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
