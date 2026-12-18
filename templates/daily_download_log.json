@@ -5300,11 +5300,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "mokrina - Teloz NFS (Vendor CC) A to Z Various dec, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "eb51b0373228abd5ffb5",
+      "date_ist": "2026-12-18",
+      "time_ist": "18:04:52",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Hayo - TechOpen (Vendor CC) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "0a3ab6a73b11dda4fcd6",
-    "9518a64c33c1c94352fd",
     "535f4527f7fa7b3cdcfa",
     "e302b5d1a1a2cca6aa1d",
     "20c66623d59b452763ad",
@@ -5802,7 +5809,9 @@
     "7a3732d29a63197da5b5",
     "45fea0a65dad2c4ea541",
     "499adf98430d1c0c9d52",
-    "4effa15bb60320b93907"
+    "4effa15bb60320b93907",
+    "eb51b0373228abd5ffb5",
+    "0a3ab6a73b11dda4fcd6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
