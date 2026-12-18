@@ -4598,12 +4598,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Citic- Techopen (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "d61edfc79b654294d272",
+      "date_ist": "2026-12-18",
+      "time_ist": "12:31:25",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "WII Telecom - Letsdial (Vendor CC) A to Z Various inc, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "aa71db9cd815f27f0814",
-    "df38238722ed1edf0549",
-    "ea34ab1aec8927b6f00f",
     "ddd118f7a142f8a3c413",
     "abc81424993d58b5a577",
     "872982ecff0ce0742b6d",
@@ -5100,7 +5106,10 @@
     "75cf0fb92ca0b505f68d",
     "0d45979b3e04c3156c83",
     "74b7e2508ccc9cff2584",
-    "091be2b68e20fdc5d0cf"
+    "091be2b68e20fdc5d0cf",
+    "d61edfc79b654294d272",
+    "a1fa4b734095ac519289",
+    "aa71db9cd815f27f0814"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
