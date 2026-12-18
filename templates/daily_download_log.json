@@ -4490,6 +4490,15 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "ARSHAD VOICE - TWICHING NFS CUSTOMER CLI Uruguay new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "e02ade0d545c468afd51",
+      "date_ist": "2026-12-18",
+      "time_ist": "11:43:40",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "AlkaIP Telecom Softtop (Vendor Prm) A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
@@ -4991,7 +5000,8 @@
     "821022ffff1348992260",
     "33d3c22c2d3065038a6f",
     "24bff3ee180093ba8d9b",
-    "fc5a21cd33ca5db42b7d"
+    "fc5a21cd33ca5db42b7d",
+    "e02ade0d545c468afd51"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
