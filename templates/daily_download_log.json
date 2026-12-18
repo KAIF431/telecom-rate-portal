@@ -4526,14 +4526,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "EasyVoipCall Inc. - TechOpen (Vendor NCLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "06fc598a2f25e562653c",
+      "date_ist": "2026-12-18",
+      "time_ist": "11:46:10",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Citic- Techopen (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "191ffd017868f5fc0b0c",
-    "b16d6723b0136269aaa0",
-    "328a239cc6623dcf12b1",
-    "7810e407215c9a8e6d07",
-    "888e55f095179f8c2172",
     "f4b128ba7f96e0e1e545",
     "972522a293721b34d3c4",
     "9587be15c60f6539ec59",
@@ -5028,7 +5032,12 @@
     "04bb5994c3efa97e5069",
     "ed0c6cbb2db127d7dbb0",
     "a3d1ac037c6683006edb",
-    "8c93f45c5d324083bde1"
+    "8c93f45c5d324083bde1",
+    "06fc598a2f25e562653c",
+    "2566a6d59889f062d22c",
+    "4deae413a8ebf47a3071",
+    "954dcef6bfd6a70b3b7d",
+    "191ffd017868f5fc0b0c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
