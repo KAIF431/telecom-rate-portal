@@ -5363,11 +5363,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "ADS NFS CUSTOMER CC Hong kong new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "18c7358d43e52f9d2637",
+      "date_ist": "2026-12-18",
+      "time_ist": "19:03:36",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Itelephonic Net (Customer CC) Various inc dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "139ba68b54a7b4a40d30",
-    "506a2c22b0ce25b7b3ff",
     "c42c6ed6bda6a1482184",
     "bd82d5e21c776bdf3ea4",
     "f2a6128ca6112170bc82",
@@ -5865,7 +5872,9 @@
     "16e98b03938836d434cc",
     "00777d37e15a328e28df",
     "8d40f1491beaa488cf10",
-    "f42b390365d57acbbbc1"
+    "f42b390365d57acbbbc1",
+    "18c7358d43e52f9d2637",
+    "139ba68b54a7b4a40d30"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
