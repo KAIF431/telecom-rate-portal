@@ -4859,11 +4859,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT - Ajoxi (Vendor Dialer) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "2293725784f1bde8f310",
+      "date_ist": "2026-12-18",
+      "time_ist": "13:41:51",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IVW - AJOXI (Vendor Prm) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "cdb70329981e7964cea5",
-    "ab24fe3d26421acf77b1",
     "c885bda7888f9e6a3e38",
     "073933184277d038a0c8",
     "64c4cf088df6a89c3d4c",
@@ -5361,7 +5368,9 @@
     "7ba7c1702e42b53dd40e",
     "8c78da68c7d56d5c8e3a",
     "4f59ab211afe852e1f16",
-    "d4203b929155f9aa9fad"
+    "d4203b929155f9aa9fad",
+    "2293725784f1bde8f310",
+    "cdb70329981e7964cea5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
