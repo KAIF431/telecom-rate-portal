@@ -4553,11 +4553,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "NAME - COMMUNSOLUTION NFS (VENDOR CLI) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "f9f6135263c1fdaebf0a",
+      "date_ist": "2026-12-18",
+      "time_ist": "12:05:52",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IVW - SOFTTOP (VENDOR STD) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "43afde8fd4bf525a8514",
-    "c088d2f87a76fead1ce4",
     "cd448fcbfefc2b063bd5",
     "d06ad8cc3257d211fbdd",
     "7bbdd981cc93dfc88d13",
@@ -5055,7 +5062,9 @@
     "d5f5a1c73f4dc300cd1d",
     "f4b128ba7f96e0e1e545",
     "882238e30670a503aec4",
-    "9587be15c60f6539ec59"
+    "9587be15c60f6539ec59",
+    "f9f6135263c1fdaebf0a",
+    "43afde8fd4bf525a8514"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
