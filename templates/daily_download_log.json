@@ -5516,11 +5516,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Bharti Airtel - Meratalk NFS (Vendor Gold) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "5f6b35d28e2377f1c09e",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:46:47",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Omobio Connect - Teloz NFS (Vendor CLI) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ba24598f8b3a1feeb795",
-    "0396d271d7a7478a9f37",
     "d1785ebcb29724814ef1",
     "59899788e422fa3372af",
     "b050506ec6b311ea6e8f",
@@ -6018,7 +6025,9 @@
     "a4606b31d8c4aafdefd3",
     "9efeb1932061f1149e01",
     "d251892d6b1fbd530333",
-    "eb23e27ab9a1a7c8ac32"
+    "eb23e27ab9a1a7c8ac32",
+    "5f6b35d28e2377f1c09e",
+    "ba24598f8b3a1feeb795"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
