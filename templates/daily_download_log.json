@@ -5534,11 +5534,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "MUSHTECH - VELVOZ NFS (VENDOR CC) A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "98029ef4d29a01c4292e",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:55:10",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MUSHTECH - ROZPER NFS (VENDOR NCLI) A to Z Various new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b050506ec6b311ea6e8f",
-    "1328077c3cdbf41231d4",
     "9048213095e43301c2d1",
     "c86a7cf47929b4a09bb8",
     "472cdcb2ac3798fa6374",
@@ -6036,7 +6043,9 @@
     "5f6b35d28e2377f1c09e",
     "ba24598f8b3a1feeb795",
     "d0cdfd8ea8a73add2876",
-    "d1785ebcb29724814ef1"
+    "d1785ebcb29724814ef1",
+    "98029ef4d29a01c4292e",
+    "b050506ec6b311ea6e8f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
