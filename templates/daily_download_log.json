@@ -5669,11 +5669,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Omobio - Techopen NFS(Vendor Gold) A to Z Various same, new Aliba.xlsx"
+    },
+    {
+      "deck_id": "64784267e46a7eae76c6",
+      "date_ist": "2026-12-19",
+      "time_ist": "14:10:23",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Telecom Italia Sparkle (Vendor Platinum) A to Z Various inc, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f905db892627587b7914",
-    "54fce578b8217aa01548",
     "07041c763a2067086aa5",
     "7f76e6d7d09cc746c324",
     "906180a6ad91b26e0754",
@@ -6171,7 +6178,9 @@
     "bd55aab5b68fbd087294",
     "aaf0d13701d00f29dedf",
     "0ad26e34243c931298f9",
-    "dfe5cdc2785a9d54741c"
+    "dfe5cdc2785a9d54741c",
+    "64784267e46a7eae76c6",
+    "f905db892627587b7914"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
