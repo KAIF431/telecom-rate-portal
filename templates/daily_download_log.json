@@ -5462,15 +5462,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Voxbridge Techopen (customer CC) Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "9ed34b15053e65406235",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:16:51",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "9Eons - Meratalk NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "940deac5e6e61da0218e",
-    "e4594f688b5686f793ec",
-    "d5e1765b7d7e7e759808",
-    "ede3b92d9b57a1b4485d",
-    "39abda420aa1d4018cb7",
-    "46091a5e828a6a7b48c6",
     "8566e17c2d12eefcecde",
     "f41dae39b849404b5dea",
     "f67c7f821d9f78b3daf6",
@@ -5964,7 +5967,13 @@
     "3653dda2efc8b33731d9",
     "89febfea4bdfe93ce628",
     "f89c6b11293311650c09",
-    "780089c20f8cf930f61c"
+    "780089c20f8cf930f61c",
+    "9ed34b15053e65406235",
+    "dcad49761d82d854920a",
+    "fb7456497a9cdd85bb7e",
+    "72788c83c17349df703a",
+    "0cdd443612246984fd87",
+    "940deac5e6e61da0218e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
