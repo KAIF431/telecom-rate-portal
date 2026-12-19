@@ -5777,11 +5777,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Galaxy One (Vendor Prm) A to Z Various inc, dec, same, delete Arhama.xlsx"
+    },
+    {
+      "deck_id": "52cdb42ee8ce2fde0d1b",
+      "date_ist": "2026-12-19",
+      "time_ist": "16:05:43",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Galaxy One (Vendor Prm) A to Z Various same, delete Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "15fc97bf88d5a28fdffb",
-    "4a238ada34f98cdf7a18",
     "9955c4cfbdcb3185bc27",
     "440c8b0cc106853246ea",
     "6f9089631668358e5dfb",
@@ -6279,7 +6286,9 @@
     "2a2d37e853c4534074a5",
     "45fa9d95ccf744072fc6",
     "a9a2c5c2883cbee41a61",
-    "eb2fbd1d7730cf8f8678"
+    "eb2fbd1d7730cf8f8678",
+    "52cdb42ee8ce2fde0d1b",
+    "15fc97bf88d5a28fdffb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
