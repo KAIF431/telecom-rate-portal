@@ -5525,11 +5525,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Omobio Connect - Teloz NFS (Vendor CLI) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "d0cdfd8ea8a73add2876",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:50:43",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MUSHTECH - VELVOZ NFS (VENDOR CC) A to Z Various new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "d1785ebcb29724814ef1",
-    "59899788e422fa3372af",
     "b050506ec6b311ea6e8f",
     "1328077c3cdbf41231d4",
     "9048213095e43301c2d1",
@@ -6027,7 +6034,9 @@
     "d251892d6b1fbd530333",
     "eb23e27ab9a1a7c8ac32",
     "5f6b35d28e2377f1c09e",
-    "ba24598f8b3a1feeb795"
+    "ba24598f8b3a1feeb795",
+    "d0cdfd8ea8a73add2876",
+    "d1785ebcb29724814ef1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
