@@ -5399,11 +5399,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "WII Telecom - Meratalk NFS (Vendor CC) A to Z Various inc, dec, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "56bdb816358b05211ddd",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:02:24",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MMDSmart Meratalk NFS Vendor CLI A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2667a420eb9bcfc05b9d",
-    "6d8f1225d0a808662867",
     "8426dfa178630d9b41d7",
     "d45d1bda7ae5d8904f39",
     "ee724e49e00d732ad8b0",
@@ -5901,7 +5908,9 @@
     "b62ed71a799b3ff1eff6",
     "f2a6128ca6112170bc82",
     "f70b4ac4bcb3a0f1e352",
-    "1f75d719640d2abca342"
+    "1f75d719640d2abca342",
+    "56bdb816358b05211ddd",
+    "2667a420eb9bcfc05b9d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
