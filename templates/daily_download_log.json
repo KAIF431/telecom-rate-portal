@@ -5426,11 +5426,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Earthcomm - Letsdial (Customer CC) Russia dec Belgium dec aliba.xlsx"
+    },
+    {
+      "deck_id": "e166fb7a52e49e952447",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:09:22",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "ALKAIP - MERATALK NFS (VENDOR CC) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "238de8585d97d79c0d73",
-    "930bff3a69a130912640",
     "769582ef33b8c26a02aa",
     "bb5339e2c29e6b1b399f",
     "a07f48fa2cc1a615091b",
@@ -5928,7 +5935,9 @@
     "8426dfa178630d9b41d7",
     "fbe2c376c2fc3d289fd0",
     "d45d1bda7ae5d8904f39",
-    "ee724e49e00d732ad8b0"
+    "ee724e49e00d732ad8b0",
+    "e166fb7a52e49e952447",
+    "238de8585d97d79c0d73"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
