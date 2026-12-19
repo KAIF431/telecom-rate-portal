@@ -5597,11 +5597,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "RUACH NETWORKS - Letsdial NFS (Vendor CC) A to Z Various new Aliba.xlsx"
+    },
+    {
+      "deck_id": "9cfeddd731aafffd8810",
+      "date_ist": "2026-12-19",
+      "time_ist": "13:27:48",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Sigma Vendor (Vendor CC) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4fb13365abc3784f3de4",
-    "2bf3de9703a88453d2ad",
     "a5534697f946b92b0a3f",
     "cf3584e773203e7167b2",
     "07faa8fd8b931789e852",
@@ -6099,7 +6106,9 @@
     "85ea0649d71f8e8029b7",
     "9788964502018bd2f36f",
     "255ae8d40165a6ac2f62",
-    "3edefb344d4d4bfaa53d"
+    "3edefb344d4d4bfaa53d",
+    "9cfeddd731aafffd8810",
+    "4fb13365abc3784f3de4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
