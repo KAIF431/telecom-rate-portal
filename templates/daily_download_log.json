@@ -5444,13 +5444,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Nomadtel Techopen (Customer CC) Indonesia dec aliba.xlsx"
+    },
+    {
+      "deck_id": "6ce237fa356cb09abcc9",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:12:52",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MOKRINA RATES IN INTERNATIONAL 1414 A to Z Various dec, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a07f48fa2cc1a615091b",
-    "3653dda2efc8b33731d9",
-    "89febfea4bdfe93ce628",
-    "f89c6b11293311650c09",
     "780089c20f8cf930f61c",
     "dcad49761d82d854920a",
     "fb7456497a9cdd85bb7e",
@@ -5946,7 +5951,11 @@
     "e166fb7a52e49e952447",
     "238de8585d97d79c0d73",
     "cb66f99218e7577f6e1d",
-    "769582ef33b8c26a02aa"
+    "769582ef33b8c26a02aa",
+    "6ce237fa356cb09abcc9",
+    "930bff3a69a130912640",
+    "bb5339e2c29e6b1b399f",
+    "a07f48fa2cc1a615091b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
