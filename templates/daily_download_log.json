@@ -5489,11 +5489,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Toptel - Techopen (Customer CC) Various inc dec aliba.xlsx"
+    },
+    {
+      "deck_id": "9b3b91c4280c09a0f7f9",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:34:37",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name - Excila Telecom NFS (Customer CC) Thailand dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b4dbcdecdaa6b37b0c17",
-    "315e58d2a35b7ae1a0ec",
     "9efeb1932061f1149e01",
     "66925d51670a1b5ccab1",
     "eb23e27ab9a1a7c8ac32",
@@ -5991,7 +5998,9 @@
     "9fcf31f3757856c1f1e9",
     "8566e17c2d12eefcecde",
     "92403649ad67e8332798",
-    "f67c7f821d9f78b3daf6"
+    "f67c7f821d9f78b3daf6",
+    "9b3b91c4280c09a0f7f9",
+    "b4dbcdecdaa6b37b0c17"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
