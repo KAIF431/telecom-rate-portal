@@ -5651,11 +5651,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "NAME - SKYLINKS TELECOM NFS (VENDOR CLI) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "bd55aab5b68fbd087294",
+      "date_ist": "2026-12-19",
+      "time_ist": "14:00:17",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "DLS Telecom Techopen (Vendor CC) NFS A to Z Updated Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "aaf0d13701d00f29dedf",
-    "e97f4c37d3797a53260a",
     "dfe5cdc2785a9d54741c",
     "98d675a3973f646476b9",
     "f905db892627587b7914",
@@ -6153,7 +6160,9 @@
     "f5199941cfa7e970c81b",
     "58b4bd8ea9f3e78329cf",
     "ae4f0295b9e12be232ef",
-    "452e2ef419dce6b5fe14"
+    "452e2ef419dce6b5fe14",
+    "bd55aab5b68fbd087294",
+    "aaf0d13701d00f29dedf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
