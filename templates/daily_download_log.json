@@ -5759,11 +5759,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Citic Telecom (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "744d569e9164371c4338",
+      "date_ist": "2026-12-19",
+      "time_ist": "16:01:16",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - 6Gtech Systems (Vendor CC) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2a2d37e853c4534074a5",
-    "a9a2c5c2883cbee41a61",
     "eb2fbd1d7730cf8f8678",
     "42c2a999612b3348696a",
     "63d32ef7f145d89d2b95",
@@ -6261,7 +6268,9 @@
     "6d0597b08d3231348edf",
     "e14462397e1710985c88",
     "b195dad2f74b3504adc1",
-    "ddb0719a714ab5529295"
+    "ddb0719a714ab5529295",
+    "744d569e9164371c4338",
+    "2a2d37e853c4534074a5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
