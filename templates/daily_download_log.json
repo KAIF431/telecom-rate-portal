@@ -5678,11 +5678,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Telecom Italia Sparkle (Vendor Platinum) A to Z Various inc, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "082ca5690b8b9d908801",
+      "date_ist": "2026-12-19",
+      "time_ist": "15:24:54",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Digital Wholesale Solution Techopen (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "07041c763a2067086aa5",
-    "7f76e6d7d09cc746c324",
     "906180a6ad91b26e0754",
     "1ae22c4c5d01d01ed048",
     "e817bf805ec0944f2841",
@@ -6180,7 +6187,9 @@
     "0ad26e34243c931298f9",
     "dfe5cdc2785a9d54741c",
     "64784267e46a7eae76c6",
-    "f905db892627587b7914"
+    "f905db892627587b7914",
+    "082ca5690b8b9d908801",
+    "07041c763a2067086aa5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
