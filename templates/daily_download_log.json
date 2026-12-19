@@ -5372,11 +5372,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Itelephonic Net (Customer CC) Various inc dec aliba.xlsx"
+    },
+    {
+      "deck_id": "f20218fa467ede4c3882",
+      "date_ist": "2026-12-19",
+      "time_ist": "10:49:38",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Chat Link - Meratalk NFS (Vendor CC) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c42c6ed6bda6a1482184",
-    "bd82d5e21c776bdf3ea4",
     "f2a6128ca6112170bc82",
     "ed24b9ed92e02fbdc8a0",
     "1f75d719640d2abca342",
@@ -5874,7 +5881,9 @@
     "8d40f1491beaa488cf10",
     "f42b390365d57acbbbc1",
     "18c7358d43e52f9d2637",
-    "139ba68b54a7b4a40d30"
+    "139ba68b54a7b4a40d30",
+    "f20218fa467ede4c3882",
+    "c42c6ed6bda6a1482184"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
