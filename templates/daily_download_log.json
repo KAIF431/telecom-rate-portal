@@ -5660,11 +5660,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "DLS Telecom Techopen (Vendor CC) NFS A to Z Updated Aliba.xlsx"
+    },
+    {
+      "deck_id": "0ad26e34243c931298f9",
+      "date_ist": "2026-12-19",
+      "time_ist": "14:06:45",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Omobio - Techopen NFS(Vendor Gold) A to Z Various same, new Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "dfe5cdc2785a9d54741c",
-    "98d675a3973f646476b9",
     "f905db892627587b7914",
     "54fce578b8217aa01548",
     "07041c763a2067086aa5",
@@ -6162,7 +6169,9 @@
     "ae4f0295b9e12be232ef",
     "452e2ef419dce6b5fe14",
     "bd55aab5b68fbd087294",
-    "aaf0d13701d00f29dedf"
+    "aaf0d13701d00f29dedf",
+    "0ad26e34243c931298f9",
+    "dfe5cdc2785a9d54741c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
