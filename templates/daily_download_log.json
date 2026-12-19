@@ -5507,11 +5507,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - Glovox Telecom NFS (Customer CC) Thailand dec Mexico inc aliba.xlsx"
+    },
+    {
+      "deck_id": "d251892d6b1fbd530333",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:42:53",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Bharti Airtel - Meratalk NFS (Vendor Gold) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "eb23e27ab9a1a7c8ac32",
-    "391ec14af70e2dcc7376",
     "ba24598f8b3a1feeb795",
     "0396d271d7a7478a9f37",
     "d1785ebcb29724814ef1",
@@ -6009,7 +6016,9 @@
     "9b3b91c4280c09a0f7f9",
     "b4dbcdecdaa6b37b0c17",
     "a4606b31d8c4aafdefd3",
-    "9efeb1932061f1149e01"
+    "9efeb1932061f1149e01",
+    "d251892d6b1fbd530333",
+    "eb23e27ab9a1a7c8ac32"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
