@@ -5732,11 +5732,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Digital Wholesale Solution (Vendor Prm) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "6b4de6c3ffb4413b8b5c",
+      "date_ist": "2026-12-19",
+      "time_ist": "15:45:05",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Vayacom Ltd NFS (Vendor STD) A to Z Various inc, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e7c98d9f56d71187a9b2",
-    "1887096152982641e773",
     "e14462397e1710985c88",
     "1f9b40f06572ff2d4b2f",
     "ddb0719a714ab5529295",
@@ -6234,7 +6241,9 @@
     "307f639dba37ff19db4e",
     "26fbb9a0f7ebe09e6c63",
     "74d1eb016292c946cdcd",
-    "7447a47613f0e7381ca7"
+    "7447a47613f0e7381ca7",
+    "6b4de6c3ffb4413b8b5c",
+    "e7c98d9f56d71187a9b2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
