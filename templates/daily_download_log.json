@@ -5453,14 +5453,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "MOKRINA RATES IN INTERNATIONAL 1414 A to Z Various dec, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "366dad2bd383153cd88c",
+      "date_ist": "2026-12-19",
+      "time_ist": "11:16:44",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Voxbridge Techopen (customer CC) Indonesia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "780089c20f8cf930f61c",
-    "dcad49761d82d854920a",
-    "fb7456497a9cdd85bb7e",
-    "72788c83c17349df703a",
-    "0cdd443612246984fd87",
     "940deac5e6e61da0218e",
     "e4594f688b5686f793ec",
     "d5e1765b7d7e7e759808",
@@ -5955,7 +5959,12 @@
     "6ce237fa356cb09abcc9",
     "930bff3a69a130912640",
     "bb5339e2c29e6b1b399f",
-    "a07f48fa2cc1a615091b"
+    "a07f48fa2cc1a615091b",
+    "366dad2bd383153cd88c",
+    "3653dda2efc8b33731d9",
+    "89febfea4bdfe93ce628",
+    "f89c6b11293311650c09",
+    "780089c20f8cf930f61c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
