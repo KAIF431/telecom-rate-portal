@@ -5633,11 +5633,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "QBR Telecom NFS (Vendor GOLD) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "7759ce3a67c6cabb4bee",
+      "date_ist": "2026-12-19",
+      "time_ist": "13:47:51",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "DLS Telecom Techopen (Vendor CC) NFS A to Z Various new Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f5199941cfa7e970c81b",
-    "ae4f0295b9e12be232ef",
     "452e2ef419dce6b5fe14",
     "f685166b5d38ec60e089",
     "cc67fcd74ce084462e30",
@@ -6135,7 +6142,9 @@
     "3719b7867d5a2987b81f",
     "07faa8fd8b931789e852",
     "9d141e63753d1b216d89",
-    "32bbbebd02d49ebd8dc8"
+    "32bbbebd02d49ebd8dc8",
+    "7759ce3a67c6cabb4bee",
+    "f5199941cfa7e970c81b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
