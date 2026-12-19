@@ -5606,11 +5606,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Sigma Vendor (Vendor CC) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "bce90a4ac79a5d23be72",
+      "date_ist": "2026-12-19",
+      "time_ist": "13:31:51",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Qoolize - NFS (Vendor PRM) A to Z Various inc Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a5534697f946b92b0a3f",
-    "cf3584e773203e7167b2",
     "07faa8fd8b931789e852",
     "ebe8898f3545276b2fc4",
     "32bbbebd02d49ebd8dc8",
@@ -6108,7 +6115,9 @@
     "255ae8d40165a6ac2f62",
     "3edefb344d4d4bfaa53d",
     "9cfeddd731aafffd8810",
-    "4fb13365abc3784f3de4"
+    "4fb13365abc3784f3de4",
+    "bce90a4ac79a5d23be72",
+    "a5534697f946b92b0a3f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
