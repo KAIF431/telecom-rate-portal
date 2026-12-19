@@ -5714,13 +5714,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Data Access Solutions (Vendor CC) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "da6f3009836053b99ff3",
+      "date_ist": "2026-12-19",
+      "time_ist": "15:39:33",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Data Access Solutions (Vendor Premium- Client) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "26fbb9a0f7ebe09e6c63",
-    "af1ddcb461ccaef76272",
-    "80cbd97aa801744e974c",
-    "81f76dcefe2dccfc9f1e",
     "7447a47613f0e7381ca7",
     "5cb2e5ef7d397a05a113",
     "e7c98d9f56d71187a9b2",
@@ -6216,7 +6221,11 @@
     "ef72b7428ec062bb197f",
     "e817bf805ec0944f2841",
     "0adff26c032cf93a4576",
-    "76a8ec3c1e453e0f5592"
+    "76a8ec3c1e453e0f5592",
+    "da6f3009836053b99ff3",
+    "1a91855b307d5947527d",
+    "307f639dba37ff19db4e",
+    "26fbb9a0f7ebe09e6c63"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
