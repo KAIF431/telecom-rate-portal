@@ -5831,11 +5831,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Saarctel (Vendor PRM) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "405e4cf6eb0d0b63b6df",
+      "date_ist": "2026-12-21",
+      "time_ist": "10:59:46",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Astra Global LLC ( Vendor CLI) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f3a3e29d0047179f0392",
-    "9d6b66c78cdaf3b6105a",
     "a45bf922b3357b84b4fb",
     "5ce4c86ce4b3321d59db",
     "6c6d6df1de53663005f3",
@@ -6333,7 +6340,9 @@
     "809a985c4e75b1196cd1",
     "2abf3e33d0664459d8c8",
     "233ac28070b4b9159ef4",
-    "71ccf78d7dbdc86619cc"
+    "71ccf78d7dbdc86619cc",
+    "405e4cf6eb0d0b63b6df",
+    "f3a3e29d0047179f0392"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
