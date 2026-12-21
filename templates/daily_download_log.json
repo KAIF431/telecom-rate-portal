@@ -5948,11 +5948,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Iconnect Limited- Rozper (Customer CC) Japan inc kaif.xlsx"
+    },
+    {
+      "deck_id": "c4cba1e868e1484a447d",
+      "date_ist": "2026-12-21",
+      "time_ist": "18:39:15",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "REAZSOFT - MERATALK LLC (Customer CC) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b5519da0ae58b1737ea8",
-    "012e0d4303df9ab46f73",
     "9257db634ddf7ec220b8",
     "5e16a7e99102f17b7b79",
     "7eec2c442c8cad3d164b",
@@ -6450,7 +6457,9 @@
     "071e641f8fdc819ae878",
     "02ce7f6d074bc549b3bc",
     "75337dcb7f1c498a192b",
-    "9eb1b87b875100d6c0ab"
+    "9eb1b87b875100d6c0ab",
+    "c4cba1e868e1484a447d",
+    "b5519da0ae58b1737ea8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
