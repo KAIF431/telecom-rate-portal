@@ -5858,12 +5858,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name DIGINTRA Inc.(Vendor CLI) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "8d48f7188c53c512fb58",
+      "date_ist": "2026-12-21",
+      "time_ist": "11:06:59",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Exatel (Vendor CC) A to Z Various inc, dec Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5abf1ad253db4b2bbcb3",
-    "5ae011f36add481ecebd",
-    "2e10d1a6f81455026b76",
     "dfdcc85e933b45b9fa8a",
     "997af0ee4aaedf7b2719",
     "317776a1e93eb181cbe4",
@@ -6360,7 +6366,10 @@
     "9d6b66c78cdaf3b6105a",
     "a45bf922b3357b84b4fb",
     "b230641ab2a029820c1e",
-    "ebd143bf4f5762f784f2"
+    "ebd143bf4f5762f784f2",
+    "8d48f7188c53c512fb58",
+    "bc00b9c5a8c6b2e20e21",
+    "5abf1ad253db4b2bbcb3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
