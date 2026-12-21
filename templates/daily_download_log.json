@@ -5840,12 +5840,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Astra Global LLC ( Vendor CLI) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "3bcc5d536fcf6187e29f",
+      "date_ist": "2026-12-21",
+      "time_ist": "11:01:24",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Network Creative (Vendor CLI) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a45bf922b3357b84b4fb",
-    "5ce4c86ce4b3321d59db",
-    "6c6d6df1de53663005f3",
     "ebd143bf4f5762f784f2",
     "bc00b9c5a8c6b2e20e21",
     "5abf1ad253db4b2bbcb3",
@@ -6342,7 +6348,10 @@
     "233ac28070b4b9159ef4",
     "71ccf78d7dbdc86619cc",
     "405e4cf6eb0d0b63b6df",
-    "f3a3e29d0047179f0392"
+    "f3a3e29d0047179f0392",
+    "3bcc5d536fcf6187e29f",
+    "9d6b66c78cdaf3b6105a",
+    "a45bf922b3357b84b4fb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
