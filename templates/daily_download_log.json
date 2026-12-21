@@ -5804,11 +5804,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Omobio Connect NFS (Vendor Gold) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "5bd661bff5e16a5a5434",
+      "date_ist": "2026-12-21",
+      "time_ist": "10:49:22",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "NAME - POLARIS VOICE CUSTOMER CC Austria Germany new with A-Z kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2a43d0a27df5efa37169",
-    "809a985c4e75b1196cd1",
     "2abf3e33d0664459d8c8",
     "4c9cd745b4e3af83d889",
     "d0f8b6a15c8f66a79489",
@@ -6306,7 +6313,9 @@
     "0e9089e5b967e98f03bd",
     "9955c4cfbdcb3185bc27",
     "4b079fd02a1f5a6005c5",
-    "6f9089631668358e5dfb"
+    "6f9089631668358e5dfb",
+    "5bd661bff5e16a5a5434",
+    "2a43d0a27df5efa37169"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
