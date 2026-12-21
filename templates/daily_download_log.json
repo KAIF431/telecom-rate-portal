@@ -5849,11 +5849,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Network Creative (Vendor CLI) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "b230641ab2a029820c1e",
+      "date_ist": "2026-12-21",
+      "time_ist": "11:04:54",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name DIGINTRA Inc.(Vendor CLI) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ebd143bf4f5762f784f2",
-    "bc00b9c5a8c6b2e20e21",
     "5abf1ad253db4b2bbcb3",
     "5ae011f36add481ecebd",
     "2e10d1a6f81455026b76",
@@ -6351,7 +6358,9 @@
     "f3a3e29d0047179f0392",
     "3bcc5d536fcf6187e29f",
     "9d6b66c78cdaf3b6105a",
-    "a45bf922b3357b84b4fb"
+    "a45bf922b3357b84b4fb",
+    "b230641ab2a029820c1e",
+    "ebd143bf4f5762f784f2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
