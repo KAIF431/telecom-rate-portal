@@ -5957,11 +5957,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "REAZSOFT - MERATALK LLC (Customer CC) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "35ab3b11a388b61ebf4e",
+      "date_ist": "2026-12-21",
+      "time_ist": "18:44:22",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "NAME - MOBEX SOLUTION (CUSTOMER CC) Japan dec Japan dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9257db634ddf7ec220b8",
-    "5e16a7e99102f17b7b79",
     "7eec2c442c8cad3d164b",
     "6f14b935052f7d0c8651",
     "9227dc36db5ea2d805c0",
@@ -6459,7 +6466,9 @@
     "75337dcb7f1c498a192b",
     "9eb1b87b875100d6c0ab",
     "c4cba1e868e1484a447d",
-    "b5519da0ae58b1737ea8"
+    "b5519da0ae58b1737ea8",
+    "35ab3b11a388b61ebf4e",
+    "9257db634ddf7ec220b8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
