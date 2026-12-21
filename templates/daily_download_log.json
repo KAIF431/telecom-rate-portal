@@ -5903,11 +5903,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Astra Global - MeraTalk (Vendor CLI) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "371ca19d2d5d4627c77f",
+      "date_ist": "2026-12-21",
+      "time_ist": "11:19:49",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Astra Global - MeraTalk (Vendor CLI) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "66523e4c92ef8adc5ad6",
-    "095ce8ce6fceb8720c25",
     "28b29f574154d83e7345",
     "c22791955e5c02fdf69e",
     "ff3cf1c18008ea5a2c39",
@@ -6405,7 +6412,9 @@
     "6484ef6fee7ad4f16de9",
     "85aaf4f3f0873aafcdd7",
     "0289105d996f5b2ba391",
-    "c1f360896907c6050a6d"
+    "c1f360896907c6050a6d",
+    "371ca19d2d5d4627c77f",
+    "66523e4c92ef8adc5ad6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
