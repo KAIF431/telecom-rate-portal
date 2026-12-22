@@ -5975,12 +5975,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Signal point (Customer CC) Bangladesh dec kaif.xlsx"
+    },
+    {
+      "deck_id": "3ea665f103d68c82996e",
+      "date_ist": "2026-12-22",
+      "time_ist": "10:30:11",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Orion Voip (Customer CC) Standardized kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9227dc36db5ea2d805c0",
-    "941e77fd52f4e5ae9ae9",
-    "8834f93a3024497f079e",
     "8cae8f69e10803f26120",
     "289f0403847dc9db7393",
     "18ff2161db00f0109a59",
@@ -6477,7 +6483,10 @@
     "35ab3b11a388b61ebf4e",
     "9257db634ddf7ec220b8",
     "de8e5bab9357b3259302",
-    "7eec2c442c8cad3d164b"
+    "7eec2c442c8cad3d164b",
+    "3ea665f103d68c82996e",
+    "6f14b935052f7d0c8651",
+    "9227dc36db5ea2d805c0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
