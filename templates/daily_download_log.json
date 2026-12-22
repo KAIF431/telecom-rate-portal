@@ -5984,11 +5984,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Orion Voip (Customer CC) Standardized kaif.xlsx"
+    },
+    {
+      "deck_id": "d6a974b1a45ffdd70746",
+      "date_ist": "2026-12-22",
+      "time_ist": "10:33:30",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Orion Voip (Customer CC) Brazil dec Indonesia inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8cae8f69e10803f26120",
-    "289f0403847dc9db7393",
     "18ff2161db00f0109a59",
     "48cb200e1e68dd68f019",
     "178fe8d11dba664d4df2",
@@ -6486,7 +6493,9 @@
     "7eec2c442c8cad3d164b",
     "3ea665f103d68c82996e",
     "6f14b935052f7d0c8651",
-    "9227dc36db5ea2d805c0"
+    "9227dc36db5ea2d805c0",
+    "d6a974b1a45ffdd70746",
+    "8cae8f69e10803f26120"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
