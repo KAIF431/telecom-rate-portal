@@ -6389,11 +6389,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Ueasytel Techopen NFS (Customer CC) Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "dd81936274353b960371",
+      "date_ist": "2026-12-22",
+      "time_ist": "15:48:09",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Ueasytel - Techopen NFS (Customer CLI ) Indonesia dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "dd1fa38cfc1b63ef7612",
-    "ab73d2befbb892d3d9e5",
     "7c090f06962783849f66",
     "0fb42050b68f4a1ef2d1",
     "0f5d21a3ca70a259b603",
@@ -6891,7 +6898,9 @@
     "a81a56d56d47f70343e8",
     "31d6a740febee7078782",
     "81dfafda4173b4d483b6",
-    "f3240ff27e7fc061a232"
+    "f3240ff27e7fc061a232",
+    "dd81936274353b960371",
+    "dd1fa38cfc1b63ef7612"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
