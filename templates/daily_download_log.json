@@ -5966,11 +5966,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "NAME - MOBEX SOLUTION (CUSTOMER CC) Japan dec Japan dec kaif.xlsx"
+    },
+    {
+      "deck_id": "de8e5bab9357b3259302",
+      "date_ist": "2026-12-22",
+      "time_ist": "10:27:32",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Signal point (Customer CC) Bangladesh dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7eec2c442c8cad3d164b",
-    "6f14b935052f7d0c8651",
     "9227dc36db5ea2d805c0",
     "941e77fd52f4e5ae9ae9",
     "8834f93a3024497f079e",
@@ -6468,7 +6475,9 @@
     "c4cba1e868e1484a447d",
     "b5519da0ae58b1737ea8",
     "35ab3b11a388b61ebf4e",
-    "9257db634ddf7ec220b8"
+    "9257db634ddf7ec220b8",
+    "de8e5bab9357b3259302",
+    "7eec2c442c8cad3d164b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
