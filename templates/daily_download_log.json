@@ -6209,11 +6209,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "YX International - LetsDial (Customer CC) Various inc dec kaif.xlsx"
+    },
+    {
+      "deck_id": "ba2ffdd3d2b330910c5a",
+      "date_ist": "2026-12-22",
+      "time_ist": "11:48:58",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "ECHOLINK VOICE Letsdial (Vendor CC) A to Z Various delete Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ed0c6cbb2db127d7dbb0",
-    "a3d1ac037c6683006edb",
     "8c93f45c5d324083bde1",
     "06fc598a2f25e562653c",
     "2566a6d59889f062d22c",
@@ -6711,7 +6718,9 @@
     "e1796d95f6a12a559c16",
     "77b26f7f21032e6d5b20",
     "ee614f7d24dc3efc12c6",
-    "8c750bdf6c3ad6ff646b"
+    "8c750bdf6c3ad6ff646b",
+    "ba2ffdd3d2b330910c5a",
+    "ed0c6cbb2db127d7dbb0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
