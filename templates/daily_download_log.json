@@ -6290,11 +6290,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "NAME - TEXTBACK NFS CUSTOMER CC A to Z new aliba.xlsx"
+    },
+    {
+      "deck_id": "302a2ab4e2a77a89d002",
+      "date_ist": "2026-12-22",
+      "time_ist": "13:09:46",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name - SterTelco (CUSTOMER CLI) Saudi Arabia dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "d547615e3193c2e0cee0",
-    "75cf0fb92ca0b505f68d",
     "0d45979b3e04c3156c83",
     "74b7e2508ccc9cff2584",
     "091be2b68e20fdc5d0cf",
@@ -6792,7 +6799,9 @@
     "55be2e5cc4125f6619db",
     "1eed5c93615039c7d930",
     "01d8ed4136a1f20365fc",
-    "7bbdd981cc93dfc88d13"
+    "7bbdd981cc93dfc88d13",
+    "302a2ab4e2a77a89d002",
+    "d547615e3193c2e0cee0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
