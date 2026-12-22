@@ -6173,11 +6173,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Quick Dial- Techopen (Vendor CC) A to Z Various dec, same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "56f96e57574b87f3423f",
+      "date_ist": "2026-12-22",
+      "time_ist": "11:35:05",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "ASD TELEKOM - ROZPER NFS CUSTOMER CC Hong kong new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fc5a21cd33ca5db42b7d",
-    "e02ade0d545c468afd51",
     "b06dec5720f13b0f958f",
     "e0456c1c3be0e5716a66",
     "7124cebf2da55f2f0811",
@@ -6675,7 +6682,9 @@
     "84dc0eeef809e25a7b54",
     "f038162552559eb1b2f5",
     "83728afba9500892ae4c",
-    "9f7a41640fd24d54784b"
+    "9f7a41640fd24d54784b",
+    "56f96e57574b87f3423f",
+    "fc5a21cd33ca5db42b7d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
