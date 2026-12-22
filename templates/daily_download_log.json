@@ -6002,11 +6002,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "PAY724 CARRIER SERVICE CUSTOMER CLI United Arab Emirates Mobile Du United Arab Emirates Etisalat new with A-Z kaif.xlsx"
+    },
+    {
+      "deck_id": "f738e971d41ac69368a8",
+      "date_ist": "2026-12-22",
+      "time_ist": "10:40:41",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "PAY724 CARRIER SERVICE NFS (CUSTOMER CLI) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e7a293eaaf7f023cceed",
-    "f7192dfeb27f3a9321b4",
     "6cb7fe2cab46f7c8caa6",
     "fb1b56c3ff2ced7248ae",
     "cddb15523f5bc11ef8c4",
@@ -6504,7 +6511,9 @@
     "8cae8f69e10803f26120",
     "02625a36216d4d3e3b85",
     "289f0403847dc9db7393",
-    "18ff2161db00f0109a59"
+    "18ff2161db00f0109a59",
+    "f738e971d41ac69368a8",
+    "e7a293eaaf7f023cceed"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
