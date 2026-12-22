@@ -6200,11 +6200,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "ANSON TECH PTE LTD - Letsdial (Customer CLI) Various inc dec kaif.xlsx"
+    },
+    {
+      "deck_id": "ee614f7d24dc3efc12c6",
+      "date_ist": "2026-12-22",
+      "time_ist": "11:44:32",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "YX International - LetsDial (Customer CC) Various inc dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8c750bdf6c3ad6ff646b",
-    "04bb5994c3efa97e5069",
     "ed0c6cbb2db127d7dbb0",
     "a3d1ac037c6683006edb",
     "8c93f45c5d324083bde1",
@@ -6702,7 +6709,9 @@
     "e02ade0d545c468afd51",
     "b06dec5720f13b0f958f",
     "e1796d95f6a12a559c16",
-    "77b26f7f21032e6d5b20"
+    "77b26f7f21032e6d5b20",
+    "ee614f7d24dc3efc12c6",
+    "8c750bdf6c3ad6ff646b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
