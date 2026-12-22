@@ -6344,11 +6344,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "All Time Telecom - Rozper NFS (Customer CC) Indonesia dec aliba.xlsx"
+    },
+    {
+      "deck_id": "af5dfda8d4b9b29dd137",
+      "date_ist": "2026-12-22",
+      "time_ist": "14:23:29",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Rtsgenix Group - Rozpar (Customer NFS) Indonesia new aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b2ad35fba1eae3f8b724",
-    "abc81424993d58b5a577",
     "872982ecff0ce0742b6d",
     "75ad1fd2e3292de25d63",
     "13efc4a46739036aa20b",
@@ -6846,7 +6853,9 @@
     "4485171583180fadd72e",
     "705ee6973177c218c871",
     "ed85146d7ab2e1894e74",
-    "ea34ab1aec8927b6f00f"
+    "ea34ab1aec8927b6f00f",
+    "af5dfda8d4b9b29dd137",
+    "b2ad35fba1eae3f8b724"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
