@@ -6110,11 +6110,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "VOXQOR - ROZPER NFS CUSTOMER CC Bangladesh new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "a85d912303ebe17d5407",
+      "date_ist": "2026-12-22",
+      "time_ist": "11:12:48",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Macarena Solutions Twiching (Customer CC) Hungary inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "57ec01f8935ba83a1061",
-    "a5473424775c2a8e3e25",
     "dc7a43fc7a2b241109a9",
     "c9fa9fd6308ef2b08a9f",
     "50bc8bb985809d2e08de",
@@ -6612,7 +6619,9 @@
     "760f95688c355b35b48e",
     "8fb848c289f39e04326c",
     "89d1010bd085b66ceeeb",
-    "870fdcb1d3fbf75df509"
+    "870fdcb1d3fbf75df509",
+    "a85d912303ebe17d5407",
+    "57ec01f8935ba83a1061"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
