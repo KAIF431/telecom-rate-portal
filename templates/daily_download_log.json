@@ -6470,6 +6470,15 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Inc Twiching (Vendor NCLI) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "d6a0a010ba87eb17742a",
+      "date_ist": "2026-12-22",
+      "time_ist": "18:01:46",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Nomadtel Techopen (Customer CC) Various inc dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
