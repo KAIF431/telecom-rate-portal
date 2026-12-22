@@ -6254,11 +6254,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "IVW - AJOXI (Customer CLI) Standardized kaif.xlsx"
+    },
+    {
+      "deck_id": "4ec9ac732be75f0508d7",
+      "date_ist": "2026-12-22",
+      "time_ist": "12:11:32",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Chat Link - Meratalk (Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f9f6135263c1fdaebf0a",
-    "43afde8fd4bf525a8514",
     "78ffb0754e7de2be4dca",
     "cd448fcbfefc2b063bd5",
     "1eed5c93615039c7d930",
@@ -6756,7 +6763,9 @@
     "191ffd017868f5fc0b0c",
     "8663881f31f4cd5ee8aa",
     "d5f5a1c73f4dc300cd1d",
-    "f4b128ba7f96e0e1e545"
+    "f4b128ba7f96e0e1e545",
+    "4ec9ac732be75f0508d7",
+    "f9f6135263c1fdaebf0a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
