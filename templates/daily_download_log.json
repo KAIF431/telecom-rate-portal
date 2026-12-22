@@ -6488,11 +6488,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Nomadtel Techopen (Customer CC) Various inc dec aliba.xlsx"
+    },
+    {
+      "deck_id": "fe8d5041190b0891dae1",
+      "date_ist": "2026-12-22",
+      "time_ist": "18:22:03",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Lensol's Techopen (Customer CC) Iraq dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "76e04a1dc086833b74c7",
-    "6dfc7cf801fdcb750976",
     "4cff109871886f74586a",
     "fc57cea4e80882189e68",
     "9c366147f96641f59822",
@@ -6990,7 +6997,9 @@
     "ca432b5aab9aef79e0cf",
     "a24c06823389aa980506",
     "30339d5a58ff74f397c0",
-    "a05d502ed825340a40d9"
+    "a05d502ed825340a40d9",
+    "fe8d5041190b0891dae1",
+    "76e04a1dc086833b74c7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
