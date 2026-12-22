@@ -6218,11 +6218,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "ECHOLINK VOICE Letsdial (Vendor CC) A to Z Various delete Kaif.xlsx"
+    },
+    {
+      "deck_id": "80181454a10ebca5440a",
+      "date_ist": "2026-12-22",
+      "time_ist": "11:59:09",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "IVW - AJOXI (Customer CC) Standardized kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8c93f45c5d324083bde1",
-    "06fc598a2f25e562653c",
     "2566a6d59889f062d22c",
     "4deae413a8ebf47a3071",
     "954dcef6bfd6a70b3b7d",
@@ -6720,7 +6727,9 @@
     "ee614f7d24dc3efc12c6",
     "8c750bdf6c3ad6ff646b",
     "ba2ffdd3d2b330910c5a",
-    "ed0c6cbb2db127d7dbb0"
+    "ed0c6cbb2db127d7dbb0",
+    "80181454a10ebca5440a",
+    "8c93f45c5d324083bde1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
