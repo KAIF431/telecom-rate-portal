@@ -6245,12 +6245,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "IVW - AJOXI (Customer CLI) Standardized kaif.xlsx"
+    },
+    {
+      "deck_id": "8663881f31f4cd5ee8aa",
+      "date_ist": "2026-12-22",
+      "time_ist": "12:01:39",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "IVW - AJOXI (Customer CLI) Standardized kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f4b128ba7f96e0e1e545",
-    "882238e30670a503aec4",
-    "9587be15c60f6539ec59",
     "f9f6135263c1fdaebf0a",
     "43afde8fd4bf525a8514",
     "78ffb0754e7de2be4dca",
@@ -6747,7 +6753,10 @@
     "06fc598a2f25e562653c",
     "2566a6d59889f062d22c",
     "707f3117d1b152640a38",
-    "191ffd017868f5fc0b0c"
+    "191ffd017868f5fc0b0c",
+    "8663881f31f4cd5ee8aa",
+    "d5f5a1c73f4dc300cd1d",
+    "f4b128ba7f96e0e1e545"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
