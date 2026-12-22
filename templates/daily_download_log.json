@@ -6139,6 +6139,15 @@
       "filename": "Hayo - TechOpen (Customer PRM) Ethiopia inc kaif.xlsx"
     },
     {
+      "deck_id": "2a1035bebdbabb8d7098",
+      "date_ist": "2026-12-22",
+      "time_ist": "11:25:36",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Inc. - TechOpen (Vendor CC) A to Z Various dec, same Kaif.xlsx"
+    },
+    {
       "deck_id": "82c58667b6ba047c08fa",
       "date_ist": "2026-12-22",
       "time_ist": "11:25:38",
@@ -6149,10 +6158,6 @@
     }
   ],
   "sent_deck_ids": [
-    "b542317938c334c12a8c",
-    "807af6968072f7941ff9",
-    "bbb2df857368f0c5a907",
-    "33dfa669e127093061cb",
     "8ffd49fbbb3d8e5fee54",
     "295eb9d21f95c0484ec8",
     "84dc0eeef809e25a7b54",
@@ -6648,7 +6653,11 @@
     "50bc8bb985809d2e08de",
     "82c58667b6ba047c08fa",
     "8e99da4fb18baf65f2c1",
-    "a5aba56426f10dddaaad"
+    "a5aba56426f10dddaaad",
+    "2a1035bebdbabb8d7098",
+    "f0e59fa8d078d3a92de5",
+    "3025aa64853fb5512c16",
+    "b542317938c334c12a8c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
