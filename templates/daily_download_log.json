@@ -6128,11 +6128,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "WII TELECOM - TECHOPEN (CUSTOMER CC) South Korea inc Spain inc kaif.xlsx"
+    },
+    {
+      "deck_id": "70da5ebf5fbb07ec06f0",
+      "date_ist": "2026-12-22",
+      "time_ist": "11:21:02",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Hayo - TechOpen (Customer PRM) Ethiopia inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "50bc8bb985809d2e08de",
-    "8e99da4fb18baf65f2c1",
     "a5aba56426f10dddaaad",
     "f0e59fa8d078d3a92de5",
     "3025aa64853fb5512c16",
@@ -6630,7 +6637,9 @@
     "a85d912303ebe17d5407",
     "57ec01f8935ba83a1061",
     "65289da7d59485d93e57",
-    "dc7a43fc7a2b241109a9"
+    "dc7a43fc7a2b241109a9",
+    "70da5ebf5fbb07ec06f0",
+    "50bc8bb985809d2e08de"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
