@@ -6794,16 +6794,27 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Ricochet Global, LLC - Techopen (Vendor NCLI)1 A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "0ba8df227fdc8c9c7b43",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:59:25",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Hayo - TechOpen (Vendor GOLD) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "cec88fa42b62dc9684f9",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:59:28",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Hayo - TechOpen (Vendor CC) A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "76d6bced5d21f8527a82",
-    "6cb1dabc98ef0abdd2ce",
-    "2e35105544d6396533cb",
-    "a8b0055e0ef3e2f2ab1c",
-    "daa0a8d3fa81b1cb24e8",
-    "173e64f17a5d5da0a5de",
-    "7b09dc98a573774a69cd",
     "d61025d0c7e32daf12a8",
     "3c09aff87efa8409254d",
     "6316b8cc0c93d8afc113",
@@ -7296,7 +7307,14 @@
     "578db37e28fc5a275165",
     "01eb010d05ec709a18fa",
     "59d690db35477846d411",
-    "ce4e5946edd50c799829"
+    "ce4e5946edd50c799829",
+    "cec88fa42b62dc9684f9",
+    "76d6bced5d21f8527a82",
+    "0ba8df227fdc8c9c7b43",
+    "536f63f637c6a7982b78",
+    "4db9983807d881ab248a",
+    "6cb1dabc98ef0abdd2ce",
+    "2e35105544d6396533cb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
