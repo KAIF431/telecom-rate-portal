@@ -7190,11 +7190,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "OUTLANDER SERVICES - AJOXI NFS CUSTOMER CC A to Z new aliba.xlsx"
+    },
+    {
+      "deck_id": "bbe8332075443f862377",
+      "date_ist": "2026-12-23",
+      "time_ist": "18:57:38",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Effebot - Teloz NFS (Customer CC) Thailand dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8d40f1491beaa488cf10",
-    "f42b390365d57acbbbc1",
     "18c7358d43e52f9d2637",
     "139ba68b54a7b4a40d30",
     "f20218fa467ede4c3882",
@@ -7692,7 +7699,9 @@
     "e63ddeb35bcc5af2582e",
     "2bd77c3096c8c7aa1306",
     "c0a6859fc409be911290",
-    "16e98b03938836d434cc"
+    "16e98b03938836d434cc",
+    "bbe8332075443f862377",
+    "8d40f1491beaa488cf10"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
