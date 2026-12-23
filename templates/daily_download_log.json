@@ -6956,11 +6956,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "MMDSmart Meratalk Vendor CLI A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "a2a6d5b92704dcb242f4",
+      "date_ist": "2026-12-23",
+      "time_ist": "13:03:51",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "ANT (Customer CC) Macao dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f0ee05c62b65bd9c0bcf",
-    "500e449f9ad59c23431e",
     "59be77d4f82ba51bc5ce",
     "911937d73f7ff0ca9a88",
     "ee289617e862a5da7f13",
@@ -7458,7 +7465,9 @@
     "2038cdf1466cf28f3779",
     "5fd835e6a560819bd064",
     "9f4e66aff071f48d2c6c",
-    "353e4196f7adc042a932"
+    "353e4196f7adc042a932",
+    "a2a6d5b92704dcb242f4",
+    "f0ee05c62b65bd9c0bcf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
