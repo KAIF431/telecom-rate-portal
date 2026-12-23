@@ -6740,11 +6740,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Citic Telecom (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "86ae58236579be4a01bf",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:49:19",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "NALIA GLOBAL TECHNOLOGIES TWICHING (Vendor CLI) A to Z Various new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "3ad46f1c936557574878",
-    "43497d5532b644bc867e",
     "a0591ddf36a4c6eed42e",
     "67c275b6e179ba888bd8",
     "2391ac437b7ec63203b4",
@@ -7242,7 +7249,9 @@
     "ab24fe3d26421acf77b1",
     "a3b61c5092657151dbce",
     "c885bda7888f9e6a3e38",
-    "1477a2718c9f71f4f6f3"
+    "1477a2718c9f71f4f6f3",
+    "86ae58236579be4a01bf",
+    "3ad46f1c936557574878"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
