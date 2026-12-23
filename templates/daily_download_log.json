@@ -7082,11 +7082,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - YILINK TECH NFS (Customer CC) Malaysia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "93a85b11a89b790fcfce",
+      "date_ist": "2026-12-23",
+      "time_ist": "14:11:55",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "nomadtel - Meratalk NFS (Customer CC) Pakistan dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "982ec9c4cac742609e61",
-    "00722a2f65a395e407ac",
     "fd3446dcb249f9723a51",
     "9566fb0f31a71cb61d90",
     "c4c2c862b20445e799e8",
@@ -7584,7 +7591,9 @@
     "b68773a7d09be8be4c9d",
     "de10d968f93b10bb224a",
     "e2527965c8a1cead6c55",
-    "cccc4ef5ef49a38323f3"
+    "cccc4ef5ef49a38323f3",
+    "93a85b11a89b790fcfce",
+    "982ec9c4cac742609e61"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
