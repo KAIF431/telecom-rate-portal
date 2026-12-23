@@ -7001,11 +7001,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Ricochet Global- Meratalk NFS (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "eb9b1bb7129e4b4f6f8e",
+      "date_ist": "2026-12-23",
+      "time_ist": "13:18:11",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Ricochet Global- Meratalk NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "292f67e57a4ba577bc80",
-    "596bab3cfdb296505657",
     "5506d8c18bae8f7655a8",
     "74da3079866c1df5f958",
     "af34daca462804c6edaa",
@@ -7503,7 +7510,9 @@
     "c850b14a58e093fb1e7e",
     "04f0c1af6c3a8e5f57fd",
     "1b632fa9ccb4e0bc302f",
-    "2df93a64b9584a802705"
+    "2df93a64b9584a802705",
+    "eb9b1bb7129e4b4f6f8e",
+    "292f67e57a4ba577bc80"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
