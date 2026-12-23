@@ -6805,6 +6805,15 @@
       "filename": "Hayo - TechOpen (Vendor GOLD) A to Z Various same Kaif.xlsx"
     },
     {
+      "deck_id": "7cbd89fabb4736c55240",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:59:27",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Hayo - TechOpen (Vendor Platinum) A to Z Various same Kaif.xlsx"
+    },
+    {
       "deck_id": "cec88fa42b62dc9684f9",
       "date_ist": "2026-12-23",
       "time_ist": "11:59:28",
@@ -6815,12 +6824,6 @@
     }
   ],
   "sent_deck_ids": [
-    "d61025d0c7e32daf12a8",
-    "3c09aff87efa8409254d",
-    "6316b8cc0c93d8afc113",
-    "ce8a7153723e2effc4f5",
-    "f112819e76238cbd3b3f",
-    "fd9a84a813ea452e935c",
     "2e60939de52c9a5ee1d2",
     "c50378803cc35ed182ac",
     "a6574ee0552cd0ac4669",
@@ -7314,7 +7317,13 @@
     "536f63f637c6a7982b78",
     "4db9983807d881ab248a",
     "6cb1dabc98ef0abdd2ce",
-    "2e35105544d6396533cb"
+    "2e35105544d6396533cb",
+    "7cbd89fabb4736c55240",
+    "a8b0055e0ef3e2f2ab1c",
+    "daa0a8d3fa81b1cb24e8",
+    "173e64f17a5d5da0a5de",
+    "7b09dc98a573774a69cd",
+    "d61025d0c7e32daf12a8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
