@@ -6974,14 +6974,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "citic Telecom Softtop VEndor PRM A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "ab5e61a3b3dea9ee9094",
+      "date_ist": "2026-12-23",
+      "time_ist": "13:07:11",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Citic Telecom Techopen Vendor PRM A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b952bf8ed1079ad929a7",
-    "60ff19793de09860459f",
-    "bb70ab6251f3e9d450f6",
-    "ec63565be53602dd64fa",
-    "b6de5eb10f737c85de5e",
     "04f0c1af6c3a8e5f57fd",
     "e95146911de255afc446",
     "2df93a64b9584a802705",
@@ -7476,7 +7480,12 @@
     "c0e53fc181cde07fe67b",
     "b92102d97d3ca307d3a8",
     "500e449f9ad59c23431e",
-    "59be77d4f82ba51bc5ce"
+    "59be77d4f82ba51bc5ce",
+    "ab5e61a3b3dea9ee9094",
+    "911937d73f7ff0ca9a88",
+    "ee289617e862a5da7f13",
+    "c6b43db4b3000491a23b",
+    "b952bf8ed1079ad929a7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
