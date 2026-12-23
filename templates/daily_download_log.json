@@ -6578,11 +6578,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "HAYO (Vendor PLATINUM ) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "472a37894ac5dab41f21",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:06:44",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Mush (Vendor Std) A to Z Various dec Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "bb56b33076589a146f52",
-    "111a1f7e90806e2d457f",
     "8d52a6fa4303314c18ed",
     "d3f30b436365ef89b08b",
     "9bdfd08aa15e8d674d5c",
@@ -7080,7 +7087,9 @@
     "7b10782c954121b36e49",
     "a729e808d707affe7999",
     "13375555a88d2432ac8e",
-    "1df33d516d38c5076a73"
+    "1df33d516d38c5076a73",
+    "472a37894ac5dab41f21",
+    "bb56b33076589a146f52"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
