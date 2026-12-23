@@ -6614,11 +6614,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Data Access Solutions (Vendor Premium- Client) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "eff0733d063a3afd933b",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:15:22",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "MTT Russia (Vendor Prm) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8f95079ee4209efa2e85",
-    "fc403d4ebc1706342a2b",
     "bc637d4ff0e34236c4f9",
     "b2cf21b00714546ca58b",
     "8d55d1943a85fa8194a4",
@@ -7116,7 +7123,9 @@
     "9bdfd08aa15e8d674d5c",
     "01cd8dd188c4ac1de0bf",
     "82d8d5647c2dbf00034b",
-    "82408d1ca85a96913fa5"
+    "82408d1ca85a96913fa5",
+    "eff0733d063a3afd933b",
+    "8f95079ee4209efa2e85"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
