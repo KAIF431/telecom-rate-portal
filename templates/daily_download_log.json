@@ -7073,11 +7073,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Letsdial (Vendor CC) A to Z Various dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "e2527965c8a1cead6c55",
+      "date_ist": "2026-12-23",
+      "time_ist": "13:57:02",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name - YILINK TECH NFS (Customer CC) Malaysia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "cccc4ef5ef49a38323f3",
-    "9aa578e9286cf205c42d",
     "982ec9c4cac742609e61",
     "00722a2f65a395e407ac",
     "fd3446dcb249f9723a51",
@@ -7575,7 +7582,9 @@
     "e1dc1402ad4ec28cc601",
     "9d6d5409263f5f702fa2",
     "b68773a7d09be8be4c9d",
-    "de10d968f93b10bb224a"
+    "de10d968f93b10bb224a",
+    "e2527965c8a1cead6c55",
+    "cccc4ef5ef49a38323f3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
