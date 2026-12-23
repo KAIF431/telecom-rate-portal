@@ -7163,11 +7163,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "9Eons - Meratalk NFS (Customer CC) Bangladesh dec japan new aliba.xlsx"
+    },
+    {
+      "deck_id": "0dc341f2a54bbef3e5c5",
+      "date_ist": "2026-12-23",
+      "time_ist": "17:33:25",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Instacall LLC - Letsdial (Customer CC) Australia dec Australia dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "50d2db0f12530547a148",
-    "46a952e85b5a45d8b904",
     "2bd77c3096c8c7aa1306",
     "6a280567d11d4474a194",
     "16e98b03938836d434cc",
@@ -7665,7 +7672,9 @@
     "b40cbea93c3953471d14",
     "535f4527f7fa7b3cdcfa",
     "84c7271e23aa46428ba8",
-    "e302b5d1a1a2cca6aa1d"
+    "e302b5d1a1a2cca6aa1d",
+    "0dc341f2a54bbef3e5c5",
+    "50d2db0f12530547a148"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
