@@ -6938,11 +6938,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Mushtech - Teloz (Vendor CLI) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "2038cdf1466cf28f3779",
+      "date_ist": "2026-12-23",
+      "time_ist": "12:56:21",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "IJT GLOBAL NFS (CUSTOMER CC) Philippines dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5fd835e6a560819bd064",
-    "2098b341f14f54bf37cf",
     "353e4196f7adc042a932",
     "b92102d97d3ca307d3a8",
     "f0ee05c62b65bd9c0bcf",
@@ -7440,7 +7447,9 @@
     "2387e36f68c98ab39143",
     "7ce6151352c6220bfe42",
     "c2e8ebdd6ae2fd09ce1c",
-    "afde1085d5fb33daae94"
+    "afde1085d5fb33daae94",
+    "2038cdf1466cf28f3779",
+    "5fd835e6a560819bd064"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
