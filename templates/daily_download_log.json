@@ -7154,11 +7154,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - Trango Pte Ltd NFS (Customer CC) Argentina dec aliba.xlsx"
+    },
+    {
+      "deck_id": "84c7271e23aa46428ba8",
+      "date_ist": "2026-12-23",
+      "time_ist": "17:07:27",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "9Eons - Meratalk NFS (Customer CC) Bangladesh dec japan new aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e302b5d1a1a2cca6aa1d",
-    "20c66623d59b452763ad",
     "50d2db0f12530547a148",
     "46a952e85b5a45d8b904",
     "2bd77c3096c8c7aa1306",
@@ -7656,7 +7663,9 @@
     "a7d599f354dca9779916",
     "0a3ab6a73b11dda4fcd6",
     "b40cbea93c3953471d14",
-    "535f4527f7fa7b3cdcfa"
+    "535f4527f7fa7b3cdcfa",
+    "84c7271e23aa46428ba8",
+    "e302b5d1a1a2cca6aa1d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
