@@ -6650,11 +6650,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Magik Telecom Meratalk NFS (Customer CC) Indonesia dec aliba.xlsx"
+    },
+    {
+      "deck_id": "bda52b3485f82f411208",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:27:52",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name SaarcTel Limited (Vendor PRM) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "474e9fd891ea12018017",
-    "a7fffd38a310e445685c",
     "ad275253fa277bf4056a",
     "25406fd1b8c53f7ab95f",
     "3886a716e1426e96cb98",
@@ -7152,7 +7159,9 @@
     "8d55d1943a85fa8194a4",
     "7b107fec9818a6b840bc",
     "cd604cb9bbbd5f215c35",
-    "599c5bcf725ff7f84ba5"
+    "599c5bcf725ff7f84ba5",
+    "bda52b3485f82f411208",
+    "474e9fd891ea12018017"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
