@@ -7091,11 +7091,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "nomadtel - Meratalk NFS (Customer CC) Pakistan dec aliba.xlsx"
+    },
+    {
+      "deck_id": "eef49425ce8a92ed4533",
+      "date_ist": "2026-12-23",
+      "time_ist": "15:24:51",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "SIRIUS NETWORK - TELOZ NFS CUSTOMER CC myanmar new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fd3446dcb249f9723a51",
-    "9566fb0f31a71cb61d90",
     "c4c2c862b20445e799e8",
     "2077a83da10f9df46c9c",
     "3eac562176994ec3f397",
@@ -7593,7 +7600,9 @@
     "e2527965c8a1cead6c55",
     "cccc4ef5ef49a38323f3",
     "93a85b11a89b790fcfce",
-    "982ec9c4cac742609e61"
+    "982ec9c4cac742609e61",
+    "eef49425ce8a92ed4533",
+    "fd3446dcb249f9723a51"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
