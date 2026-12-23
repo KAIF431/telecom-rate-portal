@@ -7028,11 +7028,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Easyvoipcall - Softtop (Vendor CC) A to Z Various dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "eab924046bb356433567",
+      "date_ist": "2026-12-23",
+      "time_ist": "13:26:55",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Easyvoipcall - Softtop (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "edccff4c3fdc1f274c6a",
-    "e9e01b4750c167a5d1aa",
     "9c27e690f10064df10f2",
     "53efbcadb32e78464b49",
     "98871287fe353ff7f48d",
@@ -7530,7 +7537,9 @@
     "596bab3cfdb296505657",
     "5506d8c18bae8f7655a8",
     "ccd07bc4c9cf491ef4dd",
-    "4a50c8c590a91e8069a1"
+    "4a50c8c590a91e8069a1",
+    "eab924046bb356433567",
+    "edccff4c3fdc1f274c6a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
