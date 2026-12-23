@@ -6722,11 +6722,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name ETELIX.COM (Vendor NCLI) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "dd9f1d7c99f77501b3ea",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:45:21",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Vinculum (Vendor Premium) A to Z Various dec, same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ab24fe3d26421acf77b1",
-    "c885bda7888f9e6a3e38",
     "1477a2718c9f71f4f6f3",
     "073933184277d038a0c8",
     "64c4cf088df6a89c3d4c",
@@ -7224,7 +7231,9 @@
     "2c3d6ae78c28d0158537",
     "7ba7c1702e42b53dd40e",
     "8c78da68c7d56d5c8e3a",
-    "4f59ab211afe852e1f16"
+    "4f59ab211afe852e1f16",
+    "dd9f1d7c99f77501b3ea",
+    "ab24fe3d26421acf77b1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
