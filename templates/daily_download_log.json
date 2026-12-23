@@ -6515,11 +6515,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - Commpeak (Customer NCLI) India inc aliba.xlsx"
+    },
+    {
+      "deck_id": "9d7eef93d0db5516b814",
+      "date_ist": "2026-12-23",
+      "time_ist": "10:42:53",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "TITAP LIMITED - VELVOZ CUSTOMER CC Japan new with A-Z kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ac1f239b1c7afe248994",
-    "f6f5d0782c3578c73062",
     "1c14a9b357024edaf2e7",
     "f95c22f407b88cbf4330",
     "3afaefb9e439cfdad176",
@@ -7017,7 +7024,9 @@
     "aa36ffa24779b5736e4e",
     "4cff109871886f74586a",
     "f71f7731121a48a93a95",
-    "9c366147f96641f59822"
+    "9c366147f96641f59822",
+    "9d7eef93d0db5516b814",
+    "ac1f239b1c7afe248994"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
