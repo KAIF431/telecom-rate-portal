@@ -7055,12 +7055,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Letsdial (Vendor Ncli) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "03a765da0dd64ed6a564",
+      "date_ist": "2026-12-23",
+      "time_ist": "13:43:07",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Letsdial (Vendor CLI) A to Z Various inc, dec, same, new Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9d6d5409263f5f702fa2",
-    "88db7a68e82a64b5bbca",
-    "ad0b3cb65b6427154fdf",
     "de10d968f93b10bb224a",
     "2e9f04061a7a7a04fde6",
     "cccc4ef5ef49a38323f3",
@@ -7557,7 +7563,10 @@
     "e9e01b4750c167a5d1aa",
     "9c27e690f10064df10f2",
     "543993219b3e01ba579f",
-    "be9b1f1aa88d9c5eaec5"
+    "be9b1f1aa88d9c5eaec5",
+    "03a765da0dd64ed6a564",
+    "e1dc1402ad4ec28cc601",
+    "9d6d5409263f5f702fa2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
