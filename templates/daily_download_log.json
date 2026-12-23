@@ -7019,11 +7019,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Ricochet Global- Meratalk NFS (Vendor NCLI) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "ccd07bc4c9cf491ef4dd",
+      "date_ist": "2026-12-23",
+      "time_ist": "13:25:07",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Easyvoipcall - Softtop (Vendor CC) A to Z Various dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4a50c8c590a91e8069a1",
-    "6b628a3b9b3976c15b60",
     "edccff4c3fdc1f274c6a",
     "e9e01b4750c167a5d1aa",
     "9c27e690f10064df10f2",
@@ -7521,7 +7528,9 @@
     "292f67e57a4ba577bc80",
     "1a2180289a7915e5036a",
     "596bab3cfdb296505657",
-    "5506d8c18bae8f7655a8"
+    "5506d8c18bae8f7655a8",
+    "ccd07bc4c9cf491ef4dd",
+    "4a50c8c590a91e8069a1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
