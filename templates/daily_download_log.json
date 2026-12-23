@@ -6947,11 +6947,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "IJT GLOBAL NFS (CUSTOMER CC) Philippines dec aliba.xlsx"
+    },
+    {
+      "deck_id": "9f4e66aff071f48d2c6c",
+      "date_ist": "2026-12-23",
+      "time_ist": "13:02:12",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "MMDSmart Meratalk Vendor CLI A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "353e4196f7adc042a932",
-    "b92102d97d3ca307d3a8",
     "f0ee05c62b65bd9c0bcf",
     "500e449f9ad59c23431e",
     "59be77d4f82ba51bc5ce",
@@ -7449,7 +7456,9 @@
     "c2e8ebdd6ae2fd09ce1c",
     "afde1085d5fb33daae94",
     "2038cdf1466cf28f3779",
-    "5fd835e6a560819bd064"
+    "5fd835e6a560819bd064",
+    "9f4e66aff071f48d2c6c",
+    "353e4196f7adc042a932"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
