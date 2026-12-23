@@ -6623,11 +6623,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "MTT Russia (Vendor Prm) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "45af12c2b0bf3acd8e0c",
+      "date_ist": "2026-12-23",
+      "time_ist": "11:18:17",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "SwissLink (Vendor Std) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "bc637d4ff0e34236c4f9",
-    "b2cf21b00714546ca58b",
     "8d55d1943a85fa8194a4",
     "cd604cb9bbbd5f215c35",
     "599c5bcf725ff7f84ba5",
@@ -7125,7 +7132,9 @@
     "82d8d5647c2dbf00034b",
     "82408d1ca85a96913fa5",
     "eff0733d063a3afd933b",
-    "8f95079ee4209efa2e85"
+    "8f95079ee4209efa2e85",
+    "45af12c2b0bf3acd8e0c",
+    "bc637d4ff0e34236c4f9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
