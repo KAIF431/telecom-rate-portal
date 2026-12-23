@@ -6875,14 +6875,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name DIGINTRA Inc.(Customer CC) Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "cad9d4a8b17a7ebaf847",
+      "date_ist": "2026-12-23",
+      "time_ist": "12:39:38",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "MUSHTECH - ROZPER NFS (VENDOR NCLI) A to Z Various dec Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fdd08bfa6d421211be90",
-    "fca48bec9441e971b9d0",
-    "3420caa7b2620c9b882c",
-    "7891a0ecafe96328cdea",
-    "119c0cc8641664bb548b",
     "d74370fc313613d0fc7d",
     "947c2422398b06c41f32",
     "89170a6162a660f2714f",
@@ -7377,7 +7381,12 @@
     "f8c93529c6ed7ff7d73e",
     "5ca5bf7515e2ac791af4",
     "d38971f13d3401093aaa",
-    "7f77b31b2a8d81ccdd4a"
+    "7f77b31b2a8d81ccdd4a",
+    "cad9d4a8b17a7ebaf847",
+    "41e2f5e411c0b590ba5f",
+    "061abf7d4039c12e8de5",
+    "751ebf5f8abd2f404903",
+    "fdd08bfa6d421211be90"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
