@@ -6866,13 +6866,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Telegeeks Rozper (Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "f8c93529c6ed7ff7d73e",
+      "date_ist": "2026-12-23",
+      "time_ist": "12:38:01",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name DIGINTRA Inc.(Customer CC) Indonesia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7f77b31b2a8d81ccdd4a",
-    "41e2f5e411c0b590ba5f",
-    "061abf7d4039c12e8de5",
-    "751ebf5f8abd2f404903",
     "fdd08bfa6d421211be90",
     "fca48bec9441e971b9d0",
     "3420caa7b2620c9b882c",
@@ -7368,7 +7373,11 @@
     "d3491a655eb200bca539",
     "93e690540a052a181765",
     "6ccf12c1f1b7dd64fac4",
-    "717e255dedbb16e82896"
+    "717e255dedbb16e82896",
+    "f8c93529c6ed7ff7d73e",
+    "5ca5bf7515e2ac791af4",
+    "d38971f13d3401093aaa",
+    "7f77b31b2a8d81ccdd4a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
