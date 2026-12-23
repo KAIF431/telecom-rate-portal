@@ -7109,11 +7109,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "GLM Telecom (Vendor CLI) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "d6a9ccac7419bcedb099",
+      "date_ist": "2026-12-23",
+      "time_ist": "15:38:28",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - GLM TELECOM ( Vendor CC) A to Z Various inc, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "3eac562176994ec3f397",
-    "870f126024d57e86ddb9",
     "7a3732d29a63197da5b5",
     "45fea0a65dad2c4ea541",
     "499adf98430d1c0c9d52",
@@ -7611,7 +7618,9 @@
     "eef49425ce8a92ed4533",
     "fd3446dcb249f9723a51",
     "22909c579e022e681847",
-    "c4c2c862b20445e799e8"
+    "c4c2c862b20445e799e8",
+    "d6a9ccac7419bcedb099",
+    "3eac562176994ec3f397"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
