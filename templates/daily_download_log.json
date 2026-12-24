@@ -7334,11 +7334,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "GLM Telecom (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "c6aca8473dc6bf62ad1d",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:08:14",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Cima Telecom (Vendor CLI) A to Z Various dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "08dbed7f860a7368dc39",
-    "f4ec0df8ba43a328caa4",
     "813d1749c7721fdd3bdd",
     "95b091893256a91e77f7",
     "85ea0649d71f8e8029b7",
@@ -7836,7 +7843,9 @@
     "b050506ec6b311ea6e8f",
     "d5f6aaff2cb05f0c45a1",
     "1328077c3cdbf41231d4",
-    "9048213095e43301c2d1"
+    "9048213095e43301c2d1",
+    "c6aca8473dc6bf62ad1d",
+    "08dbed7f860a7368dc39"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
