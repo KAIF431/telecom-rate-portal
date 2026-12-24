@@ -8252,11 +8252,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Rozper - (Vendor Platinum) NFS A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "a5a7204673d44530de46",
+      "date_ist": "2026-12-24",
+      "time_ist": "14:26:18",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Rozper - (Vendor Gold) NFS A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c6b43db4b3000491a23b",
-    "b952bf8ed1079ad929a7",
     "c850b14a58e093fb1e7e",
     "04f0c1af6c3a8e5f57fd",
     "1b632fa9ccb4e0bc302f",
@@ -8754,7 +8761,9 @@
     "ca94c9aa2bb019398a59",
     "b92102d97d3ca307d3a8",
     "500e449f9ad59c23431e",
-    "59be77d4f82ba51bc5ce"
+    "59be77d4f82ba51bc5ce",
+    "a5a7204673d44530de46",
+    "c6b43db4b3000491a23b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
