@@ -7568,15 +7568,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - GLM TELECOM ( Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "ee8b16e65b8b5623f66f",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:58:29",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Vinculum (Vendor Standard) A to Z Various dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "6484ef6fee7ad4f16de9",
-    "85aaf4f3f0873aafcdd7",
-    "0289105d996f5b2ba391",
-    "c1f360896907c6050a6d",
-    "371ca19d2d5d4627c77f",
-    "66523e4c92ef8adc5ad6",
     "fc4629f760c90ca2d3fc",
     "28b29f574154d83e7345",
     "2e7d1307f0e50cb44ed6",
@@ -8070,7 +8073,13 @@
     "ebd143bf4f5762f784f2",
     "8d48f7188c53c512fb58",
     "bc00b9c5a8c6b2e20e21",
-    "5abf1ad253db4b2bbcb3"
+    "5abf1ad253db4b2bbcb3",
+    "ee8b16e65b8b5623f66f",
+    "c3f7a3b500b9d5808d44",
+    "dfdcc85e933b45b9fa8a",
+    "219ea105ab96e54c07a1",
+    "317776a1e93eb181cbe4",
+    "6484ef6fee7ad4f16de9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
