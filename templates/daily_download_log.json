@@ -7280,15 +7280,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Data Acces solution (Customer CC Client) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "e54865ccd09a6b1166d8",
+      "date_ist": "2026-12-24",
+      "time_ist": "10:58:19",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Data Acces solution (Customer CC Client)1 A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fb7456497a9cdd85bb7e",
-    "72788c83c17349df703a",
-    "0cdd443612246984fd87",
-    "940deac5e6e61da0218e",
-    "9fcf31f3757856c1f1e9",
-    "8566e17c2d12eefcecde",
     "92403649ad67e8332798",
     "f67c7f821d9f78b3daf6",
     "9b3b91c4280c09a0f7f9",
@@ -7782,7 +7785,13 @@
     "a07f48fa2cc1a615091b",
     "366dad2bd383153cd88c",
     "3653dda2efc8b33731d9",
-    "89febfea4bdfe93ce628"
+    "89febfea4bdfe93ce628",
+    "e54865ccd09a6b1166d8",
+    "f89c6b11293311650c09",
+    "780089c20f8cf930f61c",
+    "9ed34b15053e65406235",
+    "dcad49761d82d854920a",
+    "fb7456497a9cdd85bb7e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
