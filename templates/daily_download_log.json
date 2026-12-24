@@ -8756,11 +8756,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Omobio - Techopen NFS(Vendor Gold) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "ba1d01c74654082a68f6",
+      "date_ist": "2026-12-24",
+      "time_ist": "17:59:22",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "ADC srl Techopen NFS (Vendor STD) A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2ff8a1d47aa3351ac576",
-    "a561b077952efef3e5f4",
     "f3a3e29d0047179f0392",
     "c828da24a7ecbd5da113",
     "9d6b66c78cdaf3b6105a",
@@ -9258,7 +9265,9 @@
     "95564c85e0136c441667",
     "4b079fd02a1f5a6005c5",
     "8d9cc3650617b9be372d",
-    "5bd661bff5e16a5a5434"
+    "5bd661bff5e16a5a5434",
+    "ba1d01c74654082a68f6",
+    "2ff8a1d47aa3351ac576"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
