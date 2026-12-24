@@ -7217,13 +7217,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "9Eons Limited (Vendor CLI)1 A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "37aba9ba4d9852e1e92f",
+      "date_ist": "2026-12-24",
+      "time_ist": "10:48:47",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Mobik (Vendor Prm) A to Z Various inc, dec Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f2a6128ca6112170bc82",
-    "f70b4ac4bcb3a0f1e352",
-    "1f75d719640d2abca342",
-    "56bdb816358b05211ddd",
     "2667a420eb9bcfc05b9d",
     "8304be85a3aeeb974689",
     "8426dfa178630d9b41d7",
@@ -7719,7 +7724,11 @@
     "18c7358d43e52f9d2637",
     "bddf4d56b6e9a18ca58c",
     "139ba68b54a7b4a40d30",
-    "f20218fa467ede4c3882"
+    "f20218fa467ede4c3882",
+    "37aba9ba4d9852e1e92f",
+    "c42c6ed6bda6a1482184",
+    "b62ed71a799b3ff1eff6",
+    "f2a6128ca6112170bc82"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
