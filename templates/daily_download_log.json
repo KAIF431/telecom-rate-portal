@@ -7667,11 +7667,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "NAME - NALIA GLOBAL (Vendor Prm) A to Z Various inc, dec, same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "8089140d46f21246ca2d",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:14:40",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Nuetech - Twiching (Vendor CC) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ff088499425e9b510a70",
-    "8fb0ec7ac76afeff802a",
     "6a2eb320a0625b888f10",
     "8b21b51f64d7157de0da",
     "760f95688c355b35b48e",
@@ -8169,7 +8176,9 @@
     "7fbd5741b8777bedef31",
     "ab17493671a59a770db8",
     "7bd52961162ae3e54f7a",
-    "bf3e014208554ba59ba6"
+    "bf3e014208554ba59ba6",
+    "8089140d46f21246ca2d",
+    "ff088499425e9b510a70"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
