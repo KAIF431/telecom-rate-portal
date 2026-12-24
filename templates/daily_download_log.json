@@ -7892,12 +7892,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Telecall - Meratalk NFS (Vendor CLI) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "3e99b180fe5408321c1a",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:56:24",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM - Meratalk (Vendor CC NFS) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "94113faabe7485ba7538",
-    "25406fd1b8c53f7ab95f",
-    "3886a716e1426e96cb98",
     "00cc71526c11eee5eead",
     "94f52dd24fac9f121c72",
     "d44c8c8f0c6dbf20151f",
@@ -8394,7 +8400,10 @@
     "0c0fb3dc4f4e7a507f5f",
     "9bdfd08aa15e8d674d5c",
     "1587111563be11f02a32",
-    "bae8479e2bb42979817b"
+    "bae8479e2bb42979817b",
+    "3e99b180fe5408321c1a",
+    "ad275253fa277bf4056a",
+    "94113faabe7485ba7538"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
