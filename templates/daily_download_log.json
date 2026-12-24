@@ -7712,11 +7712,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "MuniTel - Twiching (Vendor CLI) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "b672f69336293543a4d1",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:35:14",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Bharti Airtel - Twiching (Vendor Prm) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "dc7a43fc7a2b241109a9",
-    "70da5ebf5fbb07ec06f0",
     "50bc8bb985809d2e08de",
     "82c58667b6ba047c08fa",
     "8e99da4fb18baf65f2c1",
@@ -8214,7 +8221,9 @@
     "89d1010bd085b66ceeeb",
     "964a1ee4e8525c4bd965",
     "870fdcb1d3fbf75df509",
-    "a85d912303ebe17d5407"
+    "a85d912303ebe17d5407",
+    "b672f69336293543a4d1",
+    "dc7a43fc7a2b241109a9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
