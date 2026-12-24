@@ -7613,13 +7613,27 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "ACE IDT Express Dialer A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "5cdbf41a64b8df2b1724",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:08:19",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "ACE IDT Express Instant A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "e4109099cc86860e97c6",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:08:17",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "ACE IDT Express Gold A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "35ab3b11a388b61ebf4e",
-    "9257db634ddf7ec220b8",
-    "de8e5bab9357b3259302",
-    "7eec2c442c8cad3d164b",
     "3ea665f103d68c82996e",
     "6f14b935052f7d0c8651",
     "9227dc36db5ea2d805c0",
@@ -8115,7 +8129,11 @@
     "c7d583560558dd6a33cd",
     "071e641f8fdc819ae878",
     "4328e2fdfb35e288793b",
-    "c4cba1e868e1484a447d"
+    "c4cba1e868e1484a447d",
+    "5cdbf41a64b8df2b1724",
+    "b5519da0ae58b1737ea8",
+    "35ab3b11a388b61ebf4e",
+    "e4109099cc86860e97c6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
