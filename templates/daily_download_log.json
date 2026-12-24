@@ -8594,11 +8594,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Express Letsdial (Dialer) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "3cb6ef9b385c69b48dc7",
+      "date_ist": "2026-12-24",
+      "time_ist": "16:23:41",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Betacals - Techopen NFS (Customer CLI ) Myanmar dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "bce90a4ac79a5d23be72",
-    "3719b7867d5a2987b81f",
     "07faa8fd8b931789e852",
     "fef4f04a0e9a2fc48a40",
     "ae4f0295b9e12be232ef",
@@ -9096,7 +9103,9 @@
     "9788964502018bd2f36f",
     "255ae8d40165a6ac2f62",
     "17c27db8a2aacd18bdf3",
-    "9cfeddd731aafffd8810"
+    "9cfeddd731aafffd8810",
+    "3cb6ef9b385c69b48dc7",
+    "bce90a4ac79a5d23be72"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
