@@ -8774,12 +8774,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "TELECALL - TECHOPEN NFS (VENDOR VS) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "cf7196d3e874e76d3a4e",
+      "date_ist": "2026-12-24",
+      "time_ist": "18:08:47",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall - Techopen Vendor CLI NFS A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9d6b66c78cdaf3b6105a",
-    "66c42f91c07dc106a907",
-    "3bcc5d536fcf6187e29f",
     "a45bf922b3357b84b4fb",
     "b230641ab2a029820c1e",
     "b627fd8c758764d63d19",
@@ -9276,7 +9282,10 @@
     "ba1d01c74654082a68f6",
     "2ff8a1d47aa3351ac576",
     "bc6dd67209aeaa0b42fa",
-    "f3a3e29d0047179f0392"
+    "f3a3e29d0047179f0392",
+    "cf7196d3e874e76d3a4e",
+    "c828da24a7ecbd5da113",
+    "9d6b66c78cdaf3b6105a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
