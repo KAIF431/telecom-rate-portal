@@ -7730,15 +7730,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM - AJOXI (Vendor Std) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "6d22a9b2787137a07b55",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:38:06",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM - AJOXI (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f0e59fa8d078d3a92de5",
-    "3025aa64853fb5512c16",
-    "b542317938c334c12a8c",
-    "13a48f2842fd8e71f49f",
-    "807af6968072f7941ff9",
-    "bbb2df857368f0c5a907",
     "33dfa669e127093061cb",
     "8ffd49fbbb3d8e5fee54",
     "ecd885916e056c1be40c",
@@ -8232,7 +8235,13 @@
     "57ec01f8935ba83a1061",
     "65289da7d59485d93e57",
     "70da5ebf5fbb07ec06f0",
-    "50bc8bb985809d2e08de"
+    "50bc8bb985809d2e08de",
+    "6d22a9b2787137a07b55",
+    "82c58667b6ba047c08fa",
+    "8e99da4fb18baf65f2c1",
+    "a5aba56426f10dddaaad",
+    "2a1035bebdbabb8d7098",
+    "f0e59fa8d078d3a92de5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
