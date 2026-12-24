@@ -7244,11 +7244,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "TELECALL (Vendor Prem) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "dad693b68a4b33ada7f8",
+      "date_ist": "2026-12-24",
+      "time_ist": "10:54:46",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "carrier2.network (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "cb66f99218e7577f6e1d",
-    "769582ef33b8c26a02aa",
     "6ce237fa356cb09abcc9",
     "930bff3a69a130912640",
     "bb5339e2c29e6b1b399f",
@@ -7746,7 +7753,9 @@
     "1f75d719640d2abca342",
     "56bdb816358b05211ddd",
     "8304be85a3aeeb974689",
-    "8426dfa178630d9b41d7"
+    "8426dfa178630d9b41d7",
+    "dad693b68a4b33ada7f8",
+    "cb66f99218e7577f6e1d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
