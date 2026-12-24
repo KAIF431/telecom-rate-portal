@@ -8018,11 +8018,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Omobio Connect - Teloz NFS (Vendor CLI) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "cfd98283463ffd41fef6",
+      "date_ist": "2026-12-24",
+      "time_ist": "13:25:52",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Quickcom Telecom Letsdial (Vendor Dialar) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "76d6bced5d21f8527a82",
-    "0ba8df227fdc8c9c7b43",
     "536f63f637c6a7982b78",
     "4db9983807d881ab248a",
     "6cb1dabc98ef0abdd2ce",
@@ -8520,7 +8527,9 @@
     "578db37e28fc5a275165",
     "5ffe3e0f342e8378b0bf",
     "01eb010d05ec709a18fa",
-    "59d690db35477846d411"
+    "59d690db35477846d411",
+    "cfd98283463ffd41fef6",
+    "76d6bced5d21f8527a82"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
