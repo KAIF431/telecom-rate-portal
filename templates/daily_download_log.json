@@ -8585,11 +8585,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Express Letsdial (Vendor Special) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "17c27db8a2aacd18bdf3",
+      "date_ist": "2026-12-24",
+      "time_ist": "16:23:05",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Express Letsdial (Dialer) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9cfeddd731aafffd8810",
-    "4fb13365abc3784f3de4",
     "bce90a4ac79a5d23be72",
     "3719b7867d5a2987b81f",
     "07faa8fd8b931789e852",
@@ -9087,7 +9094,9 @@
     "85ea0649d71f8e8029b7",
     "db5c994db2cb3218fad3",
     "9788964502018bd2f36f",
-    "255ae8d40165a6ac2f62"
+    "255ae8d40165a6ac2f62",
+    "17c27db8a2aacd18bdf3",
+    "9cfeddd731aafffd8810"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
