@@ -7991,14 +7991,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Airtel - Teloz Vendor Silver NFS A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "1f51548304fd769e0480",
+      "date_ist": "2026-12-24",
+      "time_ist": "13:14:59",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM Teloz NFS (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "32f0b1d93e1026c65c54",
-    "b219da0b205edf9a7faf",
-    "cdf834685b2bc467a315",
-    "148fd603cbcfed0aee5b",
-    "7c1de0e4f75d4817cf67",
     "578db37e28fc5a275165",
     "01eb010d05ec709a18fa",
     "59d690db35477846d411",
@@ -8493,7 +8497,12 @@
     "a7b09ecbacd3a1cd71a7",
     "86ae58236579be4a01bf",
     "d81c458555d0c053304f",
-    "a0591ddf36a4c6eed42e"
+    "a0591ddf36a4c6eed42e",
+    "1f51548304fd769e0480",
+    "f853106aa9ee4397e77a",
+    "67c275b6e179ba888bd8",
+    "2391ac437b7ec63203b4",
+    "32f0b1d93e1026c65c54"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
