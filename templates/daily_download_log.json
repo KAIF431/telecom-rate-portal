@@ -8162,13 +8162,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Carrier2.Network - Rozpar (Vendor CLI) NFS A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "e01de0b7d6cf806cbf94",
+      "date_ist": "2026-12-24",
+      "time_ist": "14:08:58",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM TELECOM - TECHOPEN (Vendor Std) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "119c0cc8641664bb548b",
-    "d74370fc313613d0fc7d",
-    "8beb5705d08083bba7e8",
-    "539dfc6d96fd1041c980",
     "3d62e1bbe085e71371da",
     "bbae81ea781226e5d5b7",
     "a00ddd93c492bee9aec2",
@@ -8664,7 +8669,11 @@
     "fdd08bfa6d421211be90",
     "f9d63a8669ba8df2ed49",
     "bd142b80c06cba87082e",
-    "fca48bec9441e971b9d0"
+    "fca48bec9441e971b9d0",
+    "e01de0b7d6cf806cbf94",
+    "3420caa7b2620c9b882c",
+    "7891a0ecafe96328cdea",
+    "119c0cc8641664bb548b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
