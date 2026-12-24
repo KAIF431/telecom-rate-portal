@@ -7919,15 +7919,27 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Twiching Quickcom (Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "95b8a25c155b226e6780",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:57:59",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Twiching Quickcom (Vendor STD) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "9ff709f8a506cfa07536",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:58:02",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Twiching Quickcom (Vendor Premium) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "49fe91871c264feaaf3c",
-    "82d767af8e93d5f147cc",
-    "380368c117e1c1cfbedf",
-    "5054918a5151b34a9d13",
-    "a98b127b647506e49933",
-    "66e782c876c18bf8c3ed",
     "aa73d0b43856f6e38a86",
     "2e1695e0612dc007a2c5",
     "a5ac5b52147e012765f3",
@@ -8421,7 +8433,13 @@
     "00cc71526c11eee5eead",
     "dbe3edd1cfbe26bf1d3f",
     "94f52dd24fac9f121c72",
-    "d44c8c8f0c6dbf20151f"
+    "d44c8c8f0c6dbf20151f",
+    "95b8a25c155b226e6780",
+    "9ff709f8a506cfa07536",
+    "49fe91871c264feaaf3c",
+    "82d767af8e93d5f147cc",
+    "380368c117e1c1cfbedf",
+    "5054918a5151b34a9d13"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
