@@ -7775,13 +7775,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM - AJOXI (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "2f42e5b9d3c9882297fe",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:46:06",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Carrier2 Network Twiching (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "77b26f7f21032e6d5b20",
-    "ee614f7d24dc3efc12c6",
-    "8c750bdf6c3ad6ff646b",
-    "ba2ffdd3d2b330910c5a",
     "ed0c6cbb2db127d7dbb0",
     "80181454a10ebca5440a",
     "8c93f45c5d324083bde1",
@@ -8277,7 +8282,11 @@
     "fc5a21cd33ca5db42b7d",
     "79e9e645f3e8111989aa",
     "521759e2b91a792a4e30",
-    "e02ade0d545c468afd51"
+    "e02ade0d545c468afd51",
+    "2f42e5b9d3c9882297fe",
+    "b06dec5720f13b0f958f",
+    "e1796d95f6a12a559c16",
+    "77b26f7f21032e6d5b20"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
