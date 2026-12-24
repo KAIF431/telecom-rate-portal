@@ -7298,11 +7298,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Data Access Solutions (Vendor Premium- Client) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "0d5b0f1d002acb83d218",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:04:20",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "NAME - NEXACALL NFS (CUSTOMER CC) Taiwan inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "eb23e27ab9a1a7c8ac32",
-    "5f6b35d28e2377f1c09e",
     "ba24598f8b3a1feeb795",
     "d0cdfd8ea8a73add2876",
     "d1785ebcb29724814ef1",
@@ -7800,7 +7807,9 @@
     "940deac5e6e61da0218e",
     "9fcf31f3757856c1f1e9",
     "8566e17c2d12eefcecde",
-    "92403649ad67e8332798"
+    "92403649ad67e8332798",
+    "0d5b0f1d002acb83d218",
+    "eb23e27ab9a1a7c8ac32"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
