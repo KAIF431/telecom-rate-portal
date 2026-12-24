@@ -7559,14 +7559,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - C3ntro Telecom (Vendor CC) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "b627fd8c758764d63d19",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:57:21",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - GLM TELECOM ( Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5abf1ad253db4b2bbcb3",
-    "c3f7a3b500b9d5808d44",
-    "dfdcc85e933b45b9fa8a",
-    "219ea105ab96e54c07a1",
-    "317776a1e93eb181cbe4",
     "6484ef6fee7ad4f16de9",
     "85aaf4f3f0873aafcdd7",
     "0289105d996f5b2ba391",
@@ -8061,7 +8065,12 @@
     "66c42f91c07dc106a907",
     "3bcc5d536fcf6187e29f",
     "a45bf922b3357b84b4fb",
-    "b230641ab2a029820c1e"
+    "b230641ab2a029820c1e",
+    "b627fd8c758764d63d19",
+    "ebd143bf4f5762f784f2",
+    "8d48f7188c53c512fb58",
+    "bc00b9c5a8c6b2e20e21",
+    "5abf1ad253db4b2bbcb3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
