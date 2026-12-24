@@ -8612,11 +8612,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Bharti Airtel - Letsdial NFS (Vendor Gold) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "3941ed0b386fbae65d17",
+      "date_ist": "2026-12-24",
+      "time_ist": "16:38:11",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "WII TELECOM - TECHOPEN NFS (CUSTOMER CC) Pakistan dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ae4f0295b9e12be232ef",
-    "907efaf2e9dbfc96f6ee",
     "bd55aab5b68fbd087294",
     "f80fde29a39964f360cc",
     "452e2ef419dce6b5fe14",
@@ -9114,7 +9121,9 @@
     "3cb6ef9b385c69b48dc7",
     "bce90a4ac79a5d23be72",
     "01f399caa3592d0ed5ac",
-    "07faa8fd8b931789e852"
+    "07faa8fd8b931789e852",
+    "3941ed0b386fbae65d17",
+    "ae4f0295b9e12be232ef"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
