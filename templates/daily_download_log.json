@@ -8567,13 +8567,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Express Letsdial (Gold OUT) A to Z Various inc, dec, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "a7e3dbcaefec0c61e155",
+      "date_ist": "2026-12-24",
+      "time_ist": "16:22:34",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Express Letsdial (Instant) A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "95b091893256a91e77f7",
-    "85ea0649d71f8e8029b7",
-    "db5c994db2cb3218fad3",
-    "9788964502018bd2f36f",
     "255ae8d40165a6ac2f62",
     "3edefb344d4d4bfaa53d",
     "d68d302102c929d70a26",
@@ -9069,7 +9074,11 @@
     "c6aca8473dc6bf62ad1d",
     "6b26e6f93c38c107959e",
     "08dbed7f860a7368dc39",
-    "ae3485f0cbf3a2d66bea"
+    "ae3485f0cbf3a2d66bea",
+    "a7e3dbcaefec0c61e155",
+    "813d1749c7721fdd3bdd",
+    "f3f05ec63eb7ebfb7126",
+    "95b091893256a91e77f7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
