@@ -8369,11 +8369,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QC Globe (Vendor Dialer) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "c3b5ac2d5093722bd4fd",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:22:21",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Globacom - Ajoxi (Vendor Premium) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "bddf4d56b6e9a18ca58c",
-    "139ba68b54a7b4a40d30",
     "f20218fa467ede4c3882",
     "37aba9ba4d9852e1e92f",
     "c42c6ed6bda6a1482184",
@@ -8871,7 +8878,9 @@
     "16e98b03938836d434cc",
     "2d7cd06011d5ffd11159",
     "bbe8332075443f862377",
-    "8d40f1491beaa488cf10"
+    "8d40f1491beaa488cf10",
+    "c3b5ac2d5093722bd4fd",
+    "bddf4d56b6e9a18ca58c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
