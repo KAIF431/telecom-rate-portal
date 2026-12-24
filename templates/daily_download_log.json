@@ -8153,12 +8153,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM - TECHOPEN (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "f9d63a8669ba8df2ed49",
+      "date_ist": "2026-12-24",
+      "time_ist": "14:06:50",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Carrier2.Network - Rozpar (Vendor CLI) NFS A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fca48bec9441e971b9d0",
-    "3420caa7b2620c9b882c",
-    "7891a0ecafe96328cdea",
     "119c0cc8641664bb548b",
     "d74370fc313613d0fc7d",
     "8beb5705d08083bba7e8",
@@ -8655,7 +8661,10 @@
     "cad9d4a8b17a7ebaf847",
     "41e2f5e411c0b590ba5f",
     "311d7a4a044ecd82f0fb",
-    "fdd08bfa6d421211be90"
+    "fdd08bfa6d421211be90",
+    "f9d63a8669ba8df2ed49",
+    "bd142b80c06cba87082e",
+    "fca48bec9441e971b9d0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
