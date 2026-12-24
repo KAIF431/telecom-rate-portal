@@ -8711,11 +8711,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT express Softtop (Special) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "e7e368d846e60f95d19a",
+      "date_ist": "2026-12-24",
+      "time_ist": "17:10:37",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT express Softtop (Dialer) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "bafc6323d662c0f787d7",
-    "45fa9d95ccf744072fc6",
     "a9a2c5c2883cbee41a61",
     "5fb49d97035283658a54",
     "15fc97bf88d5a28fdffb",
@@ -9213,7 +9220,9 @@
     "1a91855b307d5947527d",
     "f932cdeef2874732ceeb",
     "e7c98d9f56d71187a9b2",
-    "6d0597b08d3231348edf"
+    "6d0597b08d3231348edf",
+    "e7e368d846e60f95d19a",
+    "bafc6323d662c0f787d7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
