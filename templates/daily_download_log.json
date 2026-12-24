@@ -7460,11 +7460,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "NAME - COMMUNESOLUTION NFS (VENDOR CC) A to Z Various new Kaif.xlsx"
+    },
+    {
+      "deck_id": "6818adc918db80abd1a5",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:38:36",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - KOL INFOTECH FZE (Vendor GOLD) A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "6b4de6c3ffb4413b8b5c",
-    "e7c98d9f56d71187a9b2",
     "6d0597b08d3231348edf",
     "e14462397e1710985c88",
     "b195dad2f74b3504adc1",
@@ -7962,7 +7969,9 @@
     "be9975d98ec257902ab5",
     "da6f3009836053b99ff3",
     "1a91855b307d5947527d",
-    "307f639dba37ff19db4e"
+    "307f639dba37ff19db4e",
+    "6818adc918db80abd1a5",
+    "6b4de6c3ffb4413b8b5c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
