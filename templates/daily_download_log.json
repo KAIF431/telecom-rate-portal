@@ -7739,16 +7739,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM - AJOXI (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "435f5c0b49f3ead2aa12",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:38:08",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Bharti Airtel - Meratalk NFS (Vendor Gold) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "33dfa669e127093061cb",
-    "8ffd49fbbb3d8e5fee54",
-    "ecd885916e056c1be40c",
-    "295eb9d21f95c0484ec8",
-    "84dc0eeef809e25a7b54",
-    "f038162552559eb1b2f5",
-    "83728afba9500892ae4c",
     "9f7a41640fd24d54784b",
     "56f96e57574b87f3423f",
     "fc5a21cd33ca5db42b7d",
@@ -8241,7 +8243,14 @@
     "8e99da4fb18baf65f2c1",
     "a5aba56426f10dddaaad",
     "2a1035bebdbabb8d7098",
-    "f0e59fa8d078d3a92de5"
+    "f0e59fa8d078d3a92de5",
+    "435f5c0b49f3ead2aa12",
+    "3025aa64853fb5512c16",
+    "b542317938c334c12a8c",
+    "13a48f2842fd8e71f49f",
+    "807af6968072f7941ff9",
+    "bbb2df857368f0c5a907",
+    "33dfa669e127093061cb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
