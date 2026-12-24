@@ -7748,11 +7748,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Bharti Airtel - Meratalk NFS (Vendor Gold) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "4a188872f8d946add641",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:41:56",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "9Eons - Meratalk NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9f7a41640fd24d54784b",
-    "56f96e57574b87f3423f",
     "fc5a21cd33ca5db42b7d",
     "521759e2b91a792a4e30",
     "e02ade0d545c468afd51",
@@ -8250,7 +8257,9 @@
     "13a48f2842fd8e71f49f",
     "807af6968072f7941ff9",
     "bbb2df857368f0c5a907",
-    "33dfa669e127093061cb"
+    "33dfa669e127093061cb",
+    "4a188872f8d946add641",
+    "9f7a41640fd24d54784b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
