@@ -8270,16 +8270,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Inc. (Vendor CC) A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "ef96496fa41760f3ed65",
+      "date_ist": "2026-12-24",
+      "time_ist": "14:26:31",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT Rozper - (Vendor instant) NFS A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "1a2180289a7915e5036a",
-    "596bab3cfdb296505657",
-    "5506d8c18bae8f7655a8",
-    "ccd07bc4c9cf491ef4dd",
-    "4a50c8c590a91e8069a1",
-    "eab924046bb356433567",
-    "edccff4c3fdc1f274c6a",
     "a21ff9ec46340ad6be6d",
     "6b628a3b9b3976c15b60",
     "e9e01b4750c167a5d1aa",
@@ -8772,7 +8774,14 @@
     "911937d73f7ff0ca9a88",
     "ee289617e862a5da7f13",
     "b952bf8ed1079ad929a7",
-    "c850b14a58e093fb1e7e"
+    "c850b14a58e093fb1e7e",
+    "ef96496fa41760f3ed65",
+    "04f0c1af6c3a8e5f57fd",
+    "1b632fa9ccb4e0bc302f",
+    "2df93a64b9584a802705",
+    "eb9b1bb7129e4b4f6f8e",
+    "292f67e57a4ba577bc80",
+    "1a2180289a7915e5036a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
