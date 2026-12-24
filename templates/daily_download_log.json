@@ -7523,15 +7523,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name ADC (Vendor Platinum) A to Z Various inc, dec, same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "13753a72770f7c96b59d",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:48:31",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Telecall (Vendor Premium) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2ff8a1d47aa3351ac576",
-    "809a985c4e75b1196cd1",
-    "2abf3e33d0664459d8c8",
-    "233ac28070b4b9159ef4",
-    "71ccf78d7dbdc86619cc",
-    "405e4cf6eb0d0b63b6df",
     "f3a3e29d0047179f0392",
     "3bcc5d536fcf6187e29f",
     "9d6b66c78cdaf3b6105a",
@@ -8025,7 +8028,13 @@
     "eb2fbd1d7730cf8f8678",
     "52cdb42ee8ce2fde0d1b",
     "0e9089e5b967e98f03bd",
-    "9955c4cfbdcb3185bc27"
+    "9955c4cfbdcb3185bc27",
+    "13753a72770f7c96b59d",
+    "4b079fd02a1f5a6005c5",
+    "6f9089631668358e5dfb",
+    "5bd661bff5e16a5a5434",
+    "2a43d0a27df5efa37169",
+    "2ff8a1d47aa3351ac576"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
