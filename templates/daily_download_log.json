@@ -8126,11 +8126,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "IVW - SOFTTOP (VENDOR PRM) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "938b5357c4d7ba813c4f",
+      "date_ist": "2026-12-24",
+      "time_ist": "14:03:56",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Carrier2.Network - Rozpar NFS (Vendor CC) A to Z Various inc, dec Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7f77b31b2a8d81ccdd4a",
-    "cad9d4a8b17a7ebaf847",
     "41e2f5e411c0b590ba5f",
     "061abf7d4039c12e8de5",
     "751ebf5f8abd2f404903",
@@ -8628,7 +8635,9 @@
     "88ce8fe6e5af48edfe5d",
     "717e255dedbb16e82896",
     "67baa3cb1df43ec5101e",
-    "5ca5bf7515e2ac791af4"
+    "5ca5bf7515e2ac791af4",
+    "938b5357c4d7ba813c4f",
+    "7f77b31b2a8d81ccdd4a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
