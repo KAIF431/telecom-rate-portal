@@ -7415,11 +7415,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Munitel GmbH (Vendor STD NFS) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "fb5a3953a03bee6a606a",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:31:03",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Munitel GmbH (Vendor PRM) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "082ca5690b8b9d908801",
-    "07041c763a2067086aa5",
     "3dde87368a2a0be294b5",
     "906180a6ad91b26e0754",
     "ef72b7428ec062bb197f",
@@ -7917,7 +7924,9 @@
     "f80fde29a39964f360cc",
     "452e2ef419dce6b5fe14",
     "aaf0d13701d00f29dedf",
-    "0ad26e34243c931298f9"
+    "0ad26e34243c931298f9",
+    "fb5a3953a03bee6a606a",
+    "082ca5690b8b9d908801"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
