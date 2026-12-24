@@ -8639,13 +8639,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "SaarcTel Ltd- Rozper NFS (Customer CC) Pakistan dec aliba.xlsx"
+    },
+    {
+      "deck_id": "6da19e9c3a4827ff78b8",
+      "date_ist": "2026-12-24",
+      "time_ist": "16:58:14",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Carrier2.network Softtop (Vendor CC) A to Z Various inc, dec Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fb5a3953a03bee6a606a",
-    "082ca5690b8b9d908801",
-    "c466f99c3bbfede2c7f9",
-    "07041c763a2067086aa5",
     "3dde87368a2a0be294b5",
     "01dbddbd3ccd7726dfa4",
     "e817bf805ec0944f2841",
@@ -9141,7 +9146,11 @@
     "bd55aab5b68fbd087294",
     "a4e53e9a224bb030ba60",
     "f80fde29a39964f360cc",
-    "452e2ef419dce6b5fe14"
+    "452e2ef419dce6b5fe14",
+    "6da19e9c3a4827ff78b8",
+    "aaf0d13701d00f29dedf",
+    "0ad26e34243c931298f9",
+    "fb5a3953a03bee6a606a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
