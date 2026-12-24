@@ -8387,13 +8387,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Forward MM Service Group (Customer CC) NFS Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "c51cd3789e8d4f2aba17",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:26:17",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "GLM TELECOM srl -Ajoxi (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c42c6ed6bda6a1482184",
-    "b62ed71a799b3ff1eff6",
-    "f2a6128ca6112170bc82",
-    "b63b2c98fb040225da05",
     "2667a420eb9bcfc05b9d",
     "3c69f453bd328291bb7a",
     "f70b4ac4bcb3a0f1e352",
@@ -8889,7 +8894,11 @@
     "c3b5ac2d5093722bd4fd",
     "bddf4d56b6e9a18ca58c",
     "4ad58b595170193fa26e",
-    "f20218fa467ede4c3882"
+    "f20218fa467ede4c3882",
+    "c51cd3789e8d4f2aba17",
+    "139ba68b54a7b4a40d30",
+    "37aba9ba4d9852e1e92f",
+    "c42c6ed6bda6a1482184"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
