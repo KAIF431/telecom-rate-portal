@@ -7703,12 +7703,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Chat Link - Meratalk NFS (Vendor CC) A to Z Various inc, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "964a1ee4e8525c4bd965",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:33:25",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "MuniTel - Twiching (Vendor CLI) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a85d912303ebe17d5407",
-    "57ec01f8935ba83a1061",
-    "65289da7d59485d93e57",
     "dc7a43fc7a2b241109a9",
     "70da5ebf5fbb07ec06f0",
     "50bc8bb985809d2e08de",
@@ -8205,7 +8211,10 @@
     "b686e7209c31f77053f8",
     "760f95688c355b35b48e",
     "1b56f3f4264c1e197aae",
-    "89d1010bd085b66ceeeb"
+    "89d1010bd085b66ceeeb",
+    "964a1ee4e8525c4bd965",
+    "870fdcb1d3fbf75df509",
+    "a85d912303ebe17d5407"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
