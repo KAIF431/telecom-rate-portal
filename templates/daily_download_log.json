@@ -8432,14 +8432,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - AJOXI Gold 2000_Dec-23-2026 185950080 A to Z Various inc, dec, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "a00dcffb50738b3c860a",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:36:46",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT - Ajoxi (Vendor Instant) A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7a349d7d32631ad3cb19",
-    "6ce237fa356cb09abcc9",
-    "c9d97a73b39d843517c0",
-    "769582ef33b8c26a02aa",
-    "930bff3a69a130912640",
     "bb5339e2c29e6b1b399f",
     "0918830b3b3b3a565164",
     "a07f48fa2cc1a615091b",
@@ -8934,7 +8938,12 @@
     "56bdb816358b05211ddd",
     "cc198fe1463802242014",
     "8304be85a3aeeb974689",
-    "8426dfa178630d9b41d7"
+    "8426dfa178630d9b41d7",
+    "a00dcffb50738b3c860a",
+    "1f75d719640d2abca342",
+    "dad693b68a4b33ada7f8",
+    "cb66f99218e7577f6e1d",
+    "7a349d7d32631ad3cb19"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
