@@ -7487,11 +7487,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Omobio Connect (Vendor Gold) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "f416cebdb0ce575eb102",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:45:00",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "LINK IT - MERATALK NFS CUSTOMER CLI India new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2a2d37e853c4534074a5",
-    "45fa9d95ccf744072fc6",
     "a9a2c5c2883cbee41a61",
     "eb2fbd1d7730cf8f8678",
     "52cdb42ee8ce2fde0d1b",
@@ -7989,7 +7996,9 @@
     "e7c98d9f56d71187a9b2",
     "6d0597b08d3231348edf",
     "49faf40174da4738ee0e",
-    "ddb0719a714ab5529295"
+    "ddb0719a714ab5529295",
+    "f416cebdb0ce575eb102",
+    "2a2d37e853c4534074a5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
