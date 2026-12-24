@@ -8495,13 +8495,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - KOL INFOTECH FZE (Customer CC) India dec aliba.xlsx"
+    },
+    {
+      "deck_id": "9354693159d7d91ecde4",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:57:38",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "CMI - Ajoxi (Vendor CLI) NFS A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8566e17c2d12eefcecde",
-    "92403649ad67e8332798",
-    "0d5b0f1d002acb83d218",
-    "eb23e27ab9a1a7c8ac32",
     "95cd9104632d87b9ea96",
     "5f6b35d28e2377f1c09e",
     "ba24598f8b3a1feeb795",
@@ -8997,7 +9002,11 @@
     "04e6187477c761b29234",
     "21479bb902b897719153",
     "72788c83c17349df703a",
-    "0cdd443612246984fd87"
+    "0cdd443612246984fd87",
+    "9354693159d7d91ecde4",
+    "940deac5e6e61da0218e",
+    "9fcf31f3757856c1f1e9",
+    "8566e17c2d12eefcecde"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
