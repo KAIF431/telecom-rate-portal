@@ -8729,11 +8729,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Luxuria Telecom Teloz NFS (Customer CC) Bangladesh dec aliba.xlsx"
+    },
+    {
+      "deck_id": "4d7c78243d97fd71c8ce",
+      "date_ist": "2026-12-24",
+      "time_ist": "17:48:09",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Bharti Airtel - Techopen (Vendor Gold) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9955c4cfbdcb3185bc27",
-    "13753a72770f7c96b59d",
     "4b079fd02a1f5a6005c5",
     "6f9089631668358e5dfb",
     "5bd661bff5e16a5a5434",
@@ -9231,7 +9238,9 @@
     "f416cebdb0ce575eb102",
     "2a2d37e853c4534074a5",
     "45fa9d95ccf744072fc6",
-    "a9a2c5c2883cbee41a61"
+    "a9a2c5c2883cbee41a61",
+    "4d7c78243d97fd71c8ce",
+    "9955c4cfbdcb3185bc27"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
