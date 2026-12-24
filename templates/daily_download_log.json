@@ -7676,11 +7676,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Nuetech - Twiching (Vendor CC) A to Z Various same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "866a8eb15551fe19d603",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:17:37",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Quickcom Telecom Rozper NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "6a2eb320a0625b888f10",
-    "8b21b51f64d7157de0da",
     "760f95688c355b35b48e",
     "8fb848c289f39e04326c",
     "89d1010bd085b66ceeeb",
@@ -8178,7 +8185,9 @@
     "7bd52961162ae3e54f7a",
     "bf3e014208554ba59ba6",
     "8089140d46f21246ca2d",
-    "ff088499425e9b510a70"
+    "ff088499425e9b510a70",
+    "866a8eb15551fe19d603",
+    "6a2eb320a0625b888f10"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
