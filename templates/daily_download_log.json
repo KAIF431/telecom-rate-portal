@@ -8666,12 +8666,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "SaarcTel Ltd- Rozper NFS (Customer Cli) Russia new aliba.xlsx"
+    },
+    {
+      "deck_id": "9a5df2910c5d7b2b6f07",
+      "date_ist": "2026-12-24",
+      "time_ist": "17:03:01",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall - Softop (Vendor CC) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "0adff26c032cf93a4576",
-    "76a8ec3c1e453e0f5592",
-    "be9975d98ec257902ab5",
     "da6f3009836053b99ff3",
     "1a91855b307d5947527d",
     "307f639dba37ff19db4e",
@@ -9168,7 +9174,10 @@
     "7ba1b5b40bd09d9f7ffe",
     "3dde87368a2a0be294b5",
     "b0c2dfd12c48c6034996",
-    "e817bf805ec0944f2841"
+    "e817bf805ec0944f2841",
+    "9a5df2910c5d7b2b6f07",
+    "6e6823631a2369ff86b6",
+    "0adff26c032cf93a4576"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
