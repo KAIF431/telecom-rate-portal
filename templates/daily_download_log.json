@@ -8828,11 +8828,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Voipfzy NFS (Customer CC) Argentina dec Argentina dec aliba.xlsx"
+    },
+    {
+      "deck_id": "95600ba13d77f3c4d1f3",
+      "date_ist": "2026-12-24",
+      "time_ist": "19:19:53",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "P2 NETWORKS (Customer CC) Bangladesh dec India dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "219ea105ab96e54c07a1",
-    "317776a1e93eb181cbe4",
     "6484ef6fee7ad4f16de9",
     "4761a3f328cd60003b37",
     "fc4629f760c90ca2d3fc",
@@ -9330,7 +9337,9 @@
     "3f4a9acbea98a76cdbe4",
     "5abf1ad253db4b2bbcb3",
     "94f88a21b919a5ffac3c",
-    "c3f7a3b500b9d5808d44"
+    "c3f7a3b500b9d5808d44",
+    "95600ba13d77f3c4d1f3",
+    "219ea105ab96e54c07a1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
