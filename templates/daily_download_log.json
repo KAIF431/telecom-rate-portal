@@ -8675,11 +8675,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Telecall - Softop (Vendor CC) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "a27bfd430ececca1c44a",
+      "date_ist": "2026-12-24",
+      "time_ist": "17:09:38",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT express Softtop (Platinum) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "da6f3009836053b99ff3",
-    "1a91855b307d5947527d",
     "307f639dba37ff19db4e",
     "6818adc918db80abd1a5",
     "6b4de6c3ffb4413b8b5c",
@@ -9177,7 +9184,9 @@
     "e817bf805ec0944f2841",
     "9a5df2910c5d7b2b6f07",
     "6e6823631a2369ff86b6",
-    "0adff26c032cf93a4576"
+    "0adff26c032cf93a4576",
+    "a27bfd430ececca1c44a",
+    "da6f3009836053b99ff3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
