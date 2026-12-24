@@ -7406,13 +7406,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - AIRTEL (Vendor Premium) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "f80fde29a39964f360cc",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:30:52",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Munitel GmbH (Vendor STD NFS) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "0ad26e34243c931298f9",
-    "dfe5cdc2785a9d54741c",
-    "64784267e46a7eae76c6",
-    "f905db892627587b7914",
     "082ca5690b8b9d908801",
     "07041c763a2067086aa5",
     "3dde87368a2a0be294b5",
@@ -7908,7 +7913,11 @@
     "fef4f04a0e9a2fc48a40",
     "ae4f0295b9e12be232ef",
     "907efaf2e9dbfc96f6ee",
-    "bd55aab5b68fbd087294"
+    "bd55aab5b68fbd087294",
+    "f80fde29a39964f360cc",
+    "452e2ef419dce6b5fe14",
+    "aaf0d13701d00f29dedf",
+    "0ad26e34243c931298f9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
