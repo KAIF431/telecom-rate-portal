@@ -7478,11 +7478,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Devotel NFS (Vendor PRM) A to Z Various inc Kaif.xlsx"
+    },
+    {
+      "deck_id": "49faf40174da4738ee0e",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:43:29",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Omobio Connect (Vendor Gold) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ddb0719a714ab5529295",
-    "744d569e9164371c4338",
     "2a2d37e853c4534074a5",
     "45fa9d95ccf744072fc6",
     "a9a2c5c2883cbee41a61",
@@ -7980,7 +7987,9 @@
     "6b4de6c3ffb4413b8b5c",
     "f932cdeef2874732ceeb",
     "e7c98d9f56d71187a9b2",
-    "6d0597b08d3231348edf"
+    "6d0597b08d3231348edf",
+    "49faf40174da4738ee0e",
+    "ddb0719a714ab5529295"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
