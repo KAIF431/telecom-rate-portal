@@ -8405,11 +8405,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "GLM TELECOM srl -Ajoxi (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "42f8471d0bac6fbcef66",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:35:29",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name - Devotel NFS (Customer CC) Singapore dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f70b4ac4bcb3a0f1e352",
-    "1f75d719640d2abca342",
     "56bdb816358b05211ddd",
     "8304be85a3aeeb974689",
     "8426dfa178630d9b41d7",
@@ -8907,7 +8914,9 @@
     "37aba9ba4d9852e1e92f",
     "c42c6ed6bda6a1482184",
     "69aee432b73b0efc5463",
-    "2667a420eb9bcfc05b9d"
+    "2667a420eb9bcfc05b9d",
+    "42f8471d0bac6fbcef66",
+    "f70b4ac4bcb3a0f1e352"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
