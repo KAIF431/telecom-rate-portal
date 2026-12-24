@@ -7235,15 +7235,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "SterTelco- Techopen (Customer CC) Philippines inc Argentina dec aliba.xlsx"
+    },
+    {
+      "deck_id": "3c69f453bd328291bb7a",
+      "date_ist": "2026-12-24",
+      "time_ist": "10:53:16",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "TELECALL (Vendor Prem) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8426dfa178630d9b41d7",
-    "fbe2c376c2fc3d289fd0",
-    "d45d1bda7ae5d8904f39",
-    "ee724e49e00d732ad8b0",
-    "e166fb7a52e49e952447",
-    "238de8585d97d79c0d73",
     "cb66f99218e7577f6e1d",
     "769582ef33b8c26a02aa",
     "6ce237fa356cb09abcc9",
@@ -7737,7 +7740,13 @@
     "b62ed71a799b3ff1eff6",
     "f2a6128ca6112170bc82",
     "b63b2c98fb040225da05",
-    "2667a420eb9bcfc05b9d"
+    "2667a420eb9bcfc05b9d",
+    "3c69f453bd328291bb7a",
+    "f70b4ac4bcb3a0f1e352",
+    "1f75d719640d2abca342",
+    "56bdb816358b05211ddd",
+    "8304be85a3aeeb974689",
+    "8426dfa178630d9b41d7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
