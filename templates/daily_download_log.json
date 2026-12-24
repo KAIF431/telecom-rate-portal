@@ -8414,11 +8414,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - Devotel NFS (Customer CC) Singapore dec aliba.xlsx"
+    },
+    {
+      "deck_id": "4b8f1f2814e45dcc2fa6",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:36:11",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "IDT - Ajoxi (Vendor Platinum) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "56bdb816358b05211ddd",
-    "8304be85a3aeeb974689",
     "8426dfa178630d9b41d7",
     "dad693b68a4b33ada7f8",
     "cb66f99218e7577f6e1d",
@@ -8916,7 +8923,9 @@
     "69aee432b73b0efc5463",
     "2667a420eb9bcfc05b9d",
     "42f8471d0bac6fbcef66",
-    "f70b4ac4bcb3a0f1e352"
+    "f70b4ac4bcb3a0f1e352",
+    "4b8f1f2814e45dcc2fa6",
+    "56bdb816358b05211ddd"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
