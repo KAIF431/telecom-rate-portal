@@ -7550,13 +7550,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Quickcom Telecom Rozper NFS (Vendor NCLI) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "66c42f91c07dc106a907",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:55:59",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - C3ntro Telecom (Vendor CC) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b230641ab2a029820c1e",
-    "ebd143bf4f5762f784f2",
-    "8d48f7188c53c512fb58",
-    "bc00b9c5a8c6b2e20e21",
     "5abf1ad253db4b2bbcb3",
     "c3f7a3b500b9d5808d44",
     "dfdcc85e933b45b9fa8a",
@@ -8052,7 +8057,11 @@
     "a561b077952efef3e5f4",
     "f3a3e29d0047179f0392",
     "c828da24a7ecbd5da113",
-    "9d6b66c78cdaf3b6105a"
+    "9d6b66c78cdaf3b6105a",
+    "66c42f91c07dc106a907",
+    "3bcc5d536fcf6187e29f",
+    "a45bf922b3357b84b4fb",
+    "b230641ab2a029820c1e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
