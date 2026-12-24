@@ -8792,11 +8792,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Telecall - Techopen Vendor CC NFS A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "449a92fff8cc9d2c1395",
+      "date_ist": "2026-12-24",
+      "time_ist": "18:24:24",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "SKM GLOBAL - TECHOPEN NFS CUSTOMER CC India new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b627fd8c758764d63d19",
-    "ebd143bf4f5762f784f2",
     "8d48f7188c53c512fb58",
     "bc00b9c5a8c6b2e20e21",
     "5abf1ad253db4b2bbcb3",
@@ -9294,7 +9301,9 @@
     "c828da24a7ecbd5da113",
     "9d6b66c78cdaf3b6105a",
     "5f7e8a9686645eb77180",
-    "a45bf922b3357b84b4fb"
+    "a45bf922b3357b84b4fb",
+    "449a92fff8cc9d2c1395",
+    "b627fd8c758764d63d19"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
