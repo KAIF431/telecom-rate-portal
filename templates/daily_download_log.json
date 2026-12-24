@@ -7442,13 +7442,27 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - 9ENOS (Vendor CLI)1 A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "6e6823631a2369ff86b6",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:35:56",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "DELTA SOLUTION - LETSDIAL NFS CUSTOMER CC A to Z new aliba.xlsx"
+    },
+    {
+      "deck_id": "be9975d98ec257902ab5",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:35:58",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "NAME - COMMUNESOLUTION NFS (VENDOR CC) A to Z Various new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "76a8ec3c1e453e0f5592",
-    "da6f3009836053b99ff3",
-    "1a91855b307d5947527d",
-    "307f639dba37ff19db4e",
     "26fbb9a0f7ebe09e6c63",
     "74d1eb016292c946cdcd",
     "7447a47613f0e7381ca7",
@@ -7944,7 +7958,11 @@
     "07041c763a2067086aa5",
     "3dde87368a2a0be294b5",
     "01dbddbd3ccd7726dfa4",
-    "e817bf805ec0944f2841"
+    "e817bf805ec0944f2841",
+    "6e6823631a2369ff86b6",
+    "0adff26c032cf93a4576",
+    "76a8ec3c1e453e0f5592",
+    "be9975d98ec257902ab5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
