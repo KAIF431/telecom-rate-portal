@@ -8540,11 +8540,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "MUNITEL GmbH Letsdial (Vendor NCLI) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "abddaaf967bdf62f6dc7",
+      "date_ist": "2026-12-24",
+      "time_ist": "16:17:49",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "CMI Letsdial (Vendor Premium) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "1328077c3cdbf41231d4",
-    "9048213095e43301c2d1",
     "c6aca8473dc6bf62ad1d",
     "08dbed7f860a7368dc39",
     "ae3485f0cbf3a2d66bea",
@@ -9042,7 +9049,9 @@
     "be201f23a2795e828ccc",
     "e3eaf6356d4148e61dcf",
     "d1785ebcb29724814ef1",
-    "98029ef4d29a01c4292e"
+    "98029ef4d29a01c4292e",
+    "abddaaf967bdf62f6dc7",
+    "1328077c3cdbf41231d4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
