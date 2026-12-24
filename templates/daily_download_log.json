@@ -8819,11 +8819,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - YX Information (Customer CC) Malaysia dec aliba.xlsx"
+    },
+    {
+      "deck_id": "94f88a21b919a5ffac3c",
+      "date_ist": "2026-12-24",
+      "time_ist": "19:13:52",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Voipfzy NFS (Customer CC) Argentina dec Argentina dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c3f7a3b500b9d5808d44",
-    "dfdcc85e933b45b9fa8a",
     "219ea105ab96e54c07a1",
     "317776a1e93eb181cbe4",
     "6484ef6fee7ad4f16de9",
@@ -9321,7 +9328,9 @@
     "c166d9efecb3d69965db",
     "8d48f7188c53c512fb58",
     "3f4a9acbea98a76cdbe4",
-    "5abf1ad253db4b2bbcb3"
+    "5abf1ad253db4b2bbcb3",
+    "94f88a21b919a5ffac3c",
+    "c3f7a3b500b9d5808d44"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
