@@ -7811,17 +7811,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Telecall - Meratalk NFS (Vendor CC) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "4c076b7b67b74bead5b8",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:49:25",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Telecall telecommunication corporation - Twiching (Vendor CC) A to Z Various same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7bbdd981cc93dfc88d13",
-    "302a2ab4e2a77a89d002",
-    "d547615e3193c2e0cee0",
-    "479d0f98d6672b58e6a6",
-    "0d45979b3e04c3156c83",
-    "e5cc475e1049b2665f1a",
-    "091be2b68e20fdc5d0cf",
-    "c01d28a08b4920473bdb",
     "a1fa4b734095ac519289",
     "4485171583180fadd72e",
     "705ee6973177c218c871",
@@ -8313,7 +8314,15 @@
     "8663881f31f4cd5ee8aa",
     "d5f5a1c73f4dc300cd1d",
     "f4b128ba7f96e0e1e545",
-    "4ec9ac732be75f0508d7"
+    "4ec9ac732be75f0508d7",
+    "4c076b7b67b74bead5b8",
+    "f9f6135263c1fdaebf0a",
+    "7c3fc3f87340292d3029",
+    "78ffb0754e7de2be4dca",
+    "55be2e5cc4125f6619db",
+    "1eed5c93615039c7d930",
+    "01d8ed4136a1f20365fc",
+    "7bbdd981cc93dfc88d13"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
