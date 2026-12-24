@@ -7802,16 +7802,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM - AJOXI (Vendor DIALER ) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "52e1369ae93a97471beb",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:49:06",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall - Meratalk NFS (Vendor CC) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4ec9ac732be75f0508d7",
-    "f9f6135263c1fdaebf0a",
-    "7c3fc3f87340292d3029",
-    "78ffb0754e7de2be4dca",
-    "55be2e5cc4125f6619db",
-    "1eed5c93615039c7d930",
-    "01d8ed4136a1f20365fc",
     "7bbdd981cc93dfc88d13",
     "302a2ab4e2a77a89d002",
     "d547615e3193c2e0cee0",
@@ -8304,7 +8306,14 @@
     "8c93f45c5d324083bde1",
     "329b88f120591f538ae8",
     "06fc598a2f25e562653c",
-    "2566a6d59889f062d22c"
+    "2566a6d59889f062d22c",
+    "52e1369ae93a97471beb",
+    "707f3117d1b152640a38",
+    "191ffd017868f5fc0b0c",
+    "8663881f31f4cd5ee8aa",
+    "d5f5a1c73f4dc300cd1d",
+    "f4b128ba7f96e0e1e545",
+    "4ec9ac732be75f0508d7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
