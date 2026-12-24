@@ -8324,14 +8324,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QC Global (Vendor Std) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "75dc9e5eb47ec0741a8c",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:10:31",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall Ajoxi (vendor CC) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "45fea0a65dad2c4ea541",
-    "499adf98430d1c0c9d52",
-    "a7d599f354dca9779916",
-    "0a3ab6a73b11dda4fcd6",
-    "b40cbea93c3953471d14",
     "535f4527f7fa7b3cdcfa",
     "84c7271e23aa46428ba8",
     "e302b5d1a1a2cca6aa1d",
@@ -8826,7 +8830,12 @@
     "d6a9ccac7419bcedb099",
     "9bee3d91597877b5f56b",
     "3eac562176994ec3f397",
-    "888453e388653c8544c5"
+    "888453e388653c8544c5",
+    "75dc9e5eb47ec0741a8c",
+    "c4c2c862b20445e799e8",
+    "7a3732d29a63197da5b5",
+    "7be5304843d145e5ccbc",
+    "45fea0a65dad2c4ea541"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
