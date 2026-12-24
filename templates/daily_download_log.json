@@ -8477,11 +8477,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - Harmony (Customer CC) India dec aliba.xlsx"
+    },
+    {
+      "deck_id": "b79f4b8d9ab771db5949",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:53:15",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Nobel Globe - Ajoxi NFS (Vendor CLI) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "04e6187477c761b29234",
-    "72788c83c17349df703a",
     "0cdd443612246984fd87",
     "940deac5e6e61da0218e",
     "9fcf31f3757856c1f1e9",
@@ -8979,7 +8986,9 @@
     "b68ce8f69c221e99b6e6",
     "780089c20f8cf930f61c",
     "d1a682524bfcb61b4312",
-    "dcad49761d82d854920a"
+    "dcad49761d82d854920a",
+    "b79f4b8d9ab771db5949",
+    "04e6187477c761b29234"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
