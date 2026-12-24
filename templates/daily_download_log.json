@@ -7604,11 +7604,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "NAME CMI NFS (Vendor OTP Hubbing) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "4328e2fdfb35e288793b",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:08:14",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "ACE IDT Express Dialer A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c4cba1e868e1484a447d",
-    "b5519da0ae58b1737ea8",
     "35ab3b11a388b61ebf4e",
     "9257db634ddf7ec220b8",
     "de8e5bab9357b3259302",
@@ -8106,7 +8113,9 @@
     "61d69a1c9aac4c505fe0",
     "ff3cf1c18008ea5a2c39",
     "c7d583560558dd6a33cd",
-    "071e641f8fdc819ae878"
+    "071e641f8fdc819ae878",
+    "4328e2fdfb35e288793b",
+    "c4cba1e868e1484a447d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
