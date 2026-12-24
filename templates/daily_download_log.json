@@ -7721,14 +7721,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Bharti Airtel - Twiching (Vendor Prm) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "3cdc894e68ec3c1ecb41",
+      "date_ist": "2026-12-24",
+      "time_ist": "12:36:19",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM - AJOXI (Vendor Std) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "50bc8bb985809d2e08de",
-    "82c58667b6ba047c08fa",
-    "8e99da4fb18baf65f2c1",
-    "a5aba56426f10dddaaad",
-    "2a1035bebdbabb8d7098",
     "f0e59fa8d078d3a92de5",
     "3025aa64853fb5512c16",
     "b542317938c334c12a8c",
@@ -8223,7 +8227,12 @@
     "870fdcb1d3fbf75df509",
     "a85d912303ebe17d5407",
     "b672f69336293543a4d1",
-    "dc7a43fc7a2b241109a9"
+    "dc7a43fc7a2b241109a9",
+    "3cdc894e68ec3c1ecb41",
+    "57ec01f8935ba83a1061",
+    "65289da7d59485d93e57",
+    "70da5ebf5fbb07ec06f0",
+    "50bc8bb985809d2e08de"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
