@@ -7469,12 +7469,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - KOL INFOTECH FZE (Vendor GOLD) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "f932cdeef2874732ceeb",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:39:52",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Devotel NFS (Vendor PRM) A to Z Various inc Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "6d0597b08d3231348edf",
-    "e14462397e1710985c88",
-    "b195dad2f74b3504adc1",
     "ddb0719a714ab5529295",
     "744d569e9164371c4338",
     "2a2d37e853c4534074a5",
@@ -7971,7 +7977,10 @@
     "1a91855b307d5947527d",
     "307f639dba37ff19db4e",
     "6818adc918db80abd1a5",
-    "6b4de6c3ffb4413b8b5c"
+    "6b4de6c3ffb4413b8b5c",
+    "f932cdeef2874732ceeb",
+    "e7c98d9f56d71187a9b2",
+    "6d0597b08d3231348edf"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
