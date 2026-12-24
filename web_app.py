@@ -1894,6 +1894,14 @@ with st.sidebar:
 
         _live_sync_watcher()
 
+# ----------------- TOP ANNOUNCEMENT BANNER -----------------
+st.markdown("""
+<div class="th-banner-shimmer" style="background: linear-gradient(90deg, var(--th-primary-50, #F0FDFA) 0%, #ECFEFF 100%); border: 1px solid var(--th-primary-100, #CCFBF1); border-left: 4px solid var(--th-primary, #0E7490); border-radius: 10px; padding: 9px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+    <span style="background: var(--th-primary, #0E7490); color: #FFFFFF; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px;">Coming Soon</span>
+    <span style="font-size: 0.88rem; font-weight: 600; color: #0F172A;">💬 Team Chat is launching soon on Telecom Hub — internal messaging for rate &amp; billing discussions.</span>
+</div>
+""", unsafe_allow_html=True)
+
 # ----------------- MAIN PORTAL HEADER (Clean, Full-Width, No Badges) -----------------
 _cur_slug = _portal_slug(active_portal)
 if _cur_slug == "super_admin":
