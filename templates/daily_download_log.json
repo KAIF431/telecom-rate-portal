@@ -7388,11 +7388,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Vendor Spacial A to Z Various same, delete Kaif.xlsx"
+    },
+    {
+      "deck_id": "fef4f04a0e9a2fc48a40",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:26:18",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - AIRTEL (Vendor Premium) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ae4f0295b9e12be232ef",
-    "452e2ef419dce6b5fe14",
     "bd55aab5b68fbd087294",
     "aaf0d13701d00f29dedf",
     "0ad26e34243c931298f9",
@@ -7890,7 +7897,9 @@
     "4fb13365abc3784f3de4",
     "bce90a4ac79a5d23be72",
     "3719b7867d5a2987b81f",
-    "07faa8fd8b931789e852"
+    "07faa8fd8b931789e852",
+    "fef4f04a0e9a2fc48a40",
+    "ae4f0295b9e12be232ef"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
