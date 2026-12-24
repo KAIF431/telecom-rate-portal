@@ -7433,11 +7433,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - 9ENOS (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "01dbddbd3ccd7726dfa4",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:34:23",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - 9ENOS (Vendor CLI)1 A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e817bf805ec0944f2841",
-    "0adff26c032cf93a4576",
     "76a8ec3c1e453e0f5592",
     "da6f3009836053b99ff3",
     "1a91855b307d5947527d",
@@ -7935,7 +7942,9 @@
     "082ca5690b8b9d908801",
     "c466f99c3bbfede2c7f9",
     "07041c763a2067086aa5",
-    "3dde87368a2a0be294b5"
+    "3dde87368a2a0be294b5",
+    "01dbddbd3ccd7726dfa4",
+    "e817bf805ec0944f2841"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
