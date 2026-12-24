@@ -8216,12 +8216,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - Quick - Vendor Prm A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "6bd4aa9f96e07be44df4",
+      "date_ist": "2026-12-24",
+      "time_ist": "14:19:06",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - Quick - Vendor CC A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5fd835e6a560819bd064",
-    "9f4e66aff071f48d2c6c",
-    "353e4196f7adc042a932",
     "a2a6d5b92704dcb242f4",
     "f0ee05c62b65bd9c0bcf",
     "c0e53fc181cde07fe67b",
@@ -8718,7 +8724,10 @@
     "a30d10d869deafd4f71e",
     "0dbc5932aefce06f3784",
     "56147f24409e6b7914a2",
-    "afde1085d5fb33daae94"
+    "afde1085d5fb33daae94",
+    "6bd4aa9f96e07be44df4",
+    "2038cdf1466cf28f3779",
+    "5fd835e6a560819bd064"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
