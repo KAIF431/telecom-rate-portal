@@ -7964,11 +7964,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM - Meratalk (Vendor Std NFS) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "d8f4ae9227e7807ae6a8",
+      "date_ist": "2026-12-24",
+      "time_ist": "13:10:19",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Airtel - Teloz Vendor Gold NFS A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "1477a2718c9f71f4f6f3",
-    "86ae58236579be4a01bf",
     "3ad46f1c936557574878",
     "d81c458555d0c053304f",
     "a0591ddf36a4c6eed42e",
@@ -8466,7 +8473,9 @@
     "4f59ab211afe852e1f16",
     "3afe8c0773eda19e010d",
     "dd9f1d7c99f77501b3ea",
-    "ab24fe3d26421acf77b1"
+    "ab24fe3d26421acf77b1",
+    "d8f4ae9227e7807ae6a8",
+    "1477a2718c9f71f4f6f3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
