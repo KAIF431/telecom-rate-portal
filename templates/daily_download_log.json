@@ -7271,14 +7271,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Commpeak Ajoxi (Customer TDM) Venezuela new aliba.xlsx"
+    },
+    {
+      "deck_id": "0918830b3b3b3a565164",
+      "date_ist": "2026-12-24",
+      "time_ist": "10:58:03",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Data Acces solution (Customer CC Client) A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "89febfea4bdfe93ce628",
-    "f89c6b11293311650c09",
-    "780089c20f8cf930f61c",
-    "9ed34b15053e65406235",
-    "dcad49761d82d854920a",
     "fb7456497a9cdd85bb7e",
     "72788c83c17349df703a",
     "0cdd443612246984fd87",
@@ -7773,7 +7777,12 @@
     "c9d97a73b39d843517c0",
     "769582ef33b8c26a02aa",
     "930bff3a69a130912640",
-    "bb5339e2c29e6b1b399f"
+    "bb5339e2c29e6b1b399f",
+    "0918830b3b3b3a565164",
+    "a07f48fa2cc1a615091b",
+    "366dad2bd383153cd88c",
+    "3653dda2efc8b33731d9",
+    "89febfea4bdfe93ce628"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
