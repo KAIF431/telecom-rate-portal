@@ -8117,11 +8117,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "IVW - SOFTTOP (VENDOR DIALER) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "67baa3cb1df43ec5101e",
+      "date_ist": "2026-12-24",
+      "time_ist": "13:52:48",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "IVW - SOFTTOP (VENDOR PRM) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5ca5bf7515e2ac791af4",
-    "d38971f13d3401093aaa",
     "7f77b31b2a8d81ccdd4a",
     "cad9d4a8b17a7ebaf847",
     "41e2f5e411c0b590ba5f",
@@ -8619,7 +8626,9 @@
     "626f8fc8155b57606b63",
     "aa7a58799388b135ef14",
     "88ce8fe6e5af48edfe5d",
-    "717e255dedbb16e82896"
+    "717e255dedbb16e82896",
+    "67baa3cb1df43ec5101e",
+    "5ca5bf7515e2ac791af4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
