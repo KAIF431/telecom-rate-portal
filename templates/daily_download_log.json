@@ -8234,12 +8234,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Inc. (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "054d78b3cff9d1c769e2",
+      "date_ist": "2026-12-24",
+      "time_ist": "14:24:40",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall (Vendor Ncli) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c0e53fc181cde07fe67b",
-    "b92102d97d3ca307d3a8",
-    "500e449f9ad59c23431e",
     "59be77d4f82ba51bc5ce",
     "ab5e61a3b3dea9ee9094",
     "911937d73f7ff0ca9a88",
@@ -8736,7 +8742,10 @@
     "2038cdf1466cf28f3779",
     "5fd835e6a560819bd064",
     "704aae6a385b7eb1638f",
-    "a2a6d5b92704dcb242f4"
+    "a2a6d5b92704dcb242f4",
+    "054d78b3cff9d1c769e2",
+    "f0ee05c62b65bd9c0bcf",
+    "c0e53fc181cde07fe67b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
