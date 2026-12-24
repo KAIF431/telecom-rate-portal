@@ -7307,12 +7307,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "NAME - NEXACALL NFS (CUSTOMER CC) Taiwan inc aliba.xlsx"
+    },
+    {
+      "deck_id": "95cd9104632d87b9ea96",
+      "date_ist": "2026-12-24",
+      "time_ist": "11:04:43",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "ADC (Vendor Prm) A to Z Various inc, dec, same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ba24598f8b3a1feeb795",
-    "d0cdfd8ea8a73add2876",
-    "d1785ebcb29724814ef1",
     "98029ef4d29a01c4292e",
     "b050506ec6b311ea6e8f",
     "d5f6aaff2cb05f0c45a1",
@@ -7809,7 +7815,10 @@
     "8566e17c2d12eefcecde",
     "92403649ad67e8332798",
     "0d5b0f1d002acb83d218",
-    "eb23e27ab9a1a7c8ac32"
+    "eb23e27ab9a1a7c8ac32",
+    "95cd9104632d87b9ea96",
+    "5f6b35d28e2377f1c09e",
+    "ba24598f8b3a1feeb795"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
