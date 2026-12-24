@@ -8297,11 +8297,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "IDT Rozper - (Vendor Dialer) NFS A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "113705edda8aa34f636c",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:06:17",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Carrier2.Network Ajoxi (Vendor CC) A to Z Various inc, dec Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "22909c579e022e681847",
-    "c4c2c862b20445e799e8",
     "d6a9ccac7419bcedb099",
     "3eac562176994ec3f397",
     "888453e388653c8544c5",
@@ -8799,7 +8806,9 @@
     "be9b1f1aa88d9c5eaec5",
     "03a765da0dd64ed6a564",
     "e1dc1402ad4ec28cc601",
-    "9d6d5409263f5f702fa2"
+    "9d6d5409263f5f702fa2",
+    "113705edda8aa34f636c",
+    "22909c579e022e681847"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
