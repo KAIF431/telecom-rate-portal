@@ -8468,11 +8468,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - Varium NFS (Customer CC) Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "d1a682524bfcb61b4312",
+      "date_ist": "2026-12-24",
+      "time_ist": "15:49:39",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name - Harmony (Customer CC) India dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "dcad49761d82d854920a",
-    "fb7456497a9cdd85bb7e",
     "04e6187477c761b29234",
     "72788c83c17349df703a",
     "0cdd443612246984fd87",
@@ -8970,7 +8977,9 @@
     "75bfc29edab50713947c",
     "e54865ccd09a6b1166d8",
     "b68ce8f69c221e99b6e6",
-    "780089c20f8cf930f61c"
+    "780089c20f8cf930f61c",
+    "d1a682524bfcb61b4312",
+    "dcad49761d82d854920a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
