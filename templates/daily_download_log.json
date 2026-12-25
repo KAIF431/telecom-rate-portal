@@ -9053,11 +9053,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "NAME - VOICE CONNECTECH (VENDOR CC) A to Z Various new Kaif.xlsx"
+    },
+    {
+      "deck_id": "79bb76cd19dc6d0be163",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:43:55",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name- Mushtech (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "50bc8bb985809d2e08de",
-    "6d22a9b2787137a07b55",
     "82c58667b6ba047c08fa",
     "8e99da4fb18baf65f2c1",
     "a5aba56426f10dddaaad",
@@ -9555,7 +9562,9 @@
     "2b6786b9078bcb2a30e3",
     "3cdc894e68ec3c1ecb41",
     "917bdd6a9ca6c58e6b54",
-    "65289da7d59485d93e57"
+    "65289da7d59485d93e57",
+    "79bb76cd19dc6d0be163",
+    "50bc8bb985809d2e08de"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
