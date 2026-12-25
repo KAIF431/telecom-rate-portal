@@ -9179,11 +9179,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "AlkaIP Twiching (Vendor CLI) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "8ca65e9134cbe05e1aa2",
+      "date_ist": "2026-12-25",
+      "time_ist": "12:39:18",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "KayanTel Ltd - Techopen (Vendor CC) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "80181454a10ebca5440a",
-    "8c93f45c5d324083bde1",
     "329b88f120591f538ae8",
     "06fc598a2f25e562653c",
     "2566a6d59889f062d22c",
@@ -9681,7 +9688,9 @@
     "ee614f7d24dc3efc12c6",
     "fc2ed215e5e1ea3c971b",
     "8c750bdf6c3ad6ff646b",
-    "ba2ffdd3d2b330910c5a"
+    "ba2ffdd3d2b330910c5a",
+    "8ca65e9134cbe05e1aa2",
+    "80181454a10ebca5440a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
