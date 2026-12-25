@@ -9314,10 +9314,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "ADC srl Techopen NFS (Vendor STD) A to Z Various inc, dec, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "bc501b38df05cb829ec7",
+      "date_ist": "2026-12-25",
+      "time_ist": "13:17:46",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "AlkaIP Telecom Softtop (Vendor Prm) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "61f3d2ed463aaad353e5",
     "81dfafda4173b4d483b6",
     "f3240ff27e7fc061a232",
     "dd81936274353b960371",
@@ -9816,7 +9824,8 @@
     "859516e8c7125f2eaed7",
     "872982ecff0ce0742b6d",
     "5b605b22080ae7475499",
-    "96635752b036527bc48b"
+    "96635752b036527bc48b",
+    "bc501b38df05cb829ec7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
