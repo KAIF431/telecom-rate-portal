@@ -8873,12 +8873,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Nobel (Vendor STD) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "a7e2d9731246987db923",
+      "date_ist": "2026-12-25",
+      "time_ist": "10:48:17",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Nobel (Vendor Prm) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c4cba1e868e1484a447d",
-    "5cdbf41a64b8df2b1724",
-    "b5519da0ae58b1737ea8",
     "35ab3b11a388b61ebf4e",
     "e4109099cc86860e97c6",
     "9257db634ddf7ec220b8",
@@ -9375,7 +9381,10 @@
     "28b29f574154d83e7345",
     "2e7d1307f0e50cb44ed6",
     "6a4e5d6e5343b6865b88",
-    "071e641f8fdc819ae878"
+    "071e641f8fdc819ae878",
+    "a7e2d9731246987db923",
+    "4328e2fdfb35e288793b",
+    "c4cba1e868e1484a447d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
