@@ -9071,13 +9071,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "LUXURIA TELECOM - ROZPER NFS CUSTOMER CC BD new with A-Z arhama.xlsx"
+    },
+    {
+      "deck_id": "ba3ee91da10571165bf5",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:47:19",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - execall NFS (Vendor CC) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a5aba56426f10dddaaad",
-    "2a1035bebdbabb8d7098",
-    "f0e59fa8d078d3a92de5",
-    "435f5c0b49f3ead2aa12",
     "3025aa64853fb5512c16",
     "b542317938c334c12a8c",
     "13a48f2842fd8e71f49f",
@@ -9573,7 +9578,11 @@
     "79bb76cd19dc6d0be163",
     "50bc8bb985809d2e08de",
     "ed2a61aa771ed384b16f",
-    "82c58667b6ba047c08fa"
+    "82c58667b6ba047c08fa",
+    "ba3ee91da10571165bf5",
+    "6d22a9b2787137a07b55",
+    "8e99da4fb18baf65f2c1",
+    "a5aba56426f10dddaaad"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
