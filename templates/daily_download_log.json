@@ -9098,10 +9098,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - execall NFS (Vendor STD) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "bb353a82e0f3af0078c9",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:52:22",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Varium (Vendor CC) A to Z Various dec, same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9f7a41640fd24d54784b",
     "d20c07b7e6279ad26111",
     "fc5a21cd33ca5db42b7d",
     "79e9e645f3e8111989aa",
@@ -9600,7 +9608,8 @@
     "f0e59fa8d078d3a92de5",
     "435f5c0b49f3ead2aa12",
     "3025aa64853fb5512c16",
-    "b542317938c334c12a8c"
+    "b542317938c334c12a8c",
+    "bb353a82e0f3af0078c9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
