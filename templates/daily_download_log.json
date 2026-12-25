@@ -9017,13 +9017,27 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Ricochet global (Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "bc78c47c4ad8b83e54b2",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:26:53",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Ricochet global (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "2469a152081b738d79c6",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:26:55",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Ricochet global (Vendor NCLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "1b56f3f4264c1e197aae",
-    "89d1010bd085b66ceeeb",
-    "964a1ee4e8525c4bd965",
-    "870fdcb1d3fbf75df509",
     "a85d912303ebe17d5407",
     "b672f69336293543a4d1",
     "dc7a43fc7a2b241109a9",
@@ -9519,7 +9533,11 @@
     "8089140d46f21246ca2d",
     "ff088499425e9b510a70",
     "14cba72d74d673395612",
-    "b686e7209c31f77053f8"
+    "b686e7209c31f77053f8",
+    "bc78c47c4ad8b83e54b2",
+    "760f95688c355b35b48e",
+    "1b56f3f4264c1e197aae",
+    "2469a152081b738d79c6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
