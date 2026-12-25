@@ -9371,9 +9371,6 @@
     }
   ],
   "sent_deck_ids": [
-    "5a4b57c8cd3248c0c5fd",
-    "da6d0c64d5b99576b824",
-    "7eb3949f82646ef83de5",
     "76c0b3dcedeaa8302976",
     "fbcfe8d2459c7117ae97",
     "bbc358e0a41b544da98c",
@@ -9870,7 +9867,10 @@
     "e1134f24ca43f57fe3a0",
     "205e86c412e086d28b04",
     "25da80681e19c8f3702c",
-    "c3e32f3000e7934bc16f"
+    "c3e32f3000e7934bc16f",
+    "7c090f06962783849f66",
+    "98a9689f602be21aec7d",
+    "0f5d21a3ca70a259b603"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
