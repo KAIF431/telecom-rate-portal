@@ -9620,11 +9620,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "YIXIN (Customer CC) Spain inc aliba.xlsx"
+    },
+    {
+      "deck_id": "6ba651a31f90a9e20943",
+      "date_ist": "2026-12-25",
+      "time_ist": "19:21:18",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "GeoNet Telecom - Ajoxi NFS (Vendor CLI) A to Z Updated Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "dfbaa43c6f4096957a49",
-    "00cc71526c11eee5eead",
     "dbe3edd1cfbe26bf1d3f",
     "94f52dd24fac9f121c72",
     "d44c8c8f0c6dbf20151f",
@@ -10122,7 +10129,9 @@
     "801b382b7d3bbd42523a",
     "b0e4d68edb89c165d35a",
     "a9be1355ee1bb495f30e",
-    "8898ac1a667b2e75f7a7"
+    "8898ac1a667b2e75f7a7",
+    "6ba651a31f90a9e20943",
+    "dfbaa43c6f4096957a49"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
