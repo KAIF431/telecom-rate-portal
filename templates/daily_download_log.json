@@ -8954,11 +8954,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "QBR Telecom NFS (Vendor GOLD) A to Z Various inc, dec, same, delete Kaif.xlsx"
+    },
+    {
+      "deck_id": "1557a591201ec32a364e",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:07:13",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "ADC (Vendor Prm) A to Z Various inc, dec, same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "cddb15523f5bc11ef8c4",
-    "1dac22c8650521b266c7",
     "0fd92d7180a0edae44f0",
     "7c46b411a54b207d520f",
     "3faa797f18b23218eb79",
@@ -9456,7 +9463,9 @@
     "4e036c54a85487c67967",
     "20886088eff7cecac1a6",
     "8ebd8aa85533163222cd",
-    "8287373c7704eb667ca4"
+    "8287373c7704eb667ca4",
+    "1557a591201ec32a364e",
+    "cddb15523f5bc11ef8c4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
