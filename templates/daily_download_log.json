@@ -9422,12 +9422,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoip Call Rozpar NFS (Vendor CC) A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "539d332cc1986abc822c",
+      "date_ist": "2026-12-25",
+      "time_ist": "15:20:08",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Omobio Connect NFS (Vendor Gold) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "aa36ffa24779b5736e4e",
-    "4cff109871886f74586a",
-    "f71f7731121a48a93a95",
     "9c366147f96641f59822",
     "9d7eef93d0db5516b814",
     "ac1f239b1c7afe248994",
@@ -9924,7 +9930,10 @@
     "a469e73d071707f4d23a",
     "a05d502ed825340a40d9",
     "a5f0457ee5b9b2f15de6",
-    "76e04a1dc086833b74c7"
+    "76e04a1dc086833b74c7",
+    "539d332cc1986abc822c",
+    "4d86a49ed845571ab580",
+    "aa36ffa24779b5736e4e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
