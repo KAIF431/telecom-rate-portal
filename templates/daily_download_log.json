@@ -9062,11 +9062,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name- Mushtech (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "ed2a61aa771ed384b16f",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:46:27",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "LUXURIA TELECOM - ROZPER NFS CUSTOMER CC BD new with A-Z arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "82c58667b6ba047c08fa",
-    "8e99da4fb18baf65f2c1",
     "a5aba56426f10dddaaad",
     "2a1035bebdbabb8d7098",
     "f0e59fa8d078d3a92de5",
@@ -9564,7 +9571,9 @@
     "917bdd6a9ca6c58e6b54",
     "65289da7d59485d93e57",
     "79bb76cd19dc6d0be163",
-    "50bc8bb985809d2e08de"
+    "50bc8bb985809d2e08de",
+    "ed2a61aa771ed384b16f",
+    "82c58667b6ba047c08fa"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
