@@ -8891,14 +8891,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Sigma (Vendor GOLD) A to Z Various inc Kaif.xlsx"
+    },
+    {
+      "deck_id": "a86c9df378e0ee85d4ef",
+      "date_ist": "2026-12-25",
+      "time_ist": "10:51:01",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Sigma (Vendor Prm) A to Z Various inc Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7eec2c442c8cad3d164b",
-    "6a5c728b6fa706c4ffff",
-    "3ea665f103d68c82996e",
-    "6f14b935052f7d0c8651",
-    "9227dc36db5ea2d805c0",
     "d6a974b1a45ffdd70746",
     "8e25161bd4f1a6306126",
     "8cae8f69e10803f26120",
@@ -9393,7 +9397,12 @@
     "96db54d18699d6aa7124",
     "5cdbf41a64b8df2b1724",
     "b5519da0ae58b1737ea8",
-    "35ab3b11a388b61ebf4e"
+    "35ab3b11a388b61ebf4e",
+    "a86c9df378e0ee85d4ef",
+    "e4109099cc86860e97c6",
+    "9257db634ddf7ec220b8",
+    "de8e5bab9357b3259302",
+    "7eec2c442c8cad3d164b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
