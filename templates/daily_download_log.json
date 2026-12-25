@@ -9287,11 +9287,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Execall - Techopen (Vendor CC) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "3837dd3de5f1595b2831",
+      "date_ist": "2026-12-25",
+      "time_ist": "13:08:02",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Digital Wholesale Solution Techopen (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4da99bdee6d2e1af7e17",
-    "872982ecff0ce0742b6d",
     "5b605b22080ae7475499",
     "13efc4a46739036aa20b",
     "a81a56d56d47f70343e8",
@@ -9789,7 +9796,9 @@
     "091be2b68e20fdc5d0cf",
     "c01d28a08b4920473bdb",
     "4485171583180fadd72e",
-    "21389e04e4268d928f16"
+    "21389e04e4268d928f16",
+    "3837dd3de5f1595b2831",
+    "4da99bdee6d2e1af7e17"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
