@@ -9233,11 +9233,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Ricochet Global, LLC - Techopen (Vendor NCLI)1 A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "5251c169ab47532daa84",
+      "date_ist": "2026-12-25",
+      "time_ist": "12:59:31",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Techopen Vendor Dialer A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "55be2e5cc4125f6619db",
-    "1eed5c93615039c7d930",
     "01d8ed4136a1f20365fc",
     "7bbdd981cc93dfc88d13",
     "a4bdb01c19dea1ac9bdc",
@@ -9735,7 +9742,9 @@
     "8663881f31f4cd5ee8aa",
     "d5f5a1c73f4dc300cd1d",
     "f4b128ba7f96e0e1e545",
-    "4ec9ac732be75f0508d7"
+    "4ec9ac732be75f0508d7",
+    "5251c169ab47532daa84",
+    "55be2e5cc4125f6619db"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
