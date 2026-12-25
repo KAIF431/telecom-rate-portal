@@ -8846,12 +8846,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Nalia Global (Vendor Prm) A to Z Various inc, dec, same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "b7dcf2e84f0c590f5205",
+      "date_ist": "2026-12-25",
+      "time_ist": "10:44:27",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Qoolize (Vendor PRM) A to Z Various inc Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fc4629f760c90ca2d3fc",
-    "0dab7f00043c2878d5c9",
-    "28b29f574154d83e7345",
     "2e7d1307f0e50cb44ed6",
     "61d69a1c9aac4c505fe0",
     "ff3cf1c18008ea5a2c39",
@@ -9348,7 +9354,10 @@
     "95600ba13d77f3c4d1f3",
     "219ea105ab96e54c07a1",
     "390cff3d6b5ad355378b",
-    "6484ef6fee7ad4f16de9"
+    "6484ef6fee7ad4f16de9",
+    "b7dcf2e84f0c590f5205",
+    "4761a3f328cd60003b37",
+    "fc4629f760c90ca2d3fc"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
