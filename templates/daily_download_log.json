@@ -9611,10 +9611,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "NAME - AK NFS CUSTOMER CC CHina new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "8898ac1a667b2e75f7a7",
+      "date_ist": "2026-12-25",
+      "time_ist": "19:05:19",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "YIXIN (Customer CC) Spain inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "94113faabe7485ba7538",
     "dfbaa43c6f4096957a49",
     "00cc71526c11eee5eead",
     "dbe3edd1cfbe26bf1d3f",
@@ -10113,7 +10121,8 @@
     "9bdfd08aa15e8d674d5c",
     "801b382b7d3bbd42523a",
     "b0e4d68edb89c165d35a",
-    "a9be1355ee1bb495f30e"
+    "a9be1355ee1bb495f30e",
+    "8898ac1a667b2e75f7a7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
