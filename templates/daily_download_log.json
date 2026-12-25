@@ -9035,11 +9035,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Ricochet global (Vendor NCLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "2b6786b9078bcb2a30e3",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:36:30",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - 42com International (Vendor CLI) A to Z Various inc Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "3cdc894e68ec3c1ecb41",
-    "57ec01f8935ba83a1061",
     "65289da7d59485d93e57",
     "70da5ebf5fbb07ec06f0",
     "50bc8bb985809d2e08de",
@@ -9537,7 +9544,9 @@
     "2469a152081b738d79c6",
     "89d1010bd085b66ceeeb",
     "964a1ee4e8525c4bd965",
-    "870fdcb1d3fbf75df509"
+    "870fdcb1d3fbf75df509",
+    "2b6786b9078bcb2a30e3",
+    "3cdc894e68ec3c1ecb41"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
