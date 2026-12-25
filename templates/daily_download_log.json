@@ -9485,11 +9485,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Lanck Telecom - MeraTalk NFS (Vendor CLI) A to Z Various inc, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "1224cd68088065edd900",
+      "date_ist": "2026-12-25",
+      "time_ist": "15:48:01",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Teloz NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e04160f7726556aca5d3",
-    "ec1d6e9d9b6952b31eea",
     "683406e131df9130d515",
     "aaa03010a1e1e40951bc",
     "7ac06143b34218738523",
@@ -9987,7 +9994,9 @@
     "0a6fae314f2965c99a94",
     "3afaefb9e439cfdad176",
     "a2f9fcb4a629fbea5450",
-    "a51dbd7ddeab84408357"
+    "a51dbd7ddeab84408357",
+    "1224cd68088065edd900",
+    "e04160f7726556aca5d3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
