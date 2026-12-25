@@ -8981,10 +8981,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Cima Telecom (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "b6b7b989fce5769d53e3",
+      "date_ist": "2026-12-25",
+      "time_ist": "11:20:44",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Nobel (Vendor Prm) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7bd52961162ae3e54f7a",
     "bf3e014208554ba59ba6",
     "8089140d46f21246ca2d",
     "ff088499425e9b510a70",
@@ -9483,7 +9491,8 @@
     "1dac22c8650521b266c7",
     "0fd92d7180a0edae44f0",
     "8fefad86c2d18886b40e",
-    "7fbd5741b8777bedef31"
+    "7fbd5741b8777bedef31",
+    "b6b7b989fce5769d53e3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
