@@ -9224,14 +9224,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Ricochet Global, LLC - Techopen (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "16640c9b4c8c250ff87e",
+      "date_ist": "2026-12-25",
+      "time_ist": "12:49:35",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Ricochet Global, LLC - Techopen (Vendor NCLI)1 A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4ec9ac732be75f0508d7",
-    "4c076b7b67b74bead5b8",
-    "f9f6135263c1fdaebf0a",
-    "7c3fc3f87340292d3029",
-    "78ffb0754e7de2be4dca",
     "55be2e5cc4125f6619db",
     "1eed5c93615039c7d930",
     "01d8ed4136a1f20365fc",
@@ -9726,7 +9730,12 @@
     "c522b766284606214e89",
     "2566a6d59889f062d22c",
     "707f3117d1b152640a38",
-    "191ffd017868f5fc0b0c"
+    "191ffd017868f5fc0b0c",
+    "16640c9b4c8c250ff87e",
+    "8663881f31f4cd5ee8aa",
+    "d5f5a1c73f4dc300cd1d",
+    "f4b128ba7f96e0e1e545",
+    "4ec9ac732be75f0508d7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
