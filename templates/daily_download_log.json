@@ -9161,11 +9161,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "DRIFTNODE - AJOXI NFS CUSTOMER CC A to Z new arhama.xlsx"
+    },
+    {
+      "deck_id": "48ea0b83b62d05bcb32e",
+      "date_ist": "2026-12-25",
+      "time_ist": "12:33:30",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Mushtech - Twiching NFS (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ee614f7d24dc3efc12c6",
-    "8c750bdf6c3ad6ff646b",
     "ba2ffdd3d2b330910c5a",
     "ed0c6cbb2db127d7dbb0",
     "b6fc5656d9e91b1cf043",
@@ -9663,7 +9670,9 @@
     "2f42e5b9d3c9882297fe",
     "e5ba066834088a703d29",
     "e1796d95f6a12a559c16",
-    "fd35cde6b9ee15e30f8b"
+    "fd35cde6b9ee15e30f8b",
+    "48ea0b83b62d05bcb32e",
+    "ee614f7d24dc3efc12c6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
