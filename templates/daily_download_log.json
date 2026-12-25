@@ -9512,10 +9512,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Teloz NFS (Vendor CC) A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "d9040eb9b43d4080960a",
+      "date_ist": "2026-12-25",
+      "time_ist": "15:56:03",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "AlkaIP- Teloz NFS (Vendor CC) A to Z Various same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "13375555a88d2432ac8e",
     "1df33d516d38c5076a73",
     "472a37894ac5dab41f21",
     "bb56b33076589a146f52",
@@ -10014,7 +10022,8 @@
     "ec1d6e9d9b6952b31eea",
     "683406e131df9130d515",
     "88346400cad3ba687c4e",
-    "7b10782c954121b36e49"
+    "7b10782c954121b36e49",
+    "d9040eb9b43d4080960a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
