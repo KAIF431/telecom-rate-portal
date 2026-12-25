@@ -9404,11 +9404,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "LINK IT - MERATALK (VENDOR CLI) A to Z Various new Kaif.xlsx"
+    },
+    {
+      "deck_id": "a469e73d071707f4d23a",
+      "date_ist": "2026-12-25",
+      "time_ist": "15:00:54",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - LINK IT - MERATALK (VENDOR CLI) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a05d502ed825340a40d9",
-    "fe8d5041190b0891dae1",
     "76e04a1dc086833b74c7",
     "4d86a49ed845571ab580",
     "aa36ffa24779b5736e4e",
@@ -9906,7 +9913,9 @@
     "bbc358e0a41b544da98c",
     "84cfdcf55e565191e69f",
     "b193bc4d33cfb6247d07",
-    "c07c506621c3ef8fcc9d"
+    "c07c506621c3ef8fcc9d",
+    "a469e73d071707f4d23a",
+    "a05d502ed825340a40d9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
