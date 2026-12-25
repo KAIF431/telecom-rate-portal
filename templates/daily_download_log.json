@@ -8864,11 +8864,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "CMI (Vendor Prm) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "6a4e5d6e5343b6865b88",
+      "date_ist": "2026-12-25",
+      "time_ist": "10:48:11",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Nobel (Vendor STD) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "071e641f8fdc819ae878",
-    "4328e2fdfb35e288793b",
     "c4cba1e868e1484a447d",
     "5cdbf41a64b8df2b1724",
     "b5519da0ae58b1737ea8",
@@ -9366,7 +9373,9 @@
     "acac87f2e9ddc041784d",
     "0dab7f00043c2878d5c9",
     "28b29f574154d83e7345",
-    "2e7d1307f0e50cb44ed6"
+    "2e7d1307f0e50cb44ed6",
+    "6a4e5d6e5343b6865b88",
+    "071e641f8fdc819ae878"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
