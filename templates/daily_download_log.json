@@ -9341,11 +9341,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "GeoNet Telecom - Ajoxi NFS (Vendor CC) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "e1134f24ca43f57fe3a0",
+      "date_ist": "2026-12-25",
+      "time_ist": "14:49:54",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Ricochet Global- Meratalk (Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "205e86c412e086d28b04",
-    "7c090f06962783849f66",
     "98a9689f602be21aec7d",
     "0f5d21a3ca70a259b603",
     "5a4b57c8cd3248c0c5fd",
@@ -9843,7 +9850,9 @@
     "de4cdc2a448b87775122",
     "81dfafda4173b4d483b6",
     "2e3092ecd57057888877",
-    "dd81936274353b960371"
+    "dd81936274353b960371",
+    "e1134f24ca43f57fe3a0",
+    "205e86c412e086d28b04"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
