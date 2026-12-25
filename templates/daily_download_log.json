@@ -9152,10 +9152,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Galaxy One (Vendor Prm) A to Z Various inc, same, delete Kaif.xlsx"
+    },
+    {
+      "deck_id": "fd35cde6b9ee15e30f8b",
+      "date_ist": "2026-12-25",
+      "time_ist": "12:18:26",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "DRIFTNODE - AJOXI NFS CUSTOMER CC A to Z new arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f426d6cbde5387843aef",
     "ee614f7d24dc3efc12c6",
     "8c750bdf6c3ad6ff646b",
     "ba2ffdd3d2b330910c5a",
@@ -9654,7 +9662,8 @@
     "151ea280c84d5d6836cb",
     "2f42e5b9d3c9882297fe",
     "e5ba066834088a703d29",
-    "e1796d95f6a12a559c16"
+    "e1796d95f6a12a559c16",
+    "fd35cde6b9ee15e30f8b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
