@@ -9242,12 +9242,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Techopen Vendor Dialer A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "2fba10dc6c7e23d5b391",
+      "date_ist": "2026-12-25",
+      "time_ist": "12:59:34",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Techopen Vendor Gold A to Z Various inc, dec, same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "01d8ed4136a1f20365fc",
-    "7bbdd981cc93dfc88d13",
-    "a4bdb01c19dea1ac9bdc",
     "a1fa4b734095ac519289",
     "f81a8749ae0c4c7d1e12",
     "302a2ab4e2a77a89d002",
@@ -9744,7 +9750,10 @@
     "f4b128ba7f96e0e1e545",
     "4ec9ac732be75f0508d7",
     "5251c169ab47532daa84",
-    "55be2e5cc4125f6619db"
+    "55be2e5cc4125f6619db",
+    "2fba10dc6c7e23d5b391",
+    "1eed5c93615039c7d930",
+    "01d8ed4136a1f20365fc"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
