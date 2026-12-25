@@ -9332,11 +9332,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "AlkaIP Telecom - Ajoxi (Vendor CC) A to Z Various same Arhama.xlsx"
+    },
+    {
+      "deck_id": "2e3092ecd57057888877",
+      "date_ist": "2026-12-25",
+      "time_ist": "13:23:12",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "GeoNet Telecom - Ajoxi NFS (Vendor CC) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "dd81936274353b960371",
-    "dd1fa38cfc1b63ef7612",
     "205e86c412e086d28b04",
     "7c090f06962783849f66",
     "98a9689f602be21aec7d",
@@ -9834,7 +9841,9 @@
     "96635752b036527bc48b",
     "bc501b38df05cb829ec7",
     "de4cdc2a448b87775122",
-    "81dfafda4173b4d483b6"
+    "81dfafda4173b4d483b6",
+    "2e3092ecd57057888877",
+    "dd81936274353b960371"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
