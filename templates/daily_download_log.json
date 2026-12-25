@@ -9395,14 +9395,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "EasyVoipCall - Meratalk (Vendor CC) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "98381499eb947b07e7a4",
+      "date_ist": "2026-12-25",
+      "time_ist": "14:59:49",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "LINK IT - MERATALK (VENDOR CLI) A to Z Various new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c07c506621c3ef8fcc9d",
-    "132f1c4e770facf75a2b",
-    "ca432b5aab9aef79e0cf",
-    "a24c06823389aa980506",
-    "30339d5a58ff74f397c0",
     "a05d502ed825340a40d9",
     "fe8d5041190b0891dae1",
     "76e04a1dc086833b74c7",
@@ -9897,7 +9901,12 @@
     "eb6b24bf71fc7ce0dec5",
     "76c0b3dcedeaa8302976",
     "fbcfe8d2459c7117ae97",
-    "f61505b70bd01c26169b"
+    "f61505b70bd01c26169b",
+    "98381499eb947b07e7a4",
+    "bbc358e0a41b544da98c",
+    "84cfdcf55e565191e69f",
+    "b193bc4d33cfb6247d07",
+    "c07c506621c3ef8fcc9d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
