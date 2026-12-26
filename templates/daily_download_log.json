@@ -10043,10 +10043,18 @@
       "display_name": "Arhama",
       "portal": "billing",
       "filename": "IVW - Teloz NFS (Customer CLI) Billing change Arhama.xlsx"
+    },
+    {
+      "deck_id": "4aa8c3c15b4a2bd5b60c",
+      "date_ist": "2026-12-26",
+      "time_ist": "16:09:58",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "billing",
+      "filename": "SMS Telecomm - Ajoxi (Customer CLI)Billing change Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "3d62e1bbe085e71371da",
     "761ae10129fb8a51fecf",
     "a00ddd93c492bee9aec2",
     "bd79028df423cc861e93",
@@ -10545,7 +10553,8 @@
     "93b2b153a6cc20dfbfc9",
     "04978fafeab0e8177dad",
     "10a6a88757ef1beecaf6",
-    "119c0cc8641664bb548b"
+    "119c0cc8641664bb548b",
+    "4aa8c3c15b4a2bd5b60c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
