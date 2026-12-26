@@ -9647,11 +9647,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Saif Telecommunications (Vendor CLI) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "e276e212587d1e550525",
+      "date_ist": "2026-12-26",
+      "time_ist": "11:10:27",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - Saif Global (Vendor Ncli) A to Z Various inc, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9ff709f8a506cfa07536",
-    "49fe91871c264feaaf3c",
     "82d767af8e93d5f147cc",
     "380368c117e1c1cfbedf",
     "5054918a5151b34a9d13",
@@ -10149,7 +10156,9 @@
     "d16e601c4ecc70089afb",
     "dbe3edd1cfbe26bf1d3f",
     "780f64cd4251824e420b",
-    "d44c8c8f0c6dbf20151f"
+    "d44c8c8f0c6dbf20151f",
+    "e276e212587d1e550525",
+    "9ff709f8a506cfa07536"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
