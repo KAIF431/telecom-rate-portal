@@ -9746,11 +9746,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Ventel - Ajoxi (Vendor CLI) A to Z Various inc, dec, same, new Aliba.xlsx"
+    },
+    {
+      "deck_id": "e1bd0adda6cea28f10e0",
+      "date_ist": "2026-12-26",
+      "time_ist": "12:20:38",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Lanck telecom -Twiching NFS (Vendor CLI) A to Z Various new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "d81c458555d0c053304f",
-    "a0591ddf36a4c6eed42e",
     "1f51548304fd769e0480",
     "f853106aa9ee4397e77a",
     "67c275b6e179ba888bd8",
@@ -10248,7 +10255,9 @@
     "785d5cbadb897bec0fbf",
     "a1c9e908dc3e210b1579",
     "8adc6d64054f1da2f644",
-    "a7b09ecbacd3a1cd71a7"
+    "a7b09ecbacd3a1cd71a7",
+    "e1bd0adda6cea28f10e0",
+    "d81c458555d0c053304f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
