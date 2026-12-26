@@ -10052,10 +10052,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "SMS Telecomm - Ajoxi (Customer CLI)Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "b2bbf4488c380b48e52d",
+      "date_ist": "2026-12-26",
+      "time_ist": "16:12:44",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "billing",
+      "filename": "QUICKCOM TELECOM - VELVOZ NFS (CUSTOMER CC)Billing change Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "761ae10129fb8a51fecf",
     "a00ddd93c492bee9aec2",
     "bd79028df423cc861e93",
     "8b78b34219b3e3eb8111",
@@ -10554,7 +10562,8 @@
     "04978fafeab0e8177dad",
     "10a6a88757ef1beecaf6",
     "119c0cc8641664bb548b",
-    "4aa8c3c15b4a2bd5b60c"
+    "4aa8c3c15b4a2bd5b60c",
+    "b2bbf4488c380b48e52d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
