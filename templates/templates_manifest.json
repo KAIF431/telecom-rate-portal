@@ -1,9 +1,9 @@
 {
-  "version": 9,
-  "updated_at": "2026-12-08T11:25:53+00:00",
-  "updated_by": "kaif",
-  "last_changed": "country_billing",
-  "last_changed_label": "Country Billing",
+  "version": 10,
+  "updated_at": "2026-12-26T08:07:55+00:00",
+  "updated_by": "arhama",
+  "last_changed": "cc_rates",
+  "last_changed_label": "CC Rates",
   "files": {
     "country_billing": {
       "mtime": 1796729149167254398,
@@ -26,9 +26,9 @@
       "sha256": "7188bdd028a3c7e64fb77b2f8da7f811d54ede461c4fc24f79605ea875b9b805"
     },
     "cc_rates": {
-      "mtime": 1796728637749950815,
-      "size": 1213239,
-      "sha256": "bb2a1068b3e840cee3cf52e07ddb3cbff3f9ab85bdb58c88b3b2a0e700485aaa"
+      "mtime": 1798272447746146603,
+      "size": 1213333,
+      "sha256": "2df266d04bacf12b71d5837788ec052e1a92f65ef6822e2a3f3234bf7212ff0a"
     },
     "cli_rates": {
       "mtime": 1796729042248320621,
@@ -94,6 +94,13 @@
       "by": "kaif",
       "at": "2026-12-08T11:25:53+00:00",
       "filename": "Country Billing.xlsx"
+    },
+    {
+      "key": "cc_rates",
+      "label": "CC Rates",
+      "by": "arhama",
+      "at": "2026-12-26T08:07:55+00:00",
+      "filename": "CC_Rates_Sheet_2026_12_08.xlsx"
     }
   ]
 }
