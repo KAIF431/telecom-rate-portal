@@ -9863,11 +9863,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "Name - GLM TELECOM ( Customer CC ) Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "872cb24a395f04ca1e96",
+      "date_ist": "2026-12-26",
+      "time_ist": "15:12:36",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "billing",
+      "filename": "Name - Impact NFS (Customer Premium) Billing change Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a8b0055e0ef3e2f2ab1c",
-    "f6e5d954abaa5486bcc3",
     "daa0a8d3fa81b1cb24e8",
     "173e64f17a5d5da0a5de",
     "55dba8e056e686317207",
@@ -10365,7 +10372,9 @@
     "536f63f637c6a7982b78",
     "7e753cad683405637b0c",
     "4db9983807d881ab248a",
-    "e3e0901d05f5a0e7eef0"
+    "e3e0901d05f5a0e7eef0",
+    "872cb24a395f04ca1e96",
+    "a8b0055e0ef3e2f2ab1c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
