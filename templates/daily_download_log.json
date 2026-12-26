@@ -9728,11 +9728,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Saif Global-Ajoxi (Vendor CC) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "785d5cbadb897bec0fbf",
+      "date_ist": "2026-12-26",
+      "time_ist": "11:49:49",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Saif Global-Ajoxi (Vendor CC) A to Z Various inc, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a1c9e908dc3e210b1579",
-    "3ad46f1c936557574878",
     "a7b09ecbacd3a1cd71a7",
     "86ae58236579be4a01bf",
     "d81c458555d0c053304f",
@@ -10230,7 +10237,9 @@
     "3afe8c0773eda19e010d",
     "a49e3029ca725cb4f6ad",
     "8b359395e7039d4a49fa",
-    "d8f4ae9227e7807ae6a8"
+    "d8f4ae9227e7807ae6a8",
+    "785d5cbadb897bec0fbf",
+    "a1c9e908dc3e210b1579"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
