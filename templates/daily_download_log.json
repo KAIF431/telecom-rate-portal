@@ -9827,11 +9827,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "QC Global (Customer Platinum) Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "16fa551ff456a6ebad6e",
+      "date_ist": "2026-12-26",
+      "time_ist": "14:21:31",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "billing",
+      "filename": "QC Global (Customer Std) Billing change Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "76d6bced5d21f8527a82",
-    "de462c90a8e961991d13",
     "536f63f637c6a7982b78",
     "1d5e173cc39b5412f645",
     "4db9983807d881ab248a",
@@ -10329,7 +10336,9 @@
     "ccbba61a557686fff423",
     "a6ddfbb7a360b5c11d9f",
     "01eb010d05ec709a18fa",
-    "7ff1684ff378d2f999e0"
+    "7ff1684ff378d2f999e0",
+    "16fa551ff456a6ebad6e",
+    "76d6bced5d21f8527a82"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
