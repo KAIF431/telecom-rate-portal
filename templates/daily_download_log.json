@@ -9845,11 +9845,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "QC Global (Customer Special) Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "7e753cad683405637b0c",
+      "date_ist": "2026-12-26",
+      "time_ist": "15:05:49",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "billing",
+      "filename": "Name - Asia Access Telecom (Customer CC) Billing change Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4db9983807d881ab248a",
-    "6cb1dabc98ef0abdd2ce",
     "595cc930c35dbfa8d972",
     "a8b0055e0ef3e2f2ab1c",
     "f6e5d954abaa5486bcc3",
@@ -10347,7 +10354,9 @@
     "16fa551ff456a6ebad6e",
     "76d6bced5d21f8527a82",
     "7a1544f38c358f2e5170",
-    "536f63f637c6a7982b78"
+    "536f63f637c6a7982b78",
+    "7e753cad683405637b0c",
+    "4db9983807d881ab248a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
