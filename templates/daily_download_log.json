@@ -10007,10 +10007,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "EasyVoipCall Inc. - TechOpen (Customer CC)Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "2bffdc27b440407b08cd",
+      "date_ist": "2026-12-26",
+      "time_ist": "16:00:49",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "billing",
+      "filename": "GT Telecom- Teloz NFS (Customer CLI) Billing change Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e01de0b7d6cf806cbf94",
     "3420caa7b2620c9b882c",
     "7891a0ecafe96328cdea",
     "119c0cc8641664bb548b",
@@ -10509,7 +10517,8 @@
     "cad9d4a8b17a7ebaf847",
     "41e2f5e411c0b590ba5f",
     "44eb050370f886690110",
-    "d7e679e4d42ab6d383c4"
+    "d7e679e4d42ab6d383c4",
+    "2bffdc27b440407b08cd"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
