@@ -9908,11 +9908,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "Name - Telecall (Customer Premium) Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "e74e16cd96ea72c05667",
+      "date_ist": "2026-12-26",
+      "time_ist": "15:36:20",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "billing",
+      "filename": "Name DIGINTRA Inc.(Customer CC)Billing change Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "780156553aaea3c7af5f",
-    "61f00c7c9a90ba26312f",
     "f112819e76238cbd3b3f",
     "07d1dcbfdaab7d13b7bb",
     "2e60939de52c9a5ee1d2",
@@ -10410,7 +10417,9 @@
     "2352a215865990f7906e",
     "173e64f17a5d5da0a5de",
     "4dd5aed7bb36232cd879",
-    "f658af764007807fa8b3"
+    "f658af764007807fa8b3",
+    "e74e16cd96ea72c05667",
+    "780156553aaea3c7af5f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
