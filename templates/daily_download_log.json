@@ -9692,10 +9692,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Acepeak Prefix 108015 from Astra Global A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "1bc9e8952621d83626db",
+      "date_ist": "2026-12-26",
+      "time_ist": "11:29:18",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - Astra Global LLC ( Vendor CC ) A to Z Various same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4f59ab211afe852e1f16",
     "3afe8c0773eda19e010d",
     "dd9f1d7c99f77501b3ea",
     "ab24fe3d26421acf77b1",
@@ -10194,7 +10202,8 @@
     "95e9bf96f1629c1bef6c",
     "f82dd29efeee3b2a0eb9",
     "751f0a17f2c1b0f80920",
-    "aa73d0b43856f6e38a86"
+    "aa73d0b43856f6e38a86",
+    "1bc9e8952621d83626db"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
