@@ -9872,10 +9872,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "Name - Impact NFS (Customer Premium) Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "0b85afbb7d54fae186b0",
+      "date_ist": "2026-12-26",
+      "time_ist": "15:24:02",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "billing",
+      "filename": "Name - Quick - Customer Prm Billing change Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "daa0a8d3fa81b1cb24e8",
     "173e64f17a5d5da0a5de",
     "55dba8e056e686317207",
     "7b09dc98a573774a69cd",
@@ -10374,7 +10382,8 @@
     "4db9983807d881ab248a",
     "e3e0901d05f5a0e7eef0",
     "872cb24a395f04ca1e96",
-    "a8b0055e0ef3e2f2ab1c"
+    "a8b0055e0ef3e2f2ab1c",
+    "0b85afbb7d54fae186b0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
