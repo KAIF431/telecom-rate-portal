@@ -9782,11 +9782,18 @@
       "display_name": "Kaif",
       "portal": "billing",
       "filename": "SubscriptionRatePlans_20261226_131754 Billing change Kaif.xlsx"
+    },
+    {
+      "deck_id": "213d8db4051a39556583",
+      "date_ist": "2026-12-26",
+      "time_ist": "13:56:59",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "billing",
+      "filename": "Zeeshan NFS (Customer CC) Billing change Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "32f0b1d93e1026c65c54",
-    "bcca94da188550790593",
     "578db37e28fc5a275165",
     "5ffe3e0f342e8378b0bf",
     "01eb010d05ec709a18fa",
@@ -10284,7 +10291,9 @@
     "2bac92bbfaf490915638",
     "05a90083a18c29b5578f",
     "e388e8f710e3da1a4079",
-    "67c275b6e179ba888bd8"
+    "67c275b6e179ba888bd8",
+    "213d8db4051a39556583",
+    "32f0b1d93e1026c65c54"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
