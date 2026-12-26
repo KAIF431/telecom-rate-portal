@@ -1,14 +1,14 @@
 {
-  "version": 10,
-  "updated_at": "2026-12-26T08:07:55+00:00",
+  "version": 12,
+  "updated_at": "2026-12-26T08:11:40+00:00",
   "updated_by": "arhama",
-  "last_changed": "cc_rates",
-  "last_changed_label": "CC Rates",
+  "last_changed": "country_billing",
+  "last_changed_label": "Country Billing",
   "files": {
     "country_billing": {
-      "mtime": 1796729149167254398,
-      "size": 683773,
-      "sha256": "c922571a7d3a8641f5e860b640c49f97cc42b8958d1b783b652439e87f1ad2be"
+      "mtime": 1798272696748505145,
+      "size": 683915,
+      "sha256": "3daec4572239a2fdfc41383f6b1b69ea75984a3c4bab9337eb5a4c98b9a649d2"
     },
     "qc_exception": {
       "mtime": 1796384032038004493,
@@ -31,9 +31,9 @@
       "sha256": "2df266d04bacf12b71d5837788ec052e1a92f65ef6822e2a3f3234bf7212ff0a"
     },
     "cli_rates": {
-      "mtime": 1796729042248320621,
-      "size": 3098322,
-      "sha256": "5dbb4b4f18711d33c9630c714ae703007a0c515144f17b51ba500975d18c82f9"
+      "mtime": 1798272505986171503,
+      "size": 3147698,
+      "sha256": "f5185aaea259e176b9443edab8055c502887ad1cedb27b0b569f310de5004ca4"
     }
   },
   "events": [
@@ -101,6 +101,20 @@
       "by": "arhama",
       "at": "2026-12-26T08:07:55+00:00",
       "filename": "CC_Rates_Sheet_2026_12_08.xlsx"
+    },
+    {
+      "key": "cli_rates",
+      "label": "CLI Rates",
+      "by": "arhama",
+      "at": "2026-12-26T08:08:49+00:00",
+      "filename": "CLI_Rates_Sheet_2026_12_08.xlsx"
+    },
+    {
+      "key": "country_billing",
+      "label": "Country Billing",
+      "by": "arhama",
+      "at": "2026-12-26T08:11:40+00:00",
+      "filename": "Country Billing.xlsx"
     }
   ]
 }

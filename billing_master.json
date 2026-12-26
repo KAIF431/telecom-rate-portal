@@ -1,11 +1,11 @@
 {
   "source_file": "Country Billing.xlsx",
   "source_sig": {
-    "mtime": 1796729149167254398,
-    "size": 683773,
-    "sha256": "c922571a7d3a8641f5e860b640c49f97cc42b8958d1b783b652439e87f1ad2be"
+    "mtime": 1798272696748505145,
+    "size": 683915,
+    "sha256": "3daec4572239a2fdfc41383f6b1b69ea75984a3c4bab9337eb5a4c98b9a649d2"
   },
-  "built_at": "2026-12-08T11:25:52+00:00",
+  "built_at": "2026-12-26T08:11:40+00:00",
   "sheet": "Sheet1",
   "header_row": 0,
   "primary_source": "country_billing",
@@ -486,42 +486,42 @@
       "Andorra mobile Andorra Telecom roaming"
     ],
     "244": [
-      1,
+      60,
       1,
       "Angola"
     ],
     "24495": [
-      1,
+      60,
       1,
       "Angola mobile Africell"
     ],
     "24491": [
-      1,
+      60,
       1,
       "Angola mobile Movicel"
     ],
     "24499": [
-      1,
+      60,
       1,
       "Angola mobile Movicel"
     ],
     "2449": [
-      1,
+      60,
       1,
       "Angola mobile others"
     ],
     "24492": [
-      1,
+      60,
       1,
       "Angola mobile Unitel"
     ],
     "24493": [
-      1,
+      60,
       1,
       "Angola mobile Unitel"
     ],
     "24494": [
-      1,
+      60,
       1,
       "Angola mobile Unitel"
     ],
@@ -28236,14 +28236,14 @@
       "Costa Rica mobile Telefonica roaming"
     ],
     "225": [
+      60,
       1,
-      1,
-      "Cote d Ivoire"
+      "IVORY COAST FIXED"
     ],
     "22501": [
+      60,
       1,
-      1,
-      "Cote d Ivoire mobile Moov"
+      "Ivory Coast Mobile Moov"
     ],
     "225014": [
       1,
@@ -28286,9 +28286,9 @@
       "Cote d Ivoire mobile Moov"
     ],
     "22505": [
+      60,
       1,
-      1,
-      "Cote d Ivoire mobile MTN"
+      "Ivory Coast Mobile MTN"
     ],
     "2250504": [
       1,
@@ -28406,9 +28406,9 @@
       "Cote d Ivoire mobile MTN roaming"
     ],
     "22507": [
+      60,
       1,
-      1,
-      "Cote d Ivoire mobile Orange"
+      "Ivory Coast Mobile Orange"
     ],
     "2250707": [
       1,
@@ -28561,9 +28561,9 @@
       "Cote d Ivoire mobile Orange"
     ],
     "22569": [
+      60,
       1,
-      1,
-      "Cote d Ivoire mobile Orange"
+      "Ivory Coast Mobile Aircomm"
     ],
     "22577": [
       1,
@@ -28616,9 +28616,9 @@
       "Cote d Ivoire mobile Oricel"
     ],
     "22561": [
+      60,
       1,
-      1,
-      "Cote d Ivoire mobile Oricel"
+      "IVORY COAST MOBILE ORICEL"
     ],
     "2252170": [
       1,
@@ -28641,9 +28641,9 @@
       "Cote d Ivoire special services"
     ],
     "22590409": [
+      60,
       1,
-      1,
-      "Cote d Ivoire special services"
+      "Ivory Coast Special Services"
     ],
     "385": [
       1,
@@ -155839,6 +155839,11 @@
       1,
       1,
       "Zimbabwe VoIP"
+    ],
+    "225360": [
+      60,
+      1,
+      "IVORY COAST FIXED MTN"
     ]
   },
   "dest_rules": {
@@ -156007,23 +156012,23 @@
       1
     ],
     "angola": [
-      1,
+      60,
       1
     ],
     "angola mobile africell": [
-      1,
+      60,
       1
     ],
     "angola mobile movicel": [
-      1,
+      60,
       1
     ],
     "angola mobile others": [
-      1,
+      60,
       1
     ],
     "angola mobile unitel": [
-      1,
+      60,
       1
     ],
     "anguilla": [
@@ -161101,6 +161106,38 @@
     "zimbabwe voip": [
       1,
       1
+    ],
+    "ivory coast fixed": [
+      60,
+      1
+    ],
+    "ivory coast fixed mtn": [
+      60,
+      1
+    ],
+    "ivory coast mobile aircomm": [
+      60,
+      1
+    ],
+    "ivory coast mobile moov": [
+      60,
+      1
+    ],
+    "ivory coast mobile mtn": [
+      60,
+      1
+    ],
+    "ivory coast mobile orange": [
+      60,
+      1
+    ],
+    "ivory coast mobile oricel": [
+      60,
+      1
+    ],
+    "ivory coast special services": [
+      60,
+      1
     ]
   },
   "countries": {
@@ -161129,7 +161166,7 @@
       1
     ],
     "angola": [
-      1,
+      60,
       1
     ],
     "anguilla": [
@@ -161911,6 +161948,10 @@
     "zimbabwe": [
       1,
       1
+    ],
+    "ivory": [
+      60,
+      1
     ]
   },
   "raw_list": [
@@ -162487,49 +162528,49 @@
     {
       "dial_code": "244",
       "destination": "Angola",
-      "minimum": 1,
+      "minimum": 60,
       "increment": 1
     },
     {
       "dial_code": "24495",
       "destination": "Angola mobile Africell",
-      "minimum": 1,
+      "minimum": 60,
       "increment": 1
     },
     {
       "dial_code": "24491",
       "destination": "Angola mobile Movicel",
-      "minimum": 1,
+      "minimum": 60,
       "increment": 1
     },
     {
       "dial_code": "24499",
       "destination": "Angola mobile Movicel",
-      "minimum": 1,
+      "minimum": 60,
       "increment": 1
     },
     {
       "dial_code": "2449",
       "destination": "Angola mobile others",
-      "minimum": 1,
+      "minimum": 60,
       "increment": 1
     },
     {
       "dial_code": "24492",
       "destination": "Angola mobile Unitel",
-      "minimum": 1,
+      "minimum": 60,
       "increment": 1
     },
     {
       "dial_code": "24493",
       "destination": "Angola mobile Unitel",
-      "minimum": 1,
+      "minimum": 60,
       "increment": 1
     },
     {
       "dial_code": "24494",
       "destination": "Angola mobile Unitel",
-      "minimum": 1,
+      "minimum": 60,
       "increment": 1
     },
     {
@@ -348908,6 +348949,54 @@
       "dial_code": "26386",
       "destination": "Zimbabwe VoIP",
       "minimum": 1,
+      "increment": 1
+    },
+    {
+      "dial_code": "225",
+      "destination": "IVORY COAST FIXED",
+      "minimum": 60,
+      "increment": 1
+    },
+    {
+      "dial_code": "225360",
+      "destination": "IVORY COAST FIXED MTN",
+      "minimum": 60,
+      "increment": 1
+    },
+    {
+      "dial_code": "22569",
+      "destination": "Ivory Coast Mobile Aircomm",
+      "minimum": 60,
+      "increment": 1
+    },
+    {
+      "dial_code": "22501",
+      "destination": "Ivory Coast Mobile Moov",
+      "minimum": 60,
+      "increment": 1
+    },
+    {
+      "dial_code": "22505",
+      "destination": "Ivory Coast Mobile MTN",
+      "minimum": 60,
+      "increment": 1
+    },
+    {
+      "dial_code": "22507",
+      "destination": "Ivory Coast Mobile Orange",
+      "minimum": 60,
+      "increment": 1
+    },
+    {
+      "dial_code": "22561",
+      "destination": "IVORY COAST MOBILE ORICEL",
+      "minimum": 60,
+      "increment": 1
+    },
+    {
+      "dial_code": "22590409",
+      "destination": "Ivory Coast Special Services",
+      "minimum": 60,
       "increment": 1
     }
   ]
