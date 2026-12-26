@@ -9629,11 +9629,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "GeoNet Telecom - Ajoxi NFS (Vendor CLI) A to Z Updated Aliba.xlsx"
+    },
+    {
+      "deck_id": "d16e601c4ecc70089afb",
+      "date_ist": "2026-12-26",
+      "time_ist": "10:54:05",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Saif Telecommunications (Vendor CC) A to Z Various dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "dbe3edd1cfbe26bf1d3f",
-    "94f52dd24fac9f121c72",
     "d44c8c8f0c6dbf20151f",
     "95b8a25c155b226e6780",
     "9ff709f8a506cfa07536",
@@ -10131,7 +10138,9 @@
     "a9be1355ee1bb495f30e",
     "8898ac1a667b2e75f7a7",
     "6ba651a31f90a9e20943",
-    "dfbaa43c6f4096957a49"
+    "dfbaa43c6f4096957a49",
+    "d16e601c4ecc70089afb",
+    "dbe3edd1cfbe26bf1d3f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
