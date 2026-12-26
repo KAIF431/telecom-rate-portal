@@ -9656,12 +9656,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - Saif Global (Vendor Ncli) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "ecec772690c5f6ab9961",
+      "date_ist": "2026-12-26",
+      "time_ist": "11:11:25",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Telecom Armenia NFS (Vendor CLI) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "82d767af8e93d5f147cc",
-    "380368c117e1c1cfbedf",
-    "5054918a5151b34a9d13",
     "c3ef8a6003dbf74f0acc",
     "95e9bf96f1629c1bef6c",
     "f82dd29efeee3b2a0eb9",
@@ -10158,7 +10164,10 @@
     "780f64cd4251824e420b",
     "d44c8c8f0c6dbf20151f",
     "e276e212587d1e550525",
-    "9ff709f8a506cfa07536"
+    "9ff709f8a506cfa07536",
+    "ecec772690c5f6ab9961",
+    "49fe91871c264feaaf3c",
+    "82d767af8e93d5f147cc"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
