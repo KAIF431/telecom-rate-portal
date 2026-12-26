@@ -9998,10 +9998,18 @@
       "display_name": "Arhama",
       "portal": "billing",
       "filename": "QUICKCOM - Meratalk (Customer CLI NFS)  Billing change Arhama.xlsx"
+    },
+    {
+      "deck_id": "d7e679e4d42ab6d383c4",
+      "date_ist": "2026-12-26",
+      "time_ist": "15:57:23",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "billing",
+      "filename": "EasyVoipCall Inc. - TechOpen (Customer CC)Billing change Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fca48bec9441e971b9d0",
     "e01de0b7d6cf806cbf94",
     "3420caa7b2620c9b882c",
     "7891a0ecafe96328cdea",
@@ -10500,7 +10508,8 @@
     "6bc18da5f2499bd209a6",
     "cad9d4a8b17a7ebaf847",
     "41e2f5e411c0b590ba5f",
-    "44eb050370f886690110"
+    "44eb050370f886690110",
+    "d7e679e4d42ab6d383c4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
