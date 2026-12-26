@@ -10034,11 +10034,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "SkyLink Communications - Ajoxi (Customer CC) NFS Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "10a6a88757ef1beecaf6",
+      "date_ist": "2026-12-26",
+      "time_ist": "16:06:49",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "billing",
+      "filename": "IVW - Teloz NFS (Customer CLI) Billing change Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "119c0cc8641664bb548b",
-    "63680dd7bf7388476355",
     "3d62e1bbe085e71371da",
     "761ae10129fb8a51fecf",
     "a00ddd93c492bee9aec2",
@@ -10536,7 +10543,9 @@
     "d7e679e4d42ab6d383c4",
     "2bffdc27b440407b08cd",
     "93b2b153a6cc20dfbfc9",
-    "04978fafeab0e8177dad"
+    "04978fafeab0e8177dad",
+    "10a6a88757ef1beecaf6",
+    "119c0cc8641664bb548b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
