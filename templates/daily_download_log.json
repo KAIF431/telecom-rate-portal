@@ -9926,11 +9926,18 @@
       "display_name": "Aliba",
       "portal": "billing",
       "filename": "SMS International - Twiching (Customer CC) Billing change Aliba.xlsx"
+    },
+    {
+      "deck_id": "e83012f537bc5d62aec0",
+      "date_ist": "2026-12-26",
+      "time_ist": "15:40:34",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "billing",
+      "filename": "QUICKCOM TELECOM Rozper NFS (Customer CC).xlsx"
     }
   ],
   "sent_deck_ids": [
-    "e8932b53c24b93ce0212",
-    "aeade6690e31a34306a5",
     "1cd7f520cba7c1e77ef9",
     "d062216bb8ed386edc37",
     "9ae511f4f006e0988a1e",
@@ -10428,7 +10435,9 @@
     "780156553aaea3c7af5f",
     "56374c91a4e18b058de5",
     "61f00c7c9a90ba26312f",
-    "f112819e76238cbd3b3f"
+    "f112819e76238cbd3b3f",
+    "e83012f537bc5d62aec0",
+    "e8932b53c24b93ce0212"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
