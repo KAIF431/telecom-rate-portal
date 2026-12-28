@@ -10340,11 +10340,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "MMDSmart Meratalk NFS Vendor CC A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "25a36e5ffd91c3534f60",
+      "date_ist": "2026-12-28",
+      "time_ist": "15:48:04",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "AlkaIP- Teloz NFS (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "888453e388653c8544c5",
-    "75dc9e5eb47ec0741a8c",
     "c4c2c862b20445e799e8",
     "7a3732d29a63197da5b5",
     "7be5304843d145e5ccbc",
@@ -10842,7 +10849,9 @@
     "cfe757c0924355cc4cdb",
     "24fdc48aa3aaf4068b34",
     "fe38d4fcb073b0ce6f34",
-    "9bee3d91597877b5f56b"
+    "9bee3d91597877b5f56b",
+    "25a36e5ffd91c3534f60",
+    "888453e388653c8544c5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
