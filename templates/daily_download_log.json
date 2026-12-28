@@ -10466,11 +10466,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "CaprusIT Letsdial (Customer CC) Japan inc Japan dec aliba.xlsx"
+    },
+    {
+      "deck_id": "dca88bee6b57a13ac3dc",
+      "date_ist": "2026-12-28",
+      "time_ist": "18:19:41",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "HAYO (Vendor PLATINUM ) A to Z Various same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "37aba9ba4d9852e1e92f",
-    "c42c6ed6bda6a1482184",
     "69aee432b73b0efc5463",
     "2667a420eb9bcfc05b9d",
     "42f8471d0bac6fbcef66",
@@ -10968,7 +10975,9 @@
     "89395380c54270ecc639",
     "4ad58b595170193fa26e",
     "fbd1b16c6618a4557dee",
-    "c51cd3789e8d4f2aba17"
+    "c51cd3789e8d4f2aba17",
+    "dca88bee6b57a13ac3dc",
+    "37aba9ba4d9852e1e92f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
