@@ -10385,11 +10385,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "MMDSmart - Rozper (Vendor CC) NFS A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "480269ea608fa46a294f",
+      "date_ist": "2026-12-28",
+      "time_ist": "16:19:56",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Famous Telecom LLC Rozper NFS (Customer CC) Bangladesh inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "0a3ab6a73b11dda4fcd6",
-    "b40cbea93c3953471d14",
     "535f4527f7fa7b3cdcfa",
     "ac291a7c6a8cf18a59bb",
     "2bd77c3096c8c7aa1306",
@@ -10887,7 +10894,9 @@
     "a217c7e0463d8c93c3bd",
     "45fea0a65dad2c4ea541",
     "07cc4bb5bc44f196a078",
-    "499adf98430d1c0c9d52"
+    "499adf98430d1c0c9d52",
+    "480269ea608fa46a294f",
+    "0a3ab6a73b11dda4fcd6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
