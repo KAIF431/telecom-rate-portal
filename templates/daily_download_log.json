@@ -10214,12 +10214,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "AlkaIP Twiching (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "caf026e25146f93723a5",
+      "date_ist": "2026-12-28",
+      "time_ist": "13:41:53",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Astra Global - Techopen (Vendor CC) A to Z Various same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2df93a64b9584a802705",
-    "eb9b1bb7129e4b4f6f8e",
-    "292f67e57a4ba577bc80",
     "1a2180289a7915e5036a",
     "3f0a4c653bc15d2eeaa7",
     "596bab3cfdb296505657",
@@ -10716,7 +10722,10 @@
     "fb8c7be3cb301ebce557",
     "c850b14a58e093fb1e7e",
     "15a986e5e58f6746ad6e",
-    "04f0c1af6c3a8e5f57fd"
+    "04f0c1af6c3a8e5f57fd",
+    "caf026e25146f93723a5",
+    "1b632fa9ccb4e0bc302f",
+    "2df93a64b9584a802705"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
