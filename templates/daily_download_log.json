@@ -10250,11 +10250,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Hayo - TechOpen (Vendor Gold) A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "1b6b21360c86507934d4",
+      "date_ist": "2026-12-28",
+      "time_ist": "13:54:41",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Inc. - TechOpen (Vendor NCLI) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "eab924046bb356433567",
-    "edccff4c3fdc1f274c6a",
     "a21ff9ec46340ad6be6d",
     "f3f5b86e9a7b71d5e413",
     "6b628a3b9b3976c15b60",
@@ -10752,7 +10759,9 @@
     "f8bde6b9f8cd8814901c",
     "3f0a4c653bc15d2eeaa7",
     "596bab3cfdb296505657",
-    "dcce82c5c77276a2a3b8"
+    "dcce82c5c77276a2a3b8",
+    "1b6b21360c86507934d4",
+    "eab924046bb356433567"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
