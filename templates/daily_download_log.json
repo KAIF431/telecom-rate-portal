@@ -10475,11 +10475,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "HAYO (Vendor PLATINUM ) A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "6836055618bcf272b6ff",
+      "date_ist": "2026-12-28",
+      "time_ist": "18:38:25",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "V0XENTRA TELECOM - AJOXI NFS CUSTOMER CC Hong Kong new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "69aee432b73b0efc5463",
-    "2667a420eb9bcfc05b9d",
     "42f8471d0bac6fbcef66",
     "f70b4ac4bcb3a0f1e352",
     "4b8f1f2814e45dcc2fa6",
@@ -10977,7 +10984,9 @@
     "fbd1b16c6618a4557dee",
     "c51cd3789e8d4f2aba17",
     "dca88bee6b57a13ac3dc",
-    "37aba9ba4d9852e1e92f"
+    "37aba9ba4d9852e1e92f",
+    "6836055618bcf272b6ff",
+    "69aee432b73b0efc5463"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
