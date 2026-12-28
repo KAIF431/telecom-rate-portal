@@ -10313,11 +10313,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Lensol's (Customer CC) New Zealand dec New Zealand dec aliba.xlsx"
+    },
+    {
+      "deck_id": "d9f5fabef1f820d638a3",
+      "date_ist": "2026-12-28",
+      "time_ist": "15:26:25",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Global Tech Meratalk NFS (Customer CC) Japan inc japan inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "113705edda8aa34f636c",
-    "22909c579e022e681847",
     "24fdc48aa3aaf4068b34",
     "d6a9ccac7419bcedb099",
     "9bee3d91597877b5f56b",
@@ -10815,7 +10822,9 @@
     "866468f1ddedb9a30c5f",
     "a372bc1f0ad68fbf3e67",
     "03a765da0dd64ed6a564",
-    "a6e737b4bfa76572bc88"
+    "a6e737b4bfa76572bc88",
+    "d9f5fabef1f820d638a3",
+    "113705edda8aa34f636c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
