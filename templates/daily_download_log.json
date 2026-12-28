@@ -10133,11 +10133,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Samitel Ltd (Vendor Premium) A to Z Updated Aliba.xlsx"
+    },
+    {
+      "deck_id": "e0b0306cbeb7f4b36f88",
+      "date_ist": "2026-12-28",
+      "time_ist": "12:48:59",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name - YILINK TECH NFS (Customer CC) Thailand dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "054d78b3cff9d1c769e2",
-    "f0ee05c62b65bd9c0bcf",
     "c0e53fc181cde07fe67b",
     "ca94c9aa2bb019398a59",
     "b92102d97d3ca307d3a8",
@@ -10635,7 +10642,9 @@
     "213058d64ef49715fd77",
     "2038cdf1466cf28f3779",
     "fc4589202336ba1a9c26",
-    "704aae6a385b7eb1638f"
+    "704aae6a385b7eb1638f",
+    "e0b0306cbeb7f4b36f88",
+    "054d78b3cff9d1c769e2"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
