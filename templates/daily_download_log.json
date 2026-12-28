@@ -10115,11 +10115,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "SERU LLC - LETSDIAL NFS CUSTOMER CC Indonesia new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "213058d64ef49715fd77",
+      "date_ist": "2026-12-28",
+      "time_ist": "11:46:20",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "DIGINTRA Teleservices - Techopen NFS (Customer CC) Indonesia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2038cdf1466cf28f3779",
-    "5fd835e6a560819bd064",
     "704aae6a385b7eb1638f",
     "a2a6d5b92704dcb242f4",
     "054d78b3cff9d1c769e2",
@@ -10617,7 +10624,9 @@
     "e8d6b86a6b7bcaa97d7e",
     "0dbc5932aefce06f3784",
     "ea89c9540b3d4e63151b",
-    "afde1085d5fb33daae94"
+    "afde1085d5fb33daae94",
+    "213058d64ef49715fd77",
+    "2038cdf1466cf28f3779"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
