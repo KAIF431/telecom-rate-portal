@@ -10430,11 +10430,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - Network Creative (Vendor CC) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "0f7a56f0bfb70cda436a",
+      "date_ist": "2026-12-28",
+      "time_ist": "17:52:28",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name- Zonevoice (Vendor PRM) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "bbe8332075443f862377",
-    "8d40f1491beaa488cf10",
     "c3b5ac2d5093722bd4fd",
     "bddf4d56b6e9a18ca58c",
     "4ad58b595170193fa26e",
@@ -10932,7 +10939,9 @@
     "d4a182605f0b93724b46",
     "2bd77c3096c8c7aa1306",
     "af70060dc2948338b45c",
-    "16e98b03938836d434cc"
+    "16e98b03938836d434cc",
+    "0f7a56f0bfb70cda436a",
+    "bbe8332075443f862377"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
