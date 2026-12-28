@@ -10349,11 +10349,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "AlkaIP- Teloz NFS (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "185b7ea8b5732b5287dd",
+      "date_ist": "2026-12-28",
+      "time_ist": "15:54:44",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "MMDSMART TELOZ NFS (Vendor CLI) A to Z Various inc, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c4c2c862b20445e799e8",
-    "7a3732d29a63197da5b5",
     "7be5304843d145e5ccbc",
     "45fea0a65dad2c4ea541",
     "b29f78c0b5fcda76750a",
@@ -10851,7 +10858,9 @@
     "fe38d4fcb073b0ce6f34",
     "9bee3d91597877b5f56b",
     "25a36e5ffd91c3534f60",
-    "888453e388653c8544c5"
+    "888453e388653c8544c5",
+    "185b7ea8b5732b5287dd",
+    "c4c2c862b20445e799e8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
