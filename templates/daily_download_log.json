@@ -10259,10 +10259,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Inc. - TechOpen (Vendor NCLI) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "d5543de0fe59b1da5f3a",
+      "date_ist": "2026-12-28",
+      "time_ist": "13:57:21",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Inc. - TechOpen (Vendor CLI) A to Z Various inc, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a21ff9ec46340ad6be6d",
     "f3f5b86e9a7b71d5e413",
     "6b628a3b9b3976c15b60",
     "e9e01b4750c167a5d1aa",
@@ -10761,7 +10769,8 @@
     "596bab3cfdb296505657",
     "dcce82c5c77276a2a3b8",
     "1b6b21360c86507934d4",
-    "eab924046bb356433567"
+    "eab924046bb356433567",
+    "d5543de0fe59b1da5f3a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
