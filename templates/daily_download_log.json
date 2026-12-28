@@ -10124,11 +10124,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "DIGINTRA Teleservices - Techopen NFS (Customer CC) Indonesia inc aliba.xlsx"
+    },
+    {
+      "deck_id": "fc4589202336ba1a9c26",
+      "date_ist": "2026-12-28",
+      "time_ist": "12:23:44",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Samitel Ltd (Vendor Premium) A to Z Updated Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "704aae6a385b7eb1638f",
-    "a2a6d5b92704dcb242f4",
     "054d78b3cff9d1c769e2",
     "f0ee05c62b65bd9c0bcf",
     "c0e53fc181cde07fe67b",
@@ -10626,7 +10633,9 @@
     "ea89c9540b3d4e63151b",
     "afde1085d5fb33daae94",
     "213058d64ef49715fd77",
-    "2038cdf1466cf28f3779"
+    "2038cdf1466cf28f3779",
+    "fc4589202336ba1a9c26",
+    "704aae6a385b7eb1638f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
