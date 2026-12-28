@@ -10484,11 +10484,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "V0XENTRA TELECOM - AJOXI NFS CUSTOMER CC Hong Kong new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "e4fbd8ef0a92905ecc55",
+      "date_ist": "2026-12-28",
+      "time_ist": "19:12:42",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "VOXENTRA TELECOM - ROZPER NFS CUSTOMER CC Hong Kong new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "42f8471d0bac6fbcef66",
-    "f70b4ac4bcb3a0f1e352",
     "4b8f1f2814e45dcc2fa6",
     "56bdb816358b05211ddd",
     "cc198fe1463802242014",
@@ -10986,7 +10993,9 @@
     "dca88bee6b57a13ac3dc",
     "37aba9ba4d9852e1e92f",
     "6836055618bcf272b6ff",
-    "69aee432b73b0efc5463"
+    "69aee432b73b0efc5463",
+    "e4fbd8ef0a92905ecc55",
+    "42f8471d0bac6fbcef66"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
