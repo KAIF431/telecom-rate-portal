@@ -10088,10 +10088,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "LEGIT VOIP NFS CUSTOMER CC Indonesia new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "757cec7bcd9760b44851",
+      "date_ist": "2026-12-28",
+      "time_ist": "10:43:20",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "DIGINTRA TELESERVICES - FZCO NFS (Vendor CC) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a30d10d869deafd4f71e",
     "0dbc5932aefce06f3784",
     "56147f24409e6b7914a2",
     "afde1085d5fb33daae94",
@@ -10590,7 +10598,8 @@
     "529e36baa6f393ea4b11",
     "bd79028df423cc861e93",
     "b198031e939a8b301971",
-    "5c8a6a4833be27ade782"
+    "5c8a6a4833be27ade782",
+    "757cec7bcd9760b44851"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
