@@ -10403,10 +10403,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "FAMOUS TELECOM LLC Meratalk NFS (Customer CC) Bangladesh new aliba.xlsx"
+    },
+    {
+      "deck_id": "c09892d3ab23c4614298",
+      "date_ist": "2026-12-28",
+      "time_ist": "16:33:38",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Toptel (Customer Prm) CHina inc Bangladesh dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ac291a7c6a8cf18a59bb",
     "2bd77c3096c8c7aa1306",
     "7829b7e460772683113b",
     "16e98b03938836d434cc",
@@ -10905,7 +10913,8 @@
     "499adf98430d1c0c9d52",
     "480269ea608fa46a294f",
     "0a3ab6a73b11dda4fcd6",
-    "4be0a4fd1a8c58b91ec6"
+    "4be0a4fd1a8c58b91ec6",
+    "c09892d3ab23c4614298"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
