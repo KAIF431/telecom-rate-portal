@@ -10322,11 +10322,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Global Tech Meratalk NFS (Customer CC) Japan inc japan inc aliba.xlsx"
+    },
+    {
+      "deck_id": "cfe757c0924355cc4cdb",
+      "date_ist": "2026-12-28",
+      "time_ist": "15:34:45",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "MMDSmart Meratalk NFS Vendor CLI A to Z Various inc, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "24fdc48aa3aaf4068b34",
-    "d6a9ccac7419bcedb099",
     "9bee3d91597877b5f56b",
     "3eac562176994ec3f397",
     "888453e388653c8544c5",
@@ -10824,7 +10831,9 @@
     "03a765da0dd64ed6a564",
     "a6e737b4bfa76572bc88",
     "d9f5fabef1f820d638a3",
-    "113705edda8aa34f636c"
+    "113705edda8aa34f636c",
+    "cfe757c0924355cc4cdb",
+    "24fdc48aa3aaf4068b34"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
