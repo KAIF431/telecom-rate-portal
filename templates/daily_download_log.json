@@ -10295,11 +10295,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "AlkaIP Telecom Rozper NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "a372bc1f0ad68fbf3e67",
+      "date_ist": "2026-12-28",
+      "time_ist": "15:10:13",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Fly Telcoms - Ajoxi (Customer CC)NFS Egypt inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "03a765da0dd64ed6a564",
-    "e1dc1402ad4ec28cc601",
     "9d6d5409263f5f702fa2",
     "113705edda8aa34f636c",
     "22909c579e022e681847",
@@ -10797,7 +10804,9 @@
     "a21ff9ec46340ad6be6d",
     "f3f5b86e9a7b71d5e413",
     "7039e0953793249043e9",
-    "866468f1ddedb9a30c5f"
+    "866468f1ddedb9a30c5f",
+    "a372bc1f0ad68fbf3e67",
+    "03a765da0dd64ed6a564"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
