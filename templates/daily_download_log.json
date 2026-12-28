@@ -10331,11 +10331,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "MMDSmart Meratalk NFS Vendor CLI A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "fe38d4fcb073b0ce6f34",
+      "date_ist": "2026-12-28",
+      "time_ist": "15:39:02",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "MMDSmart Meratalk NFS Vendor CC A to Z Various same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9bee3d91597877b5f56b",
-    "3eac562176994ec3f397",
     "888453e388653c8544c5",
     "75dc9e5eb47ec0741a8c",
     "c4c2c862b20445e799e8",
@@ -10833,7 +10840,9 @@
     "d9f5fabef1f820d638a3",
     "113705edda8aa34f636c",
     "cfe757c0924355cc4cdb",
-    "24fdc48aa3aaf4068b34"
+    "24fdc48aa3aaf4068b34",
+    "fe38d4fcb073b0ce6f34",
+    "9bee3d91597877b5f56b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
