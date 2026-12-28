@@ -10142,11 +10142,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - YILINK TECH NFS (Customer CC) Thailand dec aliba.xlsx"
+    },
+    {
+      "deck_id": "bcbfcaa307396d01fb36",
+      "date_ist": "2026-12-28",
+      "time_ist": "12:56:20",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Call Networks (Vendor CLI) A to Z Various same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c0e53fc181cde07fe67b",
-    "ca94c9aa2bb019398a59",
     "b92102d97d3ca307d3a8",
     "500e449f9ad59c23431e",
     "59be77d4f82ba51bc5ce",
@@ -10644,7 +10651,9 @@
     "fc4589202336ba1a9c26",
     "704aae6a385b7eb1638f",
     "e0b0306cbeb7f4b36f88",
-    "054d78b3cff9d1c769e2"
+    "054d78b3cff9d1c769e2",
+    "bcbfcaa307396d01fb36",
+    "c0e53fc181cde07fe67b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
