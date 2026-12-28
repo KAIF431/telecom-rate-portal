@@ -10241,10 +10241,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Hayo - TechOpen (Vendor CC) A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "dcce82c5c77276a2a3b8",
+      "date_ist": "2026-12-28",
+      "time_ist": "13:51:50",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Hayo - TechOpen (Vendor Gold) A to Z Various same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4a50c8c590a91e8069a1",
     "eab924046bb356433567",
     "edccff4c3fdc1f274c6a",
     "a21ff9ec46340ad6be6d",
@@ -10743,7 +10751,8 @@
     "1a2180289a7915e5036a",
     "f8bde6b9f8cd8814901c",
     "3f0a4c653bc15d2eeaa7",
-    "596bab3cfdb296505657"
+    "596bab3cfdb296505657",
+    "dcce82c5c77276a2a3b8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
