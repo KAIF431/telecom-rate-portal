@@ -10106,11 +10106,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "ALKAIP - VELVOZ NFS CUSTOMER CC A to Z new arhama.xlsx"
+    },
+    {
+      "deck_id": "ea89c9540b3d4e63151b",
+      "date_ist": "2026-12-28",
+      "time_ist": "11:24:27",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "SERU LLC - LETSDIAL NFS CUSTOMER CC Indonesia new with A-Z aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "afde1085d5fb33daae94",
-    "6bd4aa9f96e07be44df4",
     "2038cdf1466cf28f3779",
     "5fd835e6a560819bd064",
     "704aae6a385b7eb1638f",
@@ -10608,7 +10615,9 @@
     "5c8a6a4833be27ade782",
     "757cec7bcd9760b44851",
     "e8d6b86a6b7bcaa97d7e",
-    "0dbc5932aefce06f3784"
+    "0dbc5932aefce06f3784",
+    "ea89c9540b3d4e63151b",
+    "afde1085d5fb33daae94"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
