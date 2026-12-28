@@ -10286,10 +10286,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Astra Global - Softtop (Vendor CC) A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "866468f1ddedb9a30c5f",
+      "date_ist": "2026-12-28",
+      "time_ist": "14:23:11",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "AlkaIP Telecom Rozper NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "be9b1f1aa88d9c5eaec5",
     "03a765da0dd64ed6a564",
     "e1dc1402ad4ec28cc601",
     "9d6d5409263f5f702fa2",
@@ -10788,7 +10796,8 @@
     "edccff4c3fdc1f274c6a",
     "a21ff9ec46340ad6be6d",
     "f3f5b86e9a7b71d5e413",
-    "7039e0953793249043e9"
+    "7039e0953793249043e9",
+    "866468f1ddedb9a30c5f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
