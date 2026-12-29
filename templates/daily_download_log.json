@@ -10727,11 +10727,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "Techtide NFS (Customer CC) Brazil dec Colombia inc arhama.xlsx"
+    },
+    {
+      "deck_id": "aa0903b142aa3ffb9afd",
+      "date_ist": "2026-12-29",
+      "time_ist": "13:15:40",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "Magik Telecom Limited- Rozper NFS (Customer CC) Egypt inc arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "07faa8fd8b931789e852",
-    "3941ed0b386fbae65d17",
     "ae4f0295b9e12be232ef",
     "1d7066612ab7a1e57803",
     "bd55aab5b68fbd087294",
@@ -11229,7 +11236,9 @@
     "1ef2a07ab4495b381eb5",
     "9cfeddd731aafffd8810",
     "869338685b6bd10f2c66",
-    "bce90a4ac79a5d23be72"
+    "bce90a4ac79a5d23be72",
+    "aa0903b142aa3ffb9afd",
+    "07faa8fd8b931789e852"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
