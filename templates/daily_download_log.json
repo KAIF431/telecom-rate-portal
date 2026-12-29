@@ -10493,11 +10493,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "VOXENTRA TELECOM - ROZPER NFS CUSTOMER CC Hong Kong new with A-Z aliba.xlsx"
+    },
+    {
+      "deck_id": "0ee424b31da057a9abed",
+      "date_ist": "2026-12-29",
+      "time_ist": "10:51:25",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "9Eons Limited (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4b8f1f2814e45dcc2fa6",
-    "56bdb816358b05211ddd",
     "cc198fe1463802242014",
     "8304be85a3aeeb974689",
     "8426dfa178630d9b41d7",
@@ -10995,7 +11002,9 @@
     "6836055618bcf272b6ff",
     "69aee432b73b0efc5463",
     "e4fbd8ef0a92905ecc55",
-    "42f8471d0bac6fbcef66"
+    "42f8471d0bac6fbcef66",
+    "0ee424b31da057a9abed",
+    "4b8f1f2814e45dcc2fa6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
