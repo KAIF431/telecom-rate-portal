@@ -10655,11 +10655,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "US MATRIX - ROZPER NFS (VENDOR CC) A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "0dfb4b0df2ea9f412281",
+      "date_ist": "2026-12-29",
+      "time_ist": "11:40:01",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "MOKRINA - Rozper Vendor CC A to Z Various dec, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c6aca8473dc6bf62ad1d",
-    "6b26e6f93c38c107959e",
     "08dbed7f860a7368dc39",
     "ae3485f0cbf3a2d66bea",
     "a7e3dbcaefec0c61e155",
@@ -11157,7 +11164,9 @@
     "e3eaf6356d4148e61dcf",
     "d1785ebcb29724814ef1",
     "d58f64658c38a148c745",
-    "1328077c3cdbf41231d4"
+    "1328077c3cdbf41231d4",
+    "0dfb4b0df2ea9f412281",
+    "c6aca8473dc6bf62ad1d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
