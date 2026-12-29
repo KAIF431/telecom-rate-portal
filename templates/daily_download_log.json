@@ -10637,12 +10637,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "9Eons - Meratalk NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "46a7cb864852a8e90a4f",
+      "date_ist": "2026-12-29",
+      "time_ist": "11:32:50",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MOKRINA RATES IN INTERNATIONAL 1414 A to Z Various dec, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "d1785ebcb29724814ef1",
-    "98029ef4d29a01c4292e",
-    "abddaaf967bdf62f6dc7",
     "1328077c3cdbf41231d4",
     "bd58bc3e68dcf1154001",
     "c6aca8473dc6bf62ad1d",
@@ -11139,7 +11145,10 @@
     "ee7b29f73e5790b29d97",
     "95cd9104632d87b9ea96",
     "c248fb0fd3893664bd50",
-    "be201f23a2795e828ccc"
+    "be201f23a2795e828ccc",
+    "46a7cb864852a8e90a4f",
+    "e3eaf6356d4148e61dcf",
+    "d1785ebcb29724814ef1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
