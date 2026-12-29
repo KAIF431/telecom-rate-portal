@@ -10628,11 +10628,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "ADC srl Techopen (Vendor STD) A to Z Various inc, same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "c248fb0fd3893664bd50",
+      "date_ist": "2026-12-29",
+      "time_ist": "11:28:21",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "9Eons - Meratalk NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "be201f23a2795e828ccc",
-    "e3eaf6356d4148e61dcf",
     "d1785ebcb29724814ef1",
     "98029ef4d29a01c4292e",
     "abddaaf967bdf62f6dc7",
@@ -11130,7 +11137,9 @@
     "9fcf31f3757856c1f1e9",
     "8566e17c2d12eefcecde",
     "ee7b29f73e5790b29d97",
-    "95cd9104632d87b9ea96"
+    "95cd9104632d87b9ea96",
+    "c248fb0fd3893664bd50",
+    "be201f23a2795e828ccc"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
