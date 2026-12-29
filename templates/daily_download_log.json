@@ -10673,11 +10673,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "MUSHTECH - ROZPER NFS (VENDOR NCLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "a2c8c1e18557a100af98",
+      "date_ist": "2026-12-29",
+      "time_ist": "11:44:53",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Mushtech - Teloz NFS (Vendor NCLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "813d1749c7721fdd3bdd",
-    "f3f05ec63eb7ebfb7126",
     "95b091893256a91e77f7",
     "fff415810201d225eb36",
     "85ea0649d71f8e8029b7",
@@ -11175,7 +11182,9 @@
     "c6aca8473dc6bf62ad1d",
     "1e61bb15a0692a12fa58",
     "6b26e6f93c38c107959e",
-    "08dbed7f860a7368dc39"
+    "08dbed7f860a7368dc39",
+    "a2c8c1e18557a100af98",
+    "813d1749c7721fdd3bdd"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
