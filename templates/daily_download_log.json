@@ -10547,11 +10547,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "NAME ICON GLOBAL (Vendor CC) A to Z Various new Kaif.xlsx"
+    },
+    {
+      "deck_id": "013807cc90c742c860f6",
+      "date_ist": "2026-12-29",
+      "time_ist": "11:09:35",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name- Mushtech (Vendor NCLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "930bff3a69a130912640",
-    "bb5339e2c29e6b1b399f",
     "75bfc29edab50713947c",
     "e54865ccd09a6b1166d8",
     "b68ce8f69c221e99b6e6",
@@ -11049,7 +11056,9 @@
     "cb66f99218e7577f6e1d",
     "7a349d7d32631ad3cb19",
     "b88005a85d906f94f052",
-    "c9d97a73b39d843517c0"
+    "c9d97a73b39d843517c0",
+    "013807cc90c742c860f6",
+    "930bff3a69a130912640"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
