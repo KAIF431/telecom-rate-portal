@@ -10718,11 +10718,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "Betacals - Techopen NFS (Customer CC) Thailand dec arhama.xlsx"
+    },
+    {
+      "deck_id": "869338685b6bd10f2c66",
+      "date_ist": "2026-12-29",
+      "time_ist": "13:01:26",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "Techtide NFS (Customer CC) Brazil dec Colombia inc arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "bce90a4ac79a5d23be72",
-    "01f399caa3592d0ed5ac",
     "07faa8fd8b931789e852",
     "3941ed0b386fbae65d17",
     "ae4f0295b9e12be232ef",
@@ -11220,7 +11227,9 @@
     "84b4b8cb206aa1b4818d",
     "255ae8d40165a6ac2f62",
     "1ef2a07ab4495b381eb5",
-    "9cfeddd731aafffd8810"
+    "9cfeddd731aafffd8810",
+    "869338685b6bd10f2c66",
+    "bce90a4ac79a5d23be72"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
