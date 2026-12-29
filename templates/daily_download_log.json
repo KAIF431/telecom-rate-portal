@@ -10556,11 +10556,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name- Mushtech (Vendor NCLI) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "234549b79c0d0f40e84d",
+      "date_ist": "2026-12-29",
+      "time_ist": "11:11:10",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - 9ENOS (Vendor CLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "75bfc29edab50713947c",
-    "e54865ccd09a6b1166d8",
     "b68ce8f69c221e99b6e6",
     "780089c20f8cf930f61c",
     "d1a682524bfcb61b4312",
@@ -11058,7 +11065,9 @@
     "b88005a85d906f94f052",
     "c9d97a73b39d843517c0",
     "013807cc90c742c860f6",
-    "930bff3a69a130912640"
+    "930bff3a69a130912640",
+    "234549b79c0d0f40e84d",
+    "75bfc29edab50713947c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
