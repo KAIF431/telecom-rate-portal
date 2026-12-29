@@ -10835,11 +10835,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Whisl - Teloz NFS (Customer CC) United Kingdom dec kaif.xlsx"
+    },
+    {
+      "deck_id": "b8001a5ae0084cb1f819",
+      "date_ist": "2026-12-29",
+      "time_ist": "18:05:54",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "BORITELE - VELVOZ CUSTOMER CC Brazil mexico new with A-Z kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "1a91855b307d5947527d",
-    "f932cdeef2874732ceeb",
     "e7c98d9f56d71187a9b2",
     "6d0597b08d3231348edf",
     "e7e368d846e60f95d19a",
@@ -11337,7 +11344,9 @@
     "da6f3009836053b99ff3",
     "6f37037f33699f2f5a4b",
     "79b326ea82431571c792",
-    "6b4de6c3ffb4413b8b5c"
+    "6b4de6c3ffb4413b8b5c",
+    "b8001a5ae0084cb1f819",
+    "1a91855b307d5947527d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
