@@ -10646,11 +10646,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "MOKRINA RATES IN INTERNATIONAL 1414 A to Z Various dec, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "d58f64658c38a148c745",
+      "date_ist": "2026-12-29",
+      "time_ist": "11:34:12",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "US MATRIX - ROZPER NFS (VENDOR CC) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "1328077c3cdbf41231d4",
-    "bd58bc3e68dcf1154001",
     "c6aca8473dc6bf62ad1d",
     "6b26e6f93c38c107959e",
     "08dbed7f860a7368dc39",
@@ -11148,7 +11155,9 @@
     "be201f23a2795e828ccc",
     "46a7cb864852a8e90a4f",
     "e3eaf6356d4148e61dcf",
-    "d1785ebcb29724814ef1"
+    "d1785ebcb29724814ef1",
+    "d58f64658c38a148c745",
+    "1328077c3cdbf41231d4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
