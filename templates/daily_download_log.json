@@ -10763,11 +10763,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "All Voice Carrier Pty. Ltd.- Letsdial (Customer CC) Indonesia dec arhama.xlsx"
+    },
+    {
+      "deck_id": "077c0b27635b3ee7a6ad",
+      "date_ist": "2026-12-29",
+      "time_ist": "15:29:33",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "Nexa Call NFS (Customer CC) Various inc dec arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "6da19e9c3a4827ff78b8",
-    "aaf0d13701d00f29dedf",
     "0ad26e34243c931298f9",
     "fb5a3953a03bee6a606a",
     "7ba1b5b40bd09d9f7ffe",
@@ -11265,7 +11272,9 @@
     "d139a11a6bfa0282b942",
     "bd55aab5b68fbd087294",
     "2dfcb7d51ff63843e9ca",
-    "f80fde29a39964f360cc"
+    "f80fde29a39964f360cc",
+    "077c0b27635b3ee7a6ad",
+    "6da19e9c3a4827ff78b8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
