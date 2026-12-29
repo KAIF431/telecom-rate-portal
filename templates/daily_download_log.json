@@ -10538,11 +10538,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "NAME - VOICE CONNECTECH (VENDOR CC) A to Z Various new Kaif.xlsx"
+    },
+    {
+      "deck_id": "b88005a85d906f94f052",
+      "date_ist": "2026-12-29",
+      "time_ist": "10:59:56",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "NAME ICON GLOBAL (Vendor CC) A to Z Various new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c9d97a73b39d843517c0",
-    "769582ef33b8c26a02aa",
     "930bff3a69a130912640",
     "bb5339e2c29e6b1b399f",
     "75bfc29edab50713947c",
@@ -11040,7 +11047,9 @@
     "dad693b68a4b33ada7f8",
     "566a37218057f8e27eb5",
     "cb66f99218e7577f6e1d",
-    "7a349d7d32631ad3cb19"
+    "7a349d7d32631ad3cb19",
+    "b88005a85d906f94f052",
+    "c9d97a73b39d843517c0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
