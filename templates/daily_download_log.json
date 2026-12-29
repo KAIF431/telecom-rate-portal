@@ -10511,11 +10511,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "ADC (Vendor Prm) A to Z Various inc, same, new Kaif.xlsx"
+    },
+    {
+      "deck_id": "8a8e14344a62a20438b7",
+      "date_ist": "2026-12-29",
+      "time_ist": "10:54:46",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "MUSH (VENDOR Wholesale Silver NCLI) A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a00dcffb50738b3c860a",
-    "1f75d719640d2abca342",
     "dad693b68a4b33ada7f8",
     "cb66f99218e7577f6e1d",
     "7a349d7d32631ad3cb19",
@@ -11013,7 +11020,9 @@
     "4b8f1f2814e45dcc2fa6",
     "dccc86dbc5ac5d049bac",
     "56bdb816358b05211ddd",
-    "cc198fe1463802242014"
+    "cc198fe1463802242014",
+    "8a8e14344a62a20438b7",
+    "a00dcffb50738b3c860a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
