@@ -10997,12 +10997,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - HKBN (Vendor Standard) A to Z Updated Kaif.xlsx"
+    },
+    {
+      "deck_id": "a2095db3be4f4d8560ef",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:32:18",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - HKBN (Vendor Premium) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "6484ef6fee7ad4f16de9",
-    "b7dcf2e84f0c590f5205",
-    "4761a3f328cd60003b37",
     "fc4629f760c90ca2d3fc",
     "acac87f2e9ddc041784d",
     "0dab7f00043c2878d5c9",
@@ -11499,7 +11505,10 @@
     "5abf1ad253db4b2bbcb3",
     "94f88a21b919a5ffac3c",
     "efad1e5a5e460082e313",
-    "219ea105ab96e54c07a1"
+    "219ea105ab96e54c07a1",
+    "a2095db3be4f4d8560ef",
+    "390cff3d6b5ad355378b",
+    "6484ef6fee7ad4f16de9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
