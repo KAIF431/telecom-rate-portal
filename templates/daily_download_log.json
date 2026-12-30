@@ -11240,11 +11240,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - YILINK TECH NFS (Customer CC) Argentina inc aliba.xlsx"
+    },
+    {
+      "deck_id": "9d59f38a84f1ee3a5fb8",
+      "date_ist": "2026-12-30",
+      "time_ist": "14:23:33",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Lensol Softtop (Customer CC) Japan dec Japan dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "52e1369ae93a97471beb",
-    "c522b766284606214e89",
     "2566a6d59889f062d22c",
     "707f3117d1b152640a38",
     "191ffd017868f5fc0b0c",
@@ -11742,7 +11749,9 @@
     "1095bc6f4563d35161ab",
     "92fdb5a990da8fdf2813",
     "1c8426c2901449d77401",
-    "06fc598a2f25e562653c"
+    "06fc598a2f25e562653c",
+    "9d59f38a84f1ee3a5fb8",
+    "52e1369ae93a97471beb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
