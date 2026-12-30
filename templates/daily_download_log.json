@@ -11258,11 +11258,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "ORBITCOM - VELVOZ CUSTOMER CC A to Z new kaif.xlsx"
+    },
+    {
+      "deck_id": "f7ab9d66e1e22f650d0d",
+      "date_ist": "2026-12-30",
+      "time_ist": "16:26:12",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "YZE customer cc japan new with A-Z kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "191ffd017868f5fc0b0c",
-    "16640c9b4c8c250ff87e",
     "8663881f31f4cd5ee8aa",
     "d5f5a1c73f4dc300cd1d",
     "f4b128ba7f96e0e1e545",
@@ -11760,7 +11767,9 @@
     "9d59f38a84f1ee3a5fb8",
     "52e1369ae93a97471beb",
     "c924eb08997e0fc9f1c8",
-    "2566a6d59889f062d22c"
+    "2566a6d59889f062d22c",
+    "f7ab9d66e1e22f650d0d",
+    "191ffd017868f5fc0b0c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
