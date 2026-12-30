@@ -11132,11 +11132,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Blue Dragon Teloz NFS (Vendor CLI) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "955d7cbc0bf39f2b30fb",
+      "date_ist": "2026-12-30",
+      "time_ist": "13:05:33",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name DIGINTRA Inc.(Vendor CC) A to Z Updated Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "435f5c0b49f3ead2aa12",
-    "3025aa64853fb5512c16",
     "b542317938c334c12a8c",
     "bb353a82e0f3af0078c9",
     "f97b7d6d303c7c506479",
@@ -11634,7 +11641,9 @@
     "8e99da4fb18baf65f2c1",
     "a5aba56426f10dddaaad",
     "9242fd37989d7f7838ad",
-    "2a1035bebdbabb8d7098"
+    "2a1035bebdbabb8d7098",
+    "955d7cbc0bf39f2b30fb",
+    "435f5c0b49f3ead2aa12"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
