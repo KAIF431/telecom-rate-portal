@@ -188,13 +188,13 @@ PORTAL_LABELS = {
     "vendor": "Vendor Portal",
     "customer": "Customer Portal",
     "billing": "Billing Portal",
-    "team_chat": "Team Chat",
+    "team_chat": "TH Connect",
     "super_admin": "Super Admin",
 }
 
 def _portal_slug(val):
     s = str(val or "").strip().lower()
-    if "team" in s or "chat" in s:
+    if "th connect" in s or "connect" in s or "team" in s or "chat" in s:
         return "team_chat"
     if "billing" in s:
         return "billing"
@@ -756,6 +756,14 @@ st.markdown("""
     }
 
     /* Clean SaaS Card Container Styling (no re-entry fade jumps on reruns) */
+    /* Make TH Connect iframe integrate seamlessly below Telecom Hub header */
+    iframe[height="640"] {
+        height: calc(100vh - 96px) !important;
+        min-height: 500px !important;
+        width: 100% !important;
+        border: none !important;
+        display: block !important;
+    }
     [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"][style*="border"] {
         background: #FFFFFF !important;
@@ -1783,7 +1791,7 @@ with st.sidebar:
     <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 2px 2px 4px 2px;">Portals</div>
     """, unsafe_allow_html=True)
 
-    sidebar_portals = ["Vendor Portal", "Customer Portal", "Billing Portal", "Team Chat"]
+    sidebar_portals = ["Vendor Portal", "Customer Portal", "Billing Portal", "TH Connect"]
     if is_super_admin:
         sidebar_portals.append("Super Admin")
 
@@ -1877,7 +1885,9 @@ with st.sidebar:
                     key=f"sb_dl_country_billing_{bm.sig_token(cb_sig)}",
                     use_container_width=True
                 )
-    
+
+    st.toggle("🌙 Dark Mode", key="th_dark_mode")
+
     # Grounded Sidebar Footer (User Initial + Role + Logout)
     curr_u = (current_user.get("username") or "kaif").strip().lower()
     disp_name = str(active_member or curr_u or "U").strip()
@@ -1914,6 +1924,112 @@ with st.sidebar:
 
 # ----------------- MAIN PORTAL HEADER (Clean, Full-Width, No Badges) -----------------
 _cur_slug = _portal_slug(active_portal)
+if st.session_state.get("th_dark_mode"):
+    st.markdown("""
+    <style>
+    :root {
+        --th-bg: #0B1220 !important;
+        --th-surface: #111827 !important;
+        --th-primary: #0EA5E9 !important;
+        --th-primary-dark: #38BDF8 !important;
+        --th-primary-light: #0284C7 !important;
+        --th-primary-50: #0F172A !important;
+        --th-primary-100: #164E63 !important;
+        --th-primary-200: #1E3A5F !important;
+        --th-border: #1E293B !important;
+        --th-border-strong: #334155 !important;
+        --th-text: #F1F5F9 !important;
+        --th-text-muted: #94A3B8 !important;
+        --th-success-bg: #052E16 !important;
+        --th-warning-bg: #451A03 !important;
+        --th-danger-bg: #450A0A !important;
+        --th-info-bg: #0C4A6E !important;
+    }
+    html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {
+        background-color: #0B1220 !important;
+        color: #F1F5F9 !important;
+    }
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
+    section[data-testid="stSidebar"], section[data-testid="stSidebar"] > div {
+        background-color: #0F172A !important;
+        border-color: #1E293B !important;
+        color: #F1F5F9 !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stExpander"],
+    section[data-testid="stSidebar"] .sb-profile-footer,
+    [data-testid="stVerticalBlockBorderWrapper"],
+    [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"][style*="border"],
+    .deck-result-card {
+        background-color: #111827 !important;
+        border-color: #1E293B !important;
+        color: #F1F5F9 !important;
+    }
+    [data-testid="stMain"] *, section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] * {
+        --dark-text-fallback: #F1F5F9;
+    }
+    .stApp [data-testid="stMarkdownContainer"] h1,
+    .stApp [data-testid="stMarkdownContainer"] h2,
+    .stApp [data-testid="stMarkdownContainer"] h3,
+    .stApp [data-testid="stMarkdownContainer"] h4,
+    .stApp [data-testid="stMarkdownContainer"] h5,
+    .stApp [data-testid="stMarkdownContainer"] p,
+    .stApp [data-testid="stMarkdownContainer"] span,
+    .stApp [data-testid="stMarkdownContainer"] div,
+    .stApp label, .stApp .main-title {
+        color: #E2E8F0 !important;
+    }
+    .stApp [data-testid="stWidgetLabel"] p,
+    .stApp [data-testid="stCaptionContainer"] {
+        color: #94A3B8 !important;
+    }
+    .stApp input, .stApp textarea,
+    .stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"],
+    .stApp [data-baseweb="select"] > div,
+    .stApp [data-testid="stFileUploaderDropzone"] {
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
+        color: #F1F5F9 !important;
+    }
+    .stApp button[kind="secondary"],
+    .stApp [data-testid="stBaseButton-secondary"],
+    .stApp [data-testid="stDownloadButton"] button[kind="secondary"] {
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
+        color: #E2E8F0 !important;
+    }
+    .stApp button[kind="secondary"]:hover {
+        background-color: #334155 !important;
+        border-color: #38BDF8 !important;
+        color: #FFFFFF !important;
+    }
+    [data-testid="stPopoverBody"], [data-baseweb="popover"] > div, ul[role="listbox"] {
+        background-color: #111827 !important;
+        border-color: #334155 !important;
+        color: #F1F5F9 !important;
+    }
+    section[data-testid="stMain"] div[role="radiogroup"] {
+        background: #0F172A !important;
+        border-color: #1E293B !important;
+    }
+    section[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked) {
+        background: #1E293B !important;
+        color: #38BDF8 !important;
+    }
+    button[data-baseweb="tab"] {
+        color: #94A3B8 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #38BDF8 !important;
+        border-bottom-color: #38BDF8 !important;
+    }
+    [data-testid="stDataFrame"] {
+        filter: invert(0.92) hue-rotate(180deg);
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
 if _cur_slug == "super_admin":
     st.markdown('<div class="main-title">👑 Super Admin</div>', unsafe_allow_html=True)
 elif _cur_slug == "customer":
@@ -1921,7 +2037,7 @@ elif _cur_slug == "customer":
 elif _cur_slug == "billing":
     st.markdown('<div class="main-title">⏱️ Billing Portal</div>', unsafe_allow_html=True)
 elif _cur_slug == "team_chat":
-    st.markdown('<div class="main-title" style="margin-bottom:0.2rem;">💬 Team Chat</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-title">💬 TH Connect</div>', unsafe_allow_html=True)
 else:
     st.markdown('<div class="main-title">⚡ Vendor Rate Standardizer</div>', unsafe_allow_html=True)
 
@@ -5781,32 +5897,31 @@ def render_billing_portal_view():
     c_u1, c_u2 = st.columns([2.15, 1.35], vertical_alignment="top")
     with c_u1:
         uploaded_bp_files = st.file_uploader(
-            "Upload Rate Sheet(s) (.xlsx, .xls, .csv)",
+            "Upload Rate Sheet(s)",
             type=["xlsx", "xls", "csv"],
             accept_multiple_files=True,
             key=f"bp_file_uploader_{st.session_state['bp_uploader_key']}"
         )
     with c_u2:
         st.markdown(
-            "<div style='font-size: 0.875rem; font-weight: 500; color: #0F172A; margin-bottom: 6px; line-height: 1.4;'>Effective Date (Changed Rows Only)</div>",
+            "<div style='font-size: 0.875rem; font-weight: 500; color: #0F172A; margin-bottom: 6px; line-height: 1.4;'>Effective Date</div>",
             unsafe_allow_html=True
         )
-        with st.container(border=True):
-            c_d1, c_d2 = st.columns([1.05, 1.15], vertical_alignment="center")
-            with c_d1:
-                update_date_flag = st.checkbox(
-                    "Update Date",
-                    value=True,
-                    key="bp_update_date_flag"
-                )
-            with c_d2:
-                chosen_date_val = st.date_input(
-                    "New Eff. Date",
-                    value=ist_today,
-                    disabled=not update_date_flag,
-                    key="bp_new_eff_date",
-                    label_visibility="collapsed"
-                )
+        c_d1, c_d2 = st.columns([1.05, 1.15], vertical_alignment="center")
+        with c_d1:
+            update_date_flag = st.checkbox(
+                "Update Date",
+                value=True,
+                key="bp_update_date_flag"
+            )
+        with c_d2:
+            chosen_date_val = st.date_input(
+                "New Eff. Date",
+                value=ist_today,
+                disabled=not update_date_flag,
+                key="bp_new_eff_date",
+                label_visibility="collapsed"
+            )
 
     # Compact 2-column Name Editor only when files are uploaded
     bp_file_names = {}
@@ -6015,11 +6130,10 @@ def render_billing_portal_view():
                     <div style="display: flex; gap: 6px; align-items: center;">
                         <span style="background: {badge_bg}; color: {badge_col}; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{badge_txt}</span>
                         <span style="background: var(--th-primary-100); color: #075985; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">{n_total:,} Rows</span>
-                        <span style="background: #F1F5F9; color: var(--th-text-muted); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;">🛡️ {n_prot:,} Prot</span>
                     </div>
                 </div>
                 <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">
-                    Source: {_html.escape(str(item.get('source_name', '')))} • {item.get('elapsed', 0):.2f}s • Date: <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + sum_badges) if sum_badges else ''}
+                    📅 <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + sum_badges) if sum_badges else ''}
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -6061,7 +6175,7 @@ def render_billing_portal_view():
                     base_dp = item.get("base_disk_p")
                     if country_opts and base_dp and os.path.exists(base_dp):
                         chosen_lbls = st.multiselect(
-                            "🎯 Destinations Applied (unselect to keep original billing):",
+                            "Destinations Applied:",
                             options=country_opts,
                             default=item.get("selected_labels", country_opts),
                             key=f"bp_sel_cntry_{idx}_{rev_n}"
@@ -6122,7 +6236,7 @@ if _route_slug == "super_admin":
 
 elif _route_slug == "team_chat":
     import team_chat
-    team_chat.render_team_chat_view(current_user)
+    team_chat.render_team_chat_view(current_user, dark_mode=bool(st.session_state.get("th_dark_mode", False)))
     st.stop()
 
 elif _route_slug == "billing":

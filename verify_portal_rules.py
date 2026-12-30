@@ -1633,14 +1633,22 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     # 1) Compile & AST checks on team_chat.py and web_app.py
     ast.parse(wa_src)
     ast.parse(tc_src)
-    assert "Team Chat" in wa_src and '"team_chat": "Team Chat"' in wa_src, "Team Chat portal route missing"
-    assert "team_chat.render_team_chat_view" in wa_src, "Team Chat view dispatch missing"
+    assert "TH Connect" in wa_src and '"team_chat": "TH Connect"' in wa_src, "TH Connect portal route missing"
+    assert "team_chat.render_team_chat_view" in wa_src, "TH Connect view dispatch missing"
     assert "Coming Soon: Team Chat is launching soon" not in wa_src, "Old Coming Soon banner still present"
+    assert "TH Connect" in tc_src, "TH Connect branding missing in team_chat.py"
 
     # 2) Team Chat MUST NOT include any chat wallpaper controls (Kaif rule)
     assert not any(k in tc_src.lower() for k in ("chat-wallpaper", "data-wallpaper", "wallpaper-grid", "setwallpaper", "wallpaper_url")), "Team Chat must not contain chat wallpaper UI/code!"
     assert "th_" in tc_src and "render_team_chat_view" in tc_src and "#0E7490" in tc_src, "Team Chat namespace/theme missing"
     assert "ensurePortalSso" in tc_src and "_derive_th_chat_sso_key" in tc_src and "TEAM_ROSTER" in tc_src, "Team Chat seamless SSO / roster missing"
+    assert "PRESENCE_TIMEOUT_MS = 10000" in tc_src and "isPresenceHiddenForPeer" in tc_src and "HIDDEN_PRESENCE_SET" in tc_src, "10s Last Seen / Admin presence privacy missing"
+    assert "header-theme-btn" not in tc_src and 'name="theme"' not in tc_src, "Dark mode controls must be removed from TH Connect"
+    assert 'key="th_dark_mode"' in wa_src and "render_team_chat_view(current_user, dark_mode=" in wa_src, "Website-wide Dark Mode toggle / native sync missing"
+    import team_chat as _tc
+    _r_u, _h_u = _tc._load_team_roster_and_hidden_handles(exclude_username="testuser", viewer_role="user")
+    _r_a, _h_a = _tc._load_team_roster_and_hidden_handles(exclude_username="kaif", viewer_role="super_admin")
+    assert "th_kaif" in _h_u and _h_a == [], f"Hidden admin handles mismatch: user={_h_u}, super_admin={_h_a}"
 
     # 3) De-clutter checks: noisy uploader helper text hidden, email/ China-$1/-1 UI banners removed
     assert '[data-testid="stFileUploaderDropzoneInstructions"],' in wa_src and "display: none !important;" in wa_src
@@ -1689,6 +1697,7 @@ New Zealand NCLI $0.0185
     assert '"Country Billing"' not in wa_src, "Placeholder 'Country Billing' should not be hardcoded for Customer Billing Pulse!"
     assert "RouteTrust Update" not in wa_src and "Preview / Parse" not in wa_src, "Noisy RouteTrust/Preview labels should be removed"
     assert "Future Effective Date detected" not in wa_src and '[data-stale="true"]' in wa_src, "Noisy future banner / stale-ghost fix check failed"
+    assert "Changed Rows Only" not in wa_src and "Prot</span>" not in wa_src, "Noisy Billing Portal labels should be removed"
     _stale_m = re.search(r'\[data-stale="true"\]\s*\{([^}]*)\}', wa_src)
     assert _stale_m and "display: none" not in _stale_m.group(1), "[data-stale='true'] must NOT use display: none (causes form blanking/flicker)!"
 

@@ -19,22 +19,31 @@ def _derive_th_chat_sso_key(username_clean: str) -> str:
     return f"Th#{digest[:24]}9"
 
 
-def _load_team_roster(exclude_username: str = ""):
-    """Returns sanitized team member list [{username, name}] from auth_manager (zero secrets)."""
+def _load_team_roster_and_hidden_handles(exclude_username: str = "", viewer_role: str = "user"):
+    """Returns (roster_list, hidden_presence_handles) where Admin/Super Admin presence is hidden from normal users."""
     ex = str(exclude_username or "").strip().lower()
+    vrole = str(viewer_role or "user").strip().lower()
+    is_priv_viewer = vrole in ("admin", "super_admin")
     roster = []
+    hidden_handles = []
     try:
         import auth_manager as _am
-        users_map = _am.load_users() or {}
+        db_obj = _am.load_db() if hasattr(_am, "load_db") else {}
+        users_map = (db_obj or {}).get("users") or {}
         for uname, info in users_map.items():
             ul = str(uname or "").strip().lower()
-            if not ul or ul == ex:
+            if not ul:
+                continue
+            r_low = str((info or {}).get("role") or "user").strip().lower()
+            if not is_priv_viewer and r_low in ("admin", "super_admin"):
+                hidden_handles.append(f"th_{ul}")
+            if ul == ex:
                 continue
             disp = str((info or {}).get("name") or ul).strip()
-            roster.append({"username": ul, "name": disp})
+            roster.append({"username": ul, "name": disp, "role": r_low})
     except Exception:
         pass
-    return roster
+    return roster, hidden_handles
 
 
 _LOGO_SVG_DATA = (
@@ -48,24 +57,30 @@ _LOGO_SVG_DATA = (
 )
 
 
-def build_team_chat_html(current_user=None):
-    """Builds self-contained Team Chat HTML/CSS/JS document (zero chat wallpapers)."""
+def build_team_chat_html(current_user=None, dark_mode=False):
+    """Builds self-contained TH Connect HTML/CSS/JS document matching Telecom Hub's native tokens."""
     u_name = ""
     d_name = ""
+    u_role = "user"
     if isinstance(current_user, dict):
         u_name = str(current_user.get("username") or "").strip().lower()
         d_name = str(current_user.get("name") or u_name or "User").strip()
+        u_role = str(current_user.get("role") or "user").strip().lower()
     if not u_name:
         u_name = "user"
+    roster_list, hidden_handles = _load_team_roster_and_hidden_handles(exclude_username=u_name, viewer_role=u_role)
     u_json = json.dumps(u_name)
     d_json = json.dumps(d_name)
+    role_json = json.dumps(u_role)
     sso_json = json.dumps(_derive_th_chat_sso_key(u_name))
-    roster_json = json.dumps(_load_team_roster(exclude_username=u_name))
+    roster_json = json.dumps(roster_list)
+    hidden_json = json.dumps(hidden_handles)
     esc_u = _html.escape(u_name or "", quote=True)
     logo_src = _LOGO_SVG_DATA
+    theme_attr = "dark" if dark_mode else "light"
 
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{theme_attr}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -73,47 +88,47 @@ def build_team_chat_html(current_user=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root {{
-  --primary: #0f766e;
-  --primary-hover: #0d9488;
-  --accent: #2dd4bf;
-  --bg-outer: #06090d;
-  --bg-main: #0b1016;
-  --bg-card: #121922;
-  --bg-surface: #121922;
-  --bg-elevated: #1a2330;
-  --bg-glass: rgba(18, 25, 34, 0.9);
-  --text-main: #f8fafc;
-  --text-muted: #a3b3c6;
-  --border-color: rgba(255, 255, 255, 0.14);
-  --msg-sent-bg: linear-gradient(135deg, #0d9488 0%, #0e7490 100%);
-  --msg-received-bg: #1b2430;
-  --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
-  --bubble-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
-  --composer-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
-  --success: #2dd4bf;
-  --danger: #f43f5e;
-}}
-[data-theme="light"] {{
+:root, [data-theme="light"] {{
   --primary: #0E7490;
   --primary-hover: #0891B2;
   --accent: #0E7490;
   --bg-outer: #F0F9FF;
-  --bg-main: #F8FAFC;
+  --bg-main: #F0F9FF;
   --bg-card: #FFFFFF;
   --bg-surface: #FFFFFF;
   --bg-elevated: #E0F2FE;
-  --bg-glass: rgba(255, 255, 255, 0.94);
+  --bg-glass: rgba(255, 255, 255, 0.96);
   --text-main: #0F172A;
-  --text-muted: #64748B;
+  --text-muted: #475569;
   --border-color: #BAE6FD;
   --msg-sent-bg: linear-gradient(135deg, #0E7490 0%, #0891B2 100%);
   --msg-received-bg: #FFFFFF;
-  --shadow: 0 10px 28px rgba(12, 74, 110, 0.08);
-  --bubble-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-  --composer-shadow: 0 6px 22px rgba(14, 116, 144, 0.1);
+  --shadow: 0 1px 4px rgba(12, 74, 110, 0.04);
+  --bubble-shadow: 0 1px 3px rgba(12, 74, 110, 0.06);
+  --composer-shadow: 0 2px 8px rgba(12, 74, 110, 0.08);
   --success: #16A34A;
   --danger: #DC2626;
+}}
+[data-theme="dark"] {{
+  --primary: #0EA5E9;
+  --primary-hover: #0284C7;
+  --accent: #38BDF8;
+  --bg-outer: #0B1220;
+  --bg-main: #0B1220;
+  --bg-card: #111827;
+  --bg-surface: #111827;
+  --bg-elevated: #1E293B;
+  --bg-glass: rgba(17, 24, 39, 0.96);
+  --text-main: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border-color: #1E293B;
+  --msg-sent-bg: linear-gradient(135deg, #0284C7 0%, #0E7490 100%);
+  --msg-received-bg: #1E293B;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --bubble-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  --composer-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --success: #22C55E;
+  --danger: #EF4444;
 }}
 *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{
@@ -179,16 +194,11 @@ html, body {{
 .btn-icon:disabled {{ opacity: 0.4; cursor: not-allowed; }}
 .btn-icon.notif-active {{ color: var(--accent); }}
 
-.chat-shell {{ display: flex; height: 100%; width: 100%; overflow: hidden; background: var(--bg-main); }}
-@media (min-width: 769px) {{
-  #chat-screen {{ padding: 4px; background: var(--bg-outer); }}
-  .chat-shell {{ border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--shadow); }}
-}}
-.sidebar-brand {{ display: flex; align-items: center; gap: 9px; }}
-.brand-mini-logo {{ border-radius: 8px; }}
-.sidebar-title {{ font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.02em; }}
+.chat-shell {{ display: flex; height: 100%; width: 100%; overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--shadow); }}
+.sidebar-brand {{ display: flex; align-items: center; gap: 8px; min-width: 0; }}
+.sidebar-title {{ font-family: "Inter", sans-serif; font-size: 0.95rem; font-weight: 700; white-space: nowrap; color: var(--text-main); }}
 .chat-sidebar {{
-  width: 290px; min-width: 230px; max-width: 480px;
+  width: 280px; min-width: 230px; max-width: 420px;
   background: var(--bg-card); border-right: 1px solid var(--border-color);
   display: flex; flex-direction: column;
 }}
@@ -205,23 +215,24 @@ html, body {{
   .chat-shell:not(.no-chat-open) .chat-sidebar {{ display: none; }}
 }}
 .chat-welcome {{
-  flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px;
+  flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px;
   background: var(--bg-main);
 }}
 .welcome-card {{
-  max-width: 440px; width: 100%; padding: 28px 22px; border-radius: 20px;
+  max-width: 420px; width: 100%; padding: 26px 24px; border-radius: 14px;
   background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--shadow);
   text-align: center; display: flex; flex-direction: column; align-items: center;
 }}
-.welcome-logo {{ border-radius: 14px; margin-bottom: 10px; box-shadow: 0 6px 18px rgba(14, 116, 144, 0.22); }}
-.welcome-card h2 {{ font-size: 1.38rem; font-weight: 700; margin-bottom: 6px; }}
-.welcome-stats-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 10px; width: 100%; }}
+.welcome-logo {{ border-radius: 12px; margin-bottom: 10px; }}
+.welcome-card h2 {{ font-size: 1.2rem; font-weight: 700; margin-bottom: 2px; color: var(--text-main); letter-spacing: -0.01em; }}
+.welcome-sub {{ font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px; }}
+.welcome-stats-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 12px; width: 100%; }}
 .welcome-stat-card {{
-  background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px;
+  background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px;
   padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
 }}
-.welcome-stat-card strong {{ font-size: 1rem; color: var(--primary); }}
-.welcome-stat-card span {{ font-size: 0.7rem; color: var(--text-muted); }}
+.welcome-stat-card strong {{ font-size: 0.98rem; color: var(--primary); font-weight: 700; }}
+.welcome-stat-card span {{ font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }}
 .welcome-online-chips {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }}
 .online-chip {{
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
@@ -239,7 +250,7 @@ html, body {{
 
 .chat-active-view {{ display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; }}
 .sidebar-top {{
-  height: 58px; padding: 0 10px 0 14px; display: flex; align-items: center;
+  height: 50px; padding: 0 10px 0 14px; display: flex; align-items: center;
   justify-content: space-between; border-bottom: 1px solid var(--border-color);
 }}
 .sidebar-list {{ flex: 1; overflow-y: auto; padding: 8px; }}
@@ -249,7 +260,7 @@ html, body {{
 }}
 .req-card {{
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-color);
+  padding: 8px 10px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border-color);
 }}
 .req-info {{ min-width: 0; flex: 1; }}
 .req-name {{ display: block; font-weight: 700; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
@@ -258,19 +269,23 @@ html, body {{
 .btn-accept, .btn-decline {{ border: none; border-radius: 8px; padding: 5px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }}
 .btn-accept {{ background: var(--primary); color: #fff; }}
 .btn-decline {{ background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); }}
-.sidebar-search-bar {{ padding: 8px 10px; border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px; }}
+.sidebar-search-bar {{ padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; }}
 .sidebar-search-bar input {{
-  width: 100%; padding: 8px 14px; border-radius: 999px;
+  width: 100%; padding: 7px 11px; border-radius: 8px;
   border: 1px solid var(--border-color); background: var(--bg-main);
   color: var(--text-main); font-size: 0.84rem; outline: none;
 }}
 .sidebar-search-bar input:focus {{ border-color: var(--primary); }}
-.sidebar-tabs {{ display: flex; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border-color); }}
-.sidebar-tab {{
-  flex: 1; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted);
-  border-radius: 999px; padding: 5px 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+.sidebar-tabs {{
+  display: flex; gap: 3px; margin: 2px 10px 8px; padding: 3px;
+  background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 8px;
 }}
-.sidebar-tab.active {{ background: var(--primary); color: #fff; border-color: var(--primary); }}
+.sidebar-tab {{
+  flex: 1; border: none; background: transparent; color: var(--text-muted);
+  border-radius: 6px; padding: 5px 4px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  transition: all 0.14s ease;
+}}
+.sidebar-tab.active {{ background: var(--bg-card); color: var(--primary); box-shadow: 0 1px 3px rgba(12, 74, 110, 0.14); }}
 .unread-badge {{
   background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 700;
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
@@ -592,15 +607,15 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
 <body>
 <div id="app">
   <div id="boot-splash" class="boot-splash">
-    <img src="{logo_src}" alt="Team Chat" width="52" height="52" style="border-radius:14px;">
+    <img src="{logo_src}" alt="TH Connect" width="52" height="52" style="border-radius:14px;">
   </div>
 
   <!-- Auth Screen -->
   <section id="auth-screen" class="screen hidden" role="region" aria-label="Sign in">
     <div class="auth-container">
       <header class="auth-header">
-        <img class="logo" src="{logo_src}" alt="Team Chat" width="54" height="54">
-        <h1>Team Chat</h1>
+        <img class="logo" src="{logo_src}" alt="TH Connect" width="54" height="54">
+        <h1>TH Connect</h1>
         <p class="tagline">Telecom Hub Internal Messenger</p>
       </header>
       <form id="auth-form" novalidate>
@@ -627,8 +642,8 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
   <section id="register-screen" class="screen hidden" role="region" aria-label="Create account">
     <div class="auth-container">
       <header class="auth-header">
-        <img class="logo" src="{logo_src}" alt="Team Chat" width="54" height="54">
-        <h1>Team Chat</h1>
+        <img class="logo" src="{logo_src}" alt="TH Connect" width="54" height="54">
+        <h1>TH Connect</h1>
         <p class="tagline">Create Telecom Hub Chat Account</p>
       </header>
       <form id="register-form" novalidate>
@@ -661,13 +676,12 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
   </section>
 
   <!-- Main Chat Screen -->
-  <section id="chat-screen" class="screen hidden" role="region" aria-label="Team Chat">
+  <section id="chat-screen" class="screen hidden" role="region" aria-label="TH Connect">
     <div class="chat-shell no-chat-open">
       <aside class="chat-sidebar" id="chat-sidebar" aria-label="Chats">
         <div class="sidebar-top">
           <div class="sidebar-brand">
-            <img src="{logo_src}" alt="TH" width="26" height="26" class="brand-mini-logo">
-            <span class="sidebar-title">Team Chat</span>
+            <span class="sidebar-title">Conversations</span>
           </div>
           <div style="display:flex;gap:3px;">
             <button type="button" class="btn-icon" id="saved-messages-btn" title="Saved Messages (Personal Notes)">
@@ -701,8 +715,8 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
       <div class="chat-main-pane">
         <div class="chat-welcome" id="chat-welcome">
           <div class="welcome-card">
-            <img src="{logo_src}" alt="TH" width="56" height="56" class="welcome-logo">
-            <h2>Telecom Hub Team Chat</h2>
+            <h2>Select a conversation</h2>
+            <p class="welcome-sub">Message teammates or share rate updates directly inside Telecom Hub</p>
             <div class="welcome-stats-grid">
               <div class="welcome-stat-card"><strong id="stat-chats-count">0</strong><span>Chats</span></div>
               <div class="welcome-stat-card"><strong id="stat-unread-count">0</strong><span>Unread</span></div>
@@ -884,7 +898,6 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
           <li><button type="button" class="drawer-item" data-screen="starred">Starred Messages</button></li>
           <li><button type="button" class="drawer-item" data-screen="pinned">Pinned Messages</button></li>
           <li><button type="button" class="drawer-item" data-screen="search">Search Messages</button></li>
-          <li><button type="button" class="drawer-item" id="header-theme-btn">Switch Light / Dark Theme</button></li>
           <li><button type="button" class="drawer-item" data-screen="settings">Settings</button></li>
         </ul>
       </nav>
@@ -900,7 +913,6 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
 
   <dialog class="modal" id="settings-modal"><div class="modal-card"><header class="modal-header"><h2>Chat Settings</h2><button type="button" class="btn-icon modal-close-btn" data-close="settings-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body">
     <section class="settings-section"><h3>Profile Photo (DP)</h3><div class="dp-settings-row"><div class="avatar-md" id="my-dp-preview">T</div><div style="display:flex;flex-direction:column;gap:6px;flex:1;"><div style="display:flex;gap:6px;flex-wrap:wrap;"><input type="file" id="my-dp-file" accept="image/*" hidden><button type="button" class="btn btn-primary btn-sm" id="my-dp-upload-btn">Upload Photo</button><button type="button" class="btn btn-secondary btn-sm" id="my-dp-remove-btn">Remove</button></div><label style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px;"><span>Who can see DP:</span><select id="dp-privacy-select" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-size:12px;"><option value="all">Everyone</option><option value="contacts">Contacts Only</option><option value="nobody">Nobody</option></select></label></div></div><div style="display:flex;gap:6px;margin-top:10px;align-items:center;"><input type="text" id="my-bio-input" maxlength="50" placeholder="Your Status / Bio (e.g. Available, Desk Busy)..." style="flex:1;padding:7px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-size:0.84rem;"><button type="button" class="btn btn-primary btn-sm" id="my-bio-save-btn">Save</button></div></section>
-    <section class="settings-section"><h3>Theme</h3><div class="theme-options"><label class="theme-option"><input type="radio" name="theme" value="light" checked><span>Light</span></label><label class="theme-option"><input type="radio" name="theme" value="dark"><span>Dark</span></label><label class="theme-option"><input type="radio" name="theme" value="system"><span>System</span></label></div></section>
     <section class="settings-section"><h3>Privacy &amp; Sound</h3><label class="view-once-toggle" style="margin-bottom:8px;"><input type="checkbox" id="auto-clear-clipboard-chk"><span>Auto-clear copied text after 30s</span></label><div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><label for="notif-sound-select" style="font-size:0.84rem;">Notification Tone:</label><select id="notif-sound-select" style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-size:0.82rem;"><option value="chime">Soft Chime</option><option value="bell">Crystal Bell</option><option value="pop">Warm Pop</option><option value="pulse">Double Pulse</option><option value="mute">Silent (Mute)</option></select><button type="button" class="btn btn-secondary btn-sm" id="notif-sound-test-btn">Test</button></div></section>
     <section class="settings-section" style="margin-bottom:0;"><p class="app-info">Signed in automatically via Telecom Hub as <strong>@{esc_u}</strong></p></section>
   </div></div></dialog>
@@ -929,9 +941,21 @@ import {{ getDatabase, ref as rtdbRef, get as rtdbGet, push as rtdbPush, set as 
 
 const PORTAL_USER = {u_json};
 const PORTAL_DISPLAY = {d_json};
+const PORTAL_ROLE = {role_json};
 const PORTAL_SSO_KEY = {sso_json};
 const TEAM_ROSTER = {roster_json};
+const HIDDEN_PRESENCE_SET = new Set({hidden_json}.map((x) => String(x || '').toLowerCase()));
 const LOGO_URI = {json.dumps(logo_src)};
+let SERVER_TIME_OFFSET_MS = 0;
+function serverNowMs() {{ return Date.now() + SERVER_TIME_OFFSET_MS; }}
+const PRESENCE_TIMEOUT_MS = 10000;
+function isPresenceHiddenForPeer(peer) {{
+  if (!peer || peer.isSelf || peer.isGroup) return false;
+  if (PORTAL_ROLE === 'admin' || PORTAL_ROLE === 'super_admin') return false;
+  const h1 = String(peer.usernameLower || '').toLowerCase();
+  const h2 = toFbHandle(peer.username || '');
+  return (h1 && HIDDEN_PRESENCE_SET.has(h1)) || (h2 && HIDDEN_PRESENCE_SET.has(h2));
+}}
 
 const firebaseConfig = {{
   apiKey: "AIzaSyApqUowOBllRyFsxqEGsU1kKCNS6h-4oqQ",
@@ -1040,7 +1064,7 @@ const customAuth = {{
           throw err;
         }}
       }}
-      if (!user) throw new Error('Could not initialize Team Chat session.');
+      if (!user) throw new Error('Could not initialize TH Connect session.');
       localStorage.setItem(SESSION_META_KEY, JSON.stringify({{ uid: user.uid, issuedAt: now, lastActive: now, ua: getUaFingerprint() }}));
       await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256).catch(() => {{}});
       if (user.displayName !== disp) await updateProfile(user, {{ displayName: disp }}).catch(() => {{}});
@@ -1128,12 +1152,14 @@ const customAuth = {{
       return sid;
     }} catch {{ return 's_default'; }}
   }},
-  updateOnlineStatus: (isOnline) => {{
+  updateOnlineStatus: (isOnline, forceHeartbeat = false) => {{
     const user = auth.currentUser;
     if (!user) return;
     const next = Boolean(isOnline);
     if (!next && customAuth._lastOnline === false) return;
+    if (next && !forceHeartbeat && customAuth._lastOnline === true && customAuth._lastHbAt && (Date.now() - customAuth._lastHbAt < 3500)) return;
     customAuth._lastOnline = next;
+    if (next) customAuth._lastHbAt = Date.now();
     const sid = customAuth._getPresSid();
     const presRef = rtdbRef(rtdb, `presence/${{user.uid}}/${{sid}}`);
     try {{
@@ -1164,12 +1190,18 @@ const EMOJI_DATA = {{
 function hasUid(val, uid) {{ return Boolean(val && uid && (Array.isArray(val) ? val.includes(uid) : val[uid])); }}
 function summarizePresence(pData) {{
   if (!pData || typeof pData !== 'object') return {{ isOnline: false, lastSeen: 0 }};
-  const now = Date.now(), FRESH_MS = 65000, sessions = [];
+  const now = serverNowMs(), FRESH_MS = PRESENCE_TIMEOUT_MS, sessions = [];
   if (typeof pData.isOnline === 'boolean' || typeof pData.lastSeen === 'number') sessions.push({{ isOnline: Boolean(pData.isOnline), lastSeen: Number(pData.lastSeen || 0) }});
   Object.values(pData).forEach((v) => {{ if (v && typeof v === 'object' && ('isOnline' in v || 'lastSeen' in v)) sessions.push({{ isOnline: Boolean(v.isOnline), lastSeen: Number(v.lastSeen || 0) }}); }});
   let anyOnline = false, maxLastSeen = 0;
   sessions.forEach((s) => {{ if (s.lastSeen > maxLastSeen) maxLastSeen = s.lastSeen; if (s.isOnline && (s.lastSeen === 0 || (now - s.lastSeen < FRESH_MS))) anyOnline = true; }});
   return {{ isOnline: anyOnline, lastSeen: maxLastSeen }};
+}}
+function isPeerCurrentlyOnline(peer) {{
+  if (!peer || isPresenceHiddenForPeer(peer)) return false;
+  if (!peer.isOnline) return false;
+  const lastMs = toMillis(peer.lastSeen);
+  return lastMs === 0 || (serverNowMs() - lastMs < PRESENCE_TIMEOUT_MS);
 }}
 function toMillis(ts) {{
   if (!ts) return 0;
@@ -1248,10 +1280,23 @@ const chatEngine = {{
     this.listenPeers(); this.listenUserGroups(); this.listenChatRequests();
     this.listenUserPrefs(); this.listenSelfProfile(); this.listenPeerAliases(); this.listenSelfSecurity();
     this.startScheduleChecker();
+    clearInterval(this._hbTimer);
+    this._hbTimer = setInterval(() => {{
+      if (auth.currentUser && !document.hidden && navigator.onLine) {{
+        customAuth.updateOnlineStatus(true, true);
+      }}
+    }}, 4000);
+    clearInterval(this._presTickTimer);
+    this._presTickTimer = setInterval(() => {{
+      if (this.currentPeer) this.updatePeerHeader(this.currentPeer);
+      this.renderWelcomeDashboard();
+    }}, 2000);
   }},
   onUserSignedOut() {{
     this.cleanupListeners();
     clearInterval(this._scheduleTimer);
+    clearInterval(this._hbTimer);
+    clearInterval(this._presTickTimer);
     this.currentUser = null; this.currentPeer = null; this.currentChatId = null;
     this.messages = []; this.peers = []; this.groups = [];
     this.showScreen('auth-screen');
@@ -1540,7 +1585,7 @@ const chatEngine = {{
     if (btn) {{ btn.disabled = true; btn.textContent = 'Sending...'; }}
     try {{
       const snap = await getDoc(doc(db, 'usernames', fbHandle));
-      if (!snap.exists()) {{ if (errEl) errEl.textContent = 'User not found in Team Chat. Ask teammate to create their Team Chat account first.'; return; }}
+      if (!snap.exists()) {{ if (errEl) errEl.textContent = 'Teammate has not opened TH Connect yet.'; return; }}
       const data = snap.data();
       const cid = getChatId(me.uid, data.uid);
       const existing = this.peers.find((p) => p.uid === data.uid);
@@ -1611,7 +1656,7 @@ const chatEngine = {{
   }},
   renderWelcomeDashboard() {{
     const box = document.getElementById('welcome-online-chips');
-    const onlinePeers = (this.peers || []).filter((p) => Boolean(p.isOnline) && (p.lastSeen === 0 || Date.now() - toMillis(p.lastSeen) < 150000));
+    const onlinePeers = (this.peers || []).filter((p) => isPeerCurrentlyOnline(p));
     if (box) {{
       box.innerHTML = '';
       box.classList.toggle('hidden', onlinePeers.length === 0);
@@ -1649,7 +1694,12 @@ const chatEngine = {{
     if (statusEl) {{
       if (peer.isSelf) {{ statusEl.textContent = 'Personal Saved Notes'; statusEl.classList.remove('online'); return; }}
       if (peer.isGroup) {{ statusEl.textContent = `Private Group · ${{Object.keys(peer.members || {{}}).filter((k) => peer.members[k]).length}} members`; statusEl.classList.remove('online'); return; }}
-      const lastMs = toMillis(peer.lastSeen), isOnline = Boolean(peer.isOnline) && (lastMs === 0 || Date.now() - lastMs < 150000);
+      if (isPresenceHiddenForPeer(peer)) {{
+        statusEl.textContent = 'Team Member';
+        statusEl.classList.remove('online');
+        return;
+      }}
+      const lastMs = toMillis(peer.lastSeen), isOnline = isPeerCurrentlyOnline(peer);
       if (isOnline) statusEl.textContent = peer.isInThisChat ? 'Online • In this chat' : 'Online';
       else if (lastMs > 0) statusEl.textContent = `Last seen ${{this.formatDateLabel(peer.lastSeen)}}, ${{this.formatTime(peer.lastSeen)}}`;
       else statusEl.textContent = 'Offline';
@@ -1701,7 +1751,10 @@ const chatEngine = {{
       if (this.currentChatId !== chatId) return;
       const d = snap.val() || {{}};
       const isTyping = Number(d.typing || 0) > 0 && (Date.now() - Number(d.typing || 0) < 4500);
-      if (this.currentPeer) {{ this.currentPeer.isInThisChat = Boolean(d.inChat) && (Number(d.presence || 0) === 0 || Date.now() - Number(d.presence || 0) < 65000); this.updatePeerHeader(this.currentPeer); }}
+      if (this.currentPeer) {{
+        this.currentPeer.isInThisChat = !isPresenceHiddenForPeer(this.currentPeer) && Boolean(d.inChat) && (Number(d.presence || 0) === 0 || serverNowMs() - Number(d.presence || 0) < PRESENCE_TIMEOUT_MS);
+        this.updatePeerHeader(this.currentPeer);
+      }}
       const pb = document.getElementById('presence-bar'), pl = document.getElementById('presence-label');
       if (pb && pl) {{ pb.classList.toggle('hidden', !isTyping); if (isTyping) pl.textContent = `${{this.getPeerName(peer)}} is typing...`; }}
     }});
@@ -1863,7 +1916,7 @@ const chatEngine = {{
     if (this.userPrefs?.mutedChats?.[msg.chatId]) return;
     this.playNotifSound();
     if ('Notification' in window && Notification.permission === 'granted') {{
-      try {{ new Notification(msg.senderName || 'Team Chat', {{ body: msg.text || 'New message', icon: LOGO_URI }}); }} catch {{}}
+      try {{ new Notification(msg.senderName || 'TH Connect', {{ body: msg.text || 'New message', icon: LOGO_URI }}); }} catch {{}}
     }}
   }},
   markMessagesAsRead() {{
@@ -2119,7 +2172,8 @@ const chatEngine = {{
   renderChatInfoPanel() {{
     const peer = this.currentPeer, cid = this.currentChatId; if (!peer || !cid) return;
     document.getElementById('info-peer-name').textContent = this.getPeerName(peer);
-    document.getElementById('info-peer-status').textContent = peer.isSelf ? 'Personal Saved Notes' : (peer.isGroup ? 'Private Group' : (peer.isOnline ? 'Online' : 'Offline'));
+    const infoStatus = peer.isSelf ? 'Personal Saved Notes' : (peer.isGroup ? 'Private Group' : (isPresenceHiddenForPeer(peer) ? 'Team Member' : (isPeerCurrentlyOnline(peer) ? 'Online' : (peer.lastSeen ? `Last seen ${{this.formatDateLabel(peer.lastSeen)}}, ${{this.formatTime(peer.lastSeen)}}` : 'Offline'))));
+    document.getElementById('info-peer-status').textContent = infoStatus;
     const bioEl = document.getElementById('info-peer-bio'), bio = (!peer.isSelf && !peer.isGroup && peer.bio) ? String(peer.bio).trim() : '';
     bioEl.textContent = bio; bioEl.classList.toggle('hidden', !bio);
     const av = document.getElementById('info-peer-avatar'); if (peer.isSelf) av.textContent = '★'; else this.setAvatarContent(av, this.getPeerName(peer), peer.dpUrl, peer.dpPrivacy);
@@ -2415,22 +2469,10 @@ const chatEngine = {{
   }}
 }};
 
-function applyTheme(mode) {{
-  let eff = mode;
-  if (mode === 'system') eff = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', eff);
-  localStorage.setItem('th-chat-theme', mode);
-  document.querySelectorAll('input[name="theme"]').forEach((r) => {{ r.checked = r.value === mode; }});
-}}
-
 document.addEventListener('DOMContentLoaded', () => {{
-  applyTheme(localStorage.getItem('th-chat-theme') || 'light');
-  document.getElementById('header-theme-btn')?.addEventListener('click', () => {{
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-    document.getElementById('drawer')?.classList.add('hidden');
-  }});
-  document.querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', (e) => applyTheme(e.target.value)));
+  document.documentElement.setAttribute('data-theme', '{theme_attr}');
   chatEngine.init();
+  rtdbOnValue(rtdbRef(rtdb, '.info/serverTimeOffset'), (s) => {{ const v = Number(s.val() || 0); if (Number.isFinite(v)) SERVER_TIME_OFFSET_MS = v; }});
   const ssoHandle = toFbHandle(PORTAL_USER);
   onAuthStateChanged(auth, async (user) => {{
     if (user) {{
@@ -2461,10 +2503,15 @@ document.addEventListener('DOMContentLoaded', () => {{
   const syncNet = () => {{
     const on = navigator.onLine;
     document.getElementById('offline-banner')?.classList.toggle('hidden', on);
-    customAuth.updateOnlineStatus(!document.hidden && on);
+    if (on && !document.hidden) customAuth.updateOnlineStatus(true, true);
+    else if (!on) customAuth.updateOnlineStatus(false);
   }};
   window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet);
-  document.addEventListener('visibilitychange', () => customAuth.updateOnlineStatus(!document.hidden && navigator.onLine));
+  document.addEventListener('visibilitychange', () => {{
+    if (!document.hidden && navigator.onLine) customAuth.updateOnlineStatus(true, true);
+  }});
+  window.addEventListener('beforeunload', () => customAuth.updateOnlineStatus(false));
+  window.addEventListener('pagehide', () => customAuth.updateOnlineStatus(false));
   ['pointerdown','keydown'].forEach((ev) => document.addEventListener(ev, () => {{ if (auth.currentUser) customAuth.touchSessionActivity(); }}, {{ passive: true }}));
 }});
 </script>
@@ -2472,6 +2519,6 @@ document.addEventListener('DOMContentLoaded', () => {{
 </html>"""
 
 
-def render_team_chat_view(current_user=None):
-    """Renders Team Chat seamlessly inside Telecom Hub."""
-    components.html(build_team_chat_html(current_user), height=730, scrolling=False)
+def render_team_chat_view(current_user=None, dark_mode=False):
+    """Renders TH Connect seamlessly inside Telecom Hub."""
+    components.html(build_team_chat_html(current_user, dark_mode=dark_mode), height=640, scrolling=False)
