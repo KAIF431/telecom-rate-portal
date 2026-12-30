@@ -11024,17 +11024,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - EasyVoipCall (Vendor CLI) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "c14b702ff7127777b941",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:35:31",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name - Telecall (Vendor Premium) A to Z Various inc, dec, same, new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5cdbf41a64b8df2b1724",
-    "b5519da0ae58b1737ea8",
-    "35ab3b11a388b61ebf4e",
-    "a86c9df378e0ee85d4ef",
-    "e4109099cc86860e97c6",
-    "9257db634ddf7ec220b8",
-    "de8e5bab9357b3259302",
-    "7eec2c442c8cad3d164b",
     "cf8fb788513c496d4eee",
     "4d43c7ca489c4b2ce531",
     "6a5c728b6fa706c4ffff",
@@ -11526,7 +11527,15 @@
     "acac87f2e9ddc041784d",
     "0dab7f00043c2878d5c9",
     "28b29f574154d83e7345",
-    "2e7d1307f0e50cb44ed6"
+    "2e7d1307f0e50cb44ed6",
+    "c14b702ff7127777b941",
+    "6a4e5d6e5343b6865b88",
+    "071e641f8fdc819ae878",
+    "a7e2d9731246987db923",
+    "4328e2fdfb35e288793b",
+    "c4cba1e868e1484a447d",
+    "96db54d18699d6aa7124",
+    "5cdbf41a64b8df2b1724"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
