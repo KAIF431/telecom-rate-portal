@@ -4,9 +4,37 @@ Full real-time team messenger matching Voxo's feature set (excluding chat wallpa
 isolated cleanly from personal Voxo accounts using the `th_` Firebase namespace.
 """
 
+import hashlib as _hashlib
 import html as _html
 import json
 import streamlit.components.v1 as components
+
+
+def _derive_th_chat_sso_key(username_clean: str) -> str:
+    """Derives an internal deterministic Firebase credential for an already-authenticated Telecom Hub user."""
+    u = str(username_clean or "").strip().lower()
+    if not u:
+        return ""
+    digest = _hashlib.sha256(f"th-teamchat-sso-v1:{u}:88473ceada186241".encode("utf-8")).hexdigest()
+    return f"Th#{digest[:24]}9"
+
+
+def _load_team_roster(exclude_username: str = ""):
+    """Returns sanitized team member list [{username, name}] from auth_manager (zero secrets)."""
+    ex = str(exclude_username or "").strip().lower()
+    roster = []
+    try:
+        import auth_manager as _am
+        users_map = _am.load_users() or {}
+        for uname, info in users_map.items():
+            ul = str(uname or "").strip().lower()
+            if not ul or ul == ex:
+                continue
+            disp = str((info or {}).get("name") or ul).strip()
+            roster.append({"username": ul, "name": disp})
+    except Exception:
+        pass
+    return roster
 
 
 _LOGO_SVG_DATA = (
@@ -27,8 +55,12 @@ def build_team_chat_html(current_user=None):
     if isinstance(current_user, dict):
         u_name = str(current_user.get("username") or "").strip().lower()
         d_name = str(current_user.get("name") or u_name or "User").strip()
+    if not u_name:
+        u_name = "user"
     u_json = json.dumps(u_name)
     d_json = json.dumps(d_name)
+    sso_json = json.dumps(_derive_th_chat_sso_key(u_name))
+    roster_json = json.dumps(_load_team_roster(exclude_username=u_name))
     esc_u = _html.escape(u_name or "", quote=True)
     logo_src = _LOGO_SVG_DATA
 
@@ -853,9 +885,7 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
           <li><button type="button" class="drawer-item" data-screen="pinned">Pinned Messages</button></li>
           <li><button type="button" class="drawer-item" data-screen="search">Search Messages</button></li>
           <li><button type="button" class="drawer-item" id="header-theme-btn">Switch Light / Dark Theme</button></li>
-          <li><button type="button" class="drawer-item" data-screen="settings">Settings &amp; Security</button></li>
-          <li class="divider"></li>
-          <li><button type="button" class="drawer-item danger" id="logout-btn">Sign Out Chat</button></li>
+          <li><button type="button" class="drawer-item" data-screen="settings">Settings</button></li>
         </ul>
       </nav>
     </div>
@@ -864,7 +894,7 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
   <!-- Modals -->
   <dialog class="modal" id="new-group-modal"><div class="modal-card"><header class="modal-header"><h2>Create Private Group</h2><button type="button" class="btn-icon modal-close-btn" data-close="new-group-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><form id="new-group-form"><div class="form-group"><label for="group-name-input">Group Name</label><input type="text" id="group-name-input" required maxlength="35" placeholder="e.g. CC Rates Desk / Team" autocomplete="off"></div><div class="form-group"><label for="group-icon-file">Group Icon (optional)</label><input type="file" id="group-icon-file" accept="image/*"></div><div class="form-group"><label>Select Members</label><div id="group-members-checklist" style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--border-color);border-radius:8px;"></div></div><button type="submit" class="btn btn-primary btn-block">Create Group</button></form></div></div></dialog>
 
-  <dialog class="modal" id="new-chat-modal"><div class="modal-card"><header class="modal-header"><h2>Start 1-to-1 Chat</h2><button type="button" class="btn-icon modal-close-btn" data-close="new-chat-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><form id="new-chat-form"><div class="form-group"><label for="partner-username-input">Teammate's Exact Username</label><input type="text" id="partner-username-input" required placeholder="e.g. arhama or aliba" autocomplete="off"><span class="error" id="new-chat-error"></span></div><button type="submit" class="btn btn-primary btn-block">Send Chat Request</button></form></div></div></dialog>
+  <dialog class="modal" id="new-chat-modal"><div class="modal-card"><header class="modal-header"><h2>Start 1-to-1 Chat</h2><button type="button" class="btn-icon modal-close-btn" data-close="new-chat-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><div id="team-roster-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div><form id="new-chat-form"><div class="form-group"><label for="partner-username-input">Teammate's Exact Username</label><input type="text" id="partner-username-input" required placeholder="e.g. arhama" autocomplete="off"><span class="error" id="new-chat-error"></span></div><button type="submit" class="btn btn-primary btn-block">Send Chat Request</button></form></div></div></dialog>
 
   <dialog class="modal" id="rename-peer-modal"><div class="modal-card"><header class="modal-header"><h2>Rename Contact (Private)</h2><button type="button" class="btn-icon modal-close-btn" data-close="rename-peer-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><form id="rename-peer-form"><div class="form-group"><label for="rename-peer-input">Custom Name (only visible to you)</label><input type="text" id="rename-peer-input" maxlength="25" placeholder="Leave empty for original name" autocomplete="off"></div><div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary btn-sm" id="rename-peer-reset">Reset</button><button type="submit" class="btn btn-primary btn-sm">Save</button></div></form></div></div></dialog>
 
@@ -872,8 +902,7 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
     <section class="settings-section"><h3>Profile Photo (DP)</h3><div class="dp-settings-row"><div class="avatar-md" id="my-dp-preview">T</div><div style="display:flex;flex-direction:column;gap:6px;flex:1;"><div style="display:flex;gap:6px;flex-wrap:wrap;"><input type="file" id="my-dp-file" accept="image/*" hidden><button type="button" class="btn btn-primary btn-sm" id="my-dp-upload-btn">Upload Photo</button><button type="button" class="btn btn-secondary btn-sm" id="my-dp-remove-btn">Remove</button></div><label style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px;"><span>Who can see DP:</span><select id="dp-privacy-select" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-size:12px;"><option value="all">Everyone</option><option value="contacts">Contacts Only</option><option value="nobody">Nobody</option></select></label></div></div><div style="display:flex;gap:6px;margin-top:10px;align-items:center;"><input type="text" id="my-bio-input" maxlength="50" placeholder="Your Status / Bio (e.g. Available, Desk Busy)..." style="flex:1;padding:7px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-size:0.84rem;"><button type="button" class="btn btn-primary btn-sm" id="my-bio-save-btn">Save</button></div></section>
     <section class="settings-section"><h3>Theme</h3><div class="theme-options"><label class="theme-option"><input type="radio" name="theme" value="light" checked><span>Light</span></label><label class="theme-option"><input type="radio" name="theme" value="dark"><span>Dark</span></label><label class="theme-option"><input type="radio" name="theme" value="system"><span>System</span></label></div></section>
     <section class="settings-section"><h3>Privacy &amp; Sound</h3><label class="view-once-toggle" style="margin-bottom:8px;"><input type="checkbox" id="auto-clear-clipboard-chk"><span>Auto-clear copied text after 30s</span></label><div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><label for="notif-sound-select" style="font-size:0.84rem;">Notification Tone:</label><select id="notif-sound-select" style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-size:0.82rem;"><option value="chime">Soft Chime</option><option value="bell">Crystal Bell</option><option value="pop">Warm Pop</option><option value="pulse">Double Pulse</option><option value="mute">Silent (Mute)</option></select><button type="button" class="btn btn-secondary btn-sm" id="notif-sound-test-btn">Test</button></div></section>
-    <section class="settings-section"><h3>Account Security</h3><div style="margin-bottom:10px;"><button type="button" class="btn btn-secondary btn-sm" id="force-logout-all-btn">Force Logout Chat on All Devices</button></div><div style="display:flex;flex-direction:column;gap:6px;"><input type="password" id="curr-pass-input" placeholder="Current chat password" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);"><input type="password" id="new-pass-input" placeholder="New password (8+ chars, letter + number)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);"><button type="button" class="btn btn-primary btn-sm" id="change-pass-btn">Update Chat Password</button></div></section>
-    <section class="settings-section" style="margin-bottom:0;"><p class="app-info">Telecom Hub Team Chat — Isolated real-time team rooms</p></section>
+    <section class="settings-section" style="margin-bottom:0;"><p class="app-info">Signed in automatically via Telecom Hub as <strong>@{esc_u}</strong></p></section>
   </div></div></dialog>
 
   <dialog class="modal" id="starred-modal"><div class="modal-card"><header class="modal-header"><h2>Starred Messages</h2><button type="button" class="btn-icon modal-close-btn" data-close="starred-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><ul class="pinned-list" id="starred-list"></ul><p class="empty-state hidden" id="starred-empty">No starred messages</p></div></div></dialog>
@@ -900,6 +929,8 @@ import {{ getDatabase, ref as rtdbRef, get as rtdbGet, push as rtdbPush, set as 
 
 const PORTAL_USER = {u_json};
 const PORTAL_DISPLAY = {d_json};
+const PORTAL_SSO_KEY = {sso_json};
+const TEAM_ROSTER = {roster_json};
 const LOGO_URI = {json.dumps(logo_src)};
 
 const firebaseConfig = {{
@@ -964,7 +995,11 @@ const customAuth = {{
       const user = cred.user;
       localStorage.removeItem(`th_chat_lock_${{unameLower}}`);
       localStorage.setItem(SESSION_META_KEY, JSON.stringify({{ uid: user.uid, issuedAt: now, lastActive: now, ua: getUaFingerprint() }}));
-      setDoc(doc(db, 'users', user.uid), {{ uid: user.uid, username: stripThPrefix(user.displayName || rawClean), usernameLower: fbHandle, isOnline: true, lastSeen: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
+      await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256).catch(() => {{}});
+      const disp = stripThPrefix(PORTAL_DISPLAY || user.displayName || rawClean);
+      if (user.displayName !== disp) await updateProfile(user, {{ displayName: disp }}).catch(() => {{}});
+      setDoc(doc(db, 'usernames', fbHandle), {{ uid: user.uid, username: rawClean, createdAt: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
+      setDoc(doc(db, 'users', user.uid), {{ uid: user.uid, username: disp, usernameLower: fbHandle, isOnline: true, lastSeen: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
       return user;
     }} catch (err) {{
       localStorage.removeItem(SESSION_META_KEY);
@@ -977,6 +1012,43 @@ const customAuth = {{
       }}
       throw err;
     }}
+  }},
+  ensurePortalSso: async (rawUsername, displayName, ssoPassword) => {{
+    if (customAuth._ssoPromise) return customAuth._ssoPromise;
+    customAuth._ssoPromise = (async () => {{
+      const rawClean = stripThPrefix(rawUsername || 'user').toLowerCase();
+      const disp = stripThPrefix(displayName || rawClean);
+      const fbHandle = toFbHandle(rawClean);
+      const email = `${{fbHandle}}@voxo.io`;
+      const now = Date.now();
+      localStorage.setItem(SESSION_META_KEY, JSON.stringify({{ uid: 'pending', issuedAt: now, lastActive: now, ua: getUaFingerprint() }}));
+      let user = null;
+      try {{
+        const cred = await signInWithEmailAndPassword(auth, email, ssoPassword);
+        user = cred.user;
+      }} catch (err) {{
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {{
+          try {{
+            const cred = await createUserWithEmailAndPassword(auth, email, ssoPassword);
+            user = cred.user;
+          }} catch (createErr) {{
+            localStorage.removeItem(SESSION_META_KEY);
+            throw createErr;
+          }}
+        }} else {{
+          localStorage.removeItem(SESSION_META_KEY);
+          throw err;
+        }}
+      }}
+      if (!user) throw new Error('Could not initialize Team Chat session.');
+      localStorage.setItem(SESSION_META_KEY, JSON.stringify({{ uid: user.uid, issuedAt: now, lastActive: now, ua: getUaFingerprint() }}));
+      await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256).catch(() => {{}});
+      if (user.displayName !== disp) await updateProfile(user, {{ displayName: disp }}).catch(() => {{}});
+      await setDoc(doc(db, 'usernames', fbHandle), {{ uid: user.uid, username: rawClean, createdAt: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
+      await setDoc(doc(db, 'users', user.uid), {{ uid: user.uid, username: disp, usernameLower: fbHandle, isOnline: true, notBefore: 0, lastSeen: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
+      return user;
+    }})().finally(() => {{ customAuth._ssoPromise = null; }});
+    return customAuth._ssoPromise;
   }},
   signUp: async (rawUsername, password, inviteCode = '') => {{
     const codeHash = await sha256Hex(String(inviteCode || '').trim().toUpperCase());
@@ -2255,7 +2327,25 @@ const chatEngine = {{
     document.getElementById('mark-unread-btn')?.addEventListener('click', () => this.markCurrentChatUnread());
     document.getElementById('export-chat-btn')?.addEventListener('click', () => this.exportChat());
     document.querySelectorAll('#sidebar-tabs .sidebar-tab').forEach((tb) => tb.addEventListener('click', () => {{ document.querySelectorAll('#sidebar-tabs .sidebar-tab').forEach((x) => x.classList.remove('active')); tb.classList.add('active'); this.sidebarTab = tb.dataset.tab || 'all'; this.renderSidebarPeers(); }}));
-    ['welcome-new-chat-btn','new-chat-btn','drawer-new-chat-btn'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => {{ this.toggleDrawer(false); document.getElementById('new-chat-error').textContent = ''; document.getElementById('new-chat-modal').showModal(); document.getElementById('partner-username-input').focus(); }}));
+    ['welcome-new-chat-btn','new-chat-btn','drawer-new-chat-btn'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => {{
+      this.toggleDrawer(false);
+      document.getElementById('new-chat-error').textContent = '';
+      const chipsBox = document.getElementById('team-roster-chips');
+      if (chipsBox) {{
+        chipsBox.innerHTML = '';
+        (TEAM_ROSTER || []).forEach((tm) => {{
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn btn-secondary btn-sm';
+          b.style.cssText = 'border-radius:999px;font-size:0.78rem;padding:4px 10px;';
+          b.textContent = `${{tm.name}} (@${{tm.username}})`;
+          b.onclick = () => {{ document.getElementById('partner-username-input').value = tm.username; this.startChatByUsername(tm.username); }};
+          chipsBox.appendChild(b);
+        }});
+      }}
+      document.getElementById('new-chat-modal').showModal();
+      document.getElementById('partner-username-input').focus();
+    }}));
     document.getElementById('new-chat-form')?.addEventListener('submit', (e) => {{ e.preventDefault(); this.startChatByUsername(document.getElementById('partner-username-input').value); }});
     ['new-group-btn','drawer-new-group-btn'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => {{ this.toggleDrawer(false); this.openNewGroupModal(); }}));
     document.getElementById('new-group-form')?.addEventListener('submit', (e) => {{ e.preventDefault(); const m = Array.from(document.querySelectorAll('#group-members-checklist input:checked')).map((c) => c.value); this.createGroup(document.getElementById('group-name-input').value, m, document.getElementById('group-icon-file')?.files?.[0] || null); }});
@@ -2341,12 +2431,32 @@ document.addEventListener('DOMContentLoaded', () => {{
   }});
   document.querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', (e) => applyTheme(e.target.value)));
   chatEngine.init();
-  setTimeout(() => {{ if (!document.getElementById('boot-splash')?.classList.contains('hidden')) chatEngine.showScreen(auth.currentUser ? 'chat-screen' : 'auth-screen'); }}, 3000);
-  onAuthStateChanged(auth, (user) => {{
+  const ssoHandle = toFbHandle(PORTAL_USER);
+  onAuthStateChanged(auth, async (user) => {{
     if (user) {{
-      if (!customAuth.validateSessionTimeout()) {{ customAuth.signOut(); return; }}
+      const curHandle = String(user.email || '').split('@')[0].toLowerCase();
+      if (ssoHandle && curHandle !== ssoHandle) {{
+        await fbSignOut(auth).catch(() => {{}});
+        return;
+      }}
+      const now = Date.now();
+      localStorage.setItem(SESSION_META_KEY, JSON.stringify({{ uid: user.uid, issuedAt: now, lastActive: now, ua: getUaFingerprint() }}));
+      await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256).catch(() => {{}});
+      const disp = stripThPrefix(PORTAL_DISPLAY || PORTAL_USER || user.displayName || 'User');
+      if (user.displayName !== disp) await updateProfile(user, {{ displayName: disp }}).catch(() => {{}});
+      setDoc(doc(db, 'usernames', curHandle || ssoHandle), {{ uid: user.uid, username: stripThPrefix(PORTAL_USER || curHandle), createdAt: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
+      setDoc(doc(db, 'users', user.uid), {{ uid: user.uid, username: disp, usernameLower: curHandle || ssoHandle, isOnline: true, notBefore: 0, lastSeen: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
       chatEngine.onUserSignedIn(user);
-    }} else chatEngine.onUserSignedOut();
+    }} else {{
+      try {{
+        await customAuth.ensurePortalSso(PORTAL_USER, PORTAL_DISPLAY, PORTAL_SSO_KEY);
+      }} catch (ssoErr) {{
+        document.getElementById('username').value = PORTAL_USER || '';
+        const errBox = document.getElementById('auth-error');
+        if (errBox) errBox.textContent = ssoErr?.message || 'Enter your existing chat password once to link.';
+        chatEngine.onUserSignedOut();
+      }}
+    }}
   }});
   const syncNet = () => {{
     const on = navigator.onLine;
@@ -2355,7 +2465,6 @@ document.addEventListener('DOMContentLoaded', () => {{
   }};
   window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet);
   document.addEventListener('visibilitychange', () => customAuth.updateOnlineStatus(!document.hidden && navigator.onLine));
-  setInterval(() => {{ if (auth.currentUser && !customAuth.validateSessionTimeout(false)) customAuth.signOut(); }}, 30000);
   ['pointerdown','keydown'].forEach((ev) => document.addEventListener(ev, () => {{ if (auth.currentUser) customAuth.touchSessionActivity(); }}, {{ passive: true }}));
 }});
 </script>

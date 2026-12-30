@@ -1640,6 +1640,7 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     # 2) Team Chat MUST NOT include any chat wallpaper controls (Kaif rule)
     assert not any(k in tc_src.lower() for k in ("chat-wallpaper", "data-wallpaper", "wallpaper-grid", "setwallpaper", "wallpaper_url")), "Team Chat must not contain chat wallpaper UI/code!"
     assert "th_" in tc_src and "render_team_chat_view" in tc_src and "#0E7490" in tc_src, "Team Chat namespace/theme missing"
+    assert "ensurePortalSso" in tc_src and "_derive_th_chat_sso_key" in tc_src and "TEAM_ROSTER" in tc_src, "Team Chat seamless SSO / roster missing"
 
     # 3) De-clutter checks: noisy uploader helper text hidden, email/ China-$1/-1 UI banners removed
     assert '[data-testid="stFileUploaderDropzoneInstructions"],' in wa_src and "display: none !important;" in wa_src
