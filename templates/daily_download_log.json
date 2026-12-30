@@ -10943,12 +10943,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "SongBird (Vendor CC) A to Z Various dec, same, new Aliba.xlsx"
+    },
+    {
+      "deck_id": "f2a671df896d40ed42de",
+      "date_ist": "2026-12-30",
+      "time_ist": "11:56:37",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "TRANGO PTE LTD - Techopen (Customer NCLI) Ireland dec Germany dec arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c828da24a7ecbd5da113",
-    "9d6b66c78cdaf3b6105a",
-    "5f7e8a9686645eb77180",
     "a45bf922b3357b84b4fb",
     "449a92fff8cc9d2c1395",
     "b627fd8c758764d63d19",
@@ -11445,7 +11451,10 @@
     "3a6df299b279e6e30d23",
     "2ff8a1d47aa3351ac576",
     "0cf73f2e0afbbf16a15e",
-    "f3a3e29d0047179f0392"
+    "f3a3e29d0047179f0392",
+    "f2a671df896d40ed42de",
+    "cf7196d3e874e76d3a4e",
+    "c828da24a7ecbd5da113"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
