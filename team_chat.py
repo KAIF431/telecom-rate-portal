@@ -194,11 +194,20 @@ html, body {{
 .btn-icon:disabled {{ opacity: 0.4; cursor: not-allowed; }}
 .btn-icon.notif-active {{ color: var(--accent); }}
 
-.chat-shell {{ display: flex; height: 100%; width: 100%; overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--shadow); }}
-.sidebar-brand {{ display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; flex: 1; }}
-.sidebar-title {{ font-family: "Inter", sans-serif; font-size: 0.94rem; font-weight: 700; white-space: nowrap; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; }}
+@media (min-width: 769px) {{
+  #close-chat-btn {{ display: none !important; }}
+  .chat-shell {{ border-radius: 0; border: none; border-left: 1px solid var(--border-color); box-shadow: none; }}
+}}
+.chat-shell {{ display: flex; height: 100%; width: 100%; overflow: hidden; background: var(--bg-card); }}
+.sidebar-brand {{ display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; flex: 1; }}
+.sidebar-brand-icon {{
+  width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+  background: linear-gradient(135deg, #0E7490, #0D9488); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+}}
+.sidebar-title {{ font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-size: 0.9rem; font-weight: 700; white-space: nowrap; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }}
 .chat-sidebar {{
-  width: 286px; min-width: 240px; max-width: 420px;
+  width: 288px; min-width: 245px; max-width: 390px;
   background: var(--bg-card); border-right: 1px solid var(--border-color);
   display: flex; flex-direction: column;
 }}
@@ -210,6 +219,14 @@ html, body {{
 }}
 @media (max-width: 768px) {{
   .sidebar-resizer {{ display: none; }}
+  .chat-shell {{ height: 100%; border-radius: 0; border: none; }}
+  .sidebar-top {{ height: 50px; padding: 0 8px 0 10px; }}
+  .chat-header {{ height: 54px; min-height: 54px; padding: 0 6px; }}
+  .btn-icon {{ width: 38px; height: 38px; min-width: 38px; }}
+  .messages-container {{ padding: 10px 8px; }}
+  .msg-row {{ max-width: 88%; }}
+  .chat-input-bar {{ width: calc(100% - 14px); margin: 4px 7px max(8px, env(safe-area-inset-bottom)); padding: 4px 6px; }}
+  .chat-input-bar textarea {{ font-size: 16px; padding: 8px 8px; }}
   .chat-shell.no-chat-open .chat-sidebar {{ display: flex; width: 100% !important; max-width: 100%; border-right: none; }}
   .chat-shell.no-chat-open .chat-main-pane {{ display: none; }}
   .chat-shell:not(.no-chat-open) .chat-sidebar {{ display: none; }}
@@ -378,32 +395,37 @@ html, body {{
 .messages-container.drag-over {{ outline: 2px dashed var(--accent); outline-offset: -8px; }}
 
 .msg-bubble {{
-  padding: 9px 14px; border-radius: 18px; font-size: 0.92rem; line-height: 1.42;
+  padding: 8px 13px; border-radius: 14px; font-size: 0.9rem; line-height: 1.44;
   word-break: break-word; position: relative; box-shadow: var(--bubble-shadow);
   display: flex; flex-direction: column;
 }}
-.msg-inline-row {{ display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }}
+.msg-inline-row {{ display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; }}
 .msg-text {{ flex: 1 1 auto; white-space: pre-wrap; }}
-.msg-row.sent .msg-bubble {{ background: var(--msg-sent-bg); color: #ffffff; border-bottom-right-radius: 6px; }}
-.msg-row.received .msg-bubble {{ background: var(--msg-received-bg); color: var(--text-main); border: 1px solid var(--border-color); border-bottom-left-radius: 6px; }}
+.msg-row.sent .msg-bubble {{ background: var(--msg-sent-bg); color: #ffffff; border-bottom-right-radius: 4px; }}
+.msg-row.received .msg-bubble {{ background: var(--msg-received-bg); color: var(--text-main); border: 1px solid var(--border-color); border-bottom-left-radius: 4px; }}
 .msg-bubble.deleted {{ opacity: 0.7; font-style: italic; }}
 .msg-reply-quote {{
   background: rgba(0, 0, 0, 0.14); border-left: 3px solid var(--accent);
   padding: 4px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 0.78rem; cursor: pointer;
 }}
 .msg-reply-sender {{ font-weight: 700; color: var(--accent); display: block; }}
-.msg-media {{ margin-bottom: 6px; border-radius: 10px; overflow: hidden; background: #000; max-width: 280px; }}
+.msg-media {{ margin-bottom: 6px; border-radius: 10px; overflow: hidden; background: transparent; max-width: 300px; }}
+.msg-media.is-visual {{ background: #000; max-width: 280px; }}
 .msg-media img, .msg-media video {{ display: block; width: 100%; max-height: 270px; object-fit: cover; cursor: pointer; }}
 .msg-meta {{
-  display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px;
-  font-size: 0.68rem; margin-left: auto; padding-top: 2px; opacity: 0.78; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;
+  font-size: 0.67rem; margin-left: auto; padding-top: 2px; opacity: 0.84; white-space: nowrap;
 }}
-.msg-actions-trigger {{ background: none; border: none; color: inherit; cursor: pointer; font-size: 0.85rem; padding: 0 3px; opacity: 0.4; }}
-.msg-bubble:hover .msg-actions-trigger, .msg-actions-trigger:focus {{ opacity: 0.95; }}
-.msg-tick {{ font-weight: 700; margin-left: 3px; font-size: 0.72rem; letter-spacing: -1.5px; color: #64748B; opacity: 0.85; }}
-.msg-tick.read {{ color: #0284C7; opacity: 1; }}
-.msg-row.sent .msg-tick {{ color: rgba(255, 255, 255, 0.72); opacity: 1; }}
-.msg-row.sent .msg-tick.read {{ color: #67E8F9; opacity: 1; text-shadow: 0 0 6px rgba(103, 232, 249, 0.35); }}
+.msg-actions-trigger {{
+  background: none; border: none; color: inherit; cursor: pointer; font-size: 0.82rem;
+  width: 0; overflow: hidden; padding: 0; opacity: 0; transition: width 0.14s, opacity 0.14s;
+}}
+.msg-bubble:hover .msg-actions-trigger, .msg-actions-trigger:focus {{ width: 16px; opacity: 0.95; padding: 0 2px; }}
+.msg-tick {{ display: inline-flex; align-items: center; vertical-align: middle; margin-left: 2px; color: #94A3B8; }}
+.msg-tick.read {{ color: #0284C7; }}
+.msg-row.sent .msg-tick {{ color: rgba(255, 255, 255, 0.72); }}
+.msg-row.sent .msg-tick.read {{ color: #67E8F9; }}
+.msg-tick svg {{ display: block; }}
 .msg-reactions {{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }}
 .reaction-pill {{
   background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
@@ -412,12 +434,12 @@ html, body {{
 .reaction-pill.mine {{ border-color: var(--accent); background: rgba(14, 116, 144, 0.14); }}
 .msg-star-badge {{ color: #f59e0b; font-size: 0.72rem; margin-right: 3px; }}
 
-/* Shared Bubble Accent Colors (no wallpaper) */
-.chat-active-view[data-chat-color="burgundy"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #881337, #6b0f2b); color: #fff; }}
-.chat-active-view[data-chat-color="champagne"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #9f1239, #be185d); color: #fff; }}
-.chat-active-view[data-chat-color="blue"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }}
-.chat-active-view[data-chat-color="purple"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; }}
-.chat-active-view[data-chat-color="amber"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }}
+/* Shared Bubble Accent Colors (Telecom Hub palette, no wallpaper) */
+.chat-active-view[data-chat-color="slate"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #334155, #1E293B); color: #fff; }}
+.chat-active-view[data-chat-color="emerald"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #047857, #065F46); color: #fff; }}
+.chat-active-view[data-chat-color="blue"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #0284C7, #0369A1); color: #fff; }}
+.chat-active-view[data-chat-color="indigo"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #4338CA, #3730A3); color: #fff; }}
+.chat-active-view[data-chat-color="amber"] .msg-row.sent .msg-bubble {{ background: linear-gradient(135deg, #B45309, #92400E); color: #fff; }}
 
 .msg-code {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; background: rgba(0, 0, 0, 0.16); padding: 1px 5px; border-radius: 5px; }}
 .msg-spoiler {{ background: currentColor; border-radius: 5px; padding: 0 4px; cursor: pointer; user-select: none; filter: blur(4px); }}
@@ -432,11 +454,22 @@ html, body {{
 .link-preview-host {{ font-weight: 700; opacity: 0.95; }}
 .link-preview-url {{ opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }}
 .msg-doc-card {{
-  display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.2);
-  text-decoration: none; color: inherit; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.25);
+  text-decoration: none; color: inherit; font-size: 0.82rem; font-weight: 600;
+  transition: background-color 0.15s;
 }}
-[data-theme="light"] .msg-row.received .msg-doc-card {{ background: #F1F5F9; border-color: #CBD5E1; color: #0F172A; }}
+.msg-doc-card:hover {{ background: rgba(255, 255, 255, 0.24); }}
+.msg-doc-icon {{
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.22); display: inline-flex; align-items: center; justify-content: center;
+}}
+.msg-doc-name {{ flex: 1; min-width: 0; word-break: break-word; line-height: 1.3; }}
+.msg-row.received .msg-doc-card {{ background: #F1F5F9; border-color: #CBD5E1; color: #0F172A; }}
+.msg-row.received .msg-doc-card:hover {{ background: #E2E8F0; }}
+.msg-row.received .msg-doc-icon {{ background: #E2E8F0; color: #0E7490; }}
+[data-theme="dark"] .msg-row.received .msg-doc-card {{ background: #1E293B; border-color: #334155; color: #F1F5F9; }}
+[data-theme="dark"] .msg-row.received .msg-doc-icon {{ background: #0F172A; color: #38BDF8; }}
 .view-once-btn {{
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
   border: 1px dashed var(--accent); background: rgba(14, 116, 144, 0.14); color: var(--text-main);
@@ -693,7 +726,10 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
       <aside class="chat-sidebar" id="chat-sidebar" aria-label="Chats">
         <div class="sidebar-top">
           <div class="sidebar-brand">
-            <span class="sidebar-title">Chats</span>
+            <span class="sidebar-brand-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            </span>
+            <span class="sidebar-title">TH Connect</span>
           </div>
           <div style="display:flex;gap:2px;flex-shrink:0;">
             <button type="button" class="btn-icon" id="saved-messages-btn" title="Saved Messages (Personal Notes)">
@@ -852,14 +888,14 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
             </label>
           </div>
           <div class="chat-info-section">
-            <span style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:6px;">Shared Bubble Color (Both Sides)</span>
+            <span style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:6px;">Bubble Theme</span>
             <div class="chat-color-swatches" id="chat-color-swatches">
               <button type="button" class="color-swatch active" data-color="default" style="background:#0E7490;" title="Ocean Teal"></button>
-              <button type="button" class="color-swatch" data-color="burgundy" style="background:#881337;" title="Burgundy"></button>
-              <button type="button" class="color-swatch" data-color="champagne" style="background:#9f1239;" title="Warm Rose"></button>
-              <button type="button" class="color-swatch" data-color="blue" style="background:#2563eb;" title="Ocean Blue"></button>
-              <button type="button" class="color-swatch" data-color="purple" style="background:#7c3aed;" title="Royal Purple"></button>
-              <button type="button" class="color-swatch" data-color="amber" style="background:#d97706;" title="Amber"></button>
+              <button type="button" class="color-swatch" data-color="slate" style="background:#334155;" title="Slate"></button>
+              <button type="button" class="color-swatch" data-color="emerald" style="background:#047857;" title="Emerald"></button>
+              <button type="button" class="color-swatch" data-color="blue" style="background:#0284C7;" title="Cobalt Blue"></button>
+              <button type="button" class="color-swatch" data-color="indigo" style="background:#4338CA;" title="Indigo"></button>
+              <button type="button" class="color-swatch" data-color="amber" style="background:#B45309;" title="Amber"></button>
             </div>
           </div>
           <div class="chat-info-section hidden" id="group-admin-section">
@@ -1225,6 +1261,15 @@ function toMillis(ts) {{
   return Number.isFinite(n) ? n : 0;
 }}
 function escapeHtml(str) {{ const div = document.createElement('div'); div.textContent = str == null ? '' : String(str); return div.innerHTML; }}
+function tickSvg(isDelivered, isPending = false) {{
+  if (isPending) {{
+    return '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6"></circle><polyline points="8 4.8 8 8 10.2 9.4"></polyline></svg>';
+  }}
+  if (isDelivered) {{
+    return '<svg viewBox="0 0 20 14" width="16" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5 7.5 5.2 11.2 12.2 2.8"></polyline><polyline points="7.5 7.5 11.2 11.2 18.2 2.8"></polyline></svg>';
+  }}
+  return '<svg viewBox="0 0 14 14" width="13" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 7.5 5.5 11 12 3"></polyline></svg>';
+}}
 function isAllowedMediaUrl(url) {{ return typeof url === 'string' && (url.startsWith(`https://res.cloudinary.com/${{cloudinaryConfig.cloudName}}/`) || url.startsWith('https://firebasestorage.googleapis.com/')); }}
 function showToast(msg) {{
   const toast = document.getElementById('toast');
@@ -1665,7 +1710,7 @@ const chatEngine = {{
         const meta = document.createElement('div'); meta.className = 'sidebar-chat-meta';
         const pinBadge = pinnedMap[p.uid] ? '<span class="sidebar-pin-badge">📌</span>' : '';
         const previewTxt = p.isTyping ? '<span style="color:var(--accent);font-weight:600;">typing...</span>' : escapeHtml(p.lastMessage || (p.isGroup ? 'Group chat' : 'Say hello'));
-        const tickHtml = isSent && p.lastMessage ? `<span class="msg-tick ${{isRead ? 'read' : ''}}">${{isDelivered ? '✓✓' : '✓'}}</span> ` : '';
+        const tickHtml = isSent && p.lastMessage ? `<span class="msg-tick ${{isRead ? 'read' : ''}}">${{tickSvg(isDelivered, false)}}</span> ` : '';
         meta.innerHTML = `<div class="sidebar-chat-row"><span class="sidebar-chat-name">${{pinBadge}}${{escapeHtml(this.getPeerName(p))}}</span><span class="sidebar-chat-time">${{this.formatSidebarTime(p.lastMessageTime)}}</span></div><div class="sidebar-chat-row"><span class="sidebar-chat-preview">${{tickHtml}}${{previewTxt}}</span>${{unread ? '<span class="unread-badge">1</span>' : ''}}</div>`;
         btn.appendChild(av); btn.appendChild(meta);
         btn.onclick = () => this.openChatWith(p);
@@ -1799,7 +1844,7 @@ const chatEngine = {{
     this._sharedChatTheme = {{}};
     this.applyChatTheme(chatId);
     if (!peer.isSelf) {{
-      this.unsubChatTheme = rtdbOnValue(rtdbRef(rtdb, `rtChatThemes/${{chatId}}`), (snap) => {{
+      this.unsubChatTheme = rtdbOnValue(rtdbRef(rtdb, `rtUserPrefs/${{me.uid}}/thChatThemes/${{chatId}}`), (snap) => {{
         if (this.currentChatId !== chatId) return;
         this._sharedChatTheme = snap.val() || {{}};
         this.applyChatTheme(chatId);
@@ -1884,7 +1929,8 @@ const chatEngine = {{
         q.onclick = () => this.scrollToMessage(msg.replyTo.id); bubble.appendChild(q);
       }}
       if (!msg.deleted && msg.mediaUrl && isAllowedMediaUrl(msg.mediaUrl)) {{
-        const mw = document.createElement('div'); mw.className = 'msg-media';
+        const isVisual = !msg.viewOnce && (msg.mediaType === 'video' || msg.mediaType === 'image');
+        const mw = document.createElement('div'); mw.className = `msg-media ${{isVisual ? 'is-visual' : ''}}`;
         const isViewed = Boolean(msg.viewOnce && hasUid(msg.viewedBy, myUid));
         if (msg.viewOnce && msg.mediaType !== 'video') {{
           const vb = document.createElement('button'); vb.type = 'button'; vb.className = `view-once-btn ${{isViewed ? 'opened' : ''}}`;
@@ -1895,7 +1941,8 @@ const chatEngine = {{
           const v = document.createElement('video'); v.src = msg.mediaUrl; v.controls = true; v.preload = 'metadata'; mw.appendChild(v);
         }} else if (msg.mediaType === 'file') {{
           const a = document.createElement('a'); a.className = 'msg-doc-card'; a.href = msg.mediaUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
-          a.textContent = `📄 ${{msg.fileName || 'Document'}}`; mw.appendChild(a);
+          a.innerHTML = `<span class="msg-doc-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg></span><span class="msg-doc-name">${{escapeHtml(msg.fileName || 'Document')}}</span>`;
+          mw.appendChild(a);
         }} else {{
           const im = document.createElement('img'); im.src = msg.mediaUrl; im.alt = 'Shared photo'; im.loading = 'lazy';
           im.onclick = () => this.openMediaPreview(msg.mediaUrl, 'image'); mw.appendChild(im);
@@ -1926,7 +1973,7 @@ const chatEngine = {{
         const isRead = !isPending && Boolean(peerUid && (hasUid(msg.readBy, peerUid) || metaRead));
         const isDeliv = isRead || (!isPending && (isPeerOnline || Boolean(peerUid && (hasUid(msg.deliveredTo, peerUid) || metaDeliv))));
         const tick = document.createElement('span'); tick.className = `msg-tick ${{isRead ? 'read' : ''}}`;
-        tick.textContent = isPending ? '🕒' : (isDeliv ? '✓✓' : '✓'); meta.appendChild(tick);
+        tick.innerHTML = tickSvg(isDeliv, isPending); meta.appendChild(tick);
       }}
       if (!msg.deleted) {{
         const trig = document.createElement('button'); trig.type = 'button'; trig.className = 'msg-actions-trigger'; trig.textContent = '⋯';
@@ -2529,7 +2576,7 @@ const chatEngine = {{
     document.getElementById('chat-info-btn')?.addEventListener('click', () => this.toggleChatInfoPanel());
     document.getElementById('chat-info-close-btn')?.addEventListener('click', () => this.toggleChatInfoPanel(false));
     document.getElementById('chat-mute-chk')?.addEventListener('change', (e) => {{ if (this.currentUser && this.currentChatId) rtdbSet(rtdbRef(rtdb, `rtUserPrefs/${{this.currentUser.uid}}/mutedChats/${{this.currentChatId}}`), Boolean(e.target.checked)); }});
-    document.querySelectorAll('#chat-color-swatches .color-swatch').forEach((sw) => sw.addEventListener('click', () => {{ if (this.currentUser && this.currentChatId) rtdbUpdate(rtdbRef(rtdb, `rtChatThemes/${{this.currentChatId}}`), {{ color: sw.dataset.color || 'default' }}).then(() => showToast('Bubble color updated!')); }}));
+    document.querySelectorAll('#chat-color-swatches .color-swatch').forEach((sw) => sw.addEventListener('click', () => {{ if (this.currentUser && this.currentChatId) rtdbUpdate(rtdbRef(rtdb, `rtUserPrefs/${{this.currentUser.uid}}/thChatThemes/${{this.currentChatId}}`), {{ color: sw.dataset.color || 'default' }}).then(() => showToast('Bubble theme updated!')); }}));
     document.getElementById('schedule-open-btn')?.addEventListener('click', () => this.openScheduleModal());
     document.getElementById('schedule-form')?.addEventListener('submit', (e) => {{ e.preventDefault(); this.scheduleCurrentMessage(); }});
     document.querySelectorAll('.modal-close-btn').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.close)?.close()));
@@ -2641,4 +2688,4 @@ document.addEventListener('DOMContentLoaded', () => {{
 
 def render_team_chat_view(current_user=None, dark_mode=False):
     """Renders TH Connect seamlessly inside Telecom Hub."""
-    components.html(build_team_chat_html(current_user, dark_mode=dark_mode), height=640, scrolling=False)
+    components.html(build_team_chat_html(current_user, dark_mode=dark_mode), height=760, scrolling=False)

@@ -278,24 +278,40 @@ def clear_user_processed_cache(username):
     except Exception:
         pass
 
+_STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+_PAGE_ICON_PATH = os.path.join(_STATIC_DIR, "icon-192.png")
+_BRAND_FAVICON = (
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+    "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E"
+    "%3Cstop offset='0%25' stop-color='%230E7490'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E"
+    "%3C/linearGradient%3E%3C/defs%3E"
+    "%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E"
+    "%3Ctext x='32' y='42' text-anchor='middle' font-family='Inter,Arial,sans-serif' "
+    "font-size='27' font-weight='800' fill='%23FFFFFF'%3ETH%3C/text%3E%3C/svg%3E"
+)
+
 st.set_page_config(
     page_title="Telecom Hub",
-    page_icon="🌐",
+    page_icon=_PAGE_ICON_PATH if os.path.exists(_PAGE_ICON_PATH) else _BRAND_FAVICON,
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 _BRAND_MARKER = "<!-- telecom-hub-branding-v2 -->"
-_BRAND_FAVICON = (
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E"
-    "%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E"
-)
+_BRAND_PWA_TAG = "<!-- th-pwa-logo-v3 -->"
 _BRAND_HEAD = (
+    f"{_BRAND_PWA_TAG}"
+    '<meta name="theme-color" content="#0E7490" />'
+    '<meta name="apple-mobile-web-app-capable" content="yes" />'
+    '<meta name="apple-mobile-web-app-status-bar-style" content="default" />'
+    '<meta name="apple-mobile-web-app-title" content="Telecom Hub" />'
+    '<link rel="manifest" href="./app/static/manifest.json" />'
+    '<link rel="apple-touch-icon" href="./app/static/apple-touch-icon.png" />'
     "<style>"
     "html,body{background:#F0F9FF;margin:0;}"
     "@keyframes thSpin{to{transform:rotate(360deg);}}"
     "@keyframes thSpinRev{to{transform:rotate(-360deg);}}"
-    "@keyframes thPulse{0%,100%{transform:scale(1);opacity:.95;}50%{transform:scale(1.09);opacity:1;}}"
+    "@keyframes thPulse{0%,100%{transform:scale(1);opacity:.95;}50%{transform:scale(1.07);opacity:1;}}"
     "@keyframes thRipple{0%{transform:scale(.85);opacity:.55;}100%{transform:scale(1.65);opacity:0;}}"
     "@keyframes thBar{0%{transform:translateX(-110%);}100%{transform:translateX(260%);}}"
     "#th-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;"
@@ -306,7 +322,8 @@ _BRAND_HEAD = (
     ".th-ring-outer{position:absolute;inset:0;border-radius:50%;border:2.5px solid rgba(14,116,144,.14);border-top-color:#0E7490;border-right-color:#38BDF8;animation:thSpin 1.1s linear infinite;}"
     ".th-ring-inner{position:absolute;inset:10px;border-radius:50%;border:2px dashed rgba(14,116,144,.28);border-bottom-color:#0284C7;animation:thSpinRev 2.2s linear infinite;}"
     ".th-pulse-halo{position:absolute;inset:12px;border-radius:50%;background:rgba(56,189,248,.18);animation:thRipple 1.6s ease-out infinite;}"
-    ".th-globe{position:relative;font-size:2.15rem;line-height:1;animation:thPulse 1.5s ease-in-out infinite;}"
+    ".th-globe{position:relative;display:flex;align-items:center;justify-content:center;animation:thPulse 1.5s ease-in-out infinite;}"
+    ".th-logo-badge{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#0E7490,#0D9488);color:#fff;font-weight:800;font-size:1.05rem;letter-spacing:.03em;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(14,116,144,.32);}"
     ".th-title{margin-top:16px;font-size:1.3rem;font-weight:800;letter-spacing:.35px;color:#0C4A6E;}"
     ".th-sub{margin-top:4px;font-size:.82rem;font-weight:600;color:#0E7490;letter-spacing:.2px;}"
     ".th-bar-track{margin-top:16px;width:168px;height:4px;border-radius:999px;background:rgba(14,116,144,.12);overflow:hidden;}"
@@ -328,7 +345,7 @@ _BRAND_SPLASH = (
     '<div class="th-pulse-halo"></div>'
     '<div class="th-ring-outer"></div>'
     '<div class="th-ring-inner"></div>'
-    '<div class="th-globe">🌐</div>'
+    '<div class="th-globe"><div class="th-logo-badge">TH</div></div>'
     '</div>'
     '<div class="th-title">Telecom Hub</div>'
     '<div class="th-sub">Syncing portals &amp; rate engine...</div>'
@@ -342,24 +359,25 @@ def _brand_initial_page():
     """
     Before the app script runs, the browser gets Streamlit's own index.html, whose tab title is
     'Streamlit' on a blank white page. Rewrite that file once per process so the very first paint
-    already shows 'Telecom Hub', the animated orbital globe and loading bar. Safe no-op on failure.
+    already shows 'Telecom Hub', the TH monogram favicon/PWA manifest, and loading bar. Safe no-op on failure.
     """
     try:
         idx_p = os.path.join(os.path.dirname(st.__file__), "static", "index.html")
         with open(idx_p, "r", encoding="utf-8") as f:
             html_src = f.read()
-        if _BRAND_MARKER in html_src or '<div id="root"></div>' not in html_src:
+        if _BRAND_PWA_TAG in html_src or '<div id="root"></div>' not in html_src:
             return False
         new_src = html_src
-        if "<!-- telecom-hub-branding -->" in new_src:
-            new_src = re.sub(r"<!-- telecom-hub-branding -->\s*<style>.*?</style>", "", new_src, count=1, flags=re.S)
-            new_src = re.sub(r'<div id="th-splash".*?</div></div>\s*<script>.*?</script>', "", new_src, count=1, flags=re.S)
+        if "<!-- telecom-hub-branding-v2 -->" in new_src or "<!-- telecom-hub-branding -->" in new_src:
+            new_src = re.sub(r"<!-- telecom-hub-branding(?:-v2)? -->.*?<style>.*?</style>", "", new_src, count=1, flags=re.S)
+            new_src = re.sub(r'<div id="th-splash".*?<script[^>]*>.*?</script>', "", new_src, count=1, flags=re.S)
+        if "<title>Telecom Hub</title>" in new_src:
             new_src = new_src.replace("<title>Telecom Hub</title>", f"<title>Telecom Hub</title>\n    {_BRAND_MARKER}\n    {_BRAND_HEAD}", 1)
         elif "<title>Streamlit</title>" in new_src:
             new_src = new_src.replace("<title>Streamlit</title>", f"<title>Telecom Hub</title>\n    {_BRAND_MARKER}\n    {_BRAND_HEAD}", 1)
         else:
             return False
-        new_src = new_src.replace('href="./favicon.png"', f'href="{_BRAND_FAVICON}"', 1)
+        new_src = re.sub(r'href="(?:\./favicon\.png|data:image/svg\+xml[^"]*)"', f'href="{_BRAND_FAVICON}"', new_src, count=1)
         new_src = new_src.replace('<div id="root"></div>', f'<div id="root"></div>\n    {_BRAND_SPLASH}{_BRAND_SPLASH_SCRIPT}', 1)
         tmp_p = idx_p + ".tmp_brand"
         with open(tmp_p, "w", encoding="utf-8") as f:
@@ -371,6 +389,51 @@ def _brand_initial_page():
 
 
 _brand_initial_page()
+
+
+def _inject_runtime_pwa_head():
+    """Ensure favicon (TH logo), PWA manifest, apple-touch-icon, and theme-color apply even on hosted Streamlit Cloud."""
+    if st.session_state.get("_th_pwa_head_done"):
+        return
+    st.session_state["_th_pwa_head_done"] = True
+    fav_js = json.dumps(_BRAND_FAVICON)
+    components.html(
+        f"""<script>
+        (function() {{
+          try {{
+            var d = window.parent && window.parent.document;
+            if (!d || !d.head) return;
+            var fav = {fav_js};
+            var icons = d.head.querySelectorAll("link[rel*='icon']");
+            if (icons.length) {{
+              icons.forEach(function(el) {{ el.setAttribute('type', 'image/svg+xml'); el.setAttribute('href', fav); }});
+            }} else {{
+              var l = d.createElement('link'); l.rel = 'icon'; l.type = 'image/svg+xml'; l.href = fav;
+              d.head.appendChild(l);
+            }}
+            var addLink = function(rel, href) {{
+              if (!d.head.querySelector("link[rel='" + rel + "']")) {{
+                var el = d.createElement('link'); el.rel = rel; el.href = href; d.head.appendChild(el);
+              }}
+            }};
+            var addMeta = function(name, content) {{
+              if (!d.head.querySelector("meta[name='" + name + "']")) {{
+                var m = d.createElement('meta'); m.name = name; m.content = content; d.head.appendChild(m);
+              }}
+            }};
+            addLink('manifest', './app/static/manifest.json');
+            addLink('apple-touch-icon', './app/static/apple-touch-icon.png');
+            addMeta('theme-color', '#0E7490');
+            addMeta('apple-mobile-web-app-capable', 'yes');
+            addMeta('apple-mobile-web-app-title', 'Telecom Hub');
+          }} catch (e) {{}}
+        }})();
+        </script>""",
+        height=0,
+    )
+
+
+_inject_runtime_pwa_head()
 
 # Custom Styling (Theme 4: Deep Ocean Teal & Frost - Cloud Terminal / Tech Precision)
 st.markdown("""
@@ -429,6 +492,13 @@ st.markdown("""
         padding-left: 0 !important;
         overflow-x: hidden !important;
     }
+    [data-testid="stElementContainer"]:has(iframe[height="0"]),
+    div.element-container:has(iframe[height="0"]) {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
     .block-container,
     div[data-testid="stMainBlockContainer"],
     div.stMainBlockContainer {
@@ -444,9 +514,10 @@ st.markdown("""
         .block-container,
         div[data-testid="stMainBlockContainer"],
         div.stMainBlockContainer {
-            padding-top: 3.1rem !important;
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
+            padding-top: 3.7rem !important;
+            padding-left: 0.7rem !important;
+            padding-right: 0.7rem !important;
+            padding-bottom: 1.4rem !important;
         }
     }
     .stApp {
@@ -756,10 +827,10 @@ st.markdown("""
     }
 
     /* Clean SaaS Card Container Styling (no re-entry fade jumps on reruns) */
-    /* Make TH Connect iframe integrate seamlessly below Telecom Hub header */
-    iframe[height="640"] {
-        height: calc(100vh - 96px) !important;
-        min-height: 500px !important;
+    /* Full-bleed edge-to-edge TH Connect iframe */
+    iframe[height="760"] {
+        height: 100vh !important;
+        min-height: 540px !important;
         width: 100% !important;
         border: none !important;
         display: block !important;
@@ -994,14 +1065,126 @@ st.markdown("""
         box-shadow: 0 6px 14px rgba(14, 116, 144, 0.1) !important;
     }
 
-    /* Responsive Adjustments for Mobile */
+    /* Responsive App-Like Mobile Layout (320px / 360px / 390px) */
     @media (max-width: 768px) {
-        .main-title {
-            font-size: 1.45rem !important;
+        header, header[data-testid="stHeader"] {
+            height: 52px !important;
+            min-height: 52px !important;
+            background: rgba(240, 249, 255, 0.92) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+            border-bottom: 1px solid var(--th-border) !important;
         }
-        div[role="radiogroup"] {
+        header[data-testid="stHeader"]::after {
+            content: "Telecom Hub";
+            position: fixed;
+            top: 0;
+            left: 16px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--th-primary-dark);
+            pointer-events: none;
+        }
+        [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"]) header[data-testid="stHeader"]::after {
+            left: 56px;
+        }
+        [data-testid="stExpandSidebarButton"],
+        button[data-testid="stExpandSidebarButton"],
+        header [data-testid="stExpandSidebarButton"] {
+            top: 8px !important;
+            left: 10px !important;
+        }
+        section[data-testid="stSidebar"][aria-expanded="true"],
+        [data-testid="stSidebar"][aria-expanded="true"] {
+            width: 280px !important;
+            min-width: 260px !important;
+            max-width: 84vw !important;
+            box-shadow: 8px 0 28px rgba(15, 23, 42, 0.22) !important;
+        }
+        .main-title {
+            font-size: 1.24rem !important;
+            line-height: 1.25 !important;
+            margin-bottom: 0.35rem !important;
+        }
+        section[data-testid="stMain"] [data-testid="stHorizontalBlock"] {
+            gap: 0.55rem !important;
+        }
+        section[data-testid="stMain"] [data-testid="stColumn"]:empty,
+        section[data-testid="stMain"] [data-testid="stColumn"]:not(:has([data-testid])) {
+            display: none !important;
+        }
+        button[kind="primary"],
+        button[kind="secondary"],
+        [data-testid="stDownloadButton"] button,
+        [data-testid="stPopover"] button {
+            min-height: 44px !important;
+            font-size: 0.88rem !important;
+            border-radius: 10px !important;
+        }
+        .stApp input,
+        .stApp textarea,
+        .stApp [data-baseweb="select"] > div {
+            font-size: 16px !important;
+            border-radius: 10px !important;
+        }
+        [data-testid="stVerticalBlockBorderWrapper"],
+        [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"][style*="border"],
+        .deck-result-card {
+            padding: 12px 12px !important;
+            border-radius: 12px !important;
+        }
+        .deck-name {
+            font-size: 0.92rem !important;
+        }
+        .kpi-strip {
+            gap: 8px !important;
+        }
+        .kpi-chip {
+            flex: 1 1 calc(50% - 4px) !important;
+            min-width: 115px !important;
+            padding: 7px 10px !important;
+        }
+        .kpi-val {
+            font-size: 1.05rem !important;
+        }
+        [role="tablist"] {
+            overflow-x: auto !important;
+            flex-wrap: nowrap !important;
+            scrollbar-width: none !important;
+            -webkit-overflow-scrolling: touch !important;
+            gap: 4px !important;
+        }
+        [role="tablist"]::-webkit-scrollbar {
+            display: none !important;
+        }
+        button[data-baseweb="tab"] {
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            font-size: 0.84rem !important;
+            padding: 8px 10px !important;
+        }
+        section[data-testid="stMain"] div[role="radiogroup"] {
             width: 100% !important;
-            justify-content: center !important;
+            display: flex !important;
+            overflow-x: auto !important;
+            flex-wrap: nowrap !important;
+            scrollbar-width: none !important;
+        }
+        section[data-testid="stMain"] div[role="radiogroup"] label {
+            flex: 1 0 auto !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            font-size: 0.82rem !important;
+            padding: 7px 10px !important;
+        }
+        [data-testid="stDataFrame"],
+        [data-testid="stTable"] {
+            max-width: 100% !important;
+            overflow-x: auto !important;
         }
     }
 </style>
@@ -2076,6 +2259,15 @@ if st.session_state.get("th_dark_mode"):
         border: 1px solid #334155 !important;
         border-radius: 8px !important;
     }
+    @media (max-width: 768px) {
+        header, header[data-testid="stHeader"] {
+            background: rgba(15, 23, 42, 0.92) !important;
+            border-bottom-color: #1E293B !important;
+        }
+        header[data-testid="stHeader"]::after {
+            color: #F1F5F9 !important;
+        }
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -2086,13 +2278,40 @@ elif _cur_slug == "customer":
 elif _cur_slug == "billing":
     st.markdown('<div class="main-title">⏱️ Billing Portal</div>', unsafe_allow_html=True)
 elif _cur_slug == "team_chat":
-    st.markdown(
-        '<div class="main-title" style="display:flex;align-items:center;gap:9px;margin-bottom:0.3rem;">'
-        '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0E7490,#0D9488);color:#fff;">'
-        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
-        '</span><span>TH Connect</span></div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown("""
+    <style>
+    @media (min-width: 769px) {
+        header[data-testid="stHeader"] { height: 0 !important; min-height: 0 !important; }
+        .block-container,
+        div[data-testid="stMainBlockContainer"],
+        div.stMainBlockContainer {
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+        }
+        section[data-testid="stSidebar"][aria-expanded="false"] ~ section[data-testid="stMain"] div[data-testid="stMainBlockContainer"],
+        section[data-testid="stSidebar"][aria-expanded="false"] ~ div div[data-testid="stMainBlockContainer"] {
+            padding-left: 52px !important;
+        }
+    }
+    @media (max-width: 768px) {
+        div[data-testid="stMainBlockContainer"],
+        div.stMainBlockContainer,
+        .block-container {
+            padding: 52px 0 0 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+        }
+        iframe[height="760"] {
+            height: calc(100dvh - 52px) !important;
+            min-height: 420px !important;
+        }
+    }
+    section[data-testid="stMain"] [data-testid="stVerticalBlock"] {
+        gap: 0 !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 else:
     st.markdown('<div class="main-title">⚡ Vendor Rate Standardizer</div>', unsafe_allow_html=True)
 

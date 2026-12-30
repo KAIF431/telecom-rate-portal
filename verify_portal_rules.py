@@ -1649,6 +1649,9 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     assert 'key="th_dark_mode"' in wa_src and "render_team_chat_view(current_user, dark_mode=" in wa_src, "Website-wide Dark Mode toggle / native sync missing"
     assert "lastMessageDeliveredTo" in tc_src and "metaDeliv" in tc_src and "filter: invert(" not in wa_src and 'data-theme="dark"' in _tc.build_team_chat_html({"username": "kaif"}, dark_mode=True), "TH Connect delivered ticks sync or clean dark mode CSS missing"
     assert "th_connect_last_chat_" in tc_src and "sidebar-section-lbl" in tc_src and "welcome-emblem" in tc_src, "TH Connect auto-open, team roster list, or clean welcome missing"
+    assert "tickSvg(" in tc_src and "is-visual" in tc_src and "rtUserPrefs/${{me.uid}}/thChatThemes" in tc_src and "height=760" in tc_src, "TH Connect SVG ticks, transparent file card, RTDB-safe themes, or full-bleed iframe missing"
+    assert all(os.path.exists(os.path.join(root_dir, "static", fn)) for fn in ("icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.svg", "manifest.json")), "PWA static assets missing"
+    assert "_inject_runtime_pwa_head" in wa_src and "th-pwa-logo-v3" in wa_src and "100dvh" in wa_src and 'header[data-testid="stHeader"]::after' in wa_src, "TH logo favicon / PWA manifest / mobile app layout missing"
     _r_u, _h_u = _tc._load_team_roster_and_hidden_handles(exclude_username="testuser", viewer_role="user")
     _r_a, _h_a = _tc._load_team_roster_and_hidden_handles(exclude_username="kaif", viewer_role="super_admin")
     assert "th_kaif" in _h_u and _h_a == [], f"Hidden admin handles mismatch: user={_h_u}, super_admin={_h_a}"
