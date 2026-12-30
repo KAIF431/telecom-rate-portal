@@ -1684,7 +1684,10 @@ New Zealand NCLI $0.0185
     f_info = fut_fn(df_f, today_d)
     assert f_info["count"] == 2 and f_info["min_date"] == "2027-01-05" and f_info["max_date"] == "2027-01-10", f_info
 
-    print("[PASS] 25. Customer $ + noise stripping, inline pulse Quick Paste, future-date highlight, UI de-clutter, and Team Chat isolation verified.")
+    # 6) Billing Pulse in Customer change_summary must show actual Min/Inc (e.g. 60/60, 1/1), never placeholder text
+    assert '"Country Billing"' not in wa_src, "Placeholder 'Country Billing' should not be hardcoded for Customer Billing Pulse!"
+
+    print("[PASS] 25. Customer $ + noise stripping, inline pulse Quick Paste, actual Billing Pulse display, future-date highlight, UI de-clutter, and Team Chat isolation verified.")
 
 
 if __name__ == "__main__":

@@ -3781,13 +3781,22 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
 
                 total_rows_updated += matched_count
                 dest_labels_for_name.append(f"{clean_dest} {trend}")
-                pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Country Billing"
+                if min_val is not None and inc_val is not None:
+                    pulse_disp = f"{min_val}/{inc_val}"
+                else:
+                    _p_pairs = []
+                    for _mv, _iv in zip(df.loc[match_mask, 'Minimum'].tolist(), df.loc[match_mask, 'Increment'].tolist()):
+                        _ps = f"{str(_mv).strip()}/{str(_iv).strip()}"
+                        if _ps not in _p_pairs and re.match(r'^\d+/\d+$', _ps):
+                            _p_pairs.append(_ps)
+                    pulse_disp = ", ".join(_p_pairs[:3]) if _p_pairs else "Standard"
                 change_summary.append({
                     "destination": clean_dest,
                     "scope": eff_scope,
                     "old_rate": f"{old_avg_rate:.4f}",
                     "new_rate": formatted_new_rate,
                     "pulse": pulse_disp,
+                    "_codes": [str(c).strip() for c in df.loc[match_mask, 'Dial Code'].dropna().tolist()],
                     "trend": trend.upper(),
                     "diff": rate_diff,
                     "rows_updated": matched_count,
@@ -3821,7 +3830,15 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
                             touched_dial_codes.add(c_code)
                             if min_val is not None and inc_val is not None:
                                 manual_override_codes.add(c_code)
-                        pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Country Billing"
+                        if min_val is not None and inc_val is not None:
+                            pulse_disp = f"{min_val}/{inc_val}"
+                        else:
+                            _imp_pairs = []
+                            for _mv, _iv in zip(df_new_rows['Minimum'].tolist(), df_new_rows['Increment'].tolist()):
+                                _ps = f"{str(_mv).strip()}/{str(_iv).strip()}"
+                                if _ps not in _imp_pairs and re.match(r'^\d+/\d+$', _ps):
+                                    _imp_pairs.append(_ps)
+                            pulse_disp = ", ".join(_imp_pairs[:3]) if _imp_pairs else "Standard"
                         added_from_master_summary.append({
                             "destination": clean_dest,
                             "scope": eff_scope,
@@ -4043,12 +4060,13 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
 
                 total_rows_updated += matched_count
                 dest_labels_for_name.append(f"{clean_dest} {trend}")
-                pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Country Billing"
+                pulse_disp = f"{min_val}/{inc_val}" if (min_val is not None and inc_val is not None) else "Standard"
                 change_summary.append({
                     "destination": clean_dest,
                     "scope": eff_scope,
                     "new_rate": formatted_new_rate,
                     "pulse": pulse_disp,
+                    "_codes": [str(c).strip() for c in df.loc[match_mask, 'Dial Code'].dropna().tolist()],
                     "rows_updated": matched_count,
                     "date_rows_updated": int(date_mask.sum()),
                     "is_new_deck": True
@@ -4064,6 +4082,23 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
     pre_mm = _audit_mismatches_filtered(df, manual_override_codes=manual_override_codes_new)
     if pre_mm:
         df = bm.apply_standard_billing_to_dataframe(df, pre_mm)
+
+    # Refresh Billing Pulse column in summary table with actual applied Min/Inc (e.g. 60/60, 1/1)
+    if change_summary:
+        _dc_pulse_map = {
+            str(_c).strip(): f"{str(_m).strip()}/{str(_i).strip()}"
+            for _c, _m, _i in zip(df['Dial Code'].tolist(), df['Minimum'].tolist(), df['Increment'].tolist())
+        }
+        for _cs in change_summary:
+            _codes_cs = _cs.pop("_codes", None) or []
+            if _cs.get("pulse") == "Standard" and _codes_cs:
+                _seen_p = []
+                for _c in _codes_cs:
+                    _pv = _dc_pulse_map.get(_c)
+                    if _pv and _pv not in _seen_p:
+                        _seen_p.append(_pv)
+                if _seen_p:
+                    _cs["pulse"] = ", ".join(_seen_p[:3])
 
     # Audit entire generated deck against Country Billing.xlsx (should be 0 mismatches unless explicitly overridden)
     mismatches = _audit_mismatches_filtered(df, manual_override_codes=manual_override_codes_new)
@@ -4445,6 +4480,21 @@ def _commit_portal_billing_fix(item, df_curr, chosen_mm, all_mm, is_customer=Fal
     if is_customer:
         item["xl_bytes"] = new_xl_bytes
         item["csv_bytes"] = new_csv_bytes
+        if item.get("change_summary") and df_fixed is not None:
+            _dc_pmap = {
+                str(_c).strip(): f"{str(_m).strip()}/{str(_i).strip()}"
+                for _c, _m, _i in zip(df_fixed['Dial Code'].tolist(), df_fixed['Minimum'].tolist(), df_fixed['Increment'].tolist())
+            }
+            for _cs in item["change_summary"]:
+                _codes_cs = _cs.get("_codes") or []
+                if _codes_cs:
+                    _sp = []
+                    for _c in _codes_cs:
+                        _pv = _dc_pmap.get(_c)
+                        if _pv and _pv not in _sp:
+                            _sp.append(_pv)
+                    if _sp:
+                        _cs["pulse"] = ", ".join(_sp[:3])
     else:
         cp = item.get("cached_path")
         if cp:
