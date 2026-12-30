@@ -11087,12 +11087,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - Munitel GmbH (Vendor PRM NFS) A to Z Various same, new Aliba.xlsx"
+    },
+    {
+      "deck_id": "9be8eb434f6953d1f8b0",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:44:51",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall Teloz NFS (Vendor CLI) A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "917bdd6a9ca6c58e6b54",
-    "65289da7d59485d93e57",
-    "79bb76cd19dc6d0be163",
     "50bc8bb985809d2e08de",
     "ed2a61aa771ed384b16f",
     "82c58667b6ba047c08fa",
@@ -11589,7 +11595,10 @@
     "2469a152081b738d79c6",
     "89d1010bd085b66ceeeb",
     "aa8c7a0cc925b01e0e13",
-    "2b6786b9078bcb2a30e3"
+    "2b6786b9078bcb2a30e3",
+    "9be8eb434f6953d1f8b0",
+    "3cdc894e68ec3c1ecb41",
+    "917bdd6a9ca6c58e6b54"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
