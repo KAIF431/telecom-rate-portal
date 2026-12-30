@@ -11105,11 +11105,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - Munitel GmbH (Vendor STD NFS) A to Z Various same, new Aliba.xlsx"
+    },
+    {
+      "deck_id": "b5d3feb28dfdb24ba8a7",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:51:13",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - GLM TELECOM ( Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "6d22a9b2787137a07b55",
-    "8e99da4fb18baf65f2c1",
     "a5aba56426f10dddaaad",
     "2905f98eb7cc9fcb4de7",
     "d0f84a5c9d10910fba84",
@@ -11607,7 +11614,9 @@
     "42705b3ed001921716f5",
     "65289da7d59485d93e57",
     "79bb76cd19dc6d0be163",
-    "50bc8bb985809d2e08de"
+    "50bc8bb985809d2e08de",
+    "b5d3feb28dfdb24ba8a7",
+    "6d22a9b2787137a07b55"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
