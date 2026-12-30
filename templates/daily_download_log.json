@@ -11123,11 +11123,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - Terminium Telecom NFS (Vendor CC) A to Z Updated Aliba.xlsx"
+    },
+    {
+      "deck_id": "9242fd37989d7f7838ad",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:56:19",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Blue Dragon Teloz NFS (Vendor CLI) A to Z Updated Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2a1035bebdbabb8d7098",
-    "f0e59fa8d078d3a92de5",
     "435f5c0b49f3ead2aa12",
     "3025aa64853fb5512c16",
     "b542317938c334c12a8c",
@@ -11625,7 +11632,9 @@
     "6d22a9b2787137a07b55",
     "fd90243ade9fc0cfa3c7",
     "8e99da4fb18baf65f2c1",
-    "a5aba56426f10dddaaad"
+    "a5aba56426f10dddaaad",
+    "9242fd37989d7f7838ad",
+    "2a1035bebdbabb8d7098"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
