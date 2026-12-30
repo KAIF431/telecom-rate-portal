@@ -11060,11 +11060,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - EasyVoipCall (Vendor CC) A to Z Various same Aliba.xlsx"
+    },
+    {
+      "deck_id": "a352b71a3464635ba378",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:37:44",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "Name ETELIX.COM (Vendor CLI) A to Z Various inc, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "1b56f3f4264c1e197aae",
-    "2469a152081b738d79c6",
     "89d1010bd085b66ceeeb",
     "964a1ee4e8525c4bd965",
     "870fdcb1d3fbf75df509",
@@ -11562,7 +11569,9 @@
     "1dac22c8650521b266c7",
     "0fd92d7180a0edae44f0",
     "8fefad86c2d18886b40e",
-    "7fbd5741b8777bedef31"
+    "7fbd5741b8777bedef31",
+    "a352b71a3464635ba378",
+    "1b56f3f4264c1e197aae"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
