@@ -1643,9 +1643,10 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     assert "th_" in tc_src and "render_team_chat_view" in tc_src and "#0E7490" in tc_src, "Team Chat namespace/theme missing"
     assert "ensurePortalSso" in tc_src and "_derive_th_chat_sso_key" in tc_src and "TEAM_ROSTER" in tc_src, "Team Chat seamless SSO / roster missing"
     assert "PRESENCE_TIMEOUT_MS = 10000" in tc_src and "isPresenceHiddenForPeer" in tc_src and "HIDDEN_PRESENCE_SET" in tc_src, "10s Last Seen / Admin presence privacy missing"
+    import team_chat as _tc
+    assert "formatDateLabel(ts)" in tc_src and 'id="stat-chats-count"' not in tc_src and r"(?<![\w])_[^_\n]+_(?![\w])" in _tc.build_team_chat_html({"username": "kaif", "name": "Kaif", "role": "super_admin"}), "formatDateLabel / clean welcome / underscore-safe formatting check failed"
     assert "header-theme-btn" not in tc_src and 'name="theme"' not in tc_src, "Dark mode controls must be removed from TH Connect"
     assert 'key="th_dark_mode"' in wa_src and "render_team_chat_view(current_user, dark_mode=" in wa_src, "Website-wide Dark Mode toggle / native sync missing"
-    import team_chat as _tc
     _r_u, _h_u = _tc._load_team_roster_and_hidden_handles(exclude_username="testuser", viewer_role="user")
     _r_a, _h_a = _tc._load_team_roster_and_hidden_handles(exclude_username="kaif", viewer_role="super_admin")
     assert "th_kaif" in _h_u and _h_a == [], f"Hidden admin handles mismatch: user={_h_u}, super_admin={_h_a}"

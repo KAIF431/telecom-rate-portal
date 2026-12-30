@@ -219,20 +219,11 @@ html, body {{
   background: var(--bg-main);
 }}
 .welcome-card {{
-  max-width: 420px; width: 100%; padding: 26px 24px; border-radius: 14px;
-  background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--shadow);
-  text-align: center; display: flex; flex-direction: column; align-items: center;
+  max-width: 340px; width: 100%; padding: 20px; border-radius: 10px;
+  background: var(--bg-card); border: 1px solid var(--border-color);
+  text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
 }}
-.welcome-logo {{ border-radius: 12px; margin-bottom: 10px; }}
-.welcome-card h2 {{ font-size: 1.2rem; font-weight: 700; margin-bottom: 2px; color: var(--text-main); letter-spacing: -0.01em; }}
-.welcome-sub {{ font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px; }}
-.welcome-stats-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 12px; width: 100%; }}
-.welcome-stat-card {{
-  background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px;
-  padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-}}
-.welcome-stat-card strong {{ font-size: 0.98rem; color: var(--primary); font-weight: 700; }}
-.welcome-stat-card span {{ font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }}
+.welcome-card h2 {{ font-size: 1.02rem; font-weight: 700; margin: 0; color: var(--text-main); }}
 .welcome-online-chips {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }}
 .online-chip {{
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
@@ -716,16 +707,8 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
         <div class="chat-welcome" id="chat-welcome">
           <div class="welcome-card">
             <h2>Select a conversation</h2>
-            <p class="welcome-sub">Message teammates or share rate updates directly inside Telecom Hub</p>
-            <div class="welcome-stats-grid">
-              <div class="welcome-stat-card"><strong id="stat-chats-count">0</strong><span>Chats</span></div>
-              <div class="welcome-stat-card"><strong id="stat-unread-count">0</strong><span>Unread</span></div>
-              <div class="welcome-stat-card"><strong id="stat-online-count">0</strong><span>Online</span></div>
-              <div class="welcome-stat-card"><strong id="stat-starred-count">0</strong><span>Starred</span></div>
-            </div>
             <div class="welcome-online-chips hidden" id="welcome-online-chips"></div>
-            <div class="welcome-unread-list hidden" id="welcome-unread-list"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
               <button type="button" class="btn btn-primary btn-sm" id="welcome-new-chat-btn">+ New Chat</button>
               <button type="button" class="btn btn-secondary btn-sm" id="welcome-saved-btn">★ Saved Notes</button>
             </div>
@@ -1019,7 +1002,10 @@ const customAuth = {{
       const user = cred.user;
       localStorage.removeItem(`th_chat_lock_${{unameLower}}`);
       localStorage.setItem(SESSION_META_KEY, JSON.stringify({{ uid: user.uid, issuedAt: now, lastActive: now, ua: getUaFingerprint() }}));
-      await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256).catch(() => {{}});
+      try {{
+        const mSnap = await rtdbGet(rtdbRef(rtdb, `members/${{user.uid}}`));
+        if (!mSnap.exists()) await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256);
+      }} catch {{}}
       const disp = stripThPrefix(PORTAL_DISPLAY || user.displayName || rawClean);
       if (user.displayName !== disp) await updateProfile(user, {{ displayName: disp }}).catch(() => {{}});
       setDoc(doc(db, 'usernames', fbHandle), {{ uid: user.uid, username: rawClean, createdAt: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
@@ -1066,7 +1052,10 @@ const customAuth = {{
       }}
       if (!user) throw new Error('Could not initialize TH Connect session.');
       localStorage.setItem(SESSION_META_KEY, JSON.stringify({{ uid: user.uid, issuedAt: now, lastActive: now, ua: getUaFingerprint() }}));
-      await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256).catch(() => {{}});
+      try {{
+        const mSnap = await rtdbGet(rtdbRef(rtdb, `members/${{user.uid}}`));
+        if (!mSnap.exists()) await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256);
+      }} catch {{}}
       if (user.displayName !== disp) await updateProfile(user, {{ displayName: disp }}).catch(() => {{}});
       await setDoc(doc(db, 'usernames', fbHandle), {{ uid: user.uid, username: rawClean, createdAt: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
       await setDoc(doc(db, 'users', user.uid), {{ uid: user.uid, username: disp, usernameLower: fbHandle, isOnline: true, notBefore: 0, lastSeen: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
@@ -1866,7 +1855,7 @@ const chatEngine = {{
     if (wasNearBottom) {{ container.scrollTop = container.scrollHeight; }}
   }},
   appendFormattedSegment(parent, segment) {{
-    const tokenRe = /(\\|\\|[^|]+\\|\\||\\*[^*\\n]+\\*|_[^_\\n]+_|~[^~\\n]+~|`[^`\\n]+`)/g;
+    const tokenRe = /(\\|\\|[^|]+\\|\\||`[^`\\n]+`|(?<![\\w*])\\*[^*\\n]+\\*(?![\\w*])|(?<![\\w])_[^_\\n]+_(?![\\w])|(?<![\\w~])~[^~\\n]+~(?![\\w~]))/g;
     let last = 0, m;
     while ((m = tokenRe.exec(segment)) !== null) {{
       if (m.index > last) parent.appendChild(document.createTextNode(segment.slice(last, m.index)));
@@ -2324,6 +2313,18 @@ const chatEngine = {{
     localStorage.setItem('th-chat-privacy', on ? '1' : '0');
     showToast(on ? 'Privacy Shield ON (hover to read)' : 'Privacy Shield OFF');
   }},
+  formatDateLabel(ts) {{
+    if (!ts) return 'Today';
+    const d = new Date(ts?.toDate ? ts.toDate() : ts);
+    if (Number.isNaN(d.getTime())) return 'Today';
+    const now = new Date();
+    const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const diff = Math.round((d0 - t0) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    return d.toLocaleDateString([], d.getFullYear() === now.getFullYear() ? {{ day: 'numeric', month: 'short' }} : {{ day: 'numeric', month: 'short', year: 'numeric' }});
+  }},
   formatTime(ts) {{ return ts ? new Date(ts?.toDate ? ts.toDate() : ts).toLocaleTimeString([], {{ hour: '2-digit', minute: '2-digit' }}) : '...'; }},
   formatSidebarTime(ts) {{
     if (!ts) return ''; const d = new Date(ts?.toDate ? ts.toDate() : ts); if (Number.isNaN(d.getTime())) return '';
@@ -2483,7 +2484,10 @@ document.addEventListener('DOMContentLoaded', () => {{
       }}
       const now = Date.now();
       localStorage.setItem(SESSION_META_KEY, JSON.stringify({{ uid: user.uid, issuedAt: now, lastActive: now, ua: getUaFingerprint() }}));
-      await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256).catch(() => {{}});
+      try {{
+        const mSnap = await rtdbGet(rtdbRef(rtdb, `members/${{user.uid}}`));
+        if (!mSnap.exists()) await rtdbSet(rtdbRef(rtdb, `members/${{user.uid}}`), INVITE_SHA256);
+      }} catch {{}}
       const disp = stripThPrefix(PORTAL_DISPLAY || PORTAL_USER || user.displayName || 'User');
       if (user.displayName !== disp) await updateProfile(user, {{ displayName: disp }}).catch(() => {{}});
       setDoc(doc(db, 'usernames', curHandle || ssoHandle), {{ uid: user.uid, username: stripThPrefix(PORTAL_USER || curHandle), createdAt: serverTimestamp() }}, {{ merge: true }}).catch(() => {{}});
