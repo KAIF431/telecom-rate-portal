@@ -11312,11 +11312,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "CC Acepeak A to Z new kaif.xlsx"
+    },
+    {
+      "deck_id": "07498f91521eab570a0d",
+      "date_ist": "2026-12-30",
+      "time_ist": "18:29:17",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "QUICKCOM - AJOXI (Customer CC) Mexico dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a4bdb01c19dea1ac9bdc",
-    "a1fa4b734095ac519289",
     "9e5bcb48cfb3f69e0b19",
     "f81a8749ae0c4c7d1e12",
     "302a2ab4e2a77a89d002",
@@ -11814,7 +11821,9 @@
     "28718188be2fdc52db71",
     "1eed5c93615039c7d930",
     "688f2b349f867f953db4",
-    "76dd991f3ee88f73b535"
+    "76dd991f3ee88f73b535",
+    "07498f91521eab570a0d",
+    "a4bdb01c19dea1ac9bdc"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
