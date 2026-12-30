@@ -11042,19 +11042,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name - Asia Access Telecom (Vendor CC) A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "be6a252f0b1642ba0533",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:36:28",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall Rozper NFS (Vendor CC) A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4e036c54a85487c67967",
-    "20886088eff7cecac1a6",
-    "8ebd8aa85533163222cd",
-    "8287373c7704eb667ca4",
-    "1557a591201ec32a364e",
-    "cddb15523f5bc11ef8c4",
-    "92daf003870907e0c98a",
-    "1dac22c8650521b266c7",
-    "0fd92d7180a0edae44f0",
-    "8fefad86c2d18886b40e",
     "7fbd5741b8777bedef31",
     "b6b7b989fce5769d53e3",
     "d038027e68b46e983823",
@@ -11544,7 +11543,17 @@
     "9257db634ddf7ec220b8",
     "de8e5bab9357b3259302",
     "7eec2c442c8cad3d164b",
-    "cf8fb788513c496d4eee"
+    "cf8fb788513c496d4eee",
+    "be6a252f0b1642ba0533",
+    "4d43c7ca489c4b2ce531",
+    "6a5c728b6fa706c4ffff",
+    "3ea665f103d68c82996e",
+    "6f14b935052f7d0c8651",
+    "9227dc36db5ea2d805c0",
+    "d6a974b1a45ffdd70746",
+    "8e25161bd4f1a6306126",
+    "82ca9fe4ef40331657d5",
+    "4e036c54a85487c67967"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
