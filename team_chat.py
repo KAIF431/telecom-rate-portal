@@ -92,15 +92,15 @@ def build_team_chat_html(current_user=None, dark_mode=False):
   --primary: #0E7490;
   --primary-hover: #0891B2;
   --accent: #0E7490;
-  --bg-outer: #F0F9FF;
-  --bg-main: #F0F9FF;
+  --bg-outer: #F8FAFC;
+  --bg-main: #F8FAFC;
   --bg-card: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #E0F2FE;
+  --bg-elevated: #F1F5F9;
   --bg-glass: rgba(255, 255, 255, 0.96);
   --text-main: #0F172A;
-  --text-muted: #475569;
-  --border-color: #BAE6FD;
+  --text-muted: #64748B;
+  --border-color: #E2E8F0;
   --msg-sent-bg: linear-gradient(135deg, #0E7490 0%, #0891B2 100%);
   --msg-received-bg: #FFFFFF;
   --shadow: 0 1px 4px rgba(12, 74, 110, 0.04);
@@ -216,14 +216,21 @@ html, body {{
 }}
 .chat-welcome {{
   flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px;
-  background: var(--bg-main);
+  background: #F8FAFC;
 }}
+[data-theme="dark"] .chat-welcome {{ background: #0B1220; }}
 .welcome-card {{
-  max-width: 340px; width: 100%; padding: 20px; border-radius: 10px;
-  background: var(--bg-card); border: 1px solid var(--border-color);
+  max-width: 340px; width: 100%; padding: 12px; border-radius: 0;
+  background: transparent; border: none; box-shadow: none;
   text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
 }}
-.welcome-card h2 {{ font-size: 1.02rem; font-weight: 700; margin: 0; color: var(--text-main); }}
+.welcome-emblem {{
+  width: 52px; height: 52px; border-radius: 14px;
+  background: rgba(14, 116, 144, 0.1); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+}}
+.welcome-card h2 {{ font-size: 1.04rem; font-weight: 700; margin: 0; color: var(--text-main); }}
+.welcome-hint {{ font-size: 0.82rem; color: var(--text-muted); margin: 0; }}
 .welcome-online-chips {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }}
 .online-chip {{
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
@@ -265,10 +272,19 @@ html, body {{
 .sidebar-search-bar {{ padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; }}
 .sidebar-search-bar input {{
   width: 100%; padding: 7px 11px; border-radius: 8px;
-  border: 1px solid var(--border-color); background: var(--bg-main);
-  color: var(--text-main); font-size: 0.84rem; outline: none;
+  border: 1px solid #CBD5E1; background: var(--bg-main);
+  color: var(--text-main); font-size: 0.84rem; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
 }}
-.sidebar-search-bar input:focus {{ border-color: var(--primary); }}
+[data-theme="dark"] .sidebar-search-bar input {{ border-color: #334155; }}
+.sidebar-search-bar input:focus {{ border-color: var(--primary); box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.12); }}
+.sidebar-section-lbl {{
+  font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted); padding: 10px 8px 4px;
+}}
+.team-member-chip-tag {{
+  font-size: 0.69rem; font-weight: 600; color: var(--primary); background: rgba(14, 116, 144, 0.1);
+  padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+}}
 .sidebar-tabs {{
   display: flex; gap: 3px; margin: 2px 10px 8px; padding: 3px;
   background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 8px;
@@ -711,9 +727,13 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
       <div class="chat-main-pane">
         <div class="chat-welcome" id="chat-welcome">
           <div class="welcome-card">
+            <div class="welcome-emblem">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            </div>
             <h2>Select a conversation</h2>
+            <p class="welcome-hint">Choose a teammate from Chats or start a new chat below</p>
             <div class="welcome-online-chips hidden" id="welcome-online-chips"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
               <button type="button" class="btn btn-primary btn-sm" id="welcome-new-chat-btn">+ New Chat</button>
               <button type="button" class="btn btn-secondary btn-sm" id="welcome-saved-btn">★ Saved Notes</button>
             </div>
@@ -1253,6 +1273,7 @@ const chatEngine = {{
   onUserSignedIn(user) {{
     this.currentUser = user;
     this._peersLoaded = false;
+    this._autoOpenedOnce = false;
     this.sidebarSearch = '';
     const sInput = document.getElementById('sidebar-search-input');
     if (sInput) sInput.value = '';
@@ -1627,7 +1648,7 @@ const chatEngine = {{
 
     list.innerHTML = '';
     if (sorted.length === 0) {{
-      list.innerHTML = this._peersLoaded ? '<p class="empty-state">No chats yet — click + above</p>' : '<p class="empty-state">Loading chats...</p>';
+      list.innerHTML = this._peersLoaded ? '<p class="empty-state" style="padding:10px 8px;margin:0;font-size:0.82rem;color:var(--text-muted);">No active chats yet</p>' : '<p class="empty-state" style="padding:10px 8px;margin:0;font-size:0.82rem;color:var(--text-muted);">Loading chats...</p>';
     }} else {{
       const myUid = this.currentUser?.uid;
       sorted.forEach((p) => {{
@@ -1650,6 +1671,48 @@ const chatEngine = {{
         btn.onclick = () => this.openChatWith(p);
         list.appendChild(btn);
       }});
+    }}
+
+    // Always list remaining Telecom Hub team members directly in sidebar under "Team"
+    if (tab === 'all') {{
+      const existingHandles = new Set((this.peers || []).map((p) => toFbHandle(p.username || p.usernameLower || '')));
+      const remainingTeam = (TEAM_ROSTER || []).filter((tm) => {{
+        const th = toFbHandle(tm.username);
+        if (th && existingHandles.has(th)) return false;
+        if (q && !tm.name.toLowerCase().includes(q) && !tm.username.toLowerCase().includes(q)) return false;
+        return true;
+      }});
+      if (remainingTeam.length > 0) {{
+        const secLbl = document.createElement('div');
+        secLbl.className = 'sidebar-section-lbl';
+        secLbl.textContent = 'Team';
+        list.appendChild(secLbl);
+        remainingTeam.forEach((tm) => {{
+          const isPendingSent = (this._rtSentReqs || []).some((sr) => toFbHandle(sr.toUsername) === toFbHandle(tm.username));
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sidebar-chat-item';
+          const av = document.createElement('div'); av.className = 'avatar-sm';
+          this.setAvatarContent(av, tm.name, '', 'all');
+          const meta = document.createElement('div'); meta.className = 'sidebar-chat-meta';
+          meta.innerHTML = `<div class="sidebar-chat-row"><span class="sidebar-chat-name">${{escapeHtml(tm.name)}}</span><span class="team-member-chip-tag">${{isPendingSent ? 'Pending' : 'Message'}}</span></div><div class="sidebar-chat-row"><span class="sidebar-chat-preview">@${{escapeHtml(tm.username)}}</span></div>`;
+          btn.appendChild(av); btn.appendChild(meta);
+          btn.onclick = () => this.startChatByUsername(tm.username);
+          list.appendChild(btn);
+        }});
+      }}
+    }}
+
+    // Auto-open last active conversation on desktop so right pane isn't empty on launch
+    if (!this._autoOpenedOnce && !this.currentChatId && this._peersLoaded && window.innerWidth > 768 && (this.peers || []).length > 0) {{
+      this._autoOpenedOnce = true;
+      let targetPeer = null;
+      try {{
+        const lastCid = localStorage.getItem(`th_connect_last_chat_${{this.currentUser?.uid}}`);
+        if (lastCid) targetPeer = (this.peers || []).find((p) => (p.chatId || getChatId(this.currentUser?.uid, p.uid)) === lastCid) || null;
+      }} catch {{}}
+      if (!targetPeer) targetPeer = (this.peers || [])[0];
+      if (targetPeer) setTimeout(() => {{ if (!this.currentChatId) this.openChatWith(targetPeer); }}, 0);
     }}
     this.renderWelcomeDashboard();
   }},
@@ -1711,6 +1774,8 @@ const chatEngine = {{
     if (this.unsubChat) {{ this.unsubChat(); this.unsubChat = null; }}
     if (this.unsubMessages) {{ this.unsubMessages(); this.unsubMessages = null; }}
     this.clearReplyOrEdit();
+    this._autoOpenedOnce = true;
+    try {{ if (this.currentUser?.uid) localStorage.removeItem(`th_connect_last_chat_${{this.currentUser.uid}}`); }} catch {{}}
     this.currentPeer = null; this.currentChatId = null; this.messages = [];
     this.renderSidebarPeers();
     document.querySelector('.chat-shell')?.classList.add('no-chat-open');
@@ -1725,6 +1790,8 @@ const chatEngine = {{
     this.currentPeer = peer; this.updatePeerHeader(peer);
     const chatId = peer.chatId || getChatId(me.uid, peer.uid);
     this.currentChatId = chatId;
+    this._autoOpenedOnce = true;
+    try {{ if (!peer.isSelf) localStorage.setItem(`th_connect_last_chat_${{me.uid}}`, chatId); }} catch {{}}
     delete this.chatUnreadMap[chatId];
     if (this.userPrefs?.manualUnread?.[chatId]) rtdbRemove(rtdbRef(rtdb, `rtUserPrefs/${{me.uid}}/manualUnread/${{chatId}}`)).catch(() => {{}});
     this.updatePinChatButton();

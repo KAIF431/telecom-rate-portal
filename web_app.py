@@ -2086,7 +2086,13 @@ elif _cur_slug == "customer":
 elif _cur_slug == "billing":
     st.markdown('<div class="main-title">⏱️ Billing Portal</div>', unsafe_allow_html=True)
 elif _cur_slug == "team_chat":
-    st.markdown('<div class="main-title">💬 TH Connect</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="main-title" style="display:flex;align-items:center;gap:9px;margin-bottom:0.3rem;">'
+        '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0E7490,#0D9488);color:#fff;">'
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
+        '</span><span>TH Connect</span></div>',
+        unsafe_allow_html=True,
+    )
 else:
     st.markdown('<div class="main-title">⚡ Vendor Rate Standardizer</div>', unsafe_allow_html=True)
 
