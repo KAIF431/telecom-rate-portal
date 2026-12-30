@@ -492,6 +492,7 @@ st.markdown("""
         padding-left: 0 !important;
         overflow-x: hidden !important;
     }
+    [data-testid="stElementContainer"][height="0px"],
     [data-testid="stElementContainer"]:has(iframe[height="0"]),
     div.element-container:has(iframe[height="0"]) {
         display: none !important;
@@ -827,10 +828,22 @@ st.markdown("""
     }
 
     /* Clean SaaS Card Container Styling (no re-entry fade jumps on reruns) */
-    /* Full-bleed edge-to-edge TH Connect iframe */
-    iframe[height="760"] {
-        height: 100vh !important;
-        min-height: 540px !important;
+    /* Full-bleed edge-to-edge TH Connect iframe (supports both Streamlit height="760px" wrapper and iframe[height="760"]) */
+    [data-testid="stElementContainer"][height="760px"],
+    div.element-container[height="760px"],
+    [data-testid="stElementContainer"]:has(iframe[height="760"]) {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+    iframe[height="760"],
+    [data-testid="stElementContainer"][height="760px"] > iframe[data-testid="stIFrame"] {
+        height: 100% !important;
+        min-height: 0 !important;
         width: 100% !important;
         border: none !important;
         display: block !important;
@@ -2292,17 +2305,9 @@ elif _cur_slug == "team_chat":
         gap: 0 !important;
         height: 100% !important;
     }
-    section[data-testid="stMain"] [data-testid="stElementContainer"]:not(:has(iframe[height="760"])),
-    section[data-testid="stMain"] div.element-container:not(:has(iframe[height="760"])) {
+    section[data-testid="stMain"] [data-testid="stElementContainer"]:not([height="760px"]):not(:has(iframe[height="760"])):not(:has(iframe[data-testid="stIFrame"]:not([srcdoc*="d.head"]))) {
         display: none !important;
         height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    section[data-testid="stMain"] [data-testid="stElementContainer"]:has(iframe[height="760"]),
-    section[data-testid="stMain"] div.element-container:has(iframe[height="760"]) {
-        height: 100% !important;
-        flex: 1 1 auto !important;
         margin: 0 !important;
         padding: 0 !important;
     }
@@ -2315,10 +2320,18 @@ elif _cur_slug == "team_chat":
             margin: 0 !important;
             max-width: 100% !important;
             height: 100dvh !important;
+            max-height: 100dvh !important;
             overflow: hidden !important;
         }
-        iframe[height="760"] {
+        [data-testid="stElementContainer"][height="760px"],
+        div.element-container[height="760px"],
+        [data-testid="stElementContainer"]:has(iframe[height="760"]) {
             height: 100dvh !important;
+            max-height: 100dvh !important;
+        }
+        iframe[height="760"],
+        [data-testid="stElementContainer"][height="760px"] > iframe[data-testid="stIFrame"] {
+            height: 100% !important;
             min-height: 0 !important;
             width: 100% !important;
         }
@@ -2331,11 +2344,19 @@ elif _cur_slug == "team_chat":
             margin: 0 !important;
             max-width: 100% !important;
             height: 100dvh !important;
+            max-height: 100dvh !important;
             overflow: hidden !important;
         }
-        iframe[height="760"] {
+        [data-testid="stElementContainer"][height="760px"],
+        div.element-container[height="760px"],
+        [data-testid="stElementContainer"]:has(iframe[height="760"]) {
             height: calc(100dvh - 52px) !important;
-            min-height: 360px !important;
+            max-height: calc(100dvh - 52px) !important;
+        }
+        iframe[height="760"],
+        [data-testid="stElementContainer"][height="760px"] > iframe[data-testid="stIFrame"] {
+            height: 100% !important;
+            min-height: 0 !important;
             width: 100% !important;
         }
     }

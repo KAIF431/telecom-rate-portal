@@ -196,7 +196,8 @@ html, body {{
 
 @media (min-width: 769px) {{
   .chat-shell {{ border-radius: 0; border: none; border-left: 1px solid var(--border-color); box-shadow: none; }}
-  body.st-sb-collapsed .sidebar-top {{ padding-left: 56px; }}
+  body.st-sb-collapsed .chat-sidebar {{ width: 318px; min-width: 296px; }}
+  body.st-sb-collapsed .sidebar-top {{ padding-left: 54px; padding-right: 6px; }}
 }}
 .chat-shell {{ display: flex; height: 100%; width: 100%; overflow: hidden; background: var(--bg-card); }}
 .sidebar-brand {{ display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; flex: 1; }}
@@ -268,7 +269,7 @@ html, body {{
   height: 50px; padding: 0 8px 0 12px; display: flex; align-items: center; gap: 6px;
   justify-content: space-between; border-bottom: 1px solid var(--border-color);
 }}
-.sidebar-top .btn-icon {{ width: 32px; height: 32px; min-width: 32px; border-radius: 8px; }}
+.sidebar-top .btn-icon {{ width: 30px; height: 30px; min-width: 30px; border-radius: 8px; }}
 .sidebar-top .btn-icon svg {{ width: 17px; height: 17px; }}
 .sidebar-list {{ flex: 1; overflow-y: auto; padding: 8px; }}
 .sidebar-requests {{
@@ -334,7 +335,7 @@ html, body {{
 
 .chat-main-pane {{ flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; }}
 .chat-header {{
-  height: 58px; min-height: 58px; padding: 0 10px;
+  height: 58px; min-height: 58px; flex-shrink: 0; padding: 0 10px;
   background: var(--bg-glass); backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-color);
   display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 20;
@@ -518,7 +519,7 @@ html, body {{
 .reply-preview-text {{ display: block; font-size: 0.82rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 
 .chat-input-bar {{
-  background: var(--bg-glass); border: 1px solid var(--border-color); border-radius: 22px;
+  flex-shrink: 0; background: var(--bg-glass); border: 1px solid var(--border-color); border-radius: 22px;
   width: calc(100% - 24px); margin: 4px 12px 10px; padding: 5px 8px;
   display: flex; align-items: flex-end; gap: 5px; box-shadow: var(--composer-shadow);
 }}
@@ -807,6 +808,7 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
                 <button type="button" class="context-menu-item" id="mark-unread-btn" role="menuitem">Mark as Unread</button>
                 <button type="button" class="context-menu-item" id="export-chat-btn" role="menuitem">Export Chat (.txt)</button>
                 <button type="button" class="context-menu-item" id="notif-btn" role="menuitem">Notifications</button>
+                <button type="button" class="context-menu-item danger" id="clear-chat-btn" role="menuitem">Clear / Delete Chat</button>
                 <button type="button" class="context-menu-item" id="menu-close-chat-btn" role="menuitem">Close Chat</button>
               </div>
             </div>
@@ -905,8 +907,16 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
               <input type="file" id="group-icon-edit-file" accept="image/*" hidden>
               <button type="button" class="btn btn-secondary btn-sm" id="group-icon-edit-btn">Change Group Icon</button>
               <button type="button" class="btn btn-secondary btn-sm" id="group-leave-btn">Leave Group</button>
+              <button type="button" class="btn btn-sm hidden" id="group-delete-btn" style="background:rgba(220,38,38,0.1);color:#dc2626;border:1px solid rgba(220,38,38,0.3);">Delete Group</button>
+            </div>
+            <div id="group-add-member-wrap" class="hidden" style="display:flex;gap:6px;margin-bottom:8px;">
+              <select id="group-add-member-sel" style="flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-size:0.82rem;"></select>
+              <button type="button" class="btn btn-primary btn-sm" id="group-add-member-btn">+ Add</button>
             </div>
             <div id="group-members-manage" style="display:flex;flex-direction:column;gap:6px;font-size:0.82rem;"></div>
+          </div>
+          <div class="chat-info-section">
+            <button type="button" class="btn btn-sm" id="info-clear-chat-btn" style="width:100%;background:rgba(220,38,38,0.08);color:#dc2626;border:1px solid rgba(220,38,38,0.28);">Clear / Delete Chat</button>
           </div>
           <div class="chat-info-section" style="border-bottom:none;">
             <span style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:8px;">Shared Media &amp; Docs</span>
@@ -1288,7 +1298,7 @@ const chatEngine = {{
   peerUnsubs: {{}}, groupUnsubs: {{}},
   chatUnreadMap: {{}}, knownLastMsgMap: {{}},
   sidebarSearch: '', sidebarTab: 'all',
-  userPrefs: {{ pinnedChats: {{}}, starredMessages: {{}}, manualUnread: {{}}, autoClearClipboard: false, mutedChats: {{}}, chatThemes: {{}}, scheduledMessages: {{}} }},
+  userPrefs: {{ pinnedChats: {{}}, starredMessages: {{}}, manualUnread: {{}}, autoClearClipboard: false, mutedChats: {{}}, chatThemes: {{}}, scheduledMessages: {{}}, clearedChats: {{}} }},
   myProfile: {{ dpUrl: '', dpPrivacy: 'all', bio: '' }},
 
   setAvatarContent(el, name, dpUrl, dpPrivacy) {{
@@ -1396,7 +1406,8 @@ const chatEngine = {{
       this.userPrefs = {{
         pinnedChats: val.pinnedChats || {{}}, starredMessages: val.starredMessages || {{}},
         manualUnread: val.manualUnread || {{}}, autoClearClipboard: Boolean(val.autoClearClipboard),
-        mutedChats: val.mutedChats || {{}}, chatThemes: val.chatThemes || {{}}, scheduledMessages: val.scheduledMessages || {{}}
+        mutedChats: val.mutedChats || {{}}, chatThemes: val.chatThemes || {{}}, scheduledMessages: val.scheduledMessages || {{}},
+        clearedChats: val.clearedChats || {{}}
       }};
       try {{ localStorage.setItem(`th_chat_prefs_${{me.uid}}`, JSON.stringify(this.userPrefs)); }} catch {{}}
       const clipChk = document.getElementById('auto-clear-clipboard-chk');
@@ -1480,8 +1491,9 @@ const chatEngine = {{
         const rtAt = Number(mData.lastMessageTime || 0), rtSender = mData.lastMessageSender || '';
         const rtDelivered = mData.lastMessageDeliveredTo || {{}};
         if (rtSender && rtSender !== me.uid && !hasUid(rtDelivered, me.uid)) {{
-          rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{chatId}}/lastMessageDeliveredTo`), {{ [me.uid]: true }}).catch(() => {{}});
-          rtDelivered[me.uid] = true;
+          const dNow = Date.now();
+          rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{chatId}}/lastMessageDeliveredTo`), {{ [me.uid]: dNow }}).catch(() => {{}});
+          rtDelivered[me.uid] = dNow;
         }}
         if (rtSender === me.uid) delete this.chatUnreadMap[chatId];
         if (rtMetaInit && rtAt > 0 && rtAt > (this.knownLastMsgMap[chatId] || 0) && rtSender && rtSender !== me.uid) {{
@@ -1699,10 +1711,12 @@ const chatEngine = {{
       const myUid = this.currentUser?.uid;
       sorted.forEach((p) => {{
         const cid = p.chatId || getChatId(myUid, p.uid);
+        const clearedAt = Number(this.userPrefs?.clearedChats?.[cid] || 0);
+        const effLastMsg = (clearedAt > 0 && toMillis(p.lastMessageTime) <= clearedAt) ? '' : (p.lastMessage || '');
         const isSent = p.lastMessageSender === myUid;
         const isRead = isSent && !p.isGroup && hasUid(p.lastMessageReadBy, p.uid);
         const isDelivered = isRead || (isSent && !p.isGroup && (isPeerCurrentlyOnline(p) || hasUid(p.lastMessageDeliveredTo, p.uid)));
-        const unread = Boolean(manualUnreadMap[cid]) || (this.chatUnreadMap[cid] > 0) || (!isSent && Boolean(p.lastMessage) && !hasUid(p.lastMessageReadBy, myUid));
+        const unread = Boolean(manualUnreadMap[cid]) || (this.chatUnreadMap[cid] > 0) || (!isSent && Boolean(effLastMsg) && !hasUid(p.lastMessageReadBy, myUid));
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `sidebar-chat-item ${{this.currentChatId === cid ? 'active' : ''}}`;
@@ -1710,8 +1724,8 @@ const chatEngine = {{
         this.setAvatarContent(av, this.getPeerName(p), p.dpUrl, p.dpPrivacy);
         const meta = document.createElement('div'); meta.className = 'sidebar-chat-meta';
         const pinBadge = pinnedMap[p.uid] ? '<span class="sidebar-pin-badge">📌</span>' : '';
-        const previewTxt = p.isTyping ? '<span style="color:var(--accent);font-weight:600;">typing...</span>' : escapeHtml(p.lastMessage || (p.isGroup ? 'Group chat' : 'Say hello'));
-        const tickHtml = isSent && p.lastMessage ? `<span class="msg-tick ${{isRead ? 'read' : ''}}">${{tickSvg(isDelivered, false)}}</span> ` : '';
+        const previewTxt = p.isTyping ? '<span style="color:var(--accent);font-weight:600;">typing...</span>' : escapeHtml(effLastMsg || (p.isGroup ? 'Group chat' : 'Say hello'));
+        const tickHtml = isSent && effLastMsg ? `<span class="msg-tick ${{isRead ? 'read' : ''}}">${{tickSvg(isDelivered, false)}}</span> ` : '';
         meta.innerHTML = `<div class="sidebar-chat-row"><span class="sidebar-chat-name">${{pinBadge}}${{escapeHtml(this.getPeerName(p))}}</span><span class="sidebar-chat-time">${{this.formatSidebarTime(p.lastMessageTime)}}</span></div><div class="sidebar-chat-row"><span class="sidebar-chat-preview">${{tickHtml}}${{previewTxt}}</span>${{unread ? '<span class="unread-badge">1</span>' : ''}}</div>`;
         btn.appendChild(av); btn.appendChild(meta);
         btn.onclick = () => this.openChatWith(p);
@@ -1877,7 +1891,8 @@ const chatEngine = {{
       if (this.currentChatId !== chatId) return;
       this._rtMessages = Object.entries(snap.val() || {{}}).map(([id, m]) => ({{ id, _isRtdb: true, ...m }})).sort((a, b) => toMillis(a.timestamp || a.clientTime) - toMillis(b.timestamp || b.clientTime));
       this._rtLoaded = true;
-      this.messages = this._rtMessages;
+      const _clAt = Number(this.userPrefs?.clearedChats?.[chatId] || 0);
+      this.messages = _clAt > 0 ? this._rtMessages.filter((m) => toMillis(m.timestamp || m.clientTime) > _clAt) : this._rtMessages;
       if (this.messages.length > 0 && this.currentPeer && !this.currentPeer.isSelf && !this.currentPeer.isGroup) {{
         const last = this.messages[this.messages.length - 1];
         const metaObj = this._rtMetaByChatId?.[chatId] || {{}};
@@ -1903,6 +1918,10 @@ const chatEngine = {{
   renderMessages() {{
     const listEl = document.getElementById('messages-list'), container = document.getElementById('messages-container');
     if (!listEl || !container) return;
+    const _clAt = Number(this.userPrefs?.clearedChats?.[this.currentChatId] || 0);
+    if (_clAt > 0 && Array.isArray(this._rtMessages)) {{
+      this.messages = this._rtMessages.filter((m) => toMillis(m.timestamp || m.clientTime) > _clAt);
+    }}
     if (this.messages.length === 0) {{ listEl.innerHTML = this._rtLoaded ? '<div class="empty-chat"><p>No messages yet. Say hello!</p></div>' : '<div class="empty-chat"><p>Loading messages...</p></div>'; return; }}
     const wasNearBottom = this.firstRenderForChat || Date.now() < (this._autoScrollUntil || 0) || (container.scrollHeight - container.scrollTop - container.clientHeight < 160);
     const myUid = this.currentUser?.uid, peerUid = this.currentPeer?.uid;
@@ -1968,13 +1987,22 @@ const chatEngine = {{
       meta.appendChild(span);
       if (isSent && !msg.deleted) {{
         const isPending = !msg.timestamp;
-        const isPeerOnline = isPeerCurrentlyOnline(this.currentPeer);
         const isLastMsg = this.messages.length > 0 && msg.id === this.messages[this.messages.length - 1].id;
-        const metaRead = isLastMsg && hasUid(this.currentPeer?.lastMessageReadBy, peerUid);
-        const metaDeliv = isLastMsg && hasUid(this.currentPeer?.lastMessageDeliveredTo, peerUid);
-        const isRead = !isPending && Boolean(peerUid && (hasUid(msg.readBy, peerUid) || metaRead));
-        const isDeliv = isRead || (!isPending && (isPeerOnline || Boolean(peerUid && (hasUid(msg.deliveredTo, peerUid) || metaDeliv))));
+        let isRead = false, isDeliv = false;
+        if (this.currentPeer?.isGroup) {{
+          const grpOthers = Object.keys(this.currentPeer.members || {{}}).filter((u) => u && u !== myUid && this.currentPeer.members[u]);
+          isRead = !isPending && grpOthers.length > 0 && grpOthers.every((u) => hasUid(msg.readBy, u));
+          isDeliv = isRead || (!isPending && grpOthers.some((u) => hasUid(msg.deliveredTo, u) || hasUid(msg.readBy, u)));
+        }} else {{
+          const isPeerOnline = isPeerCurrentlyOnline(this.currentPeer);
+          const metaRead = isLastMsg && hasUid(this.currentPeer?.lastMessageReadBy, peerUid);
+          const metaDeliv = isLastMsg && hasUid(this.currentPeer?.lastMessageDeliveredTo, peerUid);
+          isRead = !isPending && Boolean(peerUid && (hasUid(msg.readBy, peerUid) || metaRead));
+          isDeliv = isRead || (!isPending && (isPeerOnline || Boolean(peerUid && (hasUid(msg.deliveredTo, peerUid) || metaDeliv))));
+        }}
         const tick = document.createElement('span'); tick.className = `msg-tick ${{isRead ? 'read' : ''}}`;
+        tick.title = 'Message Info'; tick.style.cursor = 'pointer';
+        tick.onclick = (e) => {{ e.stopPropagation(); this.openMessageInfoModal(msg.id); }};
         tick.innerHTML = tickSvg(isDeliv, isPending); meta.appendChild(tick);
       }}
       if (!msg.deleted) {{
@@ -2056,32 +2084,33 @@ const chatEngine = {{
   markMessagesAsRead() {{
     if (!this.currentChatId || !this.currentUser) return;
     const myUid = this.currentUser.uid;
+    const nowTs = Date.now();
     let markedDeliv = false;
     this.messages.forEach((m) => {{
       if (m.senderId !== myUid && !hasUid(m.deliveredTo, myUid)) {{
         markedDeliv = true;
-        m.deliveredTo = {{ ...(m.deliveredTo || {{}}), [myUid]: true }};
-        rtdbUpdate(rtdbRef(rtdb, `rtMessages/${{this.currentChatId}}/${{m.id}}/deliveredTo`), {{ [myUid]: true }}).catch(() => {{}});
+        m.deliveredTo = {{ ...(m.deliveredTo || {{}}), [myUid]: nowTs }};
+        rtdbUpdate(rtdbRef(rtdb, `rtMessages/${{this.currentChatId}}/${{m.id}}/deliveredTo`), {{ [myUid]: nowTs }}).catch(() => {{}});
       }}
     }});
     if (markedDeliv) {{
-      rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{this.currentChatId}}/lastMessageDeliveredTo`), {{ [myUid]: true }}).catch(() => {{}});
+      rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{this.currentChatId}}/lastMessageDeliveredTo`), {{ [myUid]: nowTs }}).catch(() => {{}});
     }}
     if (document.hidden) return;
     let marked = false;
     this.messages.forEach((m) => {{
       if (m.senderId !== myUid && !hasUid(m.readBy, myUid)) {{
         marked = true;
-        m.readBy = {{ ...(m.readBy || {{}}), [myUid]: true }};
-        rtdbUpdate(rtdbRef(rtdb, `rtMessages/${{this.currentChatId}}/${{m.id}}/readBy`), {{ [myUid]: true }}).catch(() => {{}});
+        m.readBy = {{ ...(m.readBy || {{}}), [myUid]: nowTs }};
+        rtdbUpdate(rtdbRef(rtdb, `rtMessages/${{this.currentChatId}}/${{m.id}}/readBy`), {{ [myUid]: nowTs }}).catch(() => {{}});
       }}
     }});
     const lastMeta = this._rtMetaByChatId?.[this.currentChatId];
     const needMetaSync = Boolean(lastMeta && lastMeta.lastMessageSender !== myUid && !hasUid(lastMeta.lastMessageReadBy, myUid));
     if (marked || needMetaSync) {{
-      if (lastMeta) lastMeta.lastMessageReadBy = {{ ...(lastMeta.lastMessageReadBy || {{}}), [myUid]: true }};
-      if (this.currentPeer) this.currentPeer.lastMessageReadBy = {{ ...(this.currentPeer.lastMessageReadBy || {{}}), [myUid]: true }};
-      rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{this.currentChatId}}/lastMessageReadBy`), {{ [myUid]: true }}).catch(() => {{}});
+      if (lastMeta) lastMeta.lastMessageReadBy = {{ ...(lastMeta.lastMessageReadBy || {{}}), [myUid]: nowTs }};
+      if (this.currentPeer) this.currentPeer.lastMessageReadBy = {{ ...(this.currentPeer.lastMessageReadBy || {{}}), [myUid]: nowTs }};
+      rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{this.currentChatId}}/lastMessageReadBy`), {{ [myUid]: nowTs }}).catch(() => {{}});
       this.renderSidebarPeers();
     }}
   }},
@@ -2338,7 +2367,21 @@ const chatEngine = {{
     grpSec.classList.toggle('hidden', !peer.isGroup);
     if (peer.isGroup && grpMgr) {{
       const meUid = this.currentUser?.uid, isAdm = Boolean(peer.admins?.[meUid]);
-      document.getElementById('group-icon-edit-btn').classList.toggle('hidden', !isAdm);
+      document.getElementById('group-icon-edit-btn')?.classList.toggle('hidden', !isAdm);
+      document.getElementById('group-delete-btn')?.classList.toggle('hidden', !isAdm);
+      const addWrap = document.getElementById('group-add-member-wrap');
+      const addSel = document.getElementById('group-add-member-sel');
+      const nonMembers = (this.peers || []).filter((x) => !x.isGroup && !peer.members?.[x.uid]);
+      if (addWrap && addSel) {{
+        addSel.innerHTML = '';
+        nonMembers.forEach((p) => {{
+          const opt = document.createElement('option');
+          opt.value = p.uid;
+          opt.textContent = this.getPeerName(p);
+          addSel.appendChild(opt);
+        }});
+        addWrap.classList.toggle('hidden', !(isAdm && nonMembers.length > 0));
+      }}
       grpMgr.innerHTML = '';
       Object.keys(peer.members || {{}}).filter((k) => peer.members[k]).forEach((uid) => {{
         const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;';
@@ -2362,8 +2405,47 @@ const chatEngine = {{
   }},
   openMessageInfoModal(msgId) {{
     const msg = this.messages.find((m) => m.id === msgId); if (!msg) return;
-    const peerUid = this.currentPeer?.uid, isRead = Boolean(peerUid && hasUid(msg.readBy, peerUid)), isDel = isRead || Boolean(peerUid && hasUid(msg.deliveredTo, peerUid));
-    document.getElementById('msg-info-body').innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font-size:0.9rem;"><div><strong>Sender:</strong> ${{escapeHtml(stripThPrefix(msg.senderName || 'User'))}}</div><div><strong>Sent:</strong> ${{escapeHtml(this.formatTime(msg.timestamp || msg.clientTime))}}</div><div><strong>Delivered:</strong> ${{isDel ? '✓✓ Yes' : '⏳ Pending'}}</div><div><strong>Seen:</strong> ${{isRead ? '✓✓ Read' : 'Not yet'}}</div>${{msg.edited ? '<div><strong>Edited:</strong> Yes</div>' : ''}}</div>`;
+    const myUid = this.currentUser?.uid, peer = this.currentPeer;
+    const isLastMsg = this.messages.length > 0 && msg.id === this.messages[this.messages.length - 1].id;
+    const fmtTs = (val, fallbackLabel) => {{
+      const n = toMillis(val);
+      return n > 1000000000 ? `${{this.formatDateLabel(n)}}, ${{this.formatTime(n)}}` : fallbackLabel;
+    }};
+    const previewTxt = msg.deleted ? 'Message deleted' : (msg.text || (msg.fileName ? `📄 ${{msg.fileName}}` : (msg.mediaUrl ? 'Shared media' : 'Message')));
+    const sentLabel = fmtTs(msg.timestamp || msg.clientTime, this.formatTime(msg.timestamp || msg.clientTime));
+    const recipients = peer?.isGroup
+      ? Object.keys(peer.members || {{}}).filter((u) => u && u !== (msg.senderId || myUid) && peer.members[u]).map((uid) => {{
+          const p = this.peers.find((x) => x.uid === uid);
+          return {{ uid, name: p ? this.getPeerName(p) : uid.slice(0, 8), online: p ? isPeerCurrentlyOnline(p) : false }};
+        }})
+      : (peer && !peer.isSelf ? [{{ uid: peer.uid, name: this.getPeerName(peer), online: isPeerCurrentlyOnline(peer) }}] : []);
+
+    const readRows = [], delivRows = [], pendingRows = [];
+    recipients.forEach((rc) => {{
+      const rVal = msg.readBy?.[rc.uid] || (!peer?.isGroup && isLastMsg ? peer?.lastMessageReadBy?.[rc.uid] : null);
+      const dVal = msg.deliveredTo?.[rc.uid] || (!peer?.isGroup && isLastMsg ? peer?.lastMessageDeliveredTo?.[rc.uid] : null);
+      if (rVal) readRows.push({{ ...rc, timeLabel: fmtTs(rVal, 'Seen') }});
+      else if (dVal || rc.online) delivRows.push({{ ...rc, timeLabel: fmtTs(dVal, 'Delivered') }});
+      else pendingRows.push({{ ...rc, timeLabel: 'Pending' }});
+    }});
+    const renderRow = (r, badgeColor) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border-color);"><div style="display:flex;align-items:center;gap:9px;min-width:0;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0E7490,#0D9488);color:#fff;font-weight:700;font-size:0.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${{escapeHtml((r.name || 'U').charAt(0).toUpperCase())}}</div><span style="font-weight:600;font-size:0.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${{escapeHtml(r.name)}}</span></div><span style="font-size:0.75rem;color:${{badgeColor}};white-space:nowrap;">${{escapeHtml(r.timeLabel)}}</span></div>`;
+    const bodyHtml = `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:12px;padding:10px 12px;">
+          <div style="font-size:0.88rem;font-weight:500;word-break:break-word;">${{escapeHtml(previewTxt)}}</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">From ${{escapeHtml(stripThPrefix(msg.senderName || 'User'))}} · Sent ${{escapeHtml(sentLabel)}}${{msg.edited ? ' · Edited' : ''}}</div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:#0284C7;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">${{tickSvg(true, false)}} <span>Read by (${{readRows.length}})</span></div>
+          ${{readRows.length ? readRows.map((r) => renderRow(r, '#0284C7')).join('') : '<div class="hint" style="padding:4px 0;">Not seen yet</div>'}}
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">${{tickSvg(true, false)}} <span>Delivered to (${{delivRows.length}})</span></div>
+          ${{delivRows.length ? delivRows.map((r) => renderRow(r, 'var(--text-muted)')).join('') : '<div class="hint" style="padding:4px 0;">—</div>'}}
+        </div>
+        ${{pendingRows.length ? `<div><div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Pending (${{pendingRows.length}})</div>${{pendingRows.map((r) => renderRow(r, 'var(--text-muted)')).join('')}}</div>` : ''}}
+      </div>`;
+    document.getElementById('msg-info-body').innerHTML = bodyHtml;
     document.getElementById('msg-info-modal').showModal();
   }},
   openScheduleModal() {{
@@ -2379,6 +2461,45 @@ const chatEngine = {{
     await rtdbPush(rtdbRef(rtdb, `rtUserPrefs/${{me.uid}}/scheduledMessages`), {{ chatId: cid, text, sendAt }});
     document.getElementById('schedule-modal')?.close(); document.getElementById('message-input').value = '';
     showToast(`Scheduled for ${{new Date(sendAt).toLocaleTimeString([], {{ hour: '2-digit', minute: '2-digit' }})}}`);
+  }},
+  async clearCurrentChat(closeAfter = false) {{
+    const me = this.currentUser, cid = this.currentChatId;
+    if (!me || !cid) return;
+    if (!window.confirm('Clear all messages in this chat for you?')) return;
+    const now = Date.now();
+    this.userPrefs.clearedChats = {{ ...(this.userPrefs.clearedChats || {{}}), [cid]: now }};
+    await rtdbSet(rtdbRef(rtdb, `rtUserPrefs/${{me.uid}}/clearedChats/${{cid}}`), now).catch(() => {{}});
+    this.messages = [];
+    this.renderMessages();
+    this.renderSidebarPeers();
+    showToast('Chat cleared!');
+    if (closeAfter) {{ this.toggleChatInfoPanel(false); this.closeChat(); }}
+  }},
+  async addSelectedMemberToGroup() {{
+    const peer = this.currentPeer, sel = document.getElementById('group-add-member-sel');
+    const uid = sel?.value;
+    if (!peer?.isGroup || !uid) return;
+    await Promise.all([
+      rtdbSet(rtdbRef(rtdb, `rtGroups/${{peer.uid}}/members/${{uid}}`), true),
+      rtdbSet(rtdbRef(rtdb, `rtUserGroups/${{uid}}/${{peer.uid}}`), true)
+    ]);
+    peer.members = {{ ...(peer.members || {{}}), [uid]: true }};
+    this.renderChatInfoPanel();
+    showToast('Member added!');
+  }},
+  async deleteCurrentGroup() {{
+    const peer = this.currentPeer, me = this.currentUser;
+    if (!peer?.isGroup || !me || !peer.admins?.[me.uid]) return;
+    if (!window.confirm(`Delete group "${{this.getPeerName(peer)}}" permanently?`)) return;
+    const gid = peer.uid;
+    const memberUids = Array.from(new Set([me.uid, ...Object.keys(peer.members || {{}}).filter((k) => peer.members[k])]));
+    await Promise.all(memberUids.map((u) => rtdbRemove(rtdbRef(rtdb, `rtUserGroups/${{u}}/${{gid}}`)).catch(() => {{}})));
+    await rtdbRemove(rtdbRef(rtdb, `rtGroups/${{gid}}`));
+    this.groups = (this.groups || []).filter((g) => g.uid !== gid);
+    this.toggleChatInfoPanel(false);
+    this.closeChat();
+    this.renderSidebarPeers();
+    showToast('Group deleted!');
   }},
   openNewGroupModal() {{
     const list = document.getElementById('group-members-checklist'); list.innerHTML = '';
@@ -2540,16 +2661,21 @@ const chatEngine = {{
     try {{
       const syncParentSidebar = () => {{
         const pDoc = window.parent && window.parent.document;
-        const sb = pDoc && pDoc.querySelector('section[data-testid="stSidebar"]');
-        const isCollapsed = sb ? sb.getAttribute('aria-expanded') === 'false' : false;
+        if (!pDoc) return;
+        const sb = pDoc.querySelector('[data-testid="stSidebar"]');
+        const expBtn = pDoc.querySelector('[data-testid="stExpandSidebarButton"]');
+        const expVisible = Boolean(expBtn && expBtn.getBoundingClientRect().width > 0 && getComputedStyle(expBtn).visibility !== 'hidden');
+        const isCollapsed = sb ? (sb.getAttribute('aria-expanded') === 'false' || sb.getBoundingClientRect().width < 40 || expVisible) : expVisible;
         document.body.classList.toggle('st-sb-collapsed', isCollapsed);
       }};
       syncParentSidebar();
-      const sbNode = window.parent?.document?.querySelector('section[data-testid="stSidebar"]');
-      if (sbNode && typeof MutationObserver !== 'undefined') {{
-        new MutationObserver(syncParentSidebar).observe(sbNode, {{ attributes: true, attributeFilter: ['aria-expanded'] }});
+      if (window.parent?.document?.body && typeof MutationObserver !== 'undefined') {{
+        new MutationObserver(syncParentSidebar).observe(window.parent.document.body, {{
+          attributes: true, subtree: true, childList: true, attributeFilter: ['aria-expanded', 'class', 'style']
+        }});
       }}
       window.addEventListener('resize', syncParentSidebar);
+      setInterval(syncParentSidebar, 500);
     }} catch {{}}
     document.getElementById('logout-btn')?.addEventListener('click', () => {{ this.toggleDrawer(false); customAuth.signOut(); }});
     document.getElementById('privacy-btn')?.addEventListener('click', () => this.togglePrivacyShield());
@@ -2640,6 +2766,10 @@ const chatEngine = {{
       try {{ const r = await fetch(this.activeMediaPreview.url), b = await r.blob(), bmp = await createImageBitmap(b), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); const pb = await new Promise((res) => c.toBlob(res, 'image/png')); await navigator.clipboard.write([new ClipboardItem({{ 'image/png': pb }})]); showToast('Copied!'); }} catch {{ showToast('Use Download'); }}
     }});
     document.getElementById('group-leave-btn')?.addEventListener('click', async () => {{ if (this.currentPeer?.isGroup && this.currentUser) {{ await rtdbRemove(rtdbRef(rtdb, `rtUserGroups/${{this.currentUser.uid}}/${{this.currentPeer.uid}}`)); this.closeChat(); this.toggleChatInfoPanel(false); }} }});
+    document.getElementById('group-delete-btn')?.addEventListener('click', () => this.deleteCurrentGroup());
+    document.getElementById('group-add-member-btn')?.addEventListener('click', () => this.addSelectedMemberToGroup());
+    document.getElementById('clear-chat-btn')?.addEventListener('click', () => this.clearCurrentChat(true));
+    document.getElementById('info-clear-chat-btn')?.addEventListener('click', () => this.clearCurrentChat(true));
     document.getElementById('group-icon-edit-btn')?.addEventListener('click', () => document.getElementById('group-icon-edit-file')?.click());
     document.getElementById('group-icon-edit-file')?.addEventListener('change', async (e) => {{
       const f = e.target.files?.[0]; if (!f || !this.currentPeer?.isGroup) return;
