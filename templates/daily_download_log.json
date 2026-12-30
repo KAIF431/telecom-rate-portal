@@ -10907,11 +10907,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "TELECALL (Vendor Prem) A to Z Various inc, dec, same, new Aliba.xlsx"
+    },
+    {
+      "deck_id": "1a190a17cb36f2b07719",
+      "date_ist": "2026-12-30",
+      "time_ist": "11:38:30",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "ETELIX.COM USA (Vendor PRM) A to Z Various inc, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "4b079fd02a1f5a6005c5",
-    "8d9cc3650617b9be372d",
     "5bd661bff5e16a5a5434",
     "ba1d01c74654082a68f6",
     "2ff8a1d47aa3351ac576",
@@ -11409,7 +11416,9 @@
     "61bf3a6ae1be63fcc06e",
     "a9a2c5c2883cbee41a61",
     "7e8d7a11f0fb12d0b19c",
-    "9955c4cfbdcb3185bc27"
+    "9955c4cfbdcb3185bc27",
+    "1a190a17cb36f2b07719",
+    "4b079fd02a1f5a6005c5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
