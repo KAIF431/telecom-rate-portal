@@ -10916,11 +10916,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "ETELIX.COM USA (Vendor PRM) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "e53af5a639d856afbca5",
+      "date_ist": "2026-12-30",
+      "time_ist": "11:49:27",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "HKBN (Vendor Std) A to Z Updated Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "5bd661bff5e16a5a5434",
-    "ba1d01c74654082a68f6",
     "2ff8a1d47aa3351ac576",
     "bc6dd67209aeaa0b42fa",
     "f3a3e29d0047179f0392",
@@ -11418,7 +11425,9 @@
     "7e8d7a11f0fb12d0b19c",
     "9955c4cfbdcb3185bc27",
     "1a190a17cb36f2b07719",
-    "4b079fd02a1f5a6005c5"
+    "4b079fd02a1f5a6005c5",
+    "e53af5a639d856afbca5",
+    "5bd661bff5e16a5a5434"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
