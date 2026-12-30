@@ -705,25 +705,18 @@ st.markdown("""
         color: #991B1B !important;
     }
 
-    /* Highlighted Effective Date selector so it stands out prominently */
+    /* Prevent Streamlit faded stale ghosting when switching portals/tabs */
+    [data-stale="true"] {
+        display: none !important;
+        opacity: 0 !important;
+        transition: none !important;
+    }
+
+    /* Highlighted Effective Date selector ONLY when a future date is active */
     [class*="st-key-cust_date_selector"] > label,
     [class*="st-key-cust_new_date_selector"] > label {
-        color: #92400E !important;
-        font-weight: 800 !important;
-    }
-    [class*="st-key-cust_date_selector"] div[data-baseweb="input"],
-    [class*="st-key-cust_date_selector"] div[data-baseweb="base-input"],
-    [class*="st-key-cust_new_date_selector"] div[data-baseweb="input"],
-    [class*="st-key-cust_new_date_selector"] div[data-baseweb="base-input"] {
-        background: var(--th-warning-bg) !important;
-        border: 2px solid var(--th-warning) !important;
-        border-radius: 8px !important;
-        box-shadow: 0 2px 6px rgba(217, 119, 6, 0.16) !important;
-    }
-    [class*="st-key-cust_date_selector"] input,
-    [class*="st-key-cust_new_date_selector"] input {
-        color: #78350F !important;
-        font-weight: 800 !important;
+        color: #0F172A !important;
+        font-weight: 600 !important;
     }
 
     /* Segmented Pill Navigation Control (Main Canvas Only - Streamlit 1.65 compatible) */
@@ -763,7 +756,7 @@ st.markdown("""
         box-shadow: 0 1px 3px rgba(14, 116, 144, 0.16) !important;
     }
 
-    /* Clean SaaS Card Container Styling (Streamlit <=1.44 and 1.65+ layout wrappers) */
+    /* Clean SaaS Card Container Styling (no re-entry fade jumps on reruns) */
     [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"][style*="border"] {
         background: #FFFFFF !important;
@@ -772,7 +765,6 @@ st.markdown("""
         box-shadow: var(--th-shadow-sm) !important;
         padding: 14px 18px !important;
         margin-bottom: 10px !important;
-        animation: fadeInUp 0.24s ease-out both;
         transition: border-color var(--th-transition-normal), box-shadow var(--th-transition-normal) !important;
     }
     [data-testid="stVerticalBlockBorderWrapper"]:hover,
@@ -891,9 +883,6 @@ st.markdown("""
     }
     [data-testid="stToast"] {
         animation: thToastIn 0.22s ease-out both !important;
-    }
-    [data-testid="stDataFrame"], .stTabs {
-        animation: fadeInUp 0.28s ease-out;
     }
     button[data-baseweb="tab"] {
         transition: color var(--th-transition-fast), border-color var(--th-transition-fast), background var(--th-transition-fast) !important;
@@ -4390,8 +4379,8 @@ def _detect_sheet_future_dates(df, ref_date):
     }
 
 
-def _merge_pasted_into_customer_items(items_key, prefix, paste_key):
-    """Parses any un-applied Quick Paste text into items_key cleanly without duplicating existing identical lines."""
+def _merge_pasted_into_customer_items(items_key, prefix, paste_key, clear_widget=False):
+    """Parses Quick Paste text into items_key safely (never mutates widget state after instantiation)."""
     raw_txt = str(st.session_state.get(paste_key, "") or "").strip()
     if not raw_txt:
         return 0
@@ -4410,38 +4399,79 @@ def _merge_pasted_into_customer_items(items_key, prefix, paste_key):
             st.session_state[f"{prefix}_breakout_sel_{rk}"] = it["breakout_label"]
         if it.get("pulse"):
             st.session_state[f"{prefix}_pulse_in_{rk}"] = it["pulse"]
-    st.session_state[paste_key] = ""
+    if clear_widget:
+        st.session_state[f"_clear_{paste_key}"] = True
     return len(parsed)
 
 
+def _clear_paste_box_cb(items_key, paste_key):
+    """on_click callback so clearing Quick Paste happens safely before widget instantiation."""
+    st.session_state[items_key] = []
+    if paste_key in st.session_state:
+        st.session_state[paste_key] = ""
+
+
+def _split_paste_to_rows_cb(items_key, prefix, paste_key):
+    """on_click callback so splitting pasted lines into editable Breakout/Billing rows runs pre-render."""
+    added = _merge_pasted_into_customer_items(items_key, prefix, paste_key, clear_widget=False)
+    if added > 0 and paste_key in st.session_state:
+        st.session_state[paste_key] = ""
+
+
 def _render_bulk_rate_paste_box(items_key, prefix, key_suffix, heading_title="🎯 Destinations & Rates (Optional)"):
-    """Always-open Advanced Quick Paste panel for fast email/WhatsApp rate pasting."""
+    """Always-open, clutter-free Quick Paste panel (live auto-parsed on submit, zero Preview button)."""
     paste_key = f"{prefix}_bulk_paste_main_{key_suffix}"
+    if st.session_state.pop(f"_clear_{paste_key}", False):
+        st.session_state[paste_key] = ""
+
     st.markdown(f"<h5 style='margin: 4px 0 6px 0; padding: 0; color: #0F172A; font-weight: 700;'>{heading_title}</h5>", unsafe_allow_html=True)
     bulk_text = st.text_area(
         "Quick Paste Destinations & Rates",
-        height=96,
+        height=92,
         key=paste_key,
-        placeholder="Paste rates from email/WhatsApp (e.g. India CC $0.012 | UK Fix 0.008 / Mob 0.016 (60/60) | +93 - 0.055) — $, CC, CLI, All auto-ignored",
+        placeholder="Paste destinations & rates (e.g. India - 0.012)",
         label_visibility="collapsed",
     )
-    has_text = bool(str(bulk_text or "").strip())
+    raw_txt = str(bulk_text or "").strip()
+    live_parsed = parse_bulk_rate_text(raw_txt, items_key) if raw_txt else []
     cur_items = [it for it in (st.session_state.get(items_key) or []) if str(it.get("dest", "")).strip()]
-    c_act1, c_act2, c_act3 = st.columns([1.4, 1.0, 1.6], vertical_alignment="center")
-    with c_act1:
-        if st.button("⚡ Preview / Parse", key=f"{prefix}_btn_parse_bulk_{key_suffix}", type="secondary", use_container_width=True, disabled=not has_text):
-            added_n = _merge_pasted_into_customer_items(items_key, prefix, paste_key)
-            if added_n > 0:
-                st.toast(f"✅ Parsed {added_n} destination(s)!")
-                st.rerun()
-            else:
-                st.warning("⚠️ No valid rates found in pasted text.")
-    with c_act2:
-        if cur_items or has_text:
-            if st.button("🗑️ Clear", key=f"{prefix}_btn_clear_bulk_{key_suffix}", type="secondary", use_container_width=True):
-                st.session_state[items_key] = []
-                st.session_state[paste_key] = ""
-                st.rerun()
+
+    if live_parsed:
+        summary_chips = " &nbsp;•&nbsp; ".join(
+            f"<b>{_html.escape(it['dest'])}</b>"
+            f"{' (' + _html.escape(it['scope'].split(' ', 1)[-1]) + ')' if it.get('scope') and 'All' not in it['scope'] else ''}"
+            f": <code>{_html.escape(it['rate'])}</code>"
+            for it in live_parsed[:8]
+        )
+        more_txt = f" <i>+{len(live_parsed) - 8} more</i>" if len(live_parsed) > 8 else ""
+        st.markdown(
+            f"<div style='font-size:0.79rem;color:#0F766E;background:#F0FDFA;border:1px solid #CCFBF1;border-radius:7px;padding:5px 10px;margin-top:2px;margin-bottom:6px;'>"
+            f"✓ Ready ({len(live_parsed)}): {summary_chips}{more_txt}"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+
+    if live_parsed or cur_items:
+        c_s1, c_s2, _ = st.columns([1.4, 0.9, 1.7], vertical_alignment="center")
+        with c_s1:
+            if live_parsed:
+                st.button(
+                    "✏️ Edit Breakout / Billing",
+                    key=f"{prefix}_btn_parse_bulk_{key_suffix}",
+                    type="secondary",
+                    use_container_width=True,
+                    on_click=_split_paste_to_rows_cb,
+                    args=(items_key, prefix, paste_key),
+                )
+        with c_s2:
+            st.button(
+                "🗑️ Clear",
+                key=f"{prefix}_btn_clear_bulk_{key_suffix}",
+                type="secondary",
+                use_container_width=True,
+                on_click=_clear_paste_box_cb,
+                args=(items_key, paste_key),
+            )
     return paste_key
 
 
@@ -5331,8 +5361,8 @@ def render_customer_standardizer_view():
 
     # 2. TWO-TAB WORKFLOW CONTAINER
     cust_tab1, cust_tab2 = st.tabs([
-        "📂 Existing Customer Deck (RouteTrust Update)",
-        "➕ New Customer Deck Generator (From Master A-Z)"
+        "📂 Existing Customer Deck",
+        "➕ New Customer Deck"
     ])
 
     with cust_tab1:
@@ -5341,7 +5371,7 @@ def render_customer_standardizer_view():
             with col_t1_h:
                 st.markdown("""
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span style="font-size: 1.05rem; font-weight: 700; color: #0F172A;">📁 Upload Customer Rate Sheet (RouteTrust / CSV / Excel)</span>
+                    <span style="font-size: 1.05rem; font-weight: 700; color: #0F172A;">📁 Upload Customer Rate Sheet</span>
                 </div>
                 """, unsafe_allow_html=True)
             with col_t1_rst:
@@ -5423,21 +5453,12 @@ def render_customer_standardizer_view():
                         st.session_state["cust_full_parsed_df"] = None
                         st.session_state["cust_sheet_future_info"] = None
 
-                # 1. Clean Deck / Customer Name + Future Date Highlight
+                # 1. Clean Deck / Customer Name + Compact Single-Line Future Date Pill
                 default_deck_name = os.path.splitext(uploaded_cust_file.name)[0].strip()
                 ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
                 st.markdown("<div style='font-size: 1.05rem; font-weight: 700; color: #0F172A; margin: 4px 0 6px 0;'>📝 Customer / Trunk Deck Name</div>", unsafe_allow_html=True)
 
                 _fut_info = st.session_state.get("cust_sheet_future_info") or {}
-                if int(_fut_info.get("count", 0) or 0) > 0:
-                    _f_range = _fut_info.get("max_date") if _fut_info.get("min_date") == _fut_info.get("max_date") else f"{_fut_info.get('min_date')} → {_fut_info.get('max_date')}"
-                    st.markdown(
-                        f"<div style='background:#FFFBEB;border:1.5px solid #F59E0B;color:#92400E;border-radius:8px;padding:7px 12px;font-size:0.84rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;'>"
-                        f"🗓️ Future Effective Date detected in uploaded sheet: <b>{_fut_info.get('count', 0):,} row(s)</b> ({_html.escape(str(_f_range))})"
-                        f"</div>",
-                        unsafe_allow_html=True,
-                    )
-
                 c_fn1, c_fn2 = st.columns([2.6, 1.4], vertical_alignment="bottom")
                 deck_name_widget_key = f"cust_deck_name_in_{st.session_state.get('cust_uploader_key', 0)}_{cur_file_sig}"
                 with c_fn1:
@@ -5449,14 +5470,24 @@ def render_customer_standardizer_view():
                         autocomplete="off",
                     )
                 with c_fn2:
-                    sel_eff_date = st.date_input("📅 Effective Date:", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
-                if sel_eff_date > ist_today_cust:
-                    st.markdown(
-                        f"<div style='background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;border-radius:7px;padding:5px 10px;font-size:0.82rem;font-weight:700;margin-top:4px;'>"
-                        f"🗓️ Future Effective Date Selected: <b>{sel_eff_date.strftime('%Y-%m-%d')}</b>"
-                        f"</div>",
-                        unsafe_allow_html=True,
-                    )
+                    _sheet_fut_max = str(_fut_info.get("max_date") or "").strip() if int(_fut_info.get("count", 0) or 0) > 0 else ""
+                    _date_lbl = f"📅 Effective Date (Sheet Future: {_sheet_fut_max}):" if _sheet_fut_max else "📅 Effective Date:"
+                    sel_eff_date = st.date_input(_date_lbl, value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
+                if sel_eff_date > ist_today_cust or _sheet_fut_max:
+                    st.markdown("""
+                    <style>
+                    [class*="st-key-cust_date_selector"] div[data-baseweb="input"],
+                    [class*="st-key-cust_date_selector"] div[data-baseweb="base-input"] {
+                        background: #FFFBEB !important;
+                        border: 1.5px solid #F59E0B !important;
+                        border-radius: 8px !important;
+                    }
+                    [class*="st-key-cust_date_selector"] > label {
+                        color: #B45309 !important;
+                        font-weight: 700 !important;
+                    }
+                    </style>
+                    """, unsafe_allow_html=True)
 
                 _cust_paste_key = _render_bulk_rate_paste_box(
                     "cust_dest_items",
@@ -5510,7 +5541,7 @@ def render_customer_standardizer_view():
                     
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
-                    _merge_pasted_into_customer_items("cust_dest_items", "cust", _cust_paste_key)
+                    _merge_pasted_into_customer_items("cust_dest_items", "cust", _cust_paste_key, clear_widget=True)
                     missing_rates = []
                     for c_idx, di in enumerate(st.session_state.cust_dest_items):
                         c_rk = _dest_row_key(di, c_idx)
@@ -5588,7 +5619,7 @@ def render_customer_standardizer_view():
             with col_t2_h:
                 st.markdown("""
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                    <span style="font-size: 1.05rem; font-weight: 700; color: #0F172A;">➕ New Customer Deck (Master A-Z)</span>
+                    <span style="font-size: 1.05rem; font-weight: 700; color: #0F172A;">➕ New Customer Deck</span>
                 </div>
                 """, unsafe_allow_html=True)
             with col_t2_rst:
@@ -5602,7 +5633,7 @@ def render_customer_standardizer_view():
                 sel_service = st.selectbox(
                     "Service Type:",
                     ["CC", "CLI"],
-                    format_func=lambda x: "📊 CC Master (Call Center)" if x == "CC" else "📊 CLI Master (Pure Routes)",
+                    format_func=lambda x: "CC Master" if x == "CC" else "CLI Master",
                     key="new_cust_service_sel"
                 )
             master_ref_df = get_master_reference_df(sel_service)
@@ -5623,18 +5654,26 @@ def render_customer_standardizer_view():
             with c_nc2:
                 sel_n_eff_date = st.date_input("📅 Effective Date:", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
             if sel_n_eff_date > ist_today_new:
-                st.markdown(
-                    f"<div style='background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;border-radius:7px;padding:5px 10px;font-size:0.82rem;font-weight:700;margin-top:4px;'>"
-                    f"🗓️ Future Effective Date Selected: <b>{sel_n_eff_date.strftime('%Y-%m-%d')}</b>"
-                    f"</div>",
-                    unsafe_allow_html=True,
-                )
+                st.markdown("""
+                <style>
+                [class*="st-key-cust_new_date_selector"] div[data-baseweb="input"],
+                [class*="st-key-cust_new_date_selector"] div[data-baseweb="base-input"] {
+                    background: #FFFBEB !important;
+                    border: 1.5px solid #F59E0B !important;
+                    border-radius: 8px !important;
+                }
+                [class*="st-key-cust_new_date_selector"] > label {
+                    color: #B45309 !important;
+                    font-weight: 700 !important;
+                }
+                </style>
+                """, unsafe_allow_html=True)
 
             _new_cust_paste_key = _render_bulk_rate_paste_box(
                 "cust_new_dest_items",
                 "cust_new",
                 "new",
-                heading_title="🎯 Custom Destination Overrides (Optional)",
+                heading_title="🎯 Destinations & Rates (Optional)",
             )
 
             if "cust_new_dest_items" not in st.session_state:
@@ -5662,8 +5701,8 @@ def render_customer_standardizer_view():
                 _render_customer_base_rate_popover(st.session_state.cust_new_dest_items, key_prefix="cust_t2")
 
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-            if st.button("⚡ Generate Customer Rate Deck (From Master)", type="primary", use_container_width=True, key="cust_btn_generate_new"):
-                _merge_pasted_into_customer_items("cust_new_dest_items", "cust_new", _new_cust_paste_key)
+            if st.button("⚡ Generate Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_generate_new"):
+                _merge_pasted_into_customer_items("cust_new_dest_items", "cust_new", _new_cust_paste_key, clear_widget=True)
                 clean_cname = new_c_name.strip()
                 if not clean_cname:
                     st.warning("⚠️ Please enter a Customer Name before generating.")

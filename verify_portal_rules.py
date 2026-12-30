@@ -1686,6 +1686,8 @@ New Zealand NCLI $0.0185
 
     # 6) Billing Pulse in Customer change_summary must show actual Min/Inc (e.g. 60/60, 1/1), never placeholder text
     assert '"Country Billing"' not in wa_src, "Placeholder 'Country Billing' should not be hardcoded for Customer Billing Pulse!"
+    assert "RouteTrust Update" not in wa_src and "Preview / Parse" not in wa_src, "Noisy RouteTrust/Preview labels should be removed"
+    assert "Future Effective Date detected" not in wa_src and '[data-stale="true"]' in wa_src, "Noisy future banner / stale-ghost fix check failed"
 
     print("[PASS] 25. Customer $ + noise stripping, inline pulse Quick Paste, actual Billing Pulse display, future-date highlight, UI de-clutter, and Team Chat isolation verified.")
 
