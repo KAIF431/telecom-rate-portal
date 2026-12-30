@@ -705,10 +705,9 @@ st.markdown("""
         color: #991B1B !important;
     }
 
-    /* Prevent Streamlit faded stale ghosting when switching portals/tabs */
+    /* Keep stale widgets solid during reruns so forms never blank out or flash */
     [data-stale="true"] {
-        display: none !important;
-        opacity: 0 !important;
+        opacity: 1 !important;
         transition: none !important;
     }
 
@@ -5638,14 +5637,20 @@ def render_customer_standardizer_view():
                 )
             master_ref_df = get_master_reference_df(sel_service)
             trunk_options = _get_master_trunk_entities(master_ref_df)
+            trunk_name_map = {t["code"]: t["name"] for t in trunk_options}
+            trunk_codes = [t["code"] for t in trunk_options]
+            if st.session_state.get("new_cust_trunk_sel") not in trunk_codes and trunk_codes:
+                # Reset only if current key holds an invalid value (migrating cleanly from dict to str)
+                cur_t = st.session_state.get("new_cust_trunk_sel")
+                if isinstance(cur_t, dict) and cur_t.get("code") in trunk_codes:
+                    st.session_state["new_cust_trunk_sel"] = cur_t["code"]
             with c_n2:
-                sel_trunk_obj = st.selectbox(
+                sel_trunk_code = st.selectbox(
                     "🎯 Trunk Reference Profile:",
-                    trunk_options,
-                    format_func=lambda x: x["name"],
+                    trunk_codes,
+                    format_func=lambda c: trunk_name_map.get(c, c),
                     key="new_cust_trunk_sel"
                 )
-                sel_trunk_code = sel_trunk_obj["code"]
 
             ist_today_new = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
             c_nc1, c_nc2 = st.columns([2.6, 1.4], vertical_alignment="bottom")
