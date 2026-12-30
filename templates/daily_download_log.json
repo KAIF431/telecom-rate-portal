@@ -11159,11 +11159,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "SkyLink Communications - Ajoxi (Customer CC) Singapore dec arhama.xlsx"
+    },
+    {
+      "deck_id": "c7a8f074ffa59b811554",
+      "date_ist": "2026-12-30",
+      "time_ist": "13:19:15",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Trango Ltd NFS (Customer CC) Ireland inc Germany dec aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ac10874dbaad0f38fd93",
-    "79e9e645f3e8111989aa",
     "4fc85cddd34a81e7f4aa",
     "151ea280c84d5d6836cb",
     "2f42e5b9d3c9882297fe",
@@ -11661,7 +11668,9 @@
     "db9d082e6a0f2e7e2d48",
     "b542317938c334c12a8c",
     "6ce9654d1355fa64c3a6",
-    "f97b7d6d303c7c506479"
+    "f97b7d6d303c7c506479",
+    "c7a8f074ffa59b811554",
+    "ac10874dbaad0f38fd93"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
