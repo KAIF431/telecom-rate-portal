@@ -11267,11 +11267,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "YZE customer cc japan new with A-Z kaif.xlsx"
+    },
+    {
+      "deck_id": "3cf8d2c8fe5ece5f5ac5",
+      "date_ist": "2026-12-30",
+      "time_ist": "16:31:27",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "NAME - LINK IT BIZ (VENDOR CLI) A to Z Various new Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8663881f31f4cd5ee8aa",
-    "d5f5a1c73f4dc300cd1d",
     "f4b128ba7f96e0e1e545",
     "4ec9ac732be75f0508d7",
     "5251c169ab47532daa84",
@@ -11769,7 +11776,9 @@
     "c924eb08997e0fc9f1c8",
     "2566a6d59889f062d22c",
     "f7ab9d66e1e22f650d0d",
-    "191ffd017868f5fc0b0c"
+    "191ffd017868f5fc0b0c",
+    "3cf8d2c8fe5ece5f5ac5",
+    "8663881f31f4cd5ee8aa"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
