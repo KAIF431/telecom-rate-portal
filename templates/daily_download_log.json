@@ -11150,11 +11150,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Telecall - Meratalk NFS (Vendor CC) A to Z Various inc, dec, same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "6ce9654d1355fa64c3a6",
+      "date_ist": "2026-12-30",
+      "time_ist": "13:16:53",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "SkyLink Communications - Ajoxi (Customer CC) Singapore dec arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f97b7d6d303c7c506479",
-    "d20c07b7e6279ad26111",
     "ac10874dbaad0f38fd93",
     "79e9e645f3e8111989aa",
     "4fc85cddd34a81e7f4aa",
@@ -11652,7 +11659,9 @@
     "955d7cbc0bf39f2b30fb",
     "435f5c0b49f3ead2aa12",
     "db9d082e6a0f2e7e2d48",
-    "b542317938c334c12a8c"
+    "b542317938c334c12a8c",
+    "6ce9654d1355fa64c3a6",
+    "f97b7d6d303c7c506479"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
