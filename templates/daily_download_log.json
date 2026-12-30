@@ -10970,11 +10970,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name - Devotel NFS (Vendor CC) A to Z Updated Aliba.xlsx"
+    },
+    {
+      "deck_id": "09388a045a19697814a8",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:30:15",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MUNITEL GmbH - Rozper (Vendor CLI) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "3f4a9acbea98a76cdbe4",
-    "5abf1ad253db4b2bbcb3",
     "94f88a21b919a5ffac3c",
     "c3f7a3b500b9d5808d44",
     "95600ba13d77f3c4d1f3",
@@ -11472,7 +11479,9 @@
     "a45bf922b3357b84b4fb",
     "83a8b7f32d9e16df0ab7",
     "449a92fff8cc9d2c1395",
-    "b627fd8c758764d63d19"
+    "b627fd8c758764d63d19",
+    "09388a045a19697814a8",
+    "3f4a9acbea98a76cdbe4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
