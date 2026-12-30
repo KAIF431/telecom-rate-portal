@@ -278,9 +278,20 @@ def clear_user_processed_cache(username):
     except Exception:
         pass
 
+def _load_brand_logo_uri(filename: str, fallback_uri: str) -> str:
+    try:
+        p = os.path.join(_STATIC_DIR, filename)
+        if os.path.exists(p):
+            with open(p, "rb") as f:
+                return "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
+    except Exception:
+        pass
+    return fallback_uri
+
+
 _STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 _PAGE_ICON_PATH = os.path.join(_STATIC_DIR, "icon-192.png")
-_BRAND_FAVICON = (
+_FALLBACK_LOGO_SVG = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
     "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E"
     "%3Cstop offset='0%25' stop-color='%230E7490'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E"
@@ -289,6 +300,8 @@ _BRAND_FAVICON = (
     "%3Ctext x='32' y='42' text-anchor='middle' font-family='Inter,Arial,sans-serif' "
     "font-size='27' font-weight='800' fill='%23FFFFFF'%3ETH%3C/text%3E%3C/svg%3E"
 )
+_BRAND_FAVICON = _load_brand_logo_uri("favicon.png", _FALLBACK_LOGO_SVG)
+_BRAND_LOGO_IMG = _load_brand_logo_uri("logo-96.png", _BRAND_FAVICON)
 
 st.set_page_config(
     page_title="Telecom Hub",
@@ -298,7 +311,7 @@ st.set_page_config(
 )
 
 _BRAND_MARKER = "<!-- telecom-hub-branding-v2 -->"
-_BRAND_PWA_TAG = "<!-- th-pwa-logo-v3 -->"
+_BRAND_PWA_TAG = "<!-- th-pwa-logo-v4 -->"
 _BRAND_HEAD = (
     f"{_BRAND_PWA_TAG}"
     '<meta name="theme-color" content="#0E7490" />'
@@ -323,7 +336,7 @@ _BRAND_HEAD = (
     ".th-ring-inner{position:absolute;inset:10px;border-radius:50%;border:2px dashed rgba(14,116,144,.28);border-bottom-color:#0284C7;animation:thSpinRev 2.2s linear infinite;}"
     ".th-pulse-halo{position:absolute;inset:12px;border-radius:50%;background:rgba(56,189,248,.18);animation:thRipple 1.6s ease-out infinite;}"
     ".th-globe{position:relative;display:flex;align-items:center;justify-content:center;animation:thPulse 1.5s ease-in-out infinite;}"
-    ".th-logo-badge{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#0E7490,#0D9488);color:#fff;font-weight:800;font-size:1.05rem;letter-spacing:.03em;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(14,116,144,.32);}"
+    ".th-logo-badge{width:48px;height:48px;border-radius:13px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(14,116,144,.32);}"
     ".th-title{margin-top:16px;font-size:1.3rem;font-weight:800;letter-spacing:.35px;color:#0C4A6E;}"
     ".th-sub{margin-top:4px;font-size:.82rem;font-weight:600;color:#0E7490;letter-spacing:.2px;}"
     ".th-bar-track{margin-top:16px;width:168px;height:4px;border-radius:999px;background:rgba(14,116,144,.12);overflow:hidden;}"
@@ -345,7 +358,7 @@ _BRAND_SPLASH = (
     '<div class="th-pulse-halo"></div>'
     '<div class="th-ring-outer"></div>'
     '<div class="th-ring-inner"></div>'
-    '<div class="th-globe"><div class="th-logo-badge">TH</div></div>'
+    f'<div class="th-globe"><div class="th-logo-badge"><img src="{_BRAND_LOGO_IMG}" alt="TH" style="width:48px;height:48px;display:block;object-fit:cover;"/></div></div>'
     '</div>'
     '<div class="th-title">Telecom Hub</div>'
     '<div class="th-sub">Syncing portals &amp; rate engine...</div>'
@@ -377,7 +390,7 @@ def _brand_initial_page():
             new_src = new_src.replace("<title>Streamlit</title>", f"<title>Telecom Hub</title>\n    {_BRAND_MARKER}\n    {_BRAND_HEAD}", 1)
         else:
             return False
-        new_src = re.sub(r'href="(?:\./favicon\.png|data:image/svg\+xml[^"]*)"', f'href="{_BRAND_FAVICON}"', new_src, count=1)
+        new_src = re.sub(r'href="(?:\./favicon\.png|data:image/(?:svg\+xml|png;base64)[^"]*)"', f'href="{_BRAND_FAVICON}"', new_src, count=1)
         new_src = new_src.replace('<div id="root"></div>', f'<div id="root"></div>\n    {_BRAND_SPLASH}{_BRAND_SPLASH_SCRIPT}', 1)
         tmp_p = idx_p + ".tmp_brand"
         with open(tmp_p, "w", encoding="utf-8") as f:
@@ -406,9 +419,9 @@ def _inject_runtime_pwa_head():
             var fav = {fav_js};
             var icons = d.head.querySelectorAll("link[rel*='icon']");
             if (icons.length) {{
-              icons.forEach(function(el) {{ el.setAttribute('type', 'image/svg+xml'); el.setAttribute('href', fav); }});
+              icons.forEach(function(el) {{ el.setAttribute('type', 'image/png'); el.setAttribute('href', fav); }});
             }} else {{
-              var l = d.createElement('link'); l.rel = 'icon'; l.type = 'image/svg+xml'; l.href = fav;
+              var l = d.createElement('link'); l.rel = 'icon'; l.type = 'image/png'; l.href = fav;
               d.head.appendChild(l);
             }}
             var addLink = function(rel, href) {{
@@ -1215,10 +1228,10 @@ def _render_login_box():
     """Renders existing Password + Authy 2FA Login UI. Returns (user_dict, new_token) upon passing 2FA."""
     login_c1, login_c2, login_c3 = st.columns([1, 1.8, 1])
     with login_c2:
-        st.markdown("""
+        st.markdown(f"""
         <div style="background: radial-gradient(circle at top right, rgba(224,242,254,0.65), rgba(255,255,255,0.96) 65%); backdrop-filter: blur(8px); padding: 26px 30px; border-radius: 14px; border: 1.5px solid var(--th-border); box-shadow: var(--th-shadow-lg); margin-top: 24px; margin-bottom: 18px;">
             <div style="text-align: center; margin-bottom: 16px;">
-                <div style="display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(135deg, #0E7490, #0891B2); color: #FFFFFF; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.04em; box-shadow: 0 4px 12px rgba(14, 116, 144, 0.28); margin-bottom: 8px;">TH</div>
+                <img src="{_BRAND_LOGO_IMG}" alt="Telecom Hub" style="width: 58px; height: 58px; border-radius: 14px; box-shadow: 0 6px 16px rgba(14, 116, 144, 0.28); margin-bottom: 8px; display: inline-block; object-fit: cover;" />
                 <div style="font-size: 1.55rem; font-weight: 800; color: #0C4A6E; margin-top: 2px;">Telecom Hub Portal</div>
                 <div style="font-size: 0.86rem; color: var(--th-text-muted);">Authorized access with Password + Authy 2FA.</div>
             </div>
@@ -1976,9 +1989,9 @@ def safe_get_cli_master_bytes():
 
 # ----------------- SIDEBAR NAVIGATION (MOUNTED FIRST) -----------------
 with st.sidebar:
-    st.markdown("""
+    st.markdown(f"""
     <div style="display: flex; align-items: center; gap: 10px; padding: 2px 2px 12px 2px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;">
-        <div style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: linear-gradient(135deg, var(--th-primary), var(--th-primary-light)); color: #FFFFFF; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; letter-spacing: 0.03em; box-shadow: 0 2px 6px rgba(14, 116, 144, 0.25);">TH</div>
+        <img src="{_BRAND_LOGO_IMG}" alt="TH" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px; box-shadow: 0 2px 8px rgba(14, 116, 144, 0.25); object-fit: cover;" />
         <div style="min-width: 0;">
             <div style="font-size: 0.96rem; font-weight: 800; color: #0F172A; line-height: 1.15; white-space: nowrap;">Telecom Hub</div>
             <div style="font-size: 0.68rem; font-weight: 600; color: #64748B; white-space: nowrap;">Rate &amp; Billing Console</div>
@@ -2312,7 +2325,24 @@ elif _cur_slug == "team_chat":
         padding: 0 !important;
     }
     @media (min-width: 769px) {
-        header[data-testid="stHeader"] { height: 0 !important; min-height: 0 !important; border: none !important; }
+        header[data-testid="stHeader"] {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 64px !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        section[data-testid="stMain"],
+        section.main {
+            padding-top: 0 !important;
+            margin-top: 0 !important;
+        }
         .block-container,
         div[data-testid="stMainBlockContainer"],
         div.stMainBlockContainer {

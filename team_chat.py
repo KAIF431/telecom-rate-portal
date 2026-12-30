@@ -4,9 +4,11 @@ Full real-time team messenger matching Voxo's feature set (excluding chat wallpa
 isolated cleanly from personal Voxo accounts using the `th_` Firebase namespace.
 """
 
+import base64
 import hashlib as _hashlib
 import html as _html
 import json
+import os
 import streamlit.components.v1 as components
 
 
@@ -46,6 +48,17 @@ def _load_team_roster_and_hidden_handles(exclude_username: str = "", viewer_role
     return roster, hidden_handles
 
 
+def _load_tc_logo_data_uri() -> str:
+    try:
+        p = os.path.join(os.path.dirname(__file__), "static", "logo-96.png")
+        if os.path.exists(p):
+            with open(p, "rb") as f:
+                return "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
+    except Exception:
+        pass
+    return _LOGO_SVG_DATA
+
+
 _LOGO_SVG_DATA = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
     "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E"
@@ -76,7 +89,7 @@ def build_team_chat_html(current_user=None, dark_mode=False):
     roster_json = json.dumps(roster_list)
     hidden_json = json.dumps(hidden_handles)
     esc_u = _html.escape(u_name or "", quote=True)
-    logo_src = _LOGO_SVG_DATA
+    logo_src = _load_tc_logo_data_uri()
     theme_attr = "dark" if dark_mode else "light"
 
     return f"""<!DOCTYPE html>
@@ -202,8 +215,7 @@ html, body {{
 .chat-shell {{ display: flex; height: 100%; width: 100%; overflow: hidden; background: var(--bg-card); }}
 .sidebar-brand {{ display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; flex: 1; }}
 .sidebar-brand-icon {{
-  width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
-  background: linear-gradient(135deg, #0E7490, #0D9488); color: #fff;
+  width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center;
 }}
 .sidebar-title {{ font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-size: 0.9rem; font-weight: 700; white-space: nowrap; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }}
@@ -520,7 +532,7 @@ html, body {{
 
 .chat-input-bar {{
   flex-shrink: 0; background: var(--bg-glass); border: 1px solid var(--border-color); border-radius: 22px;
-  width: calc(100% - 24px); margin: 4px 12px 10px; padding: 5px 8px;
+  width: calc(100% - 24px); margin: 4px 12px 16px; padding: 5px 8px;
   display: flex; align-items: flex-end; gap: 5px; box-shadow: var(--composer-shadow);
 }}
 .input-center {{ flex: 1; min-width: 0; }}
@@ -728,7 +740,7 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
         <div class="sidebar-top">
           <div class="sidebar-brand">
             <span class="sidebar-brand-icon">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              <img src="{logo_src}" alt="TH" style="width:26px;height:26px;display:block;object-fit:cover;border-radius:7px;">
             </span>
             <span class="sidebar-title">TH Connect</span>
           </div>
@@ -2659,23 +2671,34 @@ const chatEngine = {{
     document.getElementById('close-chat-btn')?.addEventListener('click', () => this.closeChat());
     document.getElementById('menu-close-chat-btn')?.addEventListener('click', () => this.closeChat());
     try {{
-      const syncParentSidebar = () => {{
-        const pDoc = window.parent && window.parent.document;
+      const syncParentLayout = () => {{
+        const pWin = window.parent;
+        const pDoc = pWin && pWin.document;
+        const fr = window.frameElement && window.frameElement.getBoundingClientRect ? window.frameElement.getBoundingClientRect() : null;
+        if (pWin && fr) {{
+          const avail = Math.max(320, Math.floor(pWin.innerHeight - Math.max(0, fr.top)));
+          document.documentElement.style.height = avail + 'px';
+          document.body.style.height = avail + 'px';
+          const appEl = document.getElementById('app');
+          if (appEl) appEl.style.height = avail + 'px';
+        }}
         if (!pDoc) return;
         const sb = pDoc.querySelector('[data-testid="stSidebar"]');
         const expBtn = pDoc.querySelector('[data-testid="stExpandSidebarButton"]');
         const expVisible = Boolean(expBtn && expBtn.getBoundingClientRect().width > 0 && getComputedStyle(expBtn).visibility !== 'hidden');
-        const isCollapsed = sb ? (sb.getAttribute('aria-expanded') === 'false' || sb.getBoundingClientRect().width < 40 || expVisible) : expVisible;
+        const frameAtLeftEdge = Boolean(pWin.innerWidth > 768 && fr && fr.left < 60);
+        const isCollapsed = frameAtLeftEdge || (sb ? (sb.getAttribute('aria-expanded') === 'false' || sb.getBoundingClientRect().width < 40 || expVisible) : expVisible);
         document.body.classList.toggle('st-sb-collapsed', isCollapsed);
       }};
-      syncParentSidebar();
+      syncParentLayout();
       if (window.parent?.document?.body && typeof MutationObserver !== 'undefined') {{
-        new MutationObserver(syncParentSidebar).observe(window.parent.document.body, {{
+        new MutationObserver(syncParentLayout).observe(window.parent.document.body, {{
           attributes: true, subtree: true, childList: true, attributeFilter: ['aria-expanded', 'class', 'style']
         }});
       }}
-      window.addEventListener('resize', syncParentSidebar);
-      setInterval(syncParentSidebar, 500);
+      window.addEventListener('resize', syncParentLayout);
+      try {{ window.parent?.addEventListener('resize', syncParentLayout); }} catch {{}}
+      setInterval(syncParentLayout, 450);
     }} catch {{}}
     document.getElementById('logout-btn')?.addEventListener('click', () => {{ this.toggleDrawer(false); customAuth.signOut(); }});
     document.getElementById('privacy-btn')?.addEventListener('click', () => this.togglePrivacyShield());
