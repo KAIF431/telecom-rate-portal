@@ -11078,11 +11078,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "Name HAYO (Vendor PLATINUM) A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "aa8c7a0cc925b01e0e13",
+      "date_ist": "2026-12-30",
+      "time_ist": "12:42:29",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - Munitel GmbH (Vendor PRM NFS) A to Z Various same, new Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2b6786b9078bcb2a30e3",
-    "3cdc894e68ec3c1ecb41",
     "917bdd6a9ca6c58e6b54",
     "65289da7d59485d93e57",
     "79bb76cd19dc6d0be163",
@@ -11580,7 +11587,9 @@
     "1b56f3f4264c1e197aae",
     "d9f5ac5d62d6b355297a",
     "2469a152081b738d79c6",
-    "89d1010bd085b66ceeeb"
+    "89d1010bd085b66ceeeb",
+    "aa8c7a0cc925b01e0e13",
+    "2b6786b9078bcb2a30e3"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
