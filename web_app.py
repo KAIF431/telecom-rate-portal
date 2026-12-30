@@ -188,11 +188,14 @@ PORTAL_LABELS = {
     "vendor": "Vendor Portal",
     "customer": "Customer Portal",
     "billing": "Billing Portal",
+    "team_chat": "Team Chat",
     "super_admin": "Super Admin",
 }
 
 def _portal_slug(val):
     s = str(val or "").strip().lower()
+    if "team" in s or "chat" in s:
+        return "team_chat"
     if "billing" in s:
         return "billing"
     if "customer" in s:
@@ -410,6 +413,10 @@ st.markdown("""
     }
 
     /* ===== FULL-SCREEN LAYOUT ===== */
+    html, body {
+        overflow-x: hidden !important;
+        max-width: 100vw !important;
+    }
     [data-testid="stAppViewContainer"] {
         width: 100% !important;
         max-width: 100vw !important;
@@ -420,26 +427,39 @@ st.markdown("""
         max-width: 100% !important;
         flex: 1 1 auto !important;
         padding-left: 0 !important;
+        overflow-x: hidden !important;
     }
     .block-container,
     div[data-testid="stMainBlockContainer"],
     div.stMainBlockContainer {
         width: 100% !important;
         max-width: 100% !important;
-        padding-top: 1.0rem !important;
-        padding-bottom: 2rem !important;
-        padding-left: 3.5rem !important;
-        padding-right: 2rem !important;
+        padding-top: 0.75rem !important;
+        padding-bottom: 1.5rem !important;
+        padding-left: 2.2rem !important;
+        padding-right: 1.5rem !important;
+        box-sizing: border-box !important;
+    }
+    @media (max-width: 768px) {
+        .block-container,
+        div[data-testid="stMainBlockContainer"],
+        div.stMainBlockContainer {
+            padding-top: 3.1rem !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
     }
     .stApp {
         background-color: var(--th-bg) !important;
     }
     .main-title {
-        font-size: 1.75rem;
+        font-size: 1.65rem;
         font-weight: 700;
         color: var(--th-primary-dark) !important;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.25rem;
     }
+    [data-testid="stFileUploaderDropzoneInstructions"],
+    [data-testid="stFileUploaderDropzoneInstructions"] *,
     [data-testid="stFileUploaderDropzoneInstructions"] small,
     [data-testid="stFileUploaderDropzoneInstructions"] > div > span:nth-of-type(2) {
         display: none !important;
@@ -480,13 +500,16 @@ st.markdown("""
     /* When Sidebar is Expanded */
     section[data-testid="stSidebar"][aria-expanded="true"],
     [data-testid="stSidebar"][aria-expanded="true"] {
-        min-width: 260px !important;
-        max-width: 280px !important;
-        width: 270px !important;
+        min-width: 256px !important;
+        max-width: 272px !important;
+        width: 264px !important;
         margin-left: 0px !important;
+        left: 0px !important;
         transform: none !important;
         visibility: visible !important;
         display: block !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
         background-color: var(--th-surface) !important;
         border-right: 1.5px solid var(--th-border) !important;
         z-index: 999999 !important;
@@ -740,20 +763,27 @@ st.markdown("""
         box-shadow: 0 1px 3px rgba(14, 116, 144, 0.16) !important;
     }
 
-    /* Clean SaaS Card Container Styling + 60fps Hover Elevation */
-    [data-testid="stVerticalBlockBorderWrapper"] {
+    /* Clean SaaS Card Container Styling (Streamlit <=1.44 and 1.65+ layout wrappers) */
+    [data-testid="stVerticalBlockBorderWrapper"],
+    [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"][style*="border"] {
         background: #FFFFFF !important;
         border: 1px solid var(--th-border) !important;
         border-radius: 10px !important;
         box-shadow: var(--th-shadow-sm) !important;
-        padding: 16px 20px !important;
-        margin-bottom: 12px !important;
+        padding: 14px 18px !important;
+        margin-bottom: 10px !important;
         animation: fadeInUp 0.24s ease-out both;
         transition: border-color var(--th-transition-normal), box-shadow var(--th-transition-normal) !important;
     }
-    [data-testid="stVerticalBlockBorderWrapper"]:hover {
+    [data-testid="stVerticalBlockBorderWrapper"]:hover,
+    [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"][style*="border"]:hover {
         border-color: var(--th-border-strong) !important;
         box-shadow: var(--th-shadow-md) !important;
+    }
+    [data-testid="stMarkdownContainer"] hr {
+        margin: 8px 0 !important;
+        border: none !important;
+        border-top: 1px solid #E2E8F0 !important;
     }
 
     /* Executive Deck Result Card & Structured KPI Strip */
@@ -1765,7 +1795,7 @@ with st.sidebar:
     <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 2px 2px 4px 2px;">Portals</div>
     """, unsafe_allow_html=True)
 
-    sidebar_portals = ["Vendor Portal", "Customer Portal", "Billing Portal"]
+    sidebar_portals = ["Vendor Portal", "Customer Portal", "Billing Portal", "Team Chat"]
     if is_super_admin:
         sidebar_portals.append("Super Admin")
 
@@ -1894,14 +1924,6 @@ with st.sidebar:
 
         _live_sync_watcher()
 
-# ----------------- TOP ANNOUNCEMENT BANNER -----------------
-st.markdown("""
-<div class="th-banner-shimmer" style="background: linear-gradient(90deg, var(--th-primary-50, #F0FDFA) 0%, #ECFEFF 100%); border: 1px solid var(--th-primary-100, #CCFBF1); border-left: 4px solid var(--th-primary, #0E7490); border-radius: 10px; padding: 9px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-    <span style="background: var(--th-primary, #0E7490); color: #FFFFFF; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px;">Coming Soon</span>
-    <span style="font-size: 0.88rem; font-weight: 600; color: #0F172A;">💬 Team Chat is launching soon on Telecom Hub — internal messaging for rate &amp; billing discussions.</span>
-</div>
-""", unsafe_allow_html=True)
-
 # ----------------- MAIN PORTAL HEADER (Clean, Full-Width, No Badges) -----------------
 _cur_slug = _portal_slug(active_portal)
 if _cur_slug == "super_admin":
@@ -1910,6 +1932,8 @@ elif _cur_slug == "customer":
     st.markdown('<div class="main-title">👥 Customer Rate Standardizer</div>', unsafe_allow_html=True)
 elif _cur_slug == "billing":
     st.markdown('<div class="main-title">⏱️ Billing Portal</div>', unsafe_allow_html=True)
+elif _cur_slug == "team_chat":
+    st.markdown('<div class="main-title" style="margin-bottom:0.2rem;">💬 Team Chat</div>', unsafe_allow_html=True)
 else:
     st.markdown('<div class="main-title">⚡ Vendor Rate Standardizer</div>', unsafe_allow_html=True)
 
@@ -2793,9 +2817,36 @@ def smart_spell_check_destination(query, top_n=3):
         sc[(q, top_n)] = res
     return res
 
+def _strip_customer_noise_text(text):
+    """Strips currency signs/codes and VoIP tier/promo words (All, CC, CLI, ANI, NCLI, Direct, etc.) without touching country names like New Zealand or Thailand VOIP."""
+    s = str(text or "").strip()
+    if not s:
+        return ""
+    s = re.sub(r"[\$€£¥₹]", " ", s)
+    s = re.sub(r"\b(?:USD|EUR|GBP|INR|AED)\b", " ", s, flags=re.I)
+    s = re.sub(r"\b(?:new\s+(?:rate|rates|offer|offers|price|prices|route|routes)|a\s+to\s+z|a\s*-\s*z|non[\s-]*cli)\b", " ", s, flags=re.I)
+    s = re.sub(r"\b(?:all|cc|cli|ani|ncli|tdm|sip|direct|retail|wholesale|route|routes|az|offer|offers|rate|rates|live|pure|clean|fas|white|grey|gray)\b", " ", s, flags=re.I)
+    s = re.sub(r"\(\s*\)|\[\s*\]", " ", s)
+    s = re.sub(r"^[\s\-:=|/]+|[\s\-:=|/]+$", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _parse_clean_rate_float(val):
+    """Parses rate string ignoring currency symbols/codes like '$0.045', 'USD 0.045', '€0,045'."""
+    s = str(val or "").strip()
+    s = re.sub(r"[\$€£¥₹]", "", s)
+    s = re.sub(r"\b(?:USD|EUR|GBP|INR|AED)\b", "", s, flags=re.I)
+    s = s.replace(",", ".").strip()
+    m = re.search(r"-?\d+(?:\.\d+)?", s)
+    if not m:
+        raise ValueError(f"Invalid rate: {val!r}")
+    return float(m.group(0))
+
+
 def resolve_destination_and_scope(dest_str, explicit_scope="All"):
     """
     Extracts base destination query and effective scope:
+    - Automatically ignores currency symbols/codes & noise words (All, CC, CLI, ANI, NCLI, Direct, etc.).
     - If dest_str contains 'fix', 'fixed', 'landline', 'proper':
       strips keyword and sets scope = 'Fixed' (unless explicit_scope was already Mobile)
     - If dest_str contains 'mob', 'mobile', 'cell', 'cellular':
@@ -2804,7 +2855,18 @@ def resolve_destination_and_scope(dest_str, explicit_scope="All"):
     - Otherwise uses explicit_scope.
     """
     import re
-    q = str(dest_str or "").strip()
+    raw_q = str(dest_str or "").strip()
+    _noise_fn = globals().get("_strip_customer_noise_text")
+    if callable(_noise_fn):
+        q = _noise_fn(raw_q) or raw_q
+    else:
+        _nq = re.sub(r"[\$€£¥₹]", " ", raw_q)
+        _nq = re.sub(r"\b(?:USD|EUR|GBP|INR|AED)\b", " ", _nq, flags=re.I)
+        _nq = re.sub(r"\b(?:new\s+(?:rate|rates|offer|offers|price|prices|route|routes)|a\s+to\s+z|a\s*-\s*z|non[\s-]*cli)\b", " ", _nq, flags=re.I)
+        _nq = re.sub(r"\b(?:all|cc|cli|ani|ncli|tdm|sip|direct|retail|wholesale|route|routes|az|offer|offers|rate|rates|live|pure|clean|fas|white|grey|gray)\b", " ", _nq, flags=re.I)
+        _nq = re.sub(r"\(\s*\)|\[\s*\]", " ", _nq)
+        _nq = re.sub(r"\s+", " ", re.sub(r"^[\s\-:=|/]+|[\s\-:=|/]+$", "", _nq)).strip()
+        q = _nq or raw_q
     fixed_kw = re.search(r'\b(?:fix|fixed|landline|proper)\b', q, re.I)
     mob_kw = re.search(r'\b(?:mob|mobile|cellular|cell)\b', q, re.I)
 
@@ -2823,7 +2885,7 @@ def resolve_destination_and_scope(dest_str, explicit_scope="All"):
     else:
         eff_scope = "All"
 
-    clean_q = re.sub(r'\s+', ' ', clean_q).strip()
+    clean_q = re.sub(r'\s+', ' ', clean_q).strip(' -:=|/')
     if not clean_q:
         clean_q = q
 
@@ -3661,7 +3723,12 @@ def process_customer_rate_deck(file_bytes, original_filename, dest_updates, effe
             if not target_dest or new_rate_raw is None:
                 continue
             try:
-                new_rate_float = float(str(new_rate_raw).replace("$", "").replace(",", ".").strip())
+                _rate_fn = globals().get("_parse_clean_rate_float")
+                if callable(_rate_fn):
+                    new_rate_float = _rate_fn(new_rate_raw)
+                else:
+                    _rs = re.sub(r"\b(?:USD|EUR|GBP|INR|AED)\b", "", re.sub(r"[\$€£¥₹]", "", str(new_rate_raw)), flags=re.I).replace(",", ".").strip()
+                    new_rate_float = float(re.search(r"-?\d+(?:\.\d+)?", _rs).group(0))
             except Exception:
                 continue
 
@@ -3920,7 +3987,12 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
             if not target_dest or new_rate_raw is None:
                 continue
             try:
-                new_rate_float = float(str(new_rate_raw).replace("$", "").replace(",", ".").strip())
+                _rate_fn = globals().get("_parse_clean_rate_float")
+                if callable(_rate_fn):
+                    new_rate_float = _rate_fn(new_rate_raw)
+                else:
+                    _rs = re.sub(r"\b(?:USD|EUR|GBP|INR|AED)\b", "", re.sub(r"[\$€£¥₹]", "", str(new_rate_raw)), flags=re.I).replace(",", ".").strip()
+                    new_rate_float = float(re.search(r"-?\d+(?:\.\d+)?", _rs).group(0))
             except Exception:
                 continue
 
@@ -4065,8 +4137,10 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
 def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
     """
     Parses bulk pasted rate text from Email/WhatsApp/Excel into destination items.
-    Handles multi-line entries, '/' separated Fix/Mobile pairs, tab/space/dash/colon
-    separators, and strips currency/email noise while preserving country names cleanly.
+    Handles multi-line entries, '/' or Fix/Mob pairs, inline billing pulses (1/1, 60/1, 60/60, 30/6),
+    tab/pipe/dash/colon/@ separators, dial codes (+93 - 0.055), and auto-ignores currency symbols
+    ($, €, £, ¥, ₹, USD/EUR/GBP/INR/AED) and noise words (All, CC, CLI, ANI, NCLI, Direct, A-Z, Pure, etc.)
+    while preserving country names cleanly (e.g. United Arab Emirates, New Zealand, Thailand VOIP).
     Returns list of dicts with dest, scope, breakout_label, rate, and pulse.
     """
     if not raw_text or not str(raw_text).strip():
@@ -4075,6 +4149,13 @@ def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
     _SCOPE_FIX = "☎️ Fixed Only"
     _SCOPE_MOB = "📱 Mobile Only"
     _SCOPE_ALL = "🌐 All"
+
+    _PULSE_OPT_MAP = {
+        "1/1": "⚡ 1/1 (Per Sec)",
+        "60/1": "⚡ 60/1 (1m/1s)",
+        "60/60": "⚡ 60/60 (Per Min)",
+        "30/6": "⚡ 30/6 (30s/6s)",
+    }
 
     _NOISE_LINE_RE = re.compile(
         r"^(?:"
@@ -4097,11 +4178,19 @@ def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
             return _SCOPE_MOB
         return _SCOPE_ALL
 
+    def _strip_noise_inline(s):
+        out = re.sub(r"[\$€£¥₹]", " ", str(s or ""))
+        out = re.sub(r"\b(?:USD|EUR|GBP|INR|AED)\b", " ", out, flags=re.IGNORECASE)
+        out = re.sub(r"\b(?:new\s+(?:rate|rates|offer|offers|price|prices|route|routes)|a\s+to\s+z|a\s*-\s*z|non[\s-]*cli)\b", " ", out, flags=re.IGNORECASE)
+        out = re.sub(r"\b(?:all|cc|cli|ani|ncli|tdm|sip|direct|retail|wholesale|route|routes|az|offer|offers|rate|rates|live|pure|clean|fas|white|grey|gray)\b", " ", out, flags=re.IGNORECASE)
+        out = re.sub(r"\(\s*\)|\[\s*\]", " ", out)
+        return re.sub(r"\s+", " ", out).strip()
+
     def _clean_dest_name(name):
-        s = re.sub(r"[\$€£¥]", " ", str(name or ""))
-        s = re.sub(r"\b(?:USD|EUR|GBP|INR|AED)\b", " ", s, flags=re.IGNORECASE)
+        s = _strip_noise_inline(name)
         s = re.sub(r"^[\-\:\=\|\•\*\d\.\)\(\s]+(?=[A-Za-z])", "", s)
-        s = re.sub(r"[\s\-:=|]+$", "", s)
+        s = re.sub(r"^\+(?=\d)", "", s)
+        s = re.sub(r"[\s\-:=|@]+$", "", s)
         return re.sub(r"\s+", " ", s).strip()
 
     parsed_items = []
@@ -4115,32 +4204,56 @@ def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
         if _NOISE_LINE_RE.match(line):
             continue
 
-        # Strip currency tokens globally per line before segment splitting
-        clean_line = re.sub(r"[\$€£¥]", " ", line)
-        clean_line = re.sub(r"\b(?:USD|EUR|GBP)\b", " ", clean_line, flags=re.IGNORECASE)
-        clean_line = re.sub(r"\s+", " ", clean_line.replace("\t", " ")).strip()
+        # Preserve inline billing pulses (1/1, 60/1, 60/60, 30/6) before '/' Fix/Mob splitting
+        clean_line = re.sub(r"\b(1/1|60/1|60/60|30/6)\b", lambda m: f" __PULSE_{m.group(1).replace('/', '_')}__ ", line)
+        clean_line = _strip_noise_inline(clean_line.replace("\t", " ").replace("|", " "))
+        # Strip leading list bullets like "• " or "1) " or "1. " when text follows
+        clean_line = re.sub(r"^(?:[\•\*]+|\d+\s*[\.\)])\s*(?=[A-Za-z\+])", "", clean_line)
+        clean_line = re.sub(r"\s+", " ", clean_line).strip()
         if not clean_line or _NOISE_LINE_RE.match(clean_line):
             continue
 
-        # Handle standalone country heading line followed by Fix/Mobile lines below it
-        if not re.search(r"\d", clean_line) and "/" not in clean_line and len(clean_line) >= 2:
-            cand_hdr = _clean_dest_name(clean_line)
+        # Check standalone country heading line followed by Fix/Mobile lines below it
+        line_wo_pulse = re.sub(r"__PULSE_\d+_\d+__", "", clean_line).strip()
+        if not re.search(r"\d", line_wo_pulse) and "/" not in clean_line and len(line_wo_pulse) >= 2:
+            cand_hdr = _clean_dest_name(line_wo_pulse)
             if cand_hdr and cand_hdr.lower() not in _NOISE_NAME_WORDS:
                 block_country = cand_hdr
             continue
 
-        parts = [p.strip() for p in clean_line.split("/") if p.strip()]
+        # Split '/' segments, and also split comma/semicolon ONLY when trailing segment has Fix/Mobile breakout + number
+        slash_parts = [p.strip() for p in clean_line.split("/") if p.strip()]
+        parts = []
+        for sp in slash_parts:
+            sub_segs = re.split(
+                r"\s*[,;]\s+(?=(?:fix(?:ed)?|proper|landline|mob(?:ile)?|cell(?:ular)?|wireless)\b.*?\d)",
+                sp,
+                flags=re.IGNORECASE,
+            )
+            parts.extend([seg.strip() for seg in sub_segs if seg.strip()])
+
         line_country = ""
 
         for part in parts:
             dest = ""
             scope = _SCOPE_ALL
             rate = ""
+            pulse_opt = "⚙️ Keep Standard"
 
-            # 1) Continuation without country: "Fix - 0.014" or "Mobile 0.021" (after / or header line)
+            pm = re.findall(r"__PULSE_(\d+)_(\d+)__", part)
+            if pm:
+                p_tok = f"{pm[-1][0]}/{pm[-1][1]}"
+                pulse_opt = _PULSE_OPT_MAP.get(p_tok, "⚙️ Keep Standard")
+            work_part = re.sub(r"\s*__PULSE_\d+_\d+__\s*", " ", part).strip()
+            work_part = re.sub(r"\(\s*\)|\[\s*\]", " ", work_part).strip()
+            work_part = re.sub(r"\s+", " ", work_part)
+            if not work_part:
+                continue
+
+            # 1) Continuation without country: "Fix - 0.014" or "Mobile @ 0.021" (after / or header line)
             m_cont = re.match(
-                r"^(Fix(?:ed)?|Proper|Landline|Mobile|Mob|Cell|Wireless)\s*[-:=]?\s*(\d+(?:\.\d+)?)\s*$",
-                part,
+                r"^(Fix(?:ed)?|Proper|Landline|Mobile|Mob|Cell(?:ular)?|Wireless)\s*[-:=@]?\s*(\d+(?:\.\d+)?)\s*$",
+                work_part,
                 re.IGNORECASE,
             )
             if m_cont:
@@ -4152,10 +4265,10 @@ def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
                 rate = m_cont.group(2).strip()
             else:
                 # 2) Country + Fix/Mobile breakout + rate:
-                #    "Japan - Fix - 0.014", "United Kingdom - Fix 0.068", "Japan Fix: 0.014"
+                #    "Japan - Fix - 0.014", "United Kingdom - Fix 0.068", "Japan Fix: 0.014", "UK Mob @ 0.016"
                 m_bo = re.match(
-                    r"^(.+?)(?:\s*[-:=]\s*|\s+)(Fix(?:ed)?|Proper|Landline|Mobile|Mob|Cell|Wireless)\s*[-:=]?\s*(\d+(?:\.\d+)?)\s*$",
-                    part,
+                    r"^(.+?)(?:\s*[-:=@]\s*|\s+)(Fix(?:ed)?|Proper|Landline|Mobile|Mob|Cell(?:ular)?|Wireless)\s*[-:=@]?\s*(\d+(?:\.\d+)?)\s*$",
+                    work_part,
                     re.IGNORECASE,
                 )
                 if m_bo:
@@ -4163,17 +4276,30 @@ def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
                     scope = _scope_from_token(m_bo.group(2))
                     rate = m_bo.group(3).strip()
                 else:
-                    # 3) Country + separator (or space) + rate:
-                    #    "Chile - 0.004", "Canada 0.012", "Guinea-Bissau - 0.12"
-                    m_std = re.match(
-                        r"^(.+?)\s*(?:[-:=]\s*|\s+)(\d+(?:\.\d+)?)\s*$",
-                        part,
-                        re.IGNORECASE,
+                    # 3) Explicit dial code + separator + rate: "93 - 0.055", "+93 0.055", "93: 0.055"
+                    m_dc = re.match(
+                        r"^(?:(\+\d{1,6})\s*[-:=@\s]\s*|(\d{1,6})\s*[-:=@]\s*)(\d+(?:\.\d+)?)\s*$",
+                        work_part,
                     )
-                    if m_std:
-                        dest = _clean_dest_name(m_std.group(1))
+                    if m_dc:
+                        raw_dc = (m_dc.group(1) or m_dc.group(2) or "").lstrip("+").strip()
+                        dest = raw_dc
                         scope = _SCOPE_ALL
-                        rate = m_std.group(2).strip()
+                        rate = m_dc.group(3).strip()
+                    else:
+                        # 4) Country + separator (or space) + rate:
+                        #    "Chile - 0.004", "Canada 0.012", "Guinea-Bissau - 0.12", "India @ 0.015"
+                        m_std = re.match(
+                            r"^(.+?)\s*(?:[-:=@]\s*|\s+)(\d+(?:\.\d+)?)\s*$",
+                            work_part,
+                            re.IGNORECASE,
+                        )
+                        if m_std:
+                            cand_d = _clean_dest_name(m_std.group(1))
+                            if re.search(r"[A-Za-z]", cand_d):
+                                dest = cand_d
+                                scope = _SCOPE_ALL
+                                rate = m_std.group(2).strip()
 
             if not dest or not rate or dest.lower() in _NOISE_NAME_WORDS:
                 continue
@@ -4189,78 +4315,99 @@ def parse_bulk_rate_text(raw_text, items_key="cust_dest_items"):
                 "scope": scope,
                 "breakout_label": scope,
                 "rate": rate,
-                "pulse": "⚙️ Keep Standard",
+                "pulse": pulse_opt,
             })
 
     return parsed_items
 
 
+def _detect_sheet_future_dates(df, ref_date):
+    """Scans parsed DataFrame's Effective Date column and returns future-date metadata (> ref_date)."""
+    if df is None or not isinstance(df, pd.DataFrame) or df.empty or ref_date is None:
+        return {"count": 0, "max_date": "", "min_date": ""}
+    date_col = None
+    for c in df.columns:
+        cl = str(c).strip().lower()
+        if cl in ("effective date", "eff. date", "eff date", "effective_date", "valid from", "date"):
+            date_col = c
+            break
+    if date_col is None:
+        for c in df.columns:
+            if "eff" in str(c).lower() and "date" in str(c).lower():
+                date_col = c
+                break
+    if date_col is None:
+        return {"count": 0, "max_date": "", "min_date": ""}
+    s = df[date_col]
+    if isinstance(s, pd.DataFrame):
+        s = s.iloc[:, 0]
+    parsed_dt = pd.to_datetime(s.astype(str).str.strip(), errors="coerce")
+    valid = parsed_dt.dropna()
+    if valid.empty:
+        return {"count": 0, "max_date": "", "min_date": ""}
+    future = valid[valid.dt.date > ref_date]
+    if future.empty:
+        return {"count": 0, "max_date": "", "min_date": ""}
+    return {
+        "count": int(len(future)),
+        "min_date": future.min().date().strftime("%Y-%m-%d"),
+        "max_date": future.max().date().strftime("%Y-%m-%d"),
+    }
+
+
+def _merge_pasted_into_customer_items(items_key, prefix, paste_key):
+    """Parses any un-applied Quick Paste text into items_key cleanly without duplicating existing identical lines."""
+    raw_txt = str(st.session_state.get(paste_key, "") or "").strip()
+    if not raw_txt:
+        return 0
+    parsed = parse_bulk_rate_text(raw_txt, items_key)
+    if not parsed:
+        return 0
+    cur_items = st.session_state.get(items_key) or []
+    existing = [it for it in cur_items if str(it.get("dest", "")).strip() or str(it.get("rate", "")).strip()]
+    new_items = existing + parsed
+    st.session_state[items_key] = new_items
+    for idx, it in enumerate(new_items):
+        rk = _dest_row_key(it, idx)
+        st.session_state[f"{prefix}_dest_in_{rk}"] = it.get("dest", "")
+        st.session_state[f"{prefix}_rate_in_{rk}"] = it.get("rate", "")
+        if it.get("breakout_label"):
+            st.session_state[f"{prefix}_breakout_sel_{rk}"] = it["breakout_label"]
+        if it.get("pulse"):
+            st.session_state[f"{prefix}_pulse_in_{rk}"] = it["pulse"]
+    st.session_state[paste_key] = ""
+    return len(parsed)
+
+
 def _render_bulk_rate_paste_box(items_key, prefix, key_suffix, heading_title="🎯 Destinations & Rates (Optional)"):
-    """Clean, high-visibility Quick Paste header + toggleable paste box for Customer Portal."""
-    open_key = f"{prefix}_quick_paste_open_{key_suffix}"
-    toggle_btn_key = f"{prefix}_btn_toggle_paste_{key_suffix}"
-    is_open = bool(st.session_state.get(open_key, False))
-
-    st.markdown(f"""
-    <style>
-    div.st-key-{toggle_btn_key} button {{
-        background: {'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)' if is_open else 'linear-gradient(135deg, var(--th-primary-100) 0%, var(--th-border) 100%)'} !important;
-        border: 1.5px solid #0284C7 !important;
-        color: {'#FFFFFF' if is_open else '#0369A1'} !important;
-        font-weight: 700 !important;
-        font-size: 0.85rem !important;
-        box-shadow: 0 1px 4px rgba(2, 132, 199, 0.18) !important;
-    }}
-    div.st-key-{toggle_btn_key} button:hover {{
-        background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
-        color: #FFFFFF !important;
-        border-color: #0369A1 !important;
-    }}
-    </style>
-    """, unsafe_allow_html=True)
-
-    c_hdr, c_qp = st.columns([2.8, 1.1], vertical_alignment="center")
-    with c_hdr:
-        st.markdown(f"<h5 style='margin: 0; padding: 0; color: #0F172A; font-weight: 700;'>{heading_title}</h5>", unsafe_allow_html=True)
-    with c_qp:
-        lbl = "✖ Close Quick Paste" if is_open else "📋 Quick Paste"
-        if st.button(lbl, key=toggle_btn_key, type="secondary", use_container_width=True):
-            st.session_state[open_key] = not is_open
-            st.rerun()
-
-    if not is_open:
-        return
-
-    with st.container(border=True):
-        bulk_text = st.text_area(
-            "Quick Paste",
-            value="",
-            height=96,
-            key=f"{prefix}_bulk_paste_{key_suffix}",
-            placeholder="Paste rate list here...",
-            label_visibility="collapsed",
-        )
-        if st.button("⚡ Apply Rates", key=f"{prefix}_btn_parse_bulk_{key_suffix}", type="primary", use_container_width=True):
-            if not str(bulk_text or "").strip():
-                st.warning("⚠️ Please paste some rate text first.")
-                return
-            parsed = parse_bulk_rate_text(bulk_text, items_key)
-            if not parsed:
+    """Always-open Advanced Quick Paste panel for fast email/WhatsApp rate pasting."""
+    paste_key = f"{prefix}_bulk_paste_main_{key_suffix}"
+    st.markdown(f"<h5 style='margin: 4px 0 6px 0; padding: 0; color: #0F172A; font-weight: 700;'>{heading_title}</h5>", unsafe_allow_html=True)
+    bulk_text = st.text_area(
+        "Quick Paste Destinations & Rates",
+        height=96,
+        key=paste_key,
+        placeholder="Paste rates from email/WhatsApp (e.g. India CC $0.012 | UK Fix 0.008 / Mob 0.016 (60/60) | +93 - 0.055) — $, CC, CLI, All auto-ignored",
+        label_visibility="collapsed",
+    )
+    has_text = bool(str(bulk_text or "").strip())
+    cur_items = [it for it in (st.session_state.get(items_key) or []) if str(it.get("dest", "")).strip()]
+    c_act1, c_act2, c_act3 = st.columns([1.4, 1.0, 1.6], vertical_alignment="center")
+    with c_act1:
+        if st.button("⚡ Preview / Parse", key=f"{prefix}_btn_parse_bulk_{key_suffix}", type="secondary", use_container_width=True, disabled=not has_text):
+            added_n = _merge_pasted_into_customer_items(items_key, prefix, paste_key)
+            if added_n > 0:
+                st.toast(f"✅ Parsed {added_n} destination(s)!")
+                st.rerun()
+            else:
                 st.warning("⚠️ No valid rates found in pasted text.")
-                return
-            cur_items = st.session_state.get(items_key) or []
-            existing = [it for it in cur_items if it.get("dest", "").strip() or it.get("rate", "").strip()]
-            new_items = existing + parsed
-            st.session_state[items_key] = new_items
-            for idx, it in enumerate(new_items):
-                rk = _dest_row_key(it, idx)
-                st.session_state[f"{prefix}_dest_in_{rk}"] = it.get("dest", "")
-                st.session_state[f"{prefix}_rate_in_{rk}"] = it.get("rate", "")
-                if it.get("breakout_label"):
-                    st.session_state[f"{prefix}_breakout_sel_{rk}"] = it["breakout_label"]
-            st.session_state[open_key] = False
-            st.toast(f"✅ Added {len(parsed)} destination(s)!")
-            st.rerun()
+    with c_act2:
+        if cur_items or has_text:
+            if st.button("🗑️ Clear", key=f"{prefix}_btn_clear_bulk_{key_suffix}", type="secondary", use_container_width=True):
+                st.session_state[items_key] = []
+                st.session_state[paste_key] = ""
+                st.rerun()
+    return paste_key
 
 
 def _dest_row_key(item, idx):
@@ -4372,6 +4519,7 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
         st.session_state.pop("cust_raw_file_name", None)
         st.session_state.pop("cust_raw_file_sig", None)
         st.session_state.pop("cust_deck_name_in", None)
+        st.session_state.pop("cust_sheet_future_info", None)
     else:
         st.session_state.pop("cust_new_dest_items", None)
         st.session_state.new_cust_name_in = ""
@@ -4389,6 +4537,7 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
         f"{prefix}_breakout_sel_",
         f"{prefix}_btn_sugg_",
         f"{prefix}_deck_name_in",
+        f"{prefix}_bulk_paste_",
     )
     for k in list(st.session_state.keys()):
         if any(str(k).startswith(wp) for wp in w_prefixes):
@@ -4396,7 +4545,7 @@ def _reset_customer_dest_state(prefix="cust", clear_result=True):
 
 
 def get_filtered_base_rate_rows_for_dests(dest_items, session_prefix=None, session_state=None):
-    """Returns ONLY custom Base Rate rows matching active entered destination(s) & scope (never dumps CC/CLI lists)."""
+    """Returns ONLY custom Base Rate rows matching active entered destination(s), scope, or live Quick Paste text."""
     raw_entries = []
     seen_pairs = set()
     items = dest_items or []
@@ -4410,6 +4559,18 @@ def get_filtered_base_rate_rows_for_dests(dest_items, session_prefix=None, sessi
             if pk not in seen_pairs:
                 seen_pairs.add(pk)
                 raw_entries.append((d, sc))
+    if session_prefix and session_state is not None:
+        p_pref = f"{session_prefix}_bulk_paste_main_"
+        for k, v in list(session_state.items()):
+            if str(k).startswith(p_pref) and str(v or "").strip():
+                for pi in parse_bulk_rate_text(str(v), f"{session_prefix}_dest_items"):
+                    pd_d = str(pi.get("dest", "")).strip()
+                    pd_sc = str(pi.get("scope", "All") or "All").strip()
+                    if pd_d:
+                        pk = (pd_d.lower(), pd_sc.lower())
+                        if pk not in seen_pairs:
+                            seen_pairs.add(pk)
+                            raw_entries.append((pd_d, pd_sc))
     active_dests = list(dict.fromkeys(d for d, _ in raw_entries))
     if not active_dests:
         return [], [], []
@@ -4615,49 +4776,20 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
 
     for idx, d_item in enumerate(items_list):
         rk = _dest_row_key(d_item, idx)
-        with st.container(border=True):
-            # Sync live widget session_state FIRST so pressing Enter/blur immediately reveals next cell!
-            w_dest_key = f"{prefix}_dest_in_{rk}"
-            if w_dest_key in st.session_state:
-                d_item["dest"] = str(st.session_state[w_dest_key] or "")
-            w_rate_key_pre = f"{prefix}_rate_in_{rk}"
-            if w_rate_key_pre in st.session_state and d_item.get("dest", "").strip():
-                d_item["rate"] = str(st.session_state[w_rate_key_pre] or "")
+        # Sync live widget session_state FIRST so pressing Enter/blur immediately reveals next cell
+        w_dest_key = f"{prefix}_dest_in_{rk}"
+        if w_dest_key in st.session_state:
+            d_item["dest"] = str(st.session_state[w_dest_key] or "")
+        w_rate_key_pre = f"{prefix}_rate_in_{rk}"
+        if w_rate_key_pre in st.session_state and d_item.get("dest", "").strip():
+            d_item["rate"] = str(st.session_state[w_rate_key_pre] or "")
 
-            dest_val = d_item.get("dest", "").strip()
-            rate_val = d_item.get("rate", "").strip()
+        dest_val = d_item.get("dest", "").strip()
+        rate_val = d_item.get("rate", "").strip()
 
-            # Step 1: ONLY Destination visible until dest_val is filled
-            if not dest_val:
-                c_d, c_del = st.columns([11, 0.8], vertical_alignment="bottom")
-                with c_d:
-                    d_item["dest"] = st.text_input(
-                        f"Destination #{idx+1}:",
-                        value=d_item.get("dest", ""),
-                        placeholder=dest_placeholder,
-                        key=w_dest_key,
-                        on_change=_finish_dest_edit,
-                        args=(d_item, w_dest_key),
-                        autocomplete="off",
-                    )
-                with c_del:
-                    if len(items_list) > 1:
-                        if st.button("✖", key=f"{prefix}_del_dest_{rk}", help="Remove row", use_container_width=True):
-                            items_list.pop(idx)
-                            st.rerun()
-                d_item["target_dial_codes"] = None
-                d_item["breakout_name"] = None
-                continue
-
-            # Step 2+: Destination entered -> determine aligned progressive layout (with or without Billing)
-            has_rate = bool(rate_val)
-            if has_rate:
-                c_d1, c_d2, c_d3, c_d4, c_d5 = st.columns([1.45, 1.25, 1.2, 1.3, 0.35], vertical_alignment="bottom")
-            else:
-                c_d1, c_d2, c_d3, c_d5 = st.columns([1.9, 1.3, 1.25, 0.35], vertical_alignment="bottom")
-                c_d4 = None
-
-            with c_d1:
+        if not dest_val:
+            c_d, c_del = st.columns([11, 0.8], vertical_alignment="bottom")
+            with c_d:
                 d_item["dest"] = st.text_input(
                     f"Destination #{idx+1}:",
                     value=d_item.get("dest", ""),
@@ -4667,115 +4799,137 @@ def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
                     args=(d_item, w_dest_key),
                     autocomplete="off",
                 )
-                dest_val = d_item.get("dest", "").strip()
-                if dest_val and len(dest_val) >= 2:
-                    suggs = smart_spell_check_destination(dest_val, top_n=2)
-                    if suggs and dest_val.lower() != suggs[0].lower():
-                        c_sg1, c_sg2 = st.columns([2.8, 1.2], vertical_alignment="center")
-                        with c_sg1:
-                            st.markdown(f"<span style='font-size: 0.74rem; color: var(--th-primary); font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
-                        with c_sg2:
-                            st.button(
-                                "Apply",
-                                key=f"{prefix}_btn_sugg_{rk}",
-                                type="secondary",
-                                use_container_width=True,
-                                on_click=on_apply_destination_suggestion,
-                                args=(idx, suggs[0], is_new, rk),
-                            )
+            with c_del:
+                if st.button("✖", key=f"{prefix}_del_dest_{rk}", help="Remove row", use_container_width=True):
+                    items_list.pop(idx)
+                    st.rerun()
+            d_item["target_dial_codes"] = None
+            d_item["breakout_name"] = None
+            continue
 
-            with c_d2:
-                if dest_val and not has_rate:
-                    st.markdown(f"""
-                    <style>
-                    div.st-key-{prefix}_rate_in_{rk} input {{
-                        border: 2px solid #F59E0B !important;
-                        background-color: #FFFBEB !important;
-                    }}
-                    </style>
-                    """, unsafe_allow_html=True)
-                rate_lbl = f"👉 New Rate #{idx+1}:" if not has_rate else f"✅ Rate #{idx+1}:"
-                w_rate_key = f"{prefix}_rate_in_{rk}"
-                new_r = st.text_input(
-                    rate_lbl,
-                    value=d_item.get("rate", ""),
-                    placeholder=rate_placeholder,
-                    key=w_rate_key,
-                    on_change=_finish_rate_edit,
-                    args=(d_item, w_rate_key),
-                    autocomplete="off",
+        has_rate = bool(rate_val)
+        if has_rate:
+            c_d1, c_d2, c_d3, c_d4, c_d5 = st.columns([1.45, 1.25, 1.2, 1.3, 0.35], vertical_alignment="bottom")
+        else:
+            c_d1, c_d2, c_d3, c_d5 = st.columns([1.9, 1.3, 1.25, 0.35], vertical_alignment="bottom")
+            c_d4 = None
+
+        with c_d1:
+            d_item["dest"] = st.text_input(
+                f"Destination #{idx+1}:",
+                value=d_item.get("dest", ""),
+                placeholder=dest_placeholder,
+                key=w_dest_key,
+                on_change=_finish_dest_edit,
+                args=(d_item, w_dest_key),
+                autocomplete="off",
+            )
+            dest_val = d_item.get("dest", "").strip()
+            if dest_val and len(dest_val) >= 2:
+                suggs = smart_spell_check_destination(dest_val, top_n=2)
+                if suggs and dest_val.lower() != suggs[0].lower():
+                    c_sg1, c_sg2 = st.columns([2.8, 1.2], vertical_alignment="center")
+                    with c_sg1:
+                        st.markdown(f"<span style='font-size: 0.74rem; color: var(--th-primary); font-weight: 600;'>💡 Did you mean: <b>{suggs[0]}</b>?</span>", unsafe_allow_html=True)
+                    with c_sg2:
+                        st.button(
+                            "Apply",
+                            key=f"{prefix}_btn_sugg_{rk}",
+                            type="secondary",
+                            use_container_width=True,
+                            on_click=on_apply_destination_suggestion,
+                            args=(idx, suggs[0], is_new, rk),
+                        )
+
+        with c_d2:
+            if dest_val and not has_rate:
+                st.markdown(f"""
+                <style>
+                div.st-key-{prefix}_rate_in_{rk} input {{
+                    border: 2px solid #F59E0B !important;
+                    background-color: #FFFBEB !important;
+                }}
+                </style>
+                """, unsafe_allow_html=True)
+            rate_lbl = f"👉 New Rate #{idx+1}:" if not has_rate else f"✅ Rate #{idx+1}:"
+            w_rate_key = f"{prefix}_rate_in_{rk}"
+            new_r = st.text_input(
+                rate_lbl,
+                value=d_item.get("rate", ""),
+                placeholder=rate_placeholder,
+                key=w_rate_key,
+                on_change=_finish_rate_edit,
+                args=(d_item, w_rate_key),
+                autocomplete="off",
+            )
+            d_item["rate"] = str(new_r or "").strip()
+            d_item["rate_editing"] = False
+
+        rate_val = d_item.get("rate", "").strip()
+        has_rate = bool(rate_val)
+
+        with c_d3:
+            bo_entries = [
+                ("🌐 All", "🌐 All", None, None),
+                ("☎️ Fixed Only", "☎️ Fixed Only", None, None),
+                ("📱 Mobile Only", "📱 Mobile Only", None, None),
+            ]
+            if not is_new and dest_val:
+                breakouts = get_country_breakouts_from_df(lookup_df, dest_val)
+                for b in breakouts.get("fixed", []):
+                    if not str(b[0]).startswith("⭐"):
+                        bo_entries.append((f"☎️ {b[0]} ({b[2]}r)", "☎️ Fixed Only", b[1], b[0]))
+                for b in breakouts.get("mobile", []):
+                    if not str(b[0]).startswith("⭐"):
+                        bo_entries.append((f"📱 {b[0]} ({b[2]}r)", "📱 Mobile Only", b[1], b[0]))
+
+            bo_labels = [e[0] for e in bo_entries]
+            saved_bl = d_item.get("breakout_label")
+            if saved_bl in bo_labels:
+                def_bo_idx = bo_labels.index(saved_bl)
+            elif "fix" in dest_val.lower():
+                def_bo_idx = 1
+            elif "mob" in dest_val.lower() or "cell" in dest_val.lower():
+                def_bo_idx = 2
+            else:
+                def_bo_idx = 0
+
+            chosen_bo = st.selectbox(
+                f"Breakout #{idx+1}:",
+                bo_labels,
+                index=def_bo_idx,
+                key=f"{prefix}_breakout_sel_{rk}",
+            )
+            sel_entry = bo_entries[bo_labels.index(chosen_bo)]
+            d_item["breakout_label"] = sel_entry[0]
+            d_item["scope"] = sel_entry[1]
+            d_item["target_dial_codes"] = sel_entry[2]
+            d_item["breakout_name"] = sel_entry[3]
+
+        if c_d4 is not None and has_rate:
+            with c_d4:
+                cur_pulse, p_rows = lookup_destination_current_pulse(
+                    lookup_df,
+                    dest_val,
+                    d_item.get("scope", "🌐 All"),
+                    dial_codes=d_item.get("target_dial_codes"),
                 )
-                d_item["rate"] = str(new_r or "").strip()
-                d_item["rate_editing"] = False
-
-            rate_val = d_item.get("rate", "").strip()
-            has_rate = bool(rate_val)
-
-            # Unified compact Breakout dropdown (replaces separate Scope + full-width Operator row)
-            with c_d3:
-                bo_entries = [
-                    ("🌐 All", "🌐 All", None, None),
-                    ("☎️ Fixed Only", "☎️ Fixed Only", None, None),
-                    ("📱 Mobile Only", "📱 Mobile Only", None, None),
-                ]
-                if not is_new and dest_val:
-                    breakouts = get_country_breakouts_from_df(lookup_df, dest_val)
-                    for b in breakouts.get("fixed", []):
-                        if not str(b[0]).startswith("⭐"):
-                            bo_entries.append((f"☎️ {b[0]} ({b[2]}r)", "☎️ Fixed Only", b[1], b[0]))
-                    for b in breakouts.get("mobile", []):
-                        if not str(b[0]).startswith("⭐"):
-                            bo_entries.append((f"📱 {b[0]} ({b[2]}r)", "📱 Mobile Only", b[1], b[0]))
-
-                bo_labels = [e[0] for e in bo_entries]
-                saved_bl = d_item.get("breakout_label")
-                if saved_bl in bo_labels:
-                    def_bo_idx = bo_labels.index(saved_bl)
-                elif "fix" in dest_val.lower():
-                    def_bo_idx = 1
-                elif "mob" in dest_val.lower() or "cell" in dest_val.lower():
-                    def_bo_idx = 2
+                if cur_pulse:
+                    p_keep_lbl = f"⚙️ Keep Master ({cur_pulse})" if is_new else f"⚙️ Keep Sheet ({cur_pulse})"
+                    bp_lbl = f"Billing #{idx+1} ({cur_pulse}):"
                 else:
-                    def_bo_idx = 0
+                    p_keep_lbl = "⚙️ Keep Standard"
+                    bp_lbl = f"Billing #{idx+1}:"
 
-                chosen_bo = st.selectbox(
-                    f"Breakout #{idx+1}:",
-                    bo_labels,
-                    index=def_bo_idx,
-                    key=f"{prefix}_breakout_sel_{rk}",
-                )
-                sel_entry = bo_entries[bo_labels.index(chosen_bo)]
-                d_item["breakout_label"] = sel_entry[0]
-                d_item["scope"] = sel_entry[1]
-                d_item["target_dial_codes"] = sel_entry[2]
-                d_item["breakout_name"] = sel_entry[3]
+                p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)"]
+                curr_p = d_item.get("pulse", p_keep_lbl)
+                p_idx = p_opts.index(curr_p) if curr_p in p_opts else 0
+                d_item["pulse"] = st.selectbox(bp_lbl, p_opts, index=p_idx, key=f"{prefix}_pulse_in_{rk}")
 
-            # Step 3: Billing cell ONLY shown after Rate is entered (clean compact label)
-            if c_d4 is not None and has_rate:
-                with c_d4:
-                    cur_pulse, p_rows = lookup_destination_current_pulse(
-                        lookup_df,
-                        dest_val,
-                        d_item.get("scope", "🌐 All"),
-                        dial_codes=d_item.get("target_dial_codes"),
-                    )
-                    if cur_pulse:
-                        p_keep_lbl = f"⚙️ Keep Master ({cur_pulse})" if is_new else f"⚙️ Keep Sheet ({cur_pulse})"
-                        bp_lbl = f"Billing #{idx+1} ({cur_pulse}):"
-                    else:
-                        p_keep_lbl = "⚙️ Keep Standard"
-                        bp_lbl = f"Billing #{idx+1}:"
-
-                    p_opts = [p_keep_lbl, "⚡ 1/1 (Per Sec)", "⚡ 60/1 (1m/1s)", "⚡ 60/60 (Per Min)", "⚡ 30/6 (30s/6s)"]
-                    curr_p = d_item.get("pulse", p_keep_lbl)
-                    p_idx = p_opts.index(curr_p) if curr_p in p_opts else 0
-                    d_item["pulse"] = st.selectbox(bp_lbl, p_opts, index=p_idx, key=f"{prefix}_pulse_in_{rk}")
-
-            with c_d5:
-                if len(items_list) > 1:
-                    if st.button("✖", key=f"{prefix}_del_dest_{rk}", help="Remove row", use_container_width=True):
-                        items_list.pop(idx)
-                        st.rerun()
+        with c_d5:
+            if st.button("✖", key=f"{prefix}_del_dest_{rk}", help="Remove row", use_container_width=True):
+                items_list.pop(idx)
+                st.rerun()
 
     all_complete = all(bool(it.get("dest", "").strip() and it.get("rate", "").strip()) for it in items_list)
     return all_complete
@@ -4842,15 +4996,6 @@ def render_customer_standardizer_view():
                 _reset_customer_dest_state("cust_new", clear_result=True)
                 st.rerun()
 
-        _blank_m1 = int(stats.get("blank_to_minus1_count", 0) or 0)
-        _high_rem = int(stats.get("high_rate_removed_count", 0) or 0)
-        if _blank_m1 or _high_rem:
-            notes = []
-            if _blank_m1:
-                notes.append(f"{_blank_m1:,} blank/invalid rate row(s) set to -1")
-            if _high_rem:
-                notes.append(f"{_high_rem:,} non-China row(s) with rate >= $1.00 removed (China $1+ kept)")
-            st.info("ℹ️ " + " · ".join(notes) + ".")
         _blank_rates = int(stats.get("blank_rate_rows", 0) or 0)
         if _blank_rates:
             st.warning(f"⚠️ {_blank_rates:,} rows had no rate (blank or not a number). They are left blank in the Excel and CSV files; please check them before sending.")
@@ -4934,9 +5079,21 @@ def render_customer_standardizer_view():
                             unsafe_allow_html=True
                         )
                 with c_date:
+                    _eff_str = str(item.get("effective_date") or "").strip()
+                    _ist_now_d = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                    _is_fut_eff = False
+                    try:
+                        if _eff_str and datetime.date.fromisoformat(_eff_str[:10]) > _ist_now_d:
+                            _is_fut_eff = True
+                    except Exception:
+                        pass
+                    _pill_bg = "#FFFBEB" if _is_fut_eff else "#F0FDF4"
+                    _pill_fg = "#B45309" if _is_fut_eff else "#16A34A"
+                    _pill_bd = "#F59E0B" if _is_fut_eff else "#4ADE80"
+                    _pill_ico = "🗓️ Future:" if _is_fut_eff else "🟢"
                     st.markdown(
                         f'<div style="display: flex; align-items: center; justify-content: flex-end; min-height: 38px;">'
-                        f'<span style="background: #F0FDF4; color: #16A34A; border: 1.5px solid #4ADE80; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap;">🟢 {item.get("effective_date")}</span>'
+                        f'<span style="background: {_pill_bg}; color: {_pill_fg}; border: 1.5px solid {_pill_bd}; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap;">{_pill_ico} {_eff_str}</span>'
                         f'</div>',
                         unsafe_allow_html=True
                     )
@@ -4970,9 +5127,21 @@ def render_customer_standardizer_view():
                             unsafe_allow_html=True
                         )
                 with c_date:
+                    _eff_str2 = str(item.get("effective_date") or "").strip()
+                    _ist_now_d2 = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                    _is_fut_eff2 = False
+                    try:
+                        if _eff_str2 and datetime.date.fromisoformat(_eff_str2[:10]) > _ist_now_d2:
+                            _is_fut_eff2 = True
+                    except Exception:
+                        pass
+                    _pill_bg2 = "#FFFBEB" if _is_fut_eff2 else "#F0FDF4"
+                    _pill_fg2 = "#B45309" if _is_fut_eff2 else "#16A34A"
+                    _pill_bd2 = "#F59E0B" if _is_fut_eff2 else "#4ADE80"
+                    _pill_ico2 = "🗓️ Future:" if _is_fut_eff2 else "🟢"
                     st.markdown(
                         f'<div style="display: flex; align-items: center; justify-content: flex-end; min-height: 38px;">'
-                        f'<span style="background: #F0FDF4; color: #16A34A; border: 1.5px solid #4ADE80; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap;">🟢 {item.get("effective_date")}</span>'
+                        f'<span style="background: {_pill_bg2}; color: {_pill_fg2}; border: 1.5px solid {_pill_bd2}; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap;">{_pill_ico2} {_eff_str2}</span>'
                         f'</div>',
                         unsafe_allow_html=True
                     )
@@ -5079,8 +5248,7 @@ def render_customer_standardizer_view():
 
             @_st_frag
             def _cust_download_buttons(item_local):
-                if _is_deck_email_locked("customer", item_local):
-                    st.caption("📧 Auto-Email sent for this deck (locked against duplicate sends).")
+                _is_deck_email_locked("customer", item_local)
                 c_dl1, c_dl2 = st.columns([3.2, 1.8])
                 with c_dl1:
                     st.download_button(
@@ -5198,26 +5366,28 @@ def render_customer_standardizer_view():
                         _get_df_lookup_index(slim_df)
                         st.session_state.cust_raw_df = slim_df
                         st.session_state.cust_raw_file_name = uploaded_cust_file.name
+                        _ist_now_up = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                        st.session_state["cust_sheet_future_info"] = _detect_sheet_future_dates(parsed_df, _ist_now_up)
                     except Exception:
                         st.session_state.cust_raw_df = None
                         st.session_state["cust_full_parsed_df"] = None
+                        st.session_state["cust_sheet_future_info"] = None
 
-                # 1. Deck / Customer Name Configuration + subtle side file badge
+                # 1. Clean Deck / Customer Name + Future Date Highlight
                 default_deck_name = os.path.splitext(uploaded_cust_file.name)[0].strip()
-                size_lbl = f"{f_size / (1024 * 1024):.1f} MB" if f_size >= 1024 * 1024 else f"{f_size / 1024:.0f} KB"
+                ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                st.markdown("<div style='font-size: 1.05rem; font-weight: 700; color: #0F172A; margin: 4px 0 6px 0;'>📝 Customer / Trunk Deck Name</div>", unsafe_allow_html=True)
 
-                c_hdr_l, c_hdr_r = st.columns([2.4, 1.6], vertical_alignment="center")
-                with c_hdr_l:
-                    st.markdown("<div style='font-size: 1.05rem; font-weight: 700; color: #0F172A; margin: 2px 0;'>📝 Customer / Trunk Deck Name</div>", unsafe_allow_html=True)
-                with c_hdr_r:
+                _fut_info = st.session_state.get("cust_sheet_future_info") or {}
+                if int(_fut_info.get("count", 0) or 0) > 0:
+                    _f_range = _fut_info.get("max_date") if _fut_info.get("min_date") == _fut_info.get("max_date") else f"{_fut_info.get('min_date')} → {_fut_info.get('max_date')}"
                     st.markdown(
-                        f"<div style='text-align: right; font-size: 0.78rem; color: var(--th-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' title='{_html.escape(uploaded_cust_file.name, quote=True)}'>"
-                        f"📄 <code>{_html.escape(uploaded_cust_file.name)}</code> ({size_lbl})"
+                        f"<div style='background:#FFFBEB;border:1.5px solid #F59E0B;color:#92400E;border-radius:8px;padding:7px 12px;font-size:0.84rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;'>"
+                        f"🗓️ Future Effective Date detected in uploaded sheet: <b>{_fut_info.get('count', 0):,} row(s)</b> ({_html.escape(str(_f_range))})"
                         f"</div>",
                         unsafe_allow_html=True,
                     )
 
-                ist_today_cust = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
                 c_fn1, c_fn2 = st.columns([2.6, 1.4], vertical_alignment="bottom")
                 deck_name_widget_key = f"cust_deck_name_in_{st.session_state.get('cust_uploader_key', 0)}_{cur_file_sig}"
                 with c_fn1:
@@ -5230,8 +5400,15 @@ def render_customer_standardizer_view():
                     )
                 with c_fn2:
                     sel_eff_date = st.date_input("📅 Effective Date:", value=ist_today_cust, format="MM/DD/YYYY", key="cust_date_selector")
+                if sel_eff_date > ist_today_cust:
+                    st.markdown(
+                        f"<div style='background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;border-radius:7px;padding:5px 10px;font-size:0.82rem;font-weight:700;margin-top:4px;'>"
+                        f"🗓️ Future Effective Date Selected: <b>{sel_eff_date.strftime('%Y-%m-%d')}</b>"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
 
-                _render_bulk_rate_paste_box(
+                _cust_paste_key = _render_bulk_rate_paste_box(
                     "cust_dest_items",
                     "cust",
                     f"{st.session_state.get('cust_uploader_key', 0)}_{cur_file_sig}",
@@ -5239,7 +5416,7 @@ def render_customer_standardizer_view():
                 )
 
                 if "cust_dest_items" not in st.session_state:
-                    st.session_state.cust_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
+                    st.session_state.cust_dest_items = []
 
                 all_dest_ready = _render_progressive_dest_rows(
                     st.session_state.cust_dest_items,
@@ -5247,21 +5424,19 @@ def render_customer_standardizer_view():
                     is_new=False
                 )
 
-                # Compact control row: show "If missing in sheet" ONLY when an entered destination isn't in the sheet
                 show_missing_fb = _any_customer_dest_missing(
                     st.session_state.get("cust_raw_df"),
                     st.session_state.cust_dest_items,
                 )
                 if show_missing_fb:
-                    col_add_dest, col_br, col_fb = st.columns([1.4, 1.2, 1.8], vertical_alignment="bottom")
+                    col_add_dest, col_br, col_fb = st.columns([1.2, 1.4, 1.8], vertical_alignment="bottom")
                 else:
-                    col_add_dest, col_br = st.columns([1.4, 1.2], vertical_alignment="bottom")
+                    col_add_dest, col_br = st.columns([1.2, 1.4], vertical_alignment="bottom")
                     col_fb = None
 
                 with col_add_dest:
-                    next_num = len(st.session_state.cust_dest_items) + 1
                     if st.button(
-                        f"➕ Add Next (#{next_num})",
+                        "➕ Add Manual Row",
                         type="secondary",
                         key="cust_btn_add_dest_row",
                         disabled=not all_dest_ready,
@@ -5285,6 +5460,7 @@ def render_customer_standardizer_view():
                     
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
+                    _merge_pasted_into_customer_items("cust_dest_items", "cust", _cust_paste_key)
                     missing_rates = []
                     for c_idx, di in enumerate(st.session_state.cust_dest_items):
                         c_rk = _dest_row_key(di, c_idx)
@@ -5367,9 +5543,8 @@ def render_customer_standardizer_view():
                 """, unsafe_allow_html=True)
             with col_t2_rst:
                 if st.button("🗑️ Clear / Reset Form", key="btn_reset_new_cust_deck", type="secondary", use_container_width=True):
-                    st.session_state.cust_new_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
-                    st.session_state.cust_processed_result = None
-                    st.session_state.new_cust_name_in = ""
+                    _reset_customer_dest_state("cust_new", clear_result=True)
+                    st.session_state.cust_new_dest_items = []
                     st.rerun()
 
             c_n1, c_n2 = st.columns([1.5, 2.5])
@@ -5397,9 +5572,15 @@ def render_customer_standardizer_view():
                 new_c_name = st.text_input("New Customer Name:", placeholder="e.g. Dexatel VoIP or Zadarma", key="new_cust_name_in", autocomplete="off")
             with c_nc2:
                 sel_n_eff_date = st.date_input("📅 Effective Date:", value=ist_today_new, format="MM/DD/YYYY", key="cust_new_date_selector")
+            if sel_n_eff_date > ist_today_new:
+                st.markdown(
+                    f"<div style='background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;border-radius:7px;padding:5px 10px;font-size:0.82rem;font-weight:700;margin-top:4px;'>"
+                    f"🗓️ Future Effective Date Selected: <b>{sel_n_eff_date.strftime('%Y-%m-%d')}</b>"
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
 
-            st.markdown("---")
-            _render_bulk_rate_paste_box(
+            _new_cust_paste_key = _render_bulk_rate_paste_box(
                 "cust_new_dest_items",
                 "cust_new",
                 "new",
@@ -5407,7 +5588,7 @@ def render_customer_standardizer_view():
             )
 
             if "cust_new_dest_items" not in st.session_state:
-                st.session_state.cust_new_dest_items = [{"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"}]
+                st.session_state.cust_new_dest_items = []
 
             all_new_ready = _render_progressive_dest_rows(
                 st.session_state.cust_new_dest_items,
@@ -5415,11 +5596,10 @@ def render_customer_standardizer_view():
                 is_new=True
             )
 
-            col_add_n_dest, col_n_br = st.columns([1.4, 1.2], vertical_alignment="bottom")
+            col_add_n_dest, col_n_br = st.columns([1.2, 1.4], vertical_alignment="bottom")
             with col_add_n_dest:
-                next_n_num = len(st.session_state.cust_new_dest_items) + 1
                 if st.button(
-                    f"➕ Add Next (#{next_n_num})",
+                    "➕ Add Manual Row",
                     type="secondary",
                     key="cust_new_btn_add_dest_row",
                     disabled=not all_new_ready,
@@ -5433,6 +5613,7 @@ def render_customer_standardizer_view():
 
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             if st.button("⚡ Generate Customer Rate Deck (From Master)", type="primary", use_container_width=True, key="cust_btn_generate_new"):
+                _merge_pasted_into_customer_items("cust_new_dest_items", "cust_new", _new_cust_paste_key)
                 clean_cname = new_c_name.strip()
                 if not clean_cname:
                     st.warning("⚠️ Please enter a Customer Name before generating.")
@@ -5744,13 +5925,12 @@ def render_billing_portal_view():
                     </div>
                 </div>
                 <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">
-                    Source: {_html.escape(str(item.get('source_name', '')))} • {item.get('elapsed', 0):.2f}s • Date: <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + str(item['rates_minus1_count']) + ' blank→-1') if item.get('rates_minus1_count') else ''}{(' • ' + str(item['high_rate_removed']) + ' >$1 removed') if item.get('high_rate_removed') else ''}{(' • ' + sum_badges) if sum_badges else ''}
+                    Source: {_html.escape(str(item.get('source_name', '')))} • {item.get('elapsed', 0):.2f}s • Date: <b>{item.get('date_applied_label', 'Kept')}</b>{(' • ' + sum_badges) if sum_badges else ''}
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
-            if _is_deck_email_locked("billing", item, xl_disk_path=item.get("xl_disk_p")):
-                st.caption("📧 Auto-Email sent for this deck.")
+            _is_deck_email_locked("billing", item, xl_disk_path=item.get("xl_disk_p"))
             c_dl1, c_dl2, c_pop = st.columns([1.3, 1.3, 1.1])
             with c_dl1:
                 st.download_button(
@@ -5844,6 +6024,11 @@ def render_billing_portal_view():
 _route_slug = _portal_slug(active_portal)
 if _route_slug == "super_admin":
     render_super_admin_accounts_tabs()
+    st.stop()
+
+elif _route_slug == "team_chat":
+    import team_chat
+    team_chat.render_team_chat_view(current_user)
     st.stop()
 
 elif _route_slug == "billing":
@@ -6192,8 +6377,7 @@ def render_executive_deck_card(idx, item, is_single=False):
         csv_name = item.get("csv_filename") or core_engine.build_csv_output_filename(item.get("vendor_name", out_name))
         cached_csv_p = item.get("cached_csv_path") or os.path.join(OUTPUT_DIR, csv_name)
         csv_data = read_disk_bytes(cached_csv_p)
-        if _is_deck_email_locked("vendor", item, xl_disk_path=cached_p):
-            st.caption("📧 Auto-Email sent for this sheet (duplicate sends locked).")
+        _is_deck_email_locked("vendor", item, xl_disk_path=cached_p)
         c_dl1, c_dl2, c_dl3 = st.columns([2.6, 1.2, 1.2])
         with c_dl1:
             st.download_button(

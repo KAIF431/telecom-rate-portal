@@ -1617,6 +1617,76 @@ def test_fast_xlsx_excel_compliance_and_dates():
     print("[PASS] 24. Fast OOXML Excel compliance (zero openpyxl warnings, mm-dd-yy dates, NaT/XML-ctrl safety) verified.")
 
 
+def test_team_chat_noise_stripping_and_declutter_v25():
+    """Verifies Customer noise stripping, inline pulses, UI de-clutter, future-date detection, and Team Chat isolation."""
+    import ast, re, datetime
+    import pandas as pd
+
+    root_dir = os.path.dirname(__file__)
+    wa_path = os.path.join(root_dir, "web_app.py")
+    tc_path = os.path.join(root_dir, "team_chat.py")
+    with open(wa_path, encoding="utf-8") as fh:
+        wa_src = fh.read()
+    with open(tc_path, encoding="utf-8") as fh:
+        tc_src = fh.read()
+
+    # 1) Compile & AST checks on team_chat.py and web_app.py
+    ast.parse(wa_src)
+    ast.parse(tc_src)
+    assert "Team Chat" in wa_src and '"team_chat": "Team Chat"' in wa_src, "Team Chat portal route missing"
+    assert "team_chat.render_team_chat_view" in wa_src, "Team Chat view dispatch missing"
+    assert "Coming Soon: Team Chat is launching soon" not in wa_src, "Old Coming Soon banner still present"
+
+    # 2) Team Chat MUST NOT include any chat wallpaper controls (Kaif rule)
+    assert not any(k in tc_src.lower() for k in ("chat-wallpaper", "data-wallpaper", "wallpaper-grid", "setwallpaper", "wallpaper_url")), "Team Chat must not contain chat wallpaper UI/code!"
+    assert "th_" in tc_src and "render_team_chat_view" in tc_src and "#0E7490" in tc_src, "Team Chat namespace/theme missing"
+
+    # 3) De-clutter checks: noisy uploader helper text hidden, email/ China-$1/-1 UI banners removed
+    assert '[data-testid="stFileUploaderDropzoneInstructions"],' in wa_src and "display: none !important;" in wa_src
+    assert "Auto-Email sent for this" not in wa_src, "Noisy Auto-Email caption still rendered in UI"
+    assert "non-China row(s) with rate >= $1.00 removed" not in wa_src, "Noisy Customer -1/$1 banner still shown"
+    assert "blank→-1" not in wa_src and ">$1 removed" not in wa_src, "Noisy Billing card metadata still shown"
+
+    # 4) Customer noise-word & currency stripping + inline billing pulse in AST-extracted helpers
+    mod = ast.parse(wa_src)
+    ns = {"re": re, "pd": pd}
+    target_fns = {"_strip_customer_noise_text", "_parse_clean_rate_float", "resolve_destination_and_scope", "parse_bulk_rate_text", "_detect_sheet_future_dates"}
+    for n in mod.body:
+        if isinstance(n, ast.FunctionDef) and n.name in target_fns:
+            exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
+
+    res_fn = ns["resolve_destination_and_scope"]
+    parse_fn = ns["parse_bulk_rate_text"]
+    fut_fn = ns["_detect_sheet_future_dates"]
+    rate_fn = ns["_parse_clean_rate_float"]
+
+    assert res_fn("All CC India CLI Mobile $", "All") == ("India", "Mobile"), res_fn("All CC India CLI Mobile $", "All")
+    assert res_fn("Direct NCLI UK Fix ANI", "All") == ("United Kingdom", "Fixed")
+    assert res_fn("New Zealand Pure", "All") == ("New Zealand", "All")
+    assert res_fn("Thailand VOIP", "All") == ("Thailand VOIP", "All")
+    assert rate_fn("$0.045") == 0.045 and rate_fn("USD 0.0125") == 0.0125
+
+    noisy_paste = """India All CC CLI - $0.015 (60/60)
+UK ANI Direct Fix $0.008 / Mob USD 0.016 (1/1)
+New Zealand NCLI $0.0185
++93 Pure CC 0.055"""
+    parsed = parse_fn(noisy_paste, "cust_dest_items")
+    assert len(parsed) == 5, f"Expected 5 items, got {len(parsed)}: {parsed}"
+    assert parsed[0]["dest"] == "India" and parsed[0]["rate"] == "0.015" and parsed[0]["pulse"] == "⚡ 60/60 (Per Min)"
+    assert parsed[1]["dest"] == "UK" and parsed[1]["scope"] == "☎️ Fixed Only" and parsed[1]["rate"] == "0.008"
+    assert parsed[2]["dest"] == "UK" and parsed[2]["scope"] == "📱 Mobile Only" and parsed[2]["rate"] == "0.016" and parsed[2]["pulse"] == "⚡ 1/1 (Per Sec)"
+    assert parsed[3]["dest"] == "New Zealand" and parsed[3]["rate"] == "0.0185"
+    assert parsed[4]["dest"] == "93" and parsed[4]["rate"] == "0.055"
+
+    # 5) Future effective date detection
+    today_d = datetime.date(2026, 12, 30)
+    df_f = pd.DataFrame({"Eff. Date": ["2026-12-29", "2026-12-30", "2027-01-05", "2027-01-10"]})
+    f_info = fut_fn(df_f, today_d)
+    assert f_info["count"] == 2 and f_info["min_date"] == "2027-01-05" and f_info["max_date"] == "2027-01-10", f_info
+
+    print("[PASS] 25. Customer $ + noise stripping, inline pulse Quick Paste, future-date highlight, UI de-clutter, and Team Chat isolation verified.")
+
+
 if __name__ == "__main__":
     test_compile_all()
     test_parse_bulk_rate_text()
@@ -1642,4 +1712,5 @@ if __name__ == "__main__":
     test_sheet_sync_keeps_links_identical()
     test_sheet_card_last_updated_line()
     test_china_high_rate_customer_billing_and_animated_splash()
+    test_team_chat_noise_stripping_and_declutter_v25()
     print("\nALL PORTAL VERIFICATION RULES PASSED.")
