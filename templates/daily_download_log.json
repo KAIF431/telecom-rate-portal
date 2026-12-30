@@ -11204,11 +11204,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - KIP (Customer CC) Myanmar inc aliba.xlsx"
+    },
+    {
+      "deck_id": "5d542daea235e47e0ac9",
+      "date_ist": "2026-12-30",
+      "time_ist": "14:00:48",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name - KOL INFOTECH FZE (Customer CC) Australia inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8c750bdf6c3ad6ff646b",
-    "ba2ffdd3d2b330910c5a",
     "8ca65e9134cbe05e1aa2",
     "80181454a10ebca5440a",
     "92fdb5a990da8fdf2813",
@@ -11706,7 +11713,9 @@
     "e1796d95f6a12a559c16",
     "9f00a8c71bbbc6e37ed0",
     "fd35cde6b9ee15e30f8b",
-    "48ea0b83b62d05bcb32e"
+    "48ea0b83b62d05bcb32e",
+    "5d542daea235e47e0ac9",
+    "8c750bdf6c3ad6ff646b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
