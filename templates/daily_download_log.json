@@ -11276,12 +11276,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "NAME - LINK IT BIZ (VENDOR CLI) A to Z Various new Kaif.xlsx"
+    },
+    {
+      "deck_id": "0c1b9cca7c6bd3dbd2a5",
+      "date_ist": "2026-12-30",
+      "time_ist": "16:32:23",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "NAME - LINK IT BIZ (VENDOR CLI) A to Z Updated Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f4b128ba7f96e0e1e545",
-    "4ec9ac732be75f0508d7",
-    "5251c169ab47532daa84",
     "55be2e5cc4125f6619db",
     "2fba10dc6c7e23d5b391",
     "1eed5c93615039c7d930",
@@ -11778,7 +11784,10 @@
     "f7ab9d66e1e22f650d0d",
     "191ffd017868f5fc0b0c",
     "3cf8d2c8fe5ece5f5ac5",
-    "8663881f31f4cd5ee8aa"
+    "8663881f31f4cd5ee8aa",
+    "0c1b9cca7c6bd3dbd2a5",
+    "d5f5a1c73f4dc300cd1d",
+    "f4b128ba7f96e0e1e545"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
