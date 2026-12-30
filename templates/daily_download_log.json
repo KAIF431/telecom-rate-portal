@@ -11141,11 +11141,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Name DIGINTRA Inc.(Vendor CC) A to Z Updated Aliba.xlsx"
+    },
+    {
+      "deck_id": "db9d082e6a0f2e7e2d48",
+      "date_ist": "2026-12-30",
+      "time_ist": "13:07:47",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall - Meratalk NFS (Vendor CC) A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b542317938c334c12a8c",
-    "bb353a82e0f3af0078c9",
     "f97b7d6d303c7c506479",
     "d20c07b7e6279ad26111",
     "ac10874dbaad0f38fd93",
@@ -11643,7 +11650,9 @@
     "9242fd37989d7f7838ad",
     "2a1035bebdbabb8d7098",
     "955d7cbc0bf39f2b30fb",
-    "435f5c0b49f3ead2aa12"
+    "435f5c0b49f3ead2aa12",
+    "db9d082e6a0f2e7e2d48",
+    "b542317938c334c12a8c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
