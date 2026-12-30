@@ -2280,18 +2280,47 @@ elif _cur_slug == "billing":
 elif _cur_slug == "team_chat":
     st.markdown("""
     <style>
+    html, body, .stApp,
+    [data-testid="stAppViewContainer"],
+    section[data-testid="stMain"],
+    section.main {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+    }
+    section[data-testid="stMain"] [data-testid="stVerticalBlock"] {
+        gap: 0 !important;
+        height: 100% !important;
+    }
+    section[data-testid="stMain"] [data-testid="stElementContainer"]:not(:has(iframe[height="760"])),
+    section[data-testid="stMain"] div.element-container:not(:has(iframe[height="760"])) {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    section[data-testid="stMain"] [data-testid="stElementContainer"]:has(iframe[height="760"]),
+    section[data-testid="stMain"] div.element-container:has(iframe[height="760"]) {
+        height: 100% !important;
+        flex: 1 1 auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
     @media (min-width: 769px) {
-        header[data-testid="stHeader"] { height: 0 !important; min-height: 0 !important; }
+        header[data-testid="stHeader"] { height: 0 !important; min-height: 0 !important; border: none !important; }
         .block-container,
         div[data-testid="stMainBlockContainer"],
         div.stMainBlockContainer {
             padding: 0 !important;
             margin: 0 !important;
             max-width: 100% !important;
+            height: 100dvh !important;
+            overflow: hidden !important;
         }
-        section[data-testid="stSidebar"][aria-expanded="false"] ~ section[data-testid="stMain"] div[data-testid="stMainBlockContainer"],
-        section[data-testid="stSidebar"][aria-expanded="false"] ~ div div[data-testid="stMainBlockContainer"] {
-            padding-left: 52px !important;
+        iframe[height="760"] {
+            height: 100dvh !important;
+            min-height: 0 !important;
+            width: 100% !important;
         }
     }
     @media (max-width: 768px) {
@@ -2301,14 +2330,14 @@ elif _cur_slug == "team_chat":
             padding: 52px 0 0 0 !important;
             margin: 0 !important;
             max-width: 100% !important;
+            height: 100dvh !important;
+            overflow: hidden !important;
         }
         iframe[height="760"] {
             height: calc(100dvh - 52px) !important;
-            min-height: 420px !important;
+            min-height: 360px !important;
+            width: 100% !important;
         }
-    }
-    section[data-testid="stMain"] [data-testid="stVerticalBlock"] {
-        gap: 0 !important;
     }
     </style>
     """, unsafe_allow_html=True)

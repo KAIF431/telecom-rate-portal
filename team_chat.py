@@ -145,7 +145,7 @@ html, body {{
   position: fixed; inset: 0; background: var(--bg-outer);
   display: flex; align-items: center; justify-content: center; z-index: 200;
 }}
-#app {{ height: 100vh; width: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; }}
+#app {{ height: 100%; width: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; }}
 .screen {{ height: 100%; width: 100%; display: flex; flex-direction: column; overflow: hidden; }}
 #auth-screen, #register-screen {{
   justify-content: center; align-items: center; padding: 16px; overflow-y: auto;
@@ -195,8 +195,8 @@ html, body {{
 .btn-icon.notif-active {{ color: var(--accent); }}
 
 @media (min-width: 769px) {{
-  #close-chat-btn {{ display: none !important; }}
   .chat-shell {{ border-radius: 0; border: none; border-left: 1px solid var(--border-color); box-shadow: none; }}
+  body.st-sb-collapsed .sidebar-top {{ padding-left: 56px; }}
 }}
 .chat-shell {{ display: flex; height: 100%; width: 100%; overflow: hidden; background: var(--bg-card); }}
 .sidebar-brand {{ display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; flex: 1; }}
@@ -395,37 +395,37 @@ html, body {{
 .messages-container.drag-over {{ outline: 2px dashed var(--accent); outline-offset: -8px; }}
 
 .msg-bubble {{
-  padding: 8px 13px; border-radius: 14px; font-size: 0.9rem; line-height: 1.44;
+  padding: 9px 14px; border-radius: 16px; font-size: 0.9rem; line-height: 1.44;
   word-break: break-word; position: relative; box-shadow: var(--bubble-shadow);
   display: flex; flex-direction: column;
 }}
-.msg-inline-row {{ display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; }}
+.msg-inline-row {{ display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 10px; }}
 .msg-text {{ flex: 1 1 auto; white-space: pre-wrap; }}
-.msg-row.sent .msg-bubble {{ background: var(--msg-sent-bg); color: #ffffff; border-bottom-right-radius: 4px; }}
-.msg-row.received .msg-bubble {{ background: var(--msg-received-bg); color: var(--text-main); border: 1px solid var(--border-color); border-bottom-left-radius: 4px; }}
+.msg-row.sent .msg-bubble {{ background: var(--msg-sent-bg); color: #ffffff; border-bottom-right-radius: 5px; }}
+.msg-row.received .msg-bubble {{ background: var(--msg-received-bg); color: var(--text-main); border: 1px solid var(--border-color); border-bottom-left-radius: 5px; }}
 .msg-bubble.deleted {{ opacity: 0.7; font-style: italic; }}
 .msg-reply-quote {{
   background: rgba(0, 0, 0, 0.14); border-left: 3px solid var(--accent);
   padding: 4px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 0.78rem; cursor: pointer;
 }}
 .msg-reply-sender {{ font-weight: 700; color: var(--accent); display: block; }}
-.msg-media {{ margin-bottom: 6px; border-radius: 10px; overflow: hidden; background: transparent; max-width: 300px; }}
+.msg-media {{ margin-bottom: 4px; border-radius: 10px; overflow: hidden; background: transparent; max-width: 300px; }}
 .msg-media.is-visual {{ background: #000; max-width: 280px; }}
 .msg-media img, .msg-media video {{ display: block; width: 100%; max-height: 270px; object-fit: cover; cursor: pointer; }}
 .msg-meta {{
   display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;
-  font-size: 0.67rem; margin-left: auto; padding-top: 2px; opacity: 0.84; white-space: nowrap;
+  font-size: 0.68rem; margin-left: auto; padding-top: 2px; opacity: 0.86; white-space: nowrap; flex-shrink: 0;
 }}
 .msg-actions-trigger {{
   background: none; border: none; color: inherit; cursor: pointer; font-size: 0.82rem;
   width: 0; overflow: hidden; padding: 0; opacity: 0; transition: width 0.14s, opacity 0.14s;
 }}
 .msg-bubble:hover .msg-actions-trigger, .msg-actions-trigger:focus {{ width: 16px; opacity: 0.95; padding: 0 2px; }}
-.msg-tick {{ display: inline-flex; align-items: center; vertical-align: middle; margin-left: 2px; color: #94A3B8; }}
+.msg-tick {{ display: inline-flex; align-items: center; vertical-align: middle; margin-left: 3px; color: #94A3B8; flex-shrink: 0; overflow: visible; }}
 .msg-tick.read {{ color: #0284C7; }}
-.msg-row.sent .msg-tick {{ color: rgba(255, 255, 255, 0.72); }}
+.msg-row.sent .msg-tick {{ color: rgba(255, 255, 255, 0.78); }}
 .msg-row.sent .msg-tick.read {{ color: #67E8F9; }}
-.msg-tick svg {{ display: block; }}
+.msg-tick svg {{ display: block; overflow: visible; }}
 .msg-reactions {{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }}
 .reaction-pill {{
   background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
@@ -454,8 +454,8 @@ html, body {{
 .link-preview-host {{ font-weight: 700; opacity: 0.95; }}
 .link-preview-url {{ opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }}
 .msg-doc-card {{
-  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.25);
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22);
   text-decoration: none; color: inherit; font-size: 0.82rem; font-weight: 600;
   transition: background-color 0.15s;
 }}
@@ -465,9 +465,9 @@ html, body {{
   background: rgba(255, 255, 255, 0.22); display: inline-flex; align-items: center; justify-content: center;
 }}
 .msg-doc-name {{ flex: 1; min-width: 0; word-break: break-word; line-height: 1.3; }}
-.msg-row.received .msg-doc-card {{ background: #F1F5F9; border-color: #CBD5E1; color: #0F172A; }}
-.msg-row.received .msg-doc-card:hover {{ background: #E2E8F0; }}
-.msg-row.received .msg-doc-icon {{ background: #E2E8F0; color: #0E7490; }}
+.msg-row.received .msg-doc-card {{ background: #F8FAFC; border-color: #E2E8F0; color: #0F172A; }}
+.msg-row.received .msg-doc-card:hover {{ background: #F1F5F9; }}
+.msg-row.received .msg-doc-icon {{ background: #E0F2FE; color: #0E7490; }}
 [data-theme="dark"] .msg-row.received .msg-doc-card {{ background: #1E293B; border-color: #334155; color: #F1F5F9; }}
 [data-theme="dark"] .msg-row.received .msg-doc-icon {{ background: #0F172A; color: #38BDF8; }}
 .view-once-btn {{
@@ -778,8 +778,8 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
 
         <div class="chat-active-view hidden" id="chat-active-view">
           <header class="chat-header">
-            <button type="button" class="btn-icon" id="close-chat-btn" title="Back (Esc)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            <button type="button" class="btn-icon" id="close-chat-btn" title="Close Chat (Esc)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
             <div class="chat-header-info" id="chat-header-info">
               <div class="avatar-sm" id="peer-avatar">T</div>
@@ -807,6 +807,7 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
                 <button type="button" class="context-menu-item" id="mark-unread-btn" role="menuitem">Mark as Unread</button>
                 <button type="button" class="context-menu-item" id="export-chat-btn" role="menuitem">Export Chat (.txt)</button>
                 <button type="button" class="context-menu-item" id="notif-btn" role="menuitem">Notifications</button>
+                <button type="button" class="context-menu-item" id="menu-close-chat-btn" role="menuitem">Close Chat</button>
               </div>
             </div>
           </header>
@@ -1266,9 +1267,9 @@ function tickSvg(isDelivered, isPending = false) {{
     return '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6"></circle><polyline points="8 4.8 8 8 10.2 9.4"></polyline></svg>';
   }}
   if (isDelivered) {{
-    return '<svg viewBox="0 0 20 14" width="16" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5 7.5 5.2 11.2 12.2 2.8"></polyline><polyline points="7.5 7.5 11.2 11.2 18.2 2.8"></polyline></svg>';
+    return '<svg viewBox="-1 -1 22 16" width="17" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 7.5 4.8 11.2 11.8 2.8"></polyline><polyline points="7 7.5 10.8 11.2 17.8 2.8"></polyline></svg>';
   }}
-  return '<svg viewBox="0 0 14 14" width="13" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 7.5 5.5 11 12 3"></polyline></svg>';
+  return '<svg viewBox="-1 -1 16 16" width="14" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 7.5 5.5 11 12 3"></polyline></svg>';
 }}
 function isAllowedMediaUrl(url) {{ return typeof url === 'string' && (url.startsWith(`https://res.cloudinary.com/${{cloudinaryConfig.cloudName}}/`) || url.startsWith('https://firebasestorage.googleapis.com/')); }}
 function showToast(msg) {{
@@ -1748,15 +1749,16 @@ const chatEngine = {{
       }}
     }}
 
-    // Auto-open last active conversation on desktop so right pane isn't empty on launch
+    // Auto-open ONLY previously open chat on desktop if it has zero unread messages (prevents accidental reads)
     if (!this._autoOpenedOnce && !this.currentChatId && this._peersLoaded && window.innerWidth > 768 && (this.peers || []).length > 0) {{
       this._autoOpenedOnce = true;
       let targetPeer = null;
       try {{
         const lastCid = localStorage.getItem(`th_connect_last_chat_${{this.currentUser?.uid}}`);
-        if (lastCid) targetPeer = (this.peers || []).find((p) => (p.chatId || getChatId(this.currentUser?.uid, p.uid)) === lastCid) || null;
+        if (lastCid && !(Number(this.chatUnreadMap?.[lastCid] || 0) > 0)) {{
+          targetPeer = (this.peers || []).find((p) => (p.chatId || getChatId(this.currentUser?.uid, p.uid)) === lastCid) || null;
+        }}
       }} catch {{}}
-      if (!targetPeer) targetPeer = (this.peers || [])[0];
       if (targetPeer) setTimeout(() => {{ if (!this.currentChatId) this.openChatWith(targetPeer); }}, 0);
     }}
     this.renderWelcomeDashboard();
@@ -2534,6 +2536,21 @@ const chatEngine = {{
     document.getElementById('close-drawer')?.addEventListener('click', () => this.toggleDrawer(false));
     document.getElementById('drawer-backdrop')?.addEventListener('click', () => this.toggleDrawer(false));
     document.getElementById('close-chat-btn')?.addEventListener('click', () => this.closeChat());
+    document.getElementById('menu-close-chat-btn')?.addEventListener('click', () => this.closeChat());
+    try {{
+      const syncParentSidebar = () => {{
+        const pDoc = window.parent && window.parent.document;
+        const sb = pDoc && pDoc.querySelector('section[data-testid="stSidebar"]');
+        const isCollapsed = sb ? sb.getAttribute('aria-expanded') === 'false' : false;
+        document.body.classList.toggle('st-sb-collapsed', isCollapsed);
+      }};
+      syncParentSidebar();
+      const sbNode = window.parent?.document?.querySelector('section[data-testid="stSidebar"]');
+      if (sbNode && typeof MutationObserver !== 'undefined') {{
+        new MutationObserver(syncParentSidebar).observe(sbNode, {{ attributes: true, attributeFilter: ['aria-expanded'] }});
+      }}
+      window.addEventListener('resize', syncParentSidebar);
+    }} catch {{}}
     document.getElementById('logout-btn')?.addEventListener('click', () => {{ this.toggleDrawer(false); customAuth.signOut(); }});
     document.getElementById('privacy-btn')?.addEventListener('click', () => this.togglePrivacyShield());
     document.addEventListener('keydown', (e) => {{ if (e.altKey && e.key.toLowerCase() === 'p') {{ e.preventDefault(); this.togglePrivacyShield(); }} }});
