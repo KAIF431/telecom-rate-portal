@@ -11231,11 +11231,18 @@
       "display_name": "Aliba",
       "portal": "customer",
       "filename": "Name - TDNT (Customer CLI) Guinea mobile Orange dec aliba.xlsx"
+    },
+    {
+      "deck_id": "1c8426c2901449d77401",
+      "date_ist": "2026-12-30",
+      "time_ist": "14:15:47",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Name - YILINK TECH NFS (Customer CC) Argentina inc aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "06fc598a2f25e562653c",
-    "b57f7259a1c8526d3a9e",
     "52e1369ae93a97471beb",
     "c522b766284606214e89",
     "2566a6d59889f062d22c",
@@ -11733,7 +11740,9 @@
     "6fb5805dac252390c1f5",
     "8ca65e9134cbe05e1aa2",
     "1095bc6f4563d35161ab",
-    "92fdb5a990da8fdf2813"
+    "92fdb5a990da8fdf2813",
+    "1c8426c2901449d77401",
+    "06fc598a2f25e562653c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
