@@ -195,10 +195,10 @@ html, body {{
 .btn-icon.notif-active {{ color: var(--accent); }}
 
 .chat-shell {{ display: flex; height: 100%; width: 100%; overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--shadow); }}
-.sidebar-brand {{ display: flex; align-items: center; gap: 8px; min-width: 0; }}
-.sidebar-title {{ font-family: "Inter", sans-serif; font-size: 0.95rem; font-weight: 700; white-space: nowrap; color: var(--text-main); }}
+.sidebar-brand {{ display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; flex: 1; }}
+.sidebar-title {{ font-family: "Inter", sans-serif; font-size: 0.94rem; font-weight: 700; white-space: nowrap; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; }}
 .chat-sidebar {{
-  width: 280px; min-width: 230px; max-width: 420px;
+  width: 286px; min-width: 240px; max-width: 420px;
   background: var(--bg-card); border-right: 1px solid var(--border-color);
   display: flex; flex-direction: column;
 }}
@@ -241,9 +241,11 @@ html, body {{
 
 .chat-active-view {{ display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; }}
 .sidebar-top {{
-  height: 50px; padding: 0 10px 0 14px; display: flex; align-items: center;
+  height: 50px; padding: 0 8px 0 12px; display: flex; align-items: center; gap: 6px;
   justify-content: space-between; border-bottom: 1px solid var(--border-color);
 }}
+.sidebar-top .btn-icon {{ width: 32px; height: 32px; min-width: 32px; border-radius: 8px; }}
+.sidebar-top .btn-icon svg {{ width: 17px; height: 17px; }}
 .sidebar-list {{ flex: 1; overflow-y: auto; padding: 8px; }}
 .sidebar-requests {{
   padding: 8px 10px; border-bottom: 1px solid var(--border-color);
@@ -332,7 +334,8 @@ html, body {{
 .pinned-badge {{ background: var(--primary); color: #fff; font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; flex-shrink: 0; }}
 .pinned-banner-text {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }}
 
-.messages-container {{ flex: 1; overflow-y: auto; padding: 14px 14px; position: relative; background: var(--bg-main); }}
+.messages-container {{ flex: 1; overflow-y: auto; padding: 14px 16px; position: relative; background: #F8FAFC; }}
+[data-theme="dark"] .messages-container {{ background: #0B1220; }}
 .messages-list {{ display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 0 8px; }}
 .date-divider {{
   align-self: center; background: var(--bg-card); border: 1px solid var(--border-color);
@@ -381,8 +384,10 @@ html, body {{
 }}
 .msg-actions-trigger {{ background: none; border: none; color: inherit; cursor: pointer; font-size: 0.85rem; padding: 0 3px; opacity: 0.4; }}
 .msg-bubble:hover .msg-actions-trigger, .msg-actions-trigger:focus {{ opacity: 0.95; }}
-.msg-tick {{ font-weight: 700; margin-left: 2px; opacity: 0.78; }}
-.msg-tick.read {{ color: #38bdf8; opacity: 1; }}
+.msg-tick {{ font-weight: 700; margin-left: 3px; font-size: 0.72rem; letter-spacing: -1.5px; color: #64748B; opacity: 0.85; }}
+.msg-tick.read {{ color: #0284C7; opacity: 1; }}
+.msg-row.sent .msg-tick {{ color: rgba(255, 255, 255, 0.72); opacity: 1; }}
+.msg-row.sent .msg-tick.read {{ color: #67E8F9; opacity: 1; text-shadow: 0 0 6px rgba(103, 232, 249, 0.35); }}
 .msg-reactions {{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }}
 .reaction-pill {{
   background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
@@ -672,9 +677,9 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
       <aside class="chat-sidebar" id="chat-sidebar" aria-label="Chats">
         <div class="sidebar-top">
           <div class="sidebar-brand">
-            <span class="sidebar-title">Conversations</span>
+            <span class="sidebar-title">Chats</span>
           </div>
-          <div style="display:flex;gap:3px;">
+          <div style="display:flex;gap:2px;flex-shrink:0;">
             <button type="button" class="btn-icon" id="saved-messages-btn" title="Saved Messages (Personal Notes)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
             </button>
@@ -1409,6 +1414,7 @@ const chatEngine = {{
         const rtDelivered = mData.lastMessageDeliveredTo || {{}};
         if (rtSender && rtSender !== me.uid && !hasUid(rtDelivered, me.uid)) {{
           rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{chatId}}/lastMessageDeliveredTo`), {{ [me.uid]: true }}).catch(() => {{}});
+          rtDelivered[me.uid] = true;
         }}
         if (rtSender === me.uid) delete this.chatUnreadMap[chatId];
         if (rtMetaInit && rtAt > 0 && rtAt > (this.knownLastMsgMap[chatId] || 0) && rtSender && rtSender !== me.uid) {{
@@ -1420,7 +1426,10 @@ const chatEngine = {{
           this.knownLastMsgMap[chatId] = Math.max(this.knownLastMsgMap[chatId] || 0, rtAt);
           try {{ localStorage.setItem(`th_chat_notif_${{me.uid}}`, JSON.stringify(this.knownLastMsgMap)); }} catch {{}}
         }}
-        const metaPatch = {{ _rtMetaAt: rtAt, lastMessage: mData.lastMessage ?? '', lastMessageSender: rtSender, lastMessageReadBy: mData.lastMessageReadBy || {{}}, lastMessageDeliveredTo: rtDelivered, lastMessageTime: rtAt || null }};
+        const prevMeta = this._rtMetaByChatId?.[chatId] || {{}};
+        const mergedRead = {{ ...(prevMeta.lastMessageReadBy || {{}}), ...(mData.lastMessageReadBy || {{}}) }};
+        const mergedDeliv = {{ ...(prevMeta.lastMessageDeliveredTo || {{}}), ...rtDelivered }};
+        const metaPatch = {{ _rtMetaAt: rtAt, lastMessage: mData.lastMessage ?? '', lastMessageSender: rtSender, lastMessageReadBy: mergedRead, lastMessageDeliveredTo: mergedDeliv, lastMessageTime: rtAt || null }};
         this._rtMetaByChatId[chatId] = metaPatch;
         const idx = this.peers.findIndex((p) => p.uid === peerUid);
         if (idx >= 0) {{
@@ -1624,7 +1633,8 @@ const chatEngine = {{
       sorted.forEach((p) => {{
         const cid = p.chatId || getChatId(myUid, p.uid);
         const isSent = p.lastMessageSender === myUid;
-        const isRead = isSent && hasUid(p.lastMessageReadBy, p.uid);
+        const isRead = isSent && !p.isGroup && hasUid(p.lastMessageReadBy, p.uid);
+        const isDelivered = isRead || (isSent && !p.isGroup && (isPeerCurrentlyOnline(p) || hasUid(p.lastMessageDeliveredTo, p.uid)));
         const unread = Boolean(manualUnreadMap[cid]) || (this.chatUnreadMap[cid] > 0) || (!isSent && Boolean(p.lastMessage) && !hasUid(p.lastMessageReadBy, myUid));
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1634,7 +1644,7 @@ const chatEngine = {{
         const meta = document.createElement('div'); meta.className = 'sidebar-chat-meta';
         const pinBadge = pinnedMap[p.uid] ? '<span class="sidebar-pin-badge">📌</span>' : '';
         const previewTxt = p.isTyping ? '<span style="color:var(--accent);font-weight:600;">typing...</span>' : escapeHtml(p.lastMessage || (p.isGroup ? 'Group chat' : 'Say hello'));
-        const tickHtml = isSent && p.lastMessage ? `<span class="msg-tick ${{isRead ? 'read' : ''}}">${{isRead ? '✓✓' : '✓'}}</span> ` : '';
+        const tickHtml = isSent && p.lastMessage ? `<span class="msg-tick ${{isRead ? 'read' : ''}}">${{isDelivered ? '✓✓' : '✓'}}</span> ` : '';
         meta.innerHTML = `<div class="sidebar-chat-row"><span class="sidebar-chat-name">${{pinBadge}}${{escapeHtml(this.getPeerName(p))}}</span><span class="sidebar-chat-time">${{this.formatSidebarTime(p.lastMessageTime)}}</span></div><div class="sidebar-chat-row"><span class="sidebar-chat-preview">${{tickHtml}}${{previewTxt}}</span>${{unread ? '<span class="unread-badge">1</span>' : ''}}</div>`;
         btn.appendChild(av); btn.appendChild(meta);
         btn.onclick = () => this.openChatWith(p);
@@ -1754,7 +1764,22 @@ const chatEngine = {{
       this._rtMessages = Object.entries(snap.val() || {{}}).map(([id, m]) => ({{ id, _isRtdb: true, ...m }})).sort((a, b) => toMillis(a.timestamp || a.clientTime) - toMillis(b.timestamp || b.clientTime));
       this._rtLoaded = true;
       this.messages = this._rtMessages;
+      if (this.messages.length > 0 && this.currentPeer && !this.currentPeer.isSelf && !this.currentPeer.isGroup) {{
+        const last = this.messages[this.messages.length - 1];
+        const metaObj = this._rtMetaByChatId?.[chatId] || {{}};
+        const mergedRead = {{ ...(last.readBy || {{}}), ...(metaObj.lastMessageReadBy || {{}}) }};
+        const mergedDeliv = {{ ...(last.deliveredTo || {{}}), ...(metaObj.lastMessageDeliveredTo || {{}}) }};
+        this._rtMetaByChatId[chatId] = {{ ...metaObj, lastMessageReadBy: mergedRead, lastMessageDeliveredTo: mergedDeliv }};
+        this.currentPeer.lastMessageReadBy = mergedRead;
+        this.currentPeer.lastMessageDeliveredTo = mergedDeliv;
+        const pIdx = this.peers.findIndex((p) => p.uid === this.currentPeer.uid);
+        if (pIdx >= 0) {{
+          this.peers[pIdx].lastMessageReadBy = mergedRead;
+          this.peers[pIdx].lastMessageDeliveredTo = mergedDeliv;
+        }}
+      }}
       this.renderMessages();
+      this.renderSidebarPeers();
       this.firstRenderForChat = false;
       this.updatePinnedBanner();
       this.markMessagesAsRead();
@@ -1827,8 +1852,12 @@ const chatEngine = {{
       meta.appendChild(span);
       if (isSent && !msg.deleted) {{
         const isPending = !msg.timestamp;
-        const isRead = !isPending && Boolean(peerUid && hasUid(msg.readBy, peerUid));
-        const isDeliv = isRead || (!isPending && Boolean(this.currentPeer?.isOnline || (peerUid && hasUid(msg.deliveredTo, peerUid))));
+        const isPeerOnline = isPeerCurrentlyOnline(this.currentPeer);
+        const isLastMsg = this.messages.length > 0 && msg.id === this.messages[this.messages.length - 1].id;
+        const metaRead = isLastMsg && hasUid(this.currentPeer?.lastMessageReadBy, peerUid);
+        const metaDeliv = isLastMsg && hasUid(this.currentPeer?.lastMessageDeliveredTo, peerUid);
+        const isRead = !isPending && Boolean(peerUid && (hasUid(msg.readBy, peerUid) || metaRead));
+        const isDeliv = isRead || (!isPending && (isPeerOnline || Boolean(peerUid && (hasUid(msg.deliveredTo, peerUid) || metaDeliv))));
         const tick = document.createElement('span'); tick.className = `msg-tick ${{isRead ? 'read' : ''}}`;
         tick.textContent = isPending ? '🕒' : (isDeliv ? '✓✓' : '✓'); meta.appendChild(tick);
       }}
@@ -1909,16 +1938,36 @@ const chatEngine = {{
     }}
   }},
   markMessagesAsRead() {{
-    if (document.hidden || !this.currentChatId || !this.currentUser) return;
+    if (!this.currentChatId || !this.currentUser) return;
     const myUid = this.currentUser.uid;
+    let markedDeliv = false;
+    this.messages.forEach((m) => {{
+      if (m.senderId !== myUid && !hasUid(m.deliveredTo, myUid)) {{
+        markedDeliv = true;
+        m.deliveredTo = {{ ...(m.deliveredTo || {{}}), [myUid]: true }};
+        rtdbUpdate(rtdbRef(rtdb, `rtMessages/${{this.currentChatId}}/${{m.id}}/deliveredTo`), {{ [myUid]: true }}).catch(() => {{}});
+      }}
+    }});
+    if (markedDeliv) {{
+      rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{this.currentChatId}}/lastMessageDeliveredTo`), {{ [myUid]: true }}).catch(() => {{}});
+    }}
+    if (document.hidden) return;
     let marked = false;
     this.messages.forEach((m) => {{
       if (m.senderId !== myUid && !hasUid(m.readBy, myUid)) {{
         marked = true;
+        m.readBy = {{ ...(m.readBy || {{}}), [myUid]: true }};
         rtdbUpdate(rtdbRef(rtdb, `rtMessages/${{this.currentChatId}}/${{m.id}}/readBy`), {{ [myUid]: true }}).catch(() => {{}});
       }}
     }});
-    if (marked) rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{this.currentChatId}}/lastMessageReadBy`), {{ [myUid]: true }}).catch(() => {{}});
+    const lastMeta = this._rtMetaByChatId?.[this.currentChatId];
+    const needMetaSync = Boolean(lastMeta && lastMeta.lastMessageSender !== myUid && !hasUid(lastMeta.lastMessageReadBy, myUid));
+    if (marked || needMetaSync) {{
+      if (lastMeta) lastMeta.lastMessageReadBy = {{ ...(lastMeta.lastMessageReadBy || {{}}), [myUid]: true }};
+      if (this.currentPeer) this.currentPeer.lastMessageReadBy = {{ ...(this.currentPeer.lastMessageReadBy || {{}}), [myUid]: true }};
+      rtdbUpdate(rtdbRef(rtdb, `rtChatMeta/${{this.currentChatId}}/lastMessageReadBy`), {{ [myUid]: true }}).catch(() => {{}});
+      this.renderSidebarPeers();
+    }}
   }},
   scrollToMessage(id) {{ document.querySelector(`.msg-row[data-id="${{CSS.escape(id)}}"]`)?.scrollIntoView({{ behavior: 'smooth', block: 'center' }}); }},
   updatePinnedBanner() {{
@@ -1943,7 +1992,7 @@ const chatEngine = {{
     try {{
       await Promise.all([
         rtdbPush(rtdbRef(rtdb, `rtMessages/${{cid}}`), payload),
-        rtdbSet(rtdbRef(rtdb, `rtChatMeta/${{cid}}`), {{ lastMessage: text, lastMessageSender: myUid, lastMessageReadBy: {{ [myUid]: true }}, lastMessageDeliveredTo: {{}}, lastMessageTime: rtdbServerTimestamp() }})
+        rtdbSet(rtdbRef(rtdb, `rtChatMeta/${{cid}}`), {{ lastMessage: text, lastMessageSender: myUid, lastMessageReadBy: {{ [myUid]: true }}, lastMessageDeliveredTo: isPeerCurrentlyOnline(this.currentPeer) && this.currentPeer?.uid ? {{ [this.currentPeer.uid]: true }} : {{}}, lastMessageTime: rtdbServerTimestamp() }})
       ]);
       this.sendTyping(false);
     }} catch (e) {{ showToast(`Send failed: ${{e.message}}`); }}

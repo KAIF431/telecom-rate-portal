@@ -1647,6 +1647,7 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     assert "formatDateLabel(ts)" in tc_src and 'id="stat-chats-count"' not in tc_src and r"(?<![\w])_[^_\n]+_(?![\w])" in _tc.build_team_chat_html({"username": "kaif", "name": "Kaif", "role": "super_admin"}), "formatDateLabel / clean welcome / underscore-safe formatting check failed"
     assert "header-theme-btn" not in tc_src and 'name="theme"' not in tc_src, "Dark mode controls must be removed from TH Connect"
     assert 'key="th_dark_mode"' in wa_src and "render_team_chat_view(current_user, dark_mode=" in wa_src, "Website-wide Dark Mode toggle / native sync missing"
+    assert "lastMessageDeliveredTo" in tc_src and "metaDeliv" in tc_src and "filter: invert(" not in wa_src and 'data-theme="dark"' in _tc.build_team_chat_html({"username": "kaif"}, dark_mode=True), "TH Connect delivered ticks sync or clean dark mode CSS missing"
     _r_u, _h_u = _tc._load_team_roster_and_hidden_handles(exclude_username="testuser", viewer_role="user")
     _r_a, _h_a = _tc._load_team_roster_and_hidden_handles(exclude_username="kaif", viewer_role="super_admin")
     assert "th_kaif" in _h_u and _h_a == [], f"Hidden admin handles mismatch: user={_h_u}, super_admin={_h_a}"

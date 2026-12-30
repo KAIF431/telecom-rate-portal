@@ -1928,33 +1928,33 @@ if st.session_state.get("th_dark_mode"):
     st.markdown("""
     <style>
     :root {
-        --th-bg: #0B1220 !important;
-        --th-surface: #111827 !important;
-        --th-primary: #0EA5E9 !important;
-        --th-primary-dark: #38BDF8 !important;
-        --th-primary-light: #0284C7 !important;
+        --th-bg: #0F172A !important;
+        --th-surface: #1E293B !important;
+        --th-primary: #38BDF8 !important;
+        --th-primary-dark: #7DD3FC !important;
+        --th-primary-light: #0EA5E9 !important;
         --th-primary-50: #0F172A !important;
-        --th-primary-100: #164E63 !important;
-        --th-primary-200: #1E3A5F !important;
-        --th-border: #1E293B !important;
-        --th-border-strong: #334155 !important;
-        --th-text: #F1F5F9 !important;
+        --th-primary-100: #1E293B !important;
+        --th-primary-200: #334155 !important;
+        --th-border: #334155 !important;
+        --th-border-strong: #475569 !important;
+        --th-text: #F8FAFC !important;
         --th-text-muted: #94A3B8 !important;
-        --th-success-bg: #052E16 !important;
+        --th-success-bg: #064E3B !important;
         --th-warning-bg: #451A03 !important;
         --th-danger-bg: #450A0A !important;
         --th-info-bg: #0C4A6E !important;
     }
     html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {
-        background-color: #0B1220 !important;
+        background-color: #0F172A !important;
         color: #F1F5F9 !important;
     }
     header[data-testid="stHeader"] {
         background: transparent !important;
     }
     section[data-testid="stSidebar"], section[data-testid="stSidebar"] > div {
-        background-color: #0F172A !important;
-        border-color: #1E293B !important;
+        background-color: #0B1120 !important;
+        border-right: 1px solid #1E293B !important;
         color: #F1F5F9 !important;
     }
     section[data-testid="stSidebar"] [data-testid="stExpander"],
@@ -1962,40 +1962,85 @@ if st.session_state.get("th_dark_mode"):
     [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"][style*="border"],
     .deck-result-card {
-        background-color: #111827 !important;
-        border-color: #1E293B !important;
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
         color: #F1F5F9 !important;
     }
-    [data-testid="stMain"] *, section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] * {
-        --dark-text-fallback: #F1F5F9;
-    }
-    .stApp [data-testid="stMarkdownContainer"] h1,
-    .stApp [data-testid="stMarkdownContainer"] h2,
-    .stApp [data-testid="stMarkdownContainer"] h3,
-    .stApp [data-testid="stMarkdownContainer"] h4,
-    .stApp [data-testid="stMarkdownContainer"] h5,
-    .stApp [data-testid="stMarkdownContainer"] p,
-    .stApp [data-testid="stMarkdownContainer"] span,
-    .stApp [data-testid="stMarkdownContainer"] div,
-    .stApp label, .stApp .main-title {
-        color: #E2E8F0 !important;
-    }
+    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] div,
+    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] span,
+    section[data-testid="stSidebar"] div[role="radiogroup"] label,
+    section[data-testid="stSidebar"] [data-testid="stExpander"] summary,
+    .stApp .main-title,
     .stApp [data-testid="stWidgetLabel"] p,
-    .stApp [data-testid="stCaptionContainer"] {
+    .stApp [data-testid="stMarkdownContainer"] > p,
+    .stApp [data-testid="stMarkdownContainer"] > h1,
+    .stApp [data-testid="stMarkdownContainer"] > h2,
+    .stApp [data-testid="stMarkdownContainer"] > h3,
+    .stApp [data-testid="stMarkdownContainer"] > h4,
+    .stApp [data-testid="stMarkdownContainer"] > h5,
+    .stApp [data-testid="stMarkdownContainer"] > div:not([style*="background"]) {
+        color: #F1F5F9 !important;
+    }
+    .stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stWidgetLabel"] span {
+        color: #94A3B8 !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+        background-color: #1E293B !important;
+        color: #38BDF8 !important;
+        border-left-color: #38BDF8 !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+        background-color: #162032 !important;
+    }
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #FFFFFF"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background:#FFFFFF"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #F8FAFC"] {
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
+        color: #F1F5F9 !important;
+    }
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #F0FDF4"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #ECFDF5"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #F0FDFA"] {
+        background-color: rgba(6, 78, 59, 0.45) !important;
+        border-color: rgba(16, 185, 129, 0.4) !important;
+        color: #A7F3D0 !important;
+    }
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #FFFBEB"] {
+        background-color: rgba(120, 53, 15, 0.45) !important;
+        border-color: rgba(245, 158, 11, 0.45) !important;
+        color: #FDE68A !important;
+    }
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #EFF6FF"] {
+        background-color: rgba(12, 74, 110, 0.45) !important;
+        border-color: rgba(56, 189, 248, 0.4) !important;
+        color: #BAE6FD !important;
+    }
+    .stApp [data-testid="stMarkdownContainer"] div[style*="color: #0F172A"],
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #0F172A"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="color: #0C4A6E"] {
+        color: #F1F5F9 !important;
+    }
+    .stApp [data-testid="stMarkdownContainer"] div[style*="color: #64748B"],
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #64748B"] {
         color: #94A3B8 !important;
     }
     .stApp input, .stApp textarea,
     .stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"],
     .stApp [data-baseweb="select"] > div,
     .stApp [data-testid="stFileUploaderDropzone"] {
-        background-color: #1E293B !important;
+        background-color: #0F172A !important;
         border-color: #334155 !important;
-        color: #F1F5F9 !important;
+        color: #F8FAFC !important;
+    }
+    .stApp [data-testid="stFileUploaderDropzone"] span,
+    .stApp [data-testid="stFileUploaderDropzone"] svg {
+        color: #CBD5E1 !important;
     }
     .stApp button[kind="secondary"],
     .stApp [data-testid="stBaseButton-secondary"],
     .stApp [data-testid="stDownloadButton"] button[kind="secondary"] {
-        background-color: #1E293B !important;
+        background-color: #0F172A !important;
         border-color: #334155 !important;
         color: #E2E8F0 !important;
     }
@@ -2005,13 +2050,16 @@ if st.session_state.get("th_dark_mode"):
         color: #FFFFFF !important;
     }
     [data-testid="stPopoverBody"], [data-baseweb="popover"] > div, ul[role="listbox"] {
-        background-color: #111827 !important;
+        background-color: #1E293B !important;
         border-color: #334155 !important;
         color: #F1F5F9 !important;
     }
     section[data-testid="stMain"] div[role="radiogroup"] {
-        background: #0F172A !important;
-        border-color: #1E293B !important;
+        background: #0B1120 !important;
+        border-color: #334155 !important;
+    }
+    section[data-testid="stMain"] div[role="radiogroup"] label {
+        color: #94A3B8 !important;
     }
     section[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked) {
         background: #1E293B !important;
@@ -2025,7 +2073,8 @@ if st.session_state.get("th_dark_mode"):
         border-bottom-color: #38BDF8 !important;
     }
     [data-testid="stDataFrame"] {
-        filter: invert(0.92) hue-rotate(180deg);
+        border: 1px solid #334155 !important;
+        border-radius: 8px !important;
     }
     </style>
     """, unsafe_allow_html=True)
