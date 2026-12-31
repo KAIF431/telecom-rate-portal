@@ -11728,6 +11728,15 @@
       "filename": "IDT Express LETSDIAL Vendor Dialer A to Z Various same Kaif.xlsx"
     },
     {
+      "deck_id": "b8474bad30458f572645",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:22:30",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express LETSDIAL Vendor GOLD A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
       "deck_id": "87ab211e5479e39be448",
       "date_ist": "2026-12-31",
       "time_ist": "12:22:32",
@@ -11738,15 +11747,6 @@
     }
   ],
   "sent_deck_ids": [
-    "dcce82c5c77276a2a3b8",
-    "1b6b21360c86507934d4",
-    "eab924046bb356433567",
-    "d5543de0fe59b1da5f3a",
-    "972ab41dd341fc222cd5",
-    "edccff4c3fdc1f274c6a",
-    "a21ff9ec46340ad6be6d",
-    "f3f5b86e9a7b71d5e413",
-    "7039e0953793249043e9",
     "866468f1ddedb9a30c5f",
     "a372bc1f0ad68fbf3e67",
     "03a765da0dd64ed6a564",
@@ -12237,7 +12237,16 @@
     "c850b14a58e093fb1e7e",
     "15a986e5e58f6746ad6e",
     "04f0c1af6c3a8e5f57fd",
-    "caf026e25146f93723a5"
+    "caf026e25146f93723a5",
+    "b8474bad30458f572645",
+    "1b632fa9ccb4e0bc302f",
+    "2df93a64b9584a802705",
+    "d20d2850d838db311a7e",
+    "1a2180289a7915e5036a",
+    "f8bde6b9f8cd8814901c",
+    "3f0a4c653bc15d2eeaa7",
+    "596bab3cfdb296505657",
+    "dcce82c5c77276a2a3b8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
