@@ -11915,11 +11915,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "Yashtel (Customer CC) Hong Kong inc arhama.xlsx"
+    },
+    {
+      "deck_id": "72ac2582d3f0789f594b",
+      "date_ist": "2026-12-31",
+      "time_ist": "15:31:43",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "VISHTAL GC - VELVOZ NFS CUSTOMER CC Uk new with A-Z arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a2095db3be4f4d8560ef",
-    "390cff3d6b5ad355378b",
     "6484ef6fee7ad4f16de9",
     "75f3997d649e1d9f3507",
     "b7dcf2e84f0c590f5205",
@@ -12417,7 +12424,9 @@
     "6a0c1dc2d3b0a36f9c4f",
     "00da0824b4cec5cf8607",
     "5abf1ad253db4b2bbcb3",
-    "94f88a21b919a5ffac3c"
+    "94f88a21b919a5ffac3c",
+    "72ac2582d3f0789f594b",
+    "a2095db3be4f4d8560ef"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
