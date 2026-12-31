@@ -11719,6 +11719,15 @@
       "filename": "IDT Express SOFTTOP Vendor Spacial A to Z Various same Kaif.xlsx"
     },
     {
+      "deck_id": "7fa8f5ab0c2dba0440a7",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:22:27",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express LETSDIAL Vendor Dialer A to Z Various same Kaif.xlsx"
+    },
+    {
       "deck_id": "87ab211e5479e39be448",
       "date_ist": "2026-12-31",
       "time_ist": "12:22:32",
@@ -11729,14 +11738,6 @@
     }
   ],
   "sent_deck_ids": [
-    "caf026e25146f93723a5",
-    "1b632fa9ccb4e0bc302f",
-    "2df93a64b9584a802705",
-    "d20d2850d838db311a7e",
-    "1a2180289a7915e5036a",
-    "f8bde6b9f8cd8814901c",
-    "3f0a4c653bc15d2eeaa7",
-    "596bab3cfdb296505657",
     "dcce82c5c77276a2a3b8",
     "1b6b21360c86507934d4",
     "eab924046bb356433567",
@@ -12228,7 +12229,15 @@
     "59be77d4f82ba51bc5ce",
     "5da821aba1821f0cff60",
     "eae4abffe06b9300acfa",
-    "19138ee347866a645378"
+    "19138ee347866a645378",
+    "7fa8f5ab0c2dba0440a7",
+    "8806448d718c270b22e6",
+    "ee289617e862a5da7f13",
+    "fb8c7be3cb301ebce557",
+    "c850b14a58e093fb1e7e",
+    "15a986e5e58f6746ad6e",
+    "04f0c1af6c3a8e5f57fd",
+    "caf026e25146f93723a5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
