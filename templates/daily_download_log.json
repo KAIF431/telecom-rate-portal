@@ -11456,11 +11456,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "SKY VOICE TECH - LETSDIAL (CUSTOMER CC) Pakistan dec kaif.xlsx"
+    },
+    {
+      "deck_id": "82de625b8ac9865c5d9a",
+      "date_ist": "2026-12-31",
+      "time_ist": "11:40:14",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Joyfield Cloud - Ajoxi Customer CC Peru Spain new with A-Z kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "fbcfe8d2459c7117ae97",
-    "f61505b70bd01c26169b",
     "98381499eb947b07e7a4",
     "bbc358e0a41b544da98c",
     "84cfdcf55e565191e69f",
@@ -11958,7 +11965,9 @@
     "33f8c5040d77c66f5400",
     "0f5d21a3ca70a259b603",
     "01a1e9661951b5407f5f",
-    "eb6b24bf71fc7ce0dec5"
+    "eb6b24bf71fc7ce0dec5",
+    "82de625b8ac9865c5d9a",
+    "fbcfe8d2459c7117ae97"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
