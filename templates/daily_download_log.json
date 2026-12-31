@@ -11366,11 +11366,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "NAME - ALLO LINKE NFS CUSTOMER CLI Ghana Nigeria new with A-Z arhama.xlsx"
+    },
+    {
+      "deck_id": "b716e12b6a4fc8e353b8",
+      "date_ist": "2026-12-31",
+      "time_ist": "10:53:44",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Name - Harmony (Customer CC) Macao inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "3837dd3de5f1595b2831",
-    "4da99bdee6d2e1af7e17",
     "859516e8c7125f2eaed7",
     "872982ecff0ce0742b6d",
     "5b605b22080ae7475499",
@@ -11868,7 +11875,9 @@
     "e5cc475e1049b2665f1a",
     "eaae2416736a971f6ea4",
     "091be2b68e20fdc5d0cf",
-    "c01d28a08b4920473bdb"
+    "c01d28a08b4920473bdb",
+    "b716e12b6a4fc8e353b8",
+    "3837dd3de5f1595b2831"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
