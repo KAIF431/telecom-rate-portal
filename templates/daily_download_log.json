@@ -11591,11 +11591,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express TWICHING Vendor Dialer A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "53ef26479912be6aaf83",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:15:14",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express TWICHING Vendor GOLD A to Z Various inc, dec, same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "2bac92bbfaf490915638",
-    "05a90083a18c29b5578f",
     "e388e8f710e3da1a4079",
     "67c275b6e179ba888bd8",
     "213d8db4051a39556583",
@@ -12093,7 +12100,9 @@
     "751f0a17f2c1b0f80920",
     "aa73d0b43856f6e38a86",
     "b9c8e23029bd88fbc504",
-    "e1bd0adda6cea28f10e0"
+    "e1bd0adda6cea28f10e0",
+    "53ef26479912be6aaf83",
+    "2bac92bbfaf490915638"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
