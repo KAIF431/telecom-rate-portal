@@ -11924,11 +11924,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "VISHTAL GC - VELVOZ NFS CUSTOMER CC Uk new with A-Z arhama.xlsx"
+    },
+    {
+      "deck_id": "2e0c6dcbed2f1ea34a34",
+      "date_ist": "2026-12-31",
+      "time_ist": "15:56:51",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "LilyX LTD Rozper NFS (Customer Cc) Bangladesh inc arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "6484ef6fee7ad4f16de9",
-    "75f3997d649e1d9f3507",
     "b7dcf2e84f0c590f5205",
     "4761a3f328cd60003b37",
     "fc4629f760c90ca2d3fc",
@@ -12426,7 +12433,9 @@
     "5abf1ad253db4b2bbcb3",
     "94f88a21b919a5ffac3c",
     "72ac2582d3f0789f594b",
-    "a2095db3be4f4d8560ef"
+    "a2095db3be4f4d8560ef",
+    "2e0c6dcbed2f1ea34a34",
+    "6484ef6fee7ad4f16de9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
