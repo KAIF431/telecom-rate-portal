@@ -11474,11 +11474,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "VoxBridge INC Teloz (Vendor CC) Bangladesh dec kaif.xlsx"
+    },
+    {
+      "deck_id": "a176e508d5f2e4290453",
+      "date_ist": "2026-12-31",
+      "time_ist": "11:47:56",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Tecomsa - Meratalk (Customer CC) Various inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b193bc4d33cfb6247d07",
-    "c07c506621c3ef8fcc9d",
     "a469e73d071707f4d23a",
     "a05d502ed825340a40d9",
     "a5f0457ee5b9b2f15de6",
@@ -11976,7 +11983,9 @@
     "fbcfe8d2459c7117ae97",
     "e48d16b2e76380114711",
     "f61505b70bd01c26169b",
-    "98381499eb947b07e7a4"
+    "98381499eb947b07e7a4",
+    "a176e508d5f2e4290453",
+    "b193bc4d33cfb6247d07"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
