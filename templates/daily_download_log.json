@@ -11717,16 +11717,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express SOFTTOP Vendor Spacial A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "87ab211e5479e39be448",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:22:32",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telebiz (Vendor CLI) 2 A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "19138ee347866a645378",
-    "8806448d718c270b22e6",
-    "ee289617e862a5da7f13",
-    "fb8c7be3cb301ebce557",
-    "c850b14a58e093fb1e7e",
-    "15a986e5e58f6746ad6e",
-    "04f0c1af6c3a8e5f57fd",
     "caf026e25146f93723a5",
     "1b632fa9ccb4e0bc302f",
     "2df93a64b9584a802705",
@@ -12219,7 +12221,14 @@
     "bcbfcaa307396d01fb36",
     "c0e53fc181cde07fe67b",
     "8dcd03a9d4674fc437b6",
-    "b92102d97d3ca307d3a8"
+    "b92102d97d3ca307d3a8",
+    "87ab211e5479e39be448",
+    "c228344271e5fd5aca8c",
+    "500e449f9ad59c23431e",
+    "59be77d4f82ba51bc5ce",
+    "5da821aba1821f0cff60",
+    "eae4abffe06b9300acfa",
+    "19138ee347866a645378"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
