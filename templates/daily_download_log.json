@@ -11854,6 +11854,15 @@
       "filename": "IDT Express ROZPER Vendor Gold A to Z Various inc, dec, same Kaif.xlsx"
     },
     {
+      "deck_id": "38d7c8a6aaf181fef646",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:28:00",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express ROZPER Vendor Platinum A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
       "deck_id": "08b8c799bad99c145a0b",
       "date_ist": "2026-12-31",
       "time_ist": "12:28:01",
@@ -11864,12 +11873,6 @@
     }
   ],
   "sent_deck_ids": [
-    "2a2d37e853c4534074a5",
-    "61bf3a6ae1be63fcc06e",
-    "a9a2c5c2883cbee41a61",
-    "7e8d7a11f0fb12d0b19c",
-    "9955c4cfbdcb3185bc27",
-    "1a190a17cb36f2b07719",
     "4b079fd02a1f5a6005c5",
     "e53af5a639d856afbca5",
     "5bd661bff5e16a5a5434",
@@ -12363,7 +12366,13 @@
     "e7c98d9f56d71187a9b2",
     "da3403e5292c85c4844e",
     "e7e368d846e60f95d19a",
-    "88c54f733def0510a79b"
+    "88c54f733def0510a79b",
+    "38d7c8a6aaf181fef646",
+    "f1eeee17cbfaa5138a1c",
+    "e57e14abc516171eb0c5",
+    "ddb0719a714ab5529295",
+    "6edad800e9fdaec4328b",
+    "2a2d37e853c4534074a5"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
