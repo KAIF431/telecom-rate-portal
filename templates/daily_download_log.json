@@ -11429,12 +11429,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "NAME - SMARTED CUSTOMER CLI A to Z new kaif.xlsx"
+    },
+    {
+      "deck_id": "d583a7a2640db6980293",
+      "date_ist": "2026-12-31",
+      "time_ist": "11:30:37",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "BORUI SPACE TIME - SOFTTOP (CUSTOMER CC) South Korea dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c3e32f3000e7934bc16f",
-    "7c090f06962783849f66",
-    "98a9689f602be21aec7d",
     "0f5d21a3ca70a259b603",
     "1f07094dc04a72284ba3",
     "eb6b24bf71fc7ce0dec5",
@@ -11931,7 +11937,10 @@
     "fabee760b18a35327a87",
     "dd81936274353b960371",
     "0ac5cac8dabcb49e9383",
-    "205e86c412e086d28b04"
+    "205e86c412e086d28b04",
+    "d583a7a2640db6980293",
+    "25da80681e19c8f3702c",
+    "c3e32f3000e7934bc16f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
