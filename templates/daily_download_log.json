@@ -11519,20 +11519,27 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Vendor Instant A to Z Various same, delete Kaif.xlsx"
+    },
+    {
+      "deck_id": "90bdfe452e1b3a9eba8d",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:09:42",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Vendor Platinum A to Z Various dec, same, delete Kaif.xlsx"
+    },
+    {
+      "deck_id": "f4583534db1b9745f03a",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:09:44",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Vendor Spacial A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f71f7731121a48a93a95",
-    "9c366147f96641f59822",
-    "aa0add6ef2804ff5446a",
-    "d3b38db7d996e8d423ac",
-    "0a6fae314f2965c99a94",
-    "3afaefb9e439cfdad176",
-    "a2f9fcb4a629fbea5450",
-    "a51dbd7ddeab84408357",
-    "1224cd68088065edd900",
-    "e04160f7726556aca5d3",
-    "f9633338384a0afbf866",
     "ec1d6e9d9b6952b31eea",
     "683406e131df9130d515",
     "88346400cad3ba687c4e",
@@ -12021,7 +12028,18 @@
     "76e04a1dc086833b74c7",
     "539d332cc1986abc822c",
     "6f8fcd7db5366a38dd4e",
-    "a03ce7ec8962279fc7e0"
+    "a03ce7ec8962279fc7e0",
+    "f4583534db1b9745f03a",
+    "4d86a49ed845571ab580",
+    "aa36ffa24779b5736e4e",
+    "4cff109871886f74586a",
+    "f71f7731121a48a93a95",
+    "90bdfe452e1b3a9eba8d",
+    "9c366147f96641f59822",
+    "aa0add6ef2804ff5446a",
+    "d3b38db7d996e8d423ac",
+    "0a6fae314f2965c99a94",
+    "3afaefb9e439cfdad176"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
