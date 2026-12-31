@@ -11411,11 +11411,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Betacals - Techopen (Customer CLI ) Mexico dec Taiwan inc kaif.xlsx"
+    },
+    {
+      "deck_id": "fabee760b18a35327a87",
+      "date_ist": "2026-12-31",
+      "time_ist": "11:14:22",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Betacals - Techopen (Customer CLI ) Mexico dec Taiwan inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "dd81936274353b960371",
-    "e1134f24ca43f57fe3a0",
     "205e86c412e086d28b04",
     "25da80681e19c8f3702c",
     "c3e32f3000e7934bc16f",
@@ -11913,7 +11920,9 @@
     "629a34ddedf9a0dbfafa",
     "bc501b38df05cb829ec7",
     "ceda90f6f7f87973dbb5",
-    "81dfafda4173b4d483b6"
+    "81dfafda4173b4d483b6",
+    "fabee760b18a35327a87",
+    "dd81936274353b960371"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
