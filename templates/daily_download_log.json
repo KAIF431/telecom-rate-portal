@@ -11402,11 +11402,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "OSINTEER - TECHOPEN (CUSTOMER CLI) Pakistan dec kaif.xlsx"
+    },
+    {
+      "deck_id": "ceda90f6f7f87973dbb5",
+      "date_ist": "2026-12-31",
+      "time_ist": "11:13:12",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "Betacals - Techopen (Customer CLI ) Mexico dec Taiwan inc kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "81dfafda4173b4d483b6",
-    "2e3092ecd57057888877",
     "dd81936274353b960371",
     "e1134f24ca43f57fe3a0",
     "205e86c412e086d28b04",
@@ -11904,7 +11911,9 @@
     "31e1e9e1768ba967aa47",
     "5b605b22080ae7475499",
     "629a34ddedf9a0dbfafa",
-    "bc501b38df05cb829ec7"
+    "bc501b38df05cb829ec7",
+    "ceda90f6f7f87973dbb5",
+    "81dfafda4173b4d483b6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
