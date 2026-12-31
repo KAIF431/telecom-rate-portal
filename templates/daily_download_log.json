@@ -11771,22 +11771,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express LETSDIAL Vendor spacial A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "6a5aaa34ac2f9fb08000",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:24:23",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express AJOXI Vendor Dialer A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c51cd3789e8d4f2aba17",
-    "dca88bee6b57a13ac3dc",
-    "37aba9ba4d9852e1e92f",
-    "6836055618bcf272b6ff",
-    "69aee432b73b0efc5463",
-    "e4fbd8ef0a92905ecc55",
-    "42f8471d0bac6fbcef66",
-    "0ee424b31da057a9abed",
-    "4b8f1f2814e45dcc2fa6",
-    "dccc86dbc5ac5d049bac",
-    "56bdb816358b05211ddd",
-    "cc198fe1463802242014",
-    "8a8e14344a62a20438b7",
     "a00dcffb50738b3c860a",
     "044d40122ed179386e39",
     "dad693b68a4b33ada7f8",
@@ -12273,7 +12269,20 @@
     "480269ea608fa46a294f",
     "0a3ab6a73b11dda4fcd6",
     "4be0a4fd1a8c58b91ec6",
-    "c09892d3ab23c4614298"
+    "c09892d3ab23c4614298",
+    "6a5aaa34ac2f9fb08000",
+    "d4a182605f0b93724b46",
+    "2bd77c3096c8c7aa1306",
+    "af70060dc2948338b45c",
+    "16e98b03938836d434cc",
+    "0f7a56f0bfb70cda436a",
+    "bbe8332075443f862377",
+    "fff414ad776a894a1b15",
+    "c3b5ac2d5093722bd4fd",
+    "89395380c54270ecc639",
+    "4ad58b595170193fa26e",
+    "fbd1b16c6618a4557dee",
+    "c51cd3789e8d4f2aba17"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
