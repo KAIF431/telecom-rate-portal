@@ -11683,6 +11683,33 @@
       "filename": "IDT Express SOFTTOP Vendor Dialer A to Z Various same Kaif.xlsx"
     },
     {
+      "deck_id": "24995289a80986f0f635",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:20:55",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express SOFTTOP Vendor Gold A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "9114b66c7b399a234a34",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:20:57",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express SOFTTOP Vendor Instant A to Z Various inc, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "b47d0e7b8cf54ad8a626",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:20:59",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express SOFTTOP Vendor Platinum A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
       "deck_id": "3ec7b41d39afb96f4e87",
       "date_ist": "2026-12-31",
       "time_ist": "12:21:01",
@@ -11693,22 +11720,6 @@
     }
   ],
   "sent_deck_ids": [
-    "afde1085d5fb33daae94",
-    "213058d64ef49715fd77",
-    "2038cdf1466cf28f3779",
-    "fc4589202336ba1a9c26",
-    "704aae6a385b7eb1638f",
-    "e0b0306cbeb7f4b36f88",
-    "054d78b3cff9d1c769e2",
-    "bcbfcaa307396d01fb36",
-    "c0e53fc181cde07fe67b",
-    "8dcd03a9d4674fc437b6",
-    "b92102d97d3ca307d3a8",
-    "c228344271e5fd5aca8c",
-    "500e449f9ad59c23431e",
-    "59be77d4f82ba51bc5ce",
-    "5da821aba1821f0cff60",
-    "eae4abffe06b9300acfa",
     "19138ee347866a645378",
     "8806448d718c270b22e6",
     "ee289617e862a5da7f13",
@@ -12192,7 +12203,23 @@
     "5c8a6a4833be27ade782",
     "3ec7b41d39afb96f4e87",
     "757cec7bcd9760b44851",
-    "e8d6b86a6b7bcaa97d7e"
+    "e8d6b86a6b7bcaa97d7e",
+    "24995289a80986f0f635",
+    "9114b66c7b399a234a34",
+    "0dbc5932aefce06f3784",
+    "ea89c9540b3d4e63151b",
+    "afde1085d5fb33daae94",
+    "213058d64ef49715fd77",
+    "2038cdf1466cf28f3779",
+    "fc4589202336ba1a9c26",
+    "704aae6a385b7eb1638f",
+    "e0b0306cbeb7f4b36f88",
+    "b47d0e7b8cf54ad8a626",
+    "054d78b3cff9d1c769e2",
+    "bcbfcaa307396d01fb36",
+    "c0e53fc181cde07fe67b",
+    "8dcd03a9d4674fc437b6",
+    "b92102d97d3ca307d3a8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
