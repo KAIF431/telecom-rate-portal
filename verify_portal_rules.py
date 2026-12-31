@@ -831,6 +831,14 @@ def test_header_detection_by_content():
     bp_pat = ast.literal_eval(m_bp.group(1))
     bp_base = re.sub(bp_pat, '', "Acepeak Customer CC Billing change Kaif", flags=re.I).strip(' -_')
     assert ce.build_csv_output_filename(bp_base) == "rate_deck_Acepeak_Customer_CC.csv", bp_base
+    for sample_stem in (
+        "Acepeak Customer CC kaif billing change",
+        "Acepeak Customer CC kaif billing change Billing change Kaif",
+        "Acepeak_Customer_CC_Billing_change_Kaif",
+        "Acepeak Customer CC Billing change Kaif (1)",
+    ):
+        b_clean = re.sub(bp_pat, '', sample_stem, flags=re.I).strip(' -_')
+        assert ce.build_csv_output_filename(b_clean) == "rate_deck_Acepeak_Customer_CC.csv", (sample_stem, b_clean)
     print("[PASS] 14. Content-based column detection (Rate Eff Date, unnamed date, unknown & swapped headers) verified in Vendor + Customer.")
 
 
@@ -1520,6 +1528,33 @@ def test_customer_shorthands_fast_xlsx_and_24h_summary():
         m, _, _ = ns["match_destination_rows"](df_aliases, raw_q, "All")
         hits = set(df_aliases.loc[m, "Summary"])
         assert exp_row in hits, f"Shorthand {raw_q!r} missed {exp_row!r}: {hits}"
+
+    # Verify Macao <-> Macau equivalence across Customer Portal matching & Base Rate lookup
+    df_macau = pd.DataFrame({
+        "Dial Code": ["853", "8536"],
+        "Summary": ["Macau", "Macau Mobile"],
+        "New Rate": ["0.30", "0.32"],
+        "Minimum": ["1", "1"],
+        "Increment": ["1", "1"],
+        "Effective Date": ["2026-12-30", "2026-12-30"],
+    })
+    df_macao = pd.DataFrame({
+        "Dial Code": ["853", "8536"],
+        "Summary": ["MACAO FIXED", "MACAO MOBILE"],
+        "New Rate": ["0.30", "0.32"],
+        "Minimum": ["1", "1"],
+        "Increment": ["1", "1"],
+        "Effective Date": ["2026-12-30", "2026-12-30"],
+    })
+    m1, _, _ = ns["match_destination_rows"](df_macau, "Macao", "All")
+    m2, _, _ = ns["match_destination_rows"](df_macao, "Macau", "All")
+    m3, _, _ = ns["match_destination_rows"](df_macau, "Macao Mob", "All")
+    assert set(df_macau.loc[m1, "Summary"]) == {"Macau", "Macau Mobile"}, f"Macao->Macau failed: {set(df_macau.loc[m1, 'Summary'])}"
+    assert set(df_macao.loc[m2, "Summary"]) == {"MACAO FIXED", "MACAO MOBILE"}, f"Macau->Macao failed: {set(df_macao.loc[m2, 'Summary'])}"
+    assert set(df_macau.loc[m3, "Summary"]) == {"Macau Mobile"}, f"Macao Mob->Macau Mobile failed: {set(df_macau.loc[m3, 'Summary'])}"
+    import base_rate_manager as _brm
+    assert any("macao" in str(x.get("destination", "")).lower() or "macau" in str(x.get("destination", "")).lower() for x in _brm.lookup_base_rate("Macau"))
+    assert any("macao" in str(x.get("destination", "")).lower() or "macau" in str(x.get("destination", "")).lower() for x in _brm.lookup_base_rate("Macao"))
 
     # 2. Check Customer button & Vendor button placement (regression guard for broken indentation)
     assert "\n                if st.button(\"⚡ Standardize & Update Customer Rate Deck\"" in src

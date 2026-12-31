@@ -3233,6 +3233,7 @@ def smart_spell_check_destination(query, top_n=3):
     _shortcut_keys = {
         "aus", "bd", "kazak", "kyrg", "kyrgistan", "luxe", "luxemurge",
         "hk", "nz", "philip", "philiphines", "sk", "swiss", "uae", "uk",
+        "macao", "macau",
     }
     q_base = re.sub(r'\b(?:fix|fixed|landline|proper|mob|mobile|cellular|cell)\b', '', q, flags=re.I).strip()
     if q in _shortcut_keys or q_base in _shortcut_keys:
@@ -3418,13 +3419,15 @@ def match_destination_rows(df, target_dest, scope="All"):
     match_mask = tiered_destination_mask(sum_lower, clean_low)
     matched_count = int(match_mask.sum())
 
-    # Alternate spelling fallbacks (Luxembourg <-> Luxemburg, Kyrgyzstan <-> Kyrgistan)
+    # Alternate spelling fallbacks (Luxembourg <-> Luxemburg, Kyrgyzstan <-> Kyrgistan, Macao <-> Macau)
     _ALT_SPELLINGS = {
         "luxembourg": "luxemburg",
         "luxemburg": "luxembourg",
         "kyrgyzstan": "kyrgistan",
         "kyrgistan": "kyrgyzstan",
         "philippines": "philipines",
+        "macao": "macau",
+        "macau": "macao",
     }
     if matched_count == 0 and clean_low in _ALT_SPELLINGS:
         alt_q = _ALT_SPELLINGS[clean_low]
@@ -3724,6 +3727,18 @@ def get_country_breakouts_from_df(df, query):
         is_mob_all = sum_lower.str.contains(r'\b(?:mobile|cell|mob|cellular|wireless)\b', regex=True, na=False)
 
     c_mask = tiered_destination_mask(sum_lower, clean_q)
+    if int(c_mask.sum()) == 0:
+        _alt_bo = {
+            "luxembourg": "luxemburg",
+            "luxemburg": "luxembourg",
+            "kyrgyzstan": "kyrgistan",
+            "kyrgistan": "kyrgyzstan",
+            "philippines": "philipines",
+            "macao": "macau",
+            "macau": "macao",
+        }
+        if clean_q in _alt_bo:
+            c_mask = tiered_destination_mask(sum_lower, _alt_bo[clean_q])
     if int(c_mask.sum()) == 0:
         words = [w for w in re.split(r'[\s\-_]+', clean_q) if len(w) > 1]
         if words and not (len(words) == 1 and _is_known_destination_name(words[0])):
@@ -6394,9 +6409,12 @@ def render_billing_portal_view():
                     out_stem = re.sub(r'[/\\:*?"<>|]', '_', fallback_out).strip()
 
                 xl_filename = f"{out_stem}.xlsx"
-                # CSV follows the Vendor/Customer rule: clean base name only, no "Billing change <member>" suffix
-                csv_base = re.sub(r'\s*\bbilling\s+change\b(?:\s+\S+)?\s*$', '', out_stem, flags=re.I).strip(' -_')
-                csv_filename = core_engine.build_csv_output_filename(csv_base or src_stem_fb)
+                # CSV follows the Vendor/Customer rule: strip any "(<member>) Billing change..." anywhere so CSV never carries user/billing tags
+                csv_base = re.sub(r'(?:[\s_-]+(?<![a-z0-9])(?:kaif|arhama|aliba)(?![a-z0-9]))?[\s_-]*(?<![a-z0-9])billing[\s_-]+change(?![a-z0-9]).*$', '', out_stem, flags=re.I).strip(' -_')
+                if active_member:
+                    csv_base = re.sub(rf'[\s_-]*(?<![a-z0-9]){re.escape(str(active_member).strip())}(?![a-z0-9])\s*$', '', csv_base, flags=re.I).strip(' -_')
+                clean_src_fb = re.sub(r'(?:[\s_-]+(?<![a-z0-9])(?:kaif|arhama|aliba)(?![a-z0-9]))?[\s_-]*(?<![a-z0-9])billing[\s_-]+change(?![a-z0-9]).*$', '', src_stem_fb, flags=re.I).strip(' -_')
+                csv_filename = core_engine.build_csv_output_filename(csv_base or clean_src_fb or src_stem_fb)
 
                 # Store outputs + pre-fix base snapshot on disk for low memory footprint & selective re-apply
                 xl_disk_p = os.path.join(OUTPUT_DIR, f"bp_{ts_tag}_{f_i}.xlsx")

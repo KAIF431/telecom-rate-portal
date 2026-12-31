@@ -85,6 +85,8 @@ _ALIASES = {
     "uae": "united arab emirates",
     "united arab emirates": "uae",
     "south korea": "korea republic of",
+    "macao": "macau",
+    "macau": "macao",
 }
 
 
