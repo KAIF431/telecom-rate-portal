@@ -11510,11 +11510,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express Vendor Gold A to Z Various inc, dec, same, delete Kaif.xlsx"
+    },
+    {
+      "deck_id": "6f8fcd7db5366a38dd4e",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:09:41",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express Vendor Instant A to Z Various same, delete Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a03ce7ec8962279fc7e0",
-    "4cff109871886f74586a",
     "f71f7731121a48a93a95",
     "9c366147f96641f59822",
     "aa0add6ef2804ff5446a",
@@ -12012,7 +12019,9 @@
     "a5f0457ee5b9b2f15de6",
     "1116fa5a81573ecdee21",
     "76e04a1dc086833b74c7",
-    "539d332cc1986abc822c"
+    "539d332cc1986abc822c",
+    "6f8fcd7db5366a38dd4e",
+    "a03ce7ec8962279fc7e0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
