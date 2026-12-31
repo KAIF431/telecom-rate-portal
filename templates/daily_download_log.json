@@ -11879,17 +11879,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express ROZPER Vendor Spacial A to Z Various same Kaif.xlsx"
+    },
+    {
+      "deck_id": "ea161d4dd2616b8c51da",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:31:14",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Manor (Vendor Prm) A to Z Various inc, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f2a671df896d40ed42de",
-    "cf7196d3e874e76d3a4e",
-    "c828da24a7ecbd5da113",
-    "31dfe06ab26cd6bc7f64",
-    "a45bf922b3357b84b4fb",
-    "83a8b7f32d9e16df0ab7",
-    "449a92fff8cc9d2c1395",
-    "b627fd8c758764d63d19",
     "09388a045a19697814a8",
     "3f4a9acbea98a76cdbe4",
     "6a0c1dc2d3b0a36f9c4f",
@@ -12381,7 +12382,15 @@
     "7e8d7a11f0fb12d0b19c",
     "9955c4cfbdcb3185bc27",
     "1a190a17cb36f2b07719",
-    "4b079fd02a1f5a6005c5"
+    "4b079fd02a1f5a6005c5",
+    "ea161d4dd2616b8c51da",
+    "e53af5a639d856afbca5",
+    "5bd661bff5e16a5a5434",
+    "3a6df299b279e6e30d23",
+    "2ff8a1d47aa3351ac576",
+    "0cf73f2e0afbbf16a15e",
+    "f3a3e29d0047179f0392",
+    "f2a671df896d40ed42de"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
