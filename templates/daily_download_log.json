@@ -11465,12 +11465,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Joyfield Cloud - Ajoxi Customer CC Peru Spain new with A-Z kaif.xlsx"
+    },
+    {
+      "deck_id": "e48d16b2e76380114711",
+      "date_ist": "2026-12-31",
+      "time_ist": "11:43:51",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "customer",
+      "filename": "VoxBridge INC Teloz (Vendor CC) Bangladesh dec kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "98381499eb947b07e7a4",
-    "bbc358e0a41b544da98c",
-    "84cfdcf55e565191e69f",
     "b193bc4d33cfb6247d07",
     "c07c506621c3ef8fcc9d",
     "a469e73d071707f4d23a",
@@ -11967,7 +11973,10 @@
     "01a1e9661951b5407f5f",
     "eb6b24bf71fc7ce0dec5",
     "82de625b8ac9865c5d9a",
-    "fbcfe8d2459c7117ae97"
+    "fbcfe8d2459c7117ae97",
+    "e48d16b2e76380114711",
+    "f61505b70bd01c26169b",
+    "98381499eb947b07e7a4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
