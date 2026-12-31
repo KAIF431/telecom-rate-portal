@@ -1790,6 +1790,7 @@ def safe_rate_float(value):
 
 _EXCEL_EPOCH = datetime.date(1899, 12, 30)
 _XML_CTRL_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
+_XML_ANY_SPECIAL_RE = re.compile(r'[&<>\x00-\x08\x0b\x0c\x0e-\x1f]')
 _XLSX_TEMPLATE_CACHE = {}
 
 
@@ -1930,47 +1931,65 @@ def write_fast_xlsx_bytes(sheet_name, headers, cols_data, widths=None, date_col_
     parts.append(''.join(hdr_xml))
 
     d_serial_cache = {}
+    xml_cache = {}
     nat_obj = pd.NaT
     append_part = parts.append
     isfinite = math.isfinite
+    type_str = str
+    type_int = int
+    type_float = float
+    type_date = datetime.date
+    type_dt = datetime.datetime
+    has_special = _XML_ANY_SPECIAL_RE.search
     row_buf = []
-    for r_idx in range(n_rows):
-        r_num = r_idx + 2
-        cells = [f'<row r="{r_num}">']
-        for ci in range(n_cols):
-            val = cols_data[ci][r_idx]
-            ref = f'{col_letters[ci]}{r_num}'
-            if val is None or val is nat_obj:
-                continue
-            if ci == date_col_idx:
-                if isinstance(val, datetime.datetime):
-                    val = val.date()
-                elif not isinstance(val, datetime.date):
+    if n_rows > 0:
+        for r_num, row_vals in enumerate(zip(*cols_data), 2):
+            r_s = type_str(r_num)
+            cells = [f'<row r="{r_s}">']
+            for ci, val in enumerate(row_vals):
+                if val is None or val is nat_obj:
                     continue
-                if val is nat_obj:
-                    continue
-                ser = d_serial_cache.get(val)
-                if ser is None:
-                    try:
-                        ser = (val - _EXCEL_EPOCH).days
-                    except TypeError:
+                if ci == date_col_idx:
+                    vt = type(val)
+                    if vt is type_dt or isinstance(val, type_dt):
+                        val = val.date()
+                    elif vt is not type_date and not isinstance(val, type_date):
                         continue
-                    d_serial_cache[val] = ser
-                cells.append(f'<c r="{ref}" s="{date_style}" t="n"><v>{ser}</v></c>')
-            elif isinstance(val, (int, float)) and not isinstance(val, bool):
-                if isfinite(val):
-                    cells.append(f'<c r="{ref}" t="n"><v>{val}</v></c>')
-            elif val != '':
-                s_val = _clean_xml_str(val)
-                if s_val:
-                    cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{s_val}</t></is></c>')
-        cells.append('</row>')
-        row_buf.append(''.join(cells))
-        if len(row_buf) >= 2000:
+                    if val is nat_obj:
+                        continue
+                    ser = d_serial_cache.get(val)
+                    if ser is None:
+                        try:
+                            ser = (val - _EXCEL_EPOCH).days
+                        except TypeError:
+                            continue
+                        d_serial_cache[val] = ser
+                    cells.append(f'<c r="{col_letters[ci]}{r_s}" s="{date_style}" t="n"><v>{ser}</v></c>')
+                else:
+                    vt = type(val)
+                    if vt is type_float or vt is type_int or (isinstance(val, (type_int, type_float)) and not isinstance(val, bool)):
+                        if isfinite(val):
+                            cells.append(f'<c r="{col_letters[ci]}{r_s}" t="n"><v>{val}</v></c>')
+                    elif vt is type_str:
+                        if val:
+                            s_val = xml_cache.get(val)
+                            if s_val is None:
+                                s_val = _clean_xml_str(val) if has_special(val) else val
+                                if len(xml_cache) < 16384:
+                                    xml_cache[val] = s_val
+                            if s_val:
+                                cells.append(f'<c r="{col_letters[ci]}{r_s}" t="inlineStr"><is><t>{s_val}</t></is></c>')
+                    elif val != '':
+                        s_val = _clean_xml_str(val)
+                        if s_val:
+                            cells.append(f'<c r="{col_letters[ci]}{r_s}" t="inlineStr"><is><t>{s_val}</t></is></c>')
+            cells.append('</row>')
+            row_buf.append(''.join(cells))
+            if len(row_buf) >= 2000:
+                append_part(''.join(row_buf))
+                row_buf.clear()
+        if row_buf:
             append_part(''.join(row_buf))
-            row_buf.clear()
-    if row_buf:
-        append_part(''.join(row_buf))
     parts.append('</sheetData>')
     parts.append(sheet_suffix)
     sheet_xml = ''.join(parts).encode('utf-8')
@@ -1996,14 +2015,58 @@ def generate_target_excel_bytes(df_clean):
 
     codes = df_clean['Dial Code'].tolist()
     sums = df_clean['Summary'].tolist()
-    rates = [safe_rate_float(r) for r in df_clean['New Rate'].tolist()]
+    raw_rates = df_clean['New Rate'].tolist()
+    r_cache = {}
+    rates = []
+    r_append = rates.append
+    for rv in raw_rates:
+        rt = type(rv)
+        if rt is str or (rt is float and rv == rv) or rt is int:
+            ck = (rt, rv)
+            cv = r_cache.get(ck)
+            if cv is None and ck not in r_cache:
+                cv = safe_rate_float(rv)
+                if len(r_cache) < 16384:
+                    r_cache[ck] = cv
+            r_append(cv)
+        else:
+            r_append(safe_rate_float(rv))
     dt_list = df_clean['_dt_obj'].tolist() if '_dt_obj' in df_clean.columns else [None] * len(df_clean)
 
     if include_billing:
         raw_mins = df_clean['Minimum'].tolist() if 'Minimum' in df_clean.columns else [None] * len(df_clean)
         raw_incs = df_clean['Increment'].tolist() if 'Increment' in df_clean.columns else [None] * len(df_clean)
-        mins = [int(float(m)) if (m is not None and pd.notna(m)) else None for m in raw_mins]
-        incs = [int(float(x)) if (x is not None and pd.notna(x)) else None for x in raw_incs]
+        nat_obj = pd.NaT
+        p_cache = {}
+        def _fast_pulse_ints(seq):
+            out_p = []
+            ap = out_p.append
+            for m in seq:
+                if m is None or m is nat_obj:
+                    ap(None)
+                    continue
+                mt = type(m)
+                if mt is int:
+                    ap(m)
+                    continue
+                if mt is float:
+                    if m != m:
+                        ap(None)
+                        continue
+                    cv = p_cache.get(m)
+                    if cv is None:
+                        cv = int(m)
+                        if len(p_cache) < 512:
+                            p_cache[m] = cv
+                    ap(cv)
+                    continue
+                if pd.notna(m):
+                    ap(int(float(m)))
+                else:
+                    ap(None)
+            return out_p
+        mins = _fast_pulse_ints(raw_mins)
+        incs = _fast_pulse_ints(raw_incs)
         headers = ['Dial Code', 'Summary', 'New Rate', 'Eff. Date', 'Minimum', 'Increment']
         cols_data = [codes, sums, rates, dt_list, mins, incs]
         widths = [11.0, 44.0, 14.5, 13.0, 10.0, 10.5]
@@ -2085,48 +2148,155 @@ def generate_target_csv_bytes(df_clean):
     writer = csv.writer(output, lineterminator='\n')
     writer.writerow(['destination', 'code', 'rate_intl', 'initial_increment', 'subsequent_increment', 'effective_date'])
 
-    summaries = df_clean['Summary'].tolist() if 'Summary' in df_clean.columns else []
-    codes = df_clean['Dial Code'].tolist() if 'Dial Code' in df_clean.columns else []
-    rates = df_clean['New Rate'].tolist() if 'New Rate' in df_clean.columns else []
-    dt_raw = df_clean['_dt_obj'].tolist() if '_dt_obj' in df_clean.columns else (df_clean['Eff. Date'].tolist() if 'Eff. Date' in df_clean.columns else (df_clean['Effective Date'].tolist() if 'Effective Date' in df_clean.columns else [None] * len(df_clean)))
-    dt_col, _ = parse_date_series_smart(pd.Series(dt_raw, dtype=object))
-    mins = df_clean['Minimum'].tolist() if 'Minimum' in df_clean.columns else [None] * len(df_clean)
-    incs = df_clean['Increment'].tolist() if 'Increment' in df_clean.columns else [None] * len(df_clean)
+    n_rows = len(df_clean)
+    if n_rows == 0:
+        return output.getvalue().encode('utf-8')
 
-    for i in range(len(df_clean)):
-        dest = str(summaries[i]).strip() if (i < len(summaries) and pd.notna(summaries[i])) else ''
-        c = str(codes[i]).split('.')[0].strip() if (i < len(codes) and pd.notna(codes[i])) else ''
+    nat_obj = pd.NaT
+    summaries = df_clean['Summary'].tolist() if 'Summary' in df_clean.columns else [None] * n_rows
+    codes = df_clean['Dial Code'].tolist() if 'Dial Code' in df_clean.columns else [None] * n_rows
+    rates = df_clean['New Rate'].tolist() if 'New Rate' in df_clean.columns else [None] * n_rows
+    dt_raw = df_clean['_dt_obj'].tolist() if '_dt_obj' in df_clean.columns else (df_clean['Eff. Date'].tolist() if 'Eff. Date' in df_clean.columns else (df_clean['Effective Date'].tolist() if 'Effective Date' in df_clean.columns else [None] * n_rows))
+    mins = df_clean['Minimum'].tolist() if 'Minimum' in df_clean.columns else [None] * n_rows
+    incs = df_clean['Increment'].tolist() if 'Increment' in df_clean.columns else [None] * n_rows
 
-        r_f = safe_rate_float(rates[i] if i < len(rates) else None)
-        if r_f is None or r_f < 0:
-            rate_str = ''
-        else:
-            rate_str = f'{r_f:.6f}'.rstrip('0').rstrip('.') if r_f != 0 else '0'
-
-        m_val = mins[i] if i < len(mins) else None
-        m_str = str(int(float(m_val))) if (pd.notna(m_val) and str(m_val).strip() != '') else ''
-
-        inc_val = incs[i] if i < len(incs) else None
-        inc_str = str(int(float(inc_val))) if (pd.notna(inc_val) and str(inc_val).strip() != '') else ''
-
-        d_val = dt_col[i] if i < len(dt_col) else None
-        if pd.notna(d_val):
-            if hasattr(d_val, 'strftime'):
-                d_str = d_val.strftime('%m/%d/%Y')
+    # Fast date formatting when _dt_obj already holds datetime.date / datetime / Timestamp / None / NaT;
+    # falls back identically to parse_date_series_smart if any string/unparsed value is present.
+    dt_strs = []
+    dt_ap = dt_strs.append
+    d_str_cache = {}
+    type_date = datetime.date
+    type_dt = datetime.datetime
+    type_ts = pd.Timestamp
+    need_smart_dt = False
+    for dv in dt_raw:
+        if dv is None or dv is nat_obj:
+            dt_ap('')
+            continue
+        vt = type(dv)
+        if vt is type_date:
+            s_d = d_str_cache.get(dv)
+            if s_d is None:
+                s_d = dv.strftime('%m/%d/%Y')
+                d_str_cache[dv] = s_d
+            dt_ap(s_d)
+        elif vt is type_dt or vt is type_ts:
+            if pd.isna(dv):
+                dt_ap('')
             else:
-                try:
-                    d_str = pd.to_datetime(d_val).strftime('%m/%d/%Y')
-                except Exception:
-                    d_str = str(d_val)
+                d_obj = dv.date()
+                s_d = d_str_cache.get(d_obj)
+                if s_d is None:
+                    s_d = d_obj.strftime('%m/%d/%Y')
+                    d_str_cache[d_obj] = s_d
+                dt_ap(s_d)
+        elif vt is float and dv != dv:
+            dt_ap('')
         else:
-            d_str = ''
+            need_smart_dt = True
+            break
+    if need_smart_dt:
+        _, dt_strs = parse_date_series_smart(pd.Series(dt_raw, dtype=object))
 
-        writer.writerow([dest, c, rate_str, m_str, inc_str, d_str])
+    sum_cache = {}
+    dest_list = []
+    dest_ap = dest_list.append
+    for sv in summaries:
+        if type(sv) is str:
+            res = sum_cache.get(sv)
+            if res is None:
+                res = sv.strip()
+                if len(sum_cache) < 16384:
+                    sum_cache[sv] = res
+            dest_ap(res)
+        elif sv is None or sv is nat_obj or (type(sv) is float and sv != sv) or not pd.notna(sv):
+            dest_ap('')
+        else:
+            dest_ap(str(sv).strip())
 
-    csv_data = output.getvalue().encode('utf-8')
-    del summaries, codes, rates, dt_col, mins, incs
-    gc.collect()
-    return csv_data
+    code_list = []
+    code_ap = code_list.append
+    for cv in codes:
+        if type(cv) is str:
+            code_ap(cv.strip() if '.' not in cv else cv.split('.')[0].strip())
+        elif cv is None or cv is nat_obj or (type(cv) is float and cv != cv) or not pd.notna(cv):
+            code_ap('')
+        else:
+            s_c = str(cv)
+            code_ap(s_c.strip() if '.' not in s_c else s_c.split('.')[0].strip())
+
+    rate_cache = {}
+    rate_list = []
+    rate_ap = rate_list.append
+    for rv in rates:
+        rt = type(rv)
+        if rt is str or rt is int or (rt is float and rv == rv):
+            ck = (rt, rv)
+            rs = rate_cache.get(ck)
+            if rs is None:
+                r_f = safe_rate_float(rv)
+                if r_f is None or r_f < 0:
+                    rs = ''
+                elif r_f == 0:
+                    rs = '0'
+                else:
+                    rs = f'{r_f:.6f}'.rstrip('0').rstrip('.')
+                if len(rate_cache) < 16384:
+                    rate_cache[ck] = rs
+            rate_ap(rs)
+        else:
+            r_f = safe_rate_float(rv)
+            if r_f is None or r_f < 0:
+                rate_ap('')
+            elif r_f == 0:
+                rate_ap('0')
+            else:
+                rate_ap(f'{r_f:.6f}'.rstrip('0').rstrip('.'))
+
+    pulse_cache = {}
+    def _fast_pulse_strs(seq):
+        out_p = []
+        ap = out_p.append
+        for pv in seq:
+            if pv is None or pv is nat_obj:
+                ap('')
+                continue
+            pt = type(pv)
+            if pt is int:
+                sp = pulse_cache.get(('i', pv))
+                if sp is None:
+                    sp = str(pv)
+                    if len(pulse_cache) < 1024:
+                        pulse_cache[('i', pv)] = sp
+                ap(sp)
+            elif pt is float:
+                if pv != pv:
+                    ap('')
+                else:
+                    sp = pulse_cache.get(('f', pv))
+                    if sp is None:
+                        sp = str(int(pv))
+                        if len(pulse_cache) < 1024:
+                            pulse_cache[('f', pv)] = sp
+                    ap(sp)
+            elif pt is str:
+                sp = pulse_cache.get(('s', pv))
+                if sp is None:
+                    sp = str(int(float(pv))) if pv.strip() != '' else ''
+                    if len(pulse_cache) < 1024:
+                        pulse_cache[('s', pv)] = sp
+                ap(sp)
+            elif pd.notna(pv) and str(pv).strip() != '':
+                ap(str(int(float(pv))))
+            else:
+                ap('')
+        return out_p
+
+    min_list = _fast_pulse_strs(mins)
+    inc_list = _fast_pulse_strs(incs)
+
+    writer.writerows(zip(dest_list, code_list, rate_list, min_list, inc_list, dt_strs))
+    return output.getvalue().encode('utf-8')
 
 def build_csv_output_filename(base_name):
     """

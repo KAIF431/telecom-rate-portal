@@ -1649,6 +1649,26 @@ def test_fast_xlsx_excel_compliance_and_dates():
                 assert ws["D2"].number_format == "mm-dd-yy", f"{label}: bad numFmt {ws['D2'].number_format}"
                 assert isinstance(ws["D2"].value, datetime.datetime), f"{label}: expected datetime, got {type(ws['D2'].value)}"
                 assert ws["D3"].value is None, f"{label}: pd.NaT row should remain blank, got {ws['D3'].value!r}"
+
+    df_csv_edge = pd.DataFrame({
+        "Dial Code": ["91", "9198.0", "44"],
+        "Summary": ["India Fixed", "India Mobile", "UK"],
+        "New Rate": ["-1", "0", "0.012500"],
+        "Eff. Date": ["12/31/2026", None, "01/05/2027"],
+        "_dt_obj": [datetime.date(2026, 12, 31), pd.NaT, pd.Timestamp("2027-01-05 00:00:00")],
+        "Minimum": [1, "", "30"],
+        "Increment": [1, None, "6"],
+    })
+    csv_txt = core_engine.generate_target_csv_bytes(df_csv_edge).decode("utf-8")
+    assert csv_txt == (
+        "destination,code,rate_intl,initial_increment,subsequent_increment,effective_date\n"
+        "India Fixed,91,,1,1,12/31/2026\n"
+        "India Mobile,9198,0,,,\n"
+        "UK,44,0.0125,30,6,01/05/2027\n"
+    ), csv_txt
+    df_csv_str = df_csv_edge.drop(columns=["_dt_obj"])
+    assert ",12/31/2026\n" in core_engine.generate_target_csv_bytes(df_csv_str).decode("utf-8")
+    assert core_engine.generate_target_csv_bytes(df_csv_edge.iloc[0:0]) == b"destination,code,rate_intl,initial_increment,subsequent_increment,effective_date\n"
     print("[PASS] 24. Fast OOXML Excel compliance (zero openpyxl warnings, mm-dd-yy dates, NaT/XML-ctrl safety) verified.")
 
 
@@ -1687,8 +1707,8 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     assert "tickSvg(" in tc_src and "is-visual" in tc_src and "rtUserPrefs/${{me.uid}}/thChatThemes" in tc_src and "height=760" in tc_src, "TH Connect SVG ticks, transparent file card, RTDB-safe themes, or full-bleed iframe missing"
     assert "menu-close-chat-btn" in tc_src and "st-sb-collapsed" in tc_src and "#close-chat-btn {{ display: none" not in tc_src, "TH Connect Close Chat button (desktop+mobile) or sidebar collapse clearance missing"
     assert "group-delete-btn" in tc_src and "group-add-member-btn" in tc_src and "clear-chat-btn" in tc_src and "Read by (" in tc_src, "TH Connect Add Member / Delete Group / Clear Chat / WhatsApp Message Info missing"
-    assert all(os.path.exists(os.path.join(root_dir, "static", fn)) for fn in ("icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.svg", "manifest.json")), "PWA static assets missing"
-    assert "_inject_runtime_pwa_head" in wa_src and "th-pwa-logo-v4" in wa_src and "100dvh" in wa_src and 'header[data-testid="stHeader"]::after' in wa_src, "TH logo favicon / PWA manifest / mobile app layout missing"
+    assert all(os.path.exists(os.path.join(root_dir, "static", fn)) for fn in ("icon-192.png", "icon-512.png", "apple-touch-icon.png", "th-icon-192-v5.png", "th-icon-512-v5.png", "th-apple-icon-v5.png", "favicon.svg", "manifest.json")), "PWA static assets missing"
+    assert "_inject_runtime_pwa_head" in wa_src and "th-pwa-logo-v5" in wa_src and "100dvh" in wa_src and 'header[data-testid="stHeader"]::after' in wa_src, "TH logo favicon / PWA manifest / mobile app layout missing"
     assert "_load_brand_logo_uri" in wa_src and "logo-96.png" in wa_src and "logo-96.png" in tc_src and "syncParentLayout" in tc_src, "Canva Logo 1 uniform integration or composer viewport fit missing"
     _r_u, _h_u = _tc._load_team_roster_and_hidden_handles(exclude_username="testuser", viewer_role="user")
     _r_a, _h_a = _tc._load_team_roster_and_hidden_handles(exclude_username="kaif", viewer_role="super_admin")
