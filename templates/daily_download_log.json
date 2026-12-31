@@ -11357,12 +11357,18 @@
       "display_name": "Kaif",
       "portal": "customer",
       "filename": "Name - GO MOBIT(Customer CC) New Zealand dec New Zealand dec kaif.xlsx"
+    },
+    {
+      "deck_id": "eaae2416736a971f6ea4",
+      "date_ist": "2026-12-31",
+      "time_ist": "10:53:13",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "NAME - ALLO LINKE NFS CUSTOMER CLI Ghana Nigeria new with A-Z arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c01d28a08b4920473bdb",
-    "4485171583180fadd72e",
-    "21389e04e4268d928f16",
     "3837dd3de5f1595b2831",
     "4da99bdee6d2e1af7e17",
     "859516e8c7125f2eaed7",
@@ -11859,7 +11865,10 @@
     "d547615e3193c2e0cee0",
     "479d0f98d6672b58e6a6",
     "b8301df7f12bf1703a14",
-    "e5cc475e1049b2665f1a"
+    "e5cc475e1049b2665f1a",
+    "eaae2416736a971f6ea4",
+    "091be2b68e20fdc5d0cf",
+    "c01d28a08b4920473bdb"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
