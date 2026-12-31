@@ -11618,15 +11618,18 @@
       "display_name": "Kaif",
       "portal": "vendor",
       "filename": "IDT Express TWICHING Vendor Platinum A to Z Various inc, dec, same Kaif.xlsx"
+    },
+    {
+      "deck_id": "fede10b5fb6b49bf99fa",
+      "date_ist": "2026-12-31",
+      "time_ist": "12:15:21",
+      "username": "kaif",
+      "display_name": "Kaif",
+      "portal": "vendor",
+      "filename": "IDT Express TWICHING Vendor Spacial A to Z Various same Kaif.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "16fa551ff456a6ebad6e",
-    "76d6bced5d21f8527a82",
-    "7a1544f38c358f2e5170",
-    "536f63f637c6a7982b78",
-    "7e753cad683405637b0c",
-    "4db9983807d881ab248a",
     "e3e0901d05f5a0e7eef0",
     "872cb24a395f04ca1e96",
     "a8b0055e0ef3e2f2ab1c",
@@ -12120,7 +12123,13 @@
     "67c275b6e179ba888bd8",
     "213d8db4051a39556583",
     "32f0b1d93e1026c65c54",
-    "a0af9d3cd9d0ce0034f8"
+    "a0af9d3cd9d0ce0034f8",
+    "fede10b5fb6b49bf99fa",
+    "ccbba61a557686fff423",
+    "a6ddfbb7a360b5c11d9f",
+    "01eb010d05ec709a18fa",
+    "7ff1684ff378d2f999e0",
+    "16fa551ff456a6ebad6e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
