@@ -11933,11 +11933,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "LilyX LTD Rozper NFS (Customer Cc) Bangladesh inc arhama.xlsx"
+    },
+    {
+      "deck_id": "fba789d3e579e55b1cae",
+      "date_ist": "2026-12-31",
+      "time_ist": "16:22:04",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "customer",
+      "filename": "ZUPEE TELECOM - LETSDIAL NFS CUSTOMER CLI India new with A-Z arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "b7dcf2e84f0c590f5205",
-    "4761a3f328cd60003b37",
     "fc4629f760c90ca2d3fc",
     "9b0f9c243ec6a062b6b0",
     "c3f7a3b500b9d5808d44",
@@ -12435,7 +12442,9 @@
     "72ac2582d3f0789f594b",
     "a2095db3be4f4d8560ef",
     "2e0c6dcbed2f1ea34a34",
-    "6484ef6fee7ad4f16de9"
+    "6484ef6fee7ad4f16de9",
+    "fba789d3e579e55b1cae",
+    "b7dcf2e84f0c590f5205"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
