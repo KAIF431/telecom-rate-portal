@@ -12203,11 +12203,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "HKBN - Twiching (Vendor CLI) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "b7512a375c4f34128d30",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:28:39",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Twiching Quickcom (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9d59f38a84f1ee3a5fb8",
-    "52e1369ae93a97471beb",
     "c924eb08997e0fc9f1c8",
     "2566a6d59889f062d22c",
     "f7ab9d66e1e22f650d0d",
@@ -12705,7 +12712,9 @@
     "e1796d95f6a12a559c16",
     "5d542daea235e47e0ac9",
     "8c750bdf6c3ad6ff646b",
-    "6fb5805dac252390c1f5"
+    "6fb5805dac252390c1f5",
+    "b7512a375c4f34128d30",
+    "9d59f38a84f1ee3a5fb8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
