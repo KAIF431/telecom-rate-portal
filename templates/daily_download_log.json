@@ -12593,11 +12593,20 @@
       "filename": "Quickcom Telecom Letsdial (Vendor Premium) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "af1fdee0c1d3398f65f7",
+      "date_ist": "2027-01-01",
+      "time_ist": "13:10:46",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Quickcom Telecom Letsdial (Vendor Standard) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "9ff709f8a506cfa07536",
-    "70f3e643a98709a14932",
     "ecec772690c5f6ab9961",
     "49fe91871c264feaaf3c",
     "82d767af8e93d5f147cc",
@@ -13095,7 +13104,9 @@
     "8898ac1a667b2e75f7a7",
     "6ba651a31f90a9e20943",
     "dfbaa43c6f4096957a49",
-    "d16e601c4ecc70089afb"
+    "d16e601c4ecc70089afb",
+    "af1fdee0c1d3398f65f7",
+    "9ff709f8a506cfa07536"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
