@@ -12681,12 +12681,20 @@
       "filename": "EasyVoip Call Rozpar NFS (Vendor CC) A to Z Various inc, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "36f49025420f0a7c76bd",
+      "date_ist": "2027-01-01",
+      "time_ist": "13:47:44",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoip Call Rozpar NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "e388e8f710e3da1a4079",
-    "2e5ad9e99b74d413b553",
-    "67c275b6e179ba888bd8",
     "213d8db4051a39556583",
     "32f0b1d93e1026c65c54",
     "a0af9d3cd9d0ce0034f8",
@@ -13183,7 +13191,10 @@
     "e1bd0adda6cea28f10e0",
     "53ef26479912be6aaf83",
     "3d8748da7b2a361654a7",
-    "d81c458555d0c053304f"
+    "d81c458555d0c053304f",
+    "36f49025420f0a7c76bd",
+    "05a90083a18c29b5578f",
+    "e388e8f710e3da1a4079"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
