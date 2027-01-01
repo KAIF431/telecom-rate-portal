@@ -12221,12 +12221,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Ring HD Twiching (Vendor CC) A to Z Updated Arhama.xlsx"
+    },
+    {
+      "deck_id": "87b411b29cd58edc6691",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:31:31",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Twiching Quickcom (Vendor Premium) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "f7ab9d66e1e22f650d0d",
-    "191ffd017868f5fc0b0c",
-    "3cf8d2c8fe5ece5f5ac5",
     "8663881f31f4cd5ee8aa",
     "0c1b9cca7c6bd3dbd2a5",
     "d5f5a1c73f4dc300cd1d",
@@ -12723,7 +12729,10 @@
     "b7512a375c4f34128d30",
     "9d59f38a84f1ee3a5fb8",
     "8f509af12b747e275281",
-    "c924eb08997e0fc9f1c8"
+    "c924eb08997e0fc9f1c8",
+    "87b411b29cd58edc6691",
+    "2566a6d59889f062d22c",
+    "f7ab9d66e1e22f650d0d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
