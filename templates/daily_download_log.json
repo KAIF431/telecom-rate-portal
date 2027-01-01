@@ -11987,12 +11987,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QC Global (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "d01e4f34ec4f7d62d896",
+      "date_ist": "2027-01-01",
+      "time_ist": "10:50:47",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Digital Wholesale Solution (Vendor Prm) A to Z Various dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "a7e2d9731246987db923",
-    "4328e2fdfb35e288793b",
-    "c4cba1e868e1484a447d",
     "96db54d18699d6aa7124",
     "5cdbf41a64b8df2b1724",
     "7d29ac4f37c5bc76691a",
@@ -12489,7 +12495,10 @@
     "31ec83fd5dc72794e89b",
     "2e7d1307f0e50cb44ed6",
     "c034643a49f9c138d2f5",
-    "6a4e5d6e5343b6865b88"
+    "6a4e5d6e5343b6865b88",
+    "d01e4f34ec4f7d62d896",
+    "071e641f8fdc819ae878",
+    "a7e2d9731246987db923"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
