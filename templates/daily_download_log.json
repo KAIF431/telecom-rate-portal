@@ -12406,13 +12406,20 @@
       "filename": "GLM TELECOM srl -Ajoxi (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "7263c2700bcaedb97fc1",
+      "date_ist": "2027-01-01",
+      "time_ist": "12:26:44",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "IVW - SOFTTOP (VENDOR PRM) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "76e04a1dc086833b74c7",
-    "539d332cc1986abc822c",
-    "6f8fcd7db5366a38dd4e",
-    "a03ce7ec8962279fc7e0",
     "f4583534db1b9745f03a",
     "4d86a49ed845571ab580",
     "aa36ffa24779b5736e4e",
@@ -12908,7 +12915,11 @@
     "4df4d1260c8ee4579ae4",
     "b11d244a69720043c061",
     "a469e73d071707f4d23a",
-    "0f370a58a973fe40090d"
+    "0f370a58a973fe40090d",
+    "7263c2700bcaedb97fc1",
+    "a5f0457ee5b9b2f15de6",
+    "1116fa5a81573ecdee21",
+    "76e04a1dc086833b74c7"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
