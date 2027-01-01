@@ -12703,11 +12703,20 @@
       "filename": "Quickcom Telecom Rozper NFS (Vendor NCLI) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "eecd665b70d449cfe681",
+      "date_ist": "2027-01-01",
+      "time_ist": "13:58:28",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Quickcom Telecom Rozper NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "a0af9d3cd9d0ce0034f8",
-    "fede10b5fb6b49bf99fa",
     "ccbba61a557686fff423",
     "a6ddfbb7a360b5c11d9f",
     "01eb010d05ec709a18fa",
@@ -13205,7 +13214,9 @@
     "05a90083a18c29b5578f",
     "e388e8f710e3da1a4079",
     "8ca95d8935b19dbe3663",
-    "213d8db4051a39556583"
+    "213d8db4051a39556583",
+    "eecd665b70d449cfe681",
+    "a0af9d3cd9d0ce0034f8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
