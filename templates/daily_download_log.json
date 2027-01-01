@@ -12747,11 +12747,20 @@
       "filename": "EasyVoipCall Teloz NFS (Vendor CC) A to Z Various same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "fb5a2b0360d4d0214891",
+      "date_ist": "2027-01-01",
+      "time_ist": "14:15:51",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM Teloz NFS (Vendor Std) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "7a1544f38c358f2e5170",
-    "536f63f637c6a7982b78",
     "7e753cad683405637b0c",
     "4db9983807d881ab248a",
     "e3e0901d05f5a0e7eef0",
@@ -13249,7 +13258,9 @@
     "01eb010d05ec709a18fa",
     "38a87bd93868cc43a656",
     "7ff1684ff378d2f999e0",
-    "16fa551ff456a6ebad6e"
+    "16fa551ff456a6ebad6e",
+    "fb5a2b0360d4d0214891",
+    "7a1544f38c358f2e5170"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
