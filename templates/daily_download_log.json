@@ -12032,14 +12032,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - KOL INFOTECH FZE (Vendor GOLD) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "43c6f436ecda64cad682",
+      "date_ist": "2027-01-01",
+      "time_ist": "10:58:55",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QC Globe (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7eec2c442c8cad3d164b",
-    "cf8fb788513c496d4eee",
-    "be6a252f0b1642ba0533",
-    "4d43c7ca489c4b2ce531",
-    "6a5c728b6fa706c4ffff",
     "3ea665f103d68c82996e",
     "6f14b935052f7d0c8651",
     "9227dc36db5ea2d805c0",
@@ -12534,7 +12538,12 @@
     "35ab3b11a388b61ebf4e",
     "e784b5fd4d8efd3a5b6c",
     "a86c9df378e0ee85d4ef",
-    "e4109099cc86860e97c6"
+    "e4109099cc86860e97c6",
+    "43c6f436ecda64cad682",
+    "b5519da0ae58b1737ea8",
+    "9257db634ddf7ec220b8",
+    "de8e5bab9357b3259302",
+    "7eec2c442c8cad3d164b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
