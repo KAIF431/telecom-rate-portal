@@ -12879,11 +12879,20 @@
       "filename": "CHA LING PTE - Letsdial (Customer CC) Myanmar inc aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "2e3b37e0ed98ee97d6fe",
+      "date_ist": "2027-01-01",
+      "time_ist": "16:08:39",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Alfacall- Rozper NFS (Customer CC) Bangladesh new aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "88ce8fe6e5af48edfe5d",
-    "932955ad1ac9d2a724d8",
     "5ca5bf7515e2ac791af4",
     "27c16d6836ac4fa5f918",
     "a3c6ffff1953edf61aee",
@@ -13381,7 +13390,9 @@
     "297fa6fe4dc32ceb10e5",
     "12f8124818d5489e0cc8",
     "485ca0f41f32bbf10f9d",
-    "1d27c865ceb9a078a542"
+    "1d27c865ceb9a078a542",
+    "2e3b37e0ed98ee97d6fe",
+    "88ce8fe6e5af48edfe5d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
