@@ -12340,12 +12340,20 @@
       "filename": "Easyvoipcall - Softtop (Vendor CLI) A to Z Various inc, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "253c25e5480ba240ee52",
+      "date_ist": "2027-01-01",
+      "time_ist": "12:01:15",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MUNITEL GmbH Letsdial (Vendor CC) A to Z Various same, new Arhama.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "0ac5cac8dabcb49e9383",
-    "205e86c412e086d28b04",
-    "d583a7a2640db6980293",
     "25da80681e19c8f3702c",
     "c3e32f3000e7934bc16f",
     "33f8c5040d77c66f5400",
@@ -12842,7 +12850,10 @@
     "859516e8c7125f2eaed7",
     "31e1e9e1768ba967aa47",
     "dafe03108ee5f91a5732",
-    "fabee760b18a35327a87"
+    "fabee760b18a35327a87",
+    "253c25e5480ba240ee52",
+    "dd81936274353b960371",
+    "0ac5cac8dabcb49e9383"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
