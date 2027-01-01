@@ -12351,11 +12351,20 @@
       "filename": "MUNITEL GmbH Letsdial (Vendor CC) A to Z Various same, new Arhama.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "f85f0de2de75a8da1e78",
+      "date_ist": "2027-01-01",
+      "time_ist": "12:03:05",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "MUNITEL GmbH Letsdial (Vendor CLI) A to Z Various same, new Arhama.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "25da80681e19c8f3702c",
-    "c3e32f3000e7934bc16f",
     "33f8c5040d77c66f5400",
     "0f5d21a3ca70a259b603",
     "01a1e9661951b5407f5f",
@@ -12853,7 +12862,9 @@
     "fabee760b18a35327a87",
     "253c25e5480ba240ee52",
     "dd81936274353b960371",
-    "0ac5cac8dabcb49e9383"
+    "0ac5cac8dabcb49e9383",
+    "f85f0de2de75a8da1e78",
+    "25da80681e19c8f3702c"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
