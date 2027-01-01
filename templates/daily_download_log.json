@@ -12284,11 +12284,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Digital Wholesale Solution Techopen (Vendor CC) A to Z Various dec, same Arhama.xlsx"
+    },
+    {
+      "deck_id": "d08235a223cdc016171a",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:52:06",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Hayo - TechOpen (Vendor Platinum) A to Z Various same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "d547615e3193c2e0cee0",
-    "479d0f98d6672b58e6a6",
     "b8301df7f12bf1703a14",
     "e5cc475e1049b2665f1a",
     "eaae2416736a971f6ea4",
@@ -12786,7 +12793,9 @@
     "a4bdb01c19dea1ac9bdc",
     "ba7c1c53f8794140da27",
     "cb903cda13e18514d3ea",
-    "302a2ab4e2a77a89d002"
+    "302a2ab4e2a77a89d002",
+    "d08235a223cdc016171a",
+    "d547615e3193c2e0cee0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
