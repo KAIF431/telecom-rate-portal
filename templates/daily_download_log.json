@@ -12095,11 +12095,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "EasyVoipCall Inc. (Vendor CC) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "4886c861736b009e158d",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:10:00",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - Network Creative (Vendor CLI) A to Z Various same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "9be8eb434f6953d1f8b0",
-    "3cdc894e68ec3c1ecb41",
     "917bdd6a9ca6c58e6b54",
     "42705b3ed001921716f5",
     "65289da7d59485d93e57",
@@ -12597,7 +12604,9 @@
     "0fd92d7180a0edae44f0",
     "8fefad86c2d18886b40e",
     "7fbd5741b8777bedef31",
-    "a352b71a3464635ba378"
+    "a352b71a3464635ba378",
+    "4886c861736b009e158d",
+    "9be8eb434f6953d1f8b0"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
