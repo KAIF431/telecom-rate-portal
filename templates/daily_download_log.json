@@ -12494,12 +12494,20 @@
       "filename": "IVW - SOFTTOP (VENDOR CC) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "9a1c0c25758b968e4d49",
+      "date_ist": "2027-01-01",
+      "time_ist": "12:44:18",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "GeoNet Telecom - Ajoxi NFS (Vendor CC) A to Z Updated Arhama.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "e24e1e291538a1d2c4f4",
-    "683406e131df9130d515",
-    "88346400cad3ba687c4e",
     "7b10782c954121b36e49",
     "d9040eb9b43d4080960a",
     "b657d9b1494567bb40f1",
@@ -12996,7 +13004,10 @@
     "989f8e16b6efaddb5a08",
     "1224cd68088065edd900",
     "0ecb4fa8729f0a232e07",
-    "f9633338384a0afbf866"
+    "f9633338384a0afbf866",
+    "9a1c0c25758b968e4d49",
+    "ec1d6e9d9b6952b31eea",
+    "e24e1e291538a1d2c4f4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
