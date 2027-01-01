@@ -12014,11 +12014,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Mush Technologies (Vendor PRM A to Z Various new Arhama.xlsx"
+    },
+    {
+      "deck_id": "7fe41ec495f03fa7abfa",
+      "date_ist": "2027-01-01",
+      "time_ist": "10:55:53",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QC Global (Vendor Std) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "35ab3b11a388b61ebf4e",
-    "a86c9df378e0ee85d4ef",
     "e4109099cc86860e97c6",
     "9257db634ddf7ec220b8",
     "de8e5bab9357b3259302",
@@ -12516,7 +12523,9 @@
     "adc4997d06a076a5eef1",
     "96db54d18699d6aa7124",
     "4ab2120dc2442866e153",
-    "7d29ac4f37c5bc76691a"
+    "7d29ac4f37c5bc76691a",
+    "7fe41ec495f03fa7abfa",
+    "35ab3b11a388b61ebf4e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
