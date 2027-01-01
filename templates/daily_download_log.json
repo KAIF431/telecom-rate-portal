@@ -12549,11 +12549,20 @@
       "filename": "EasyVoipCall Letsdial (Vendor CC) A to Z Various inc, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "21908eb3779a520d0743",
+      "date_ist": "2027-01-01",
+      "time_ist": "13:03:34",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "9Eons - Meratalk NFS (Vendor CLI) A to Z Various inc, dec, same Arhama.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "4c40222f533bb1b663bc",
-    "9bdfd08aa15e8d674d5c",
     "801b382b7d3bbd42523a",
     "b0e4d68edb89c165d35a",
     "a9be1355ee1bb495f30e",
@@ -13051,7 +13060,9 @@
     "bcbf24e094e3aade876d",
     "d4c250eae0f343f0d77e",
     "0db499462ecd3c6a017a",
-    "e366502a08cc2138582b"
+    "e366502a08cc2138582b",
+    "21908eb3779a520d0743",
+    "4c40222f533bb1b663bc"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
