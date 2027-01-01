@@ -12901,11 +12901,20 @@
       "filename": "Linkofi - Rozper NFS (Customer CC) Bangladesh dec aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "12b4b9dd1651d62aa7c2",
+      "date_ist": "2027-01-01",
+      "time_ist": "18:30:49",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "GeoNet Telecom - Ajoxi NFS (Vendor CLI) A to Z Updated Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "a3c6ffff1953edf61aee",
-    "938b5357c4d7ba813c4f",
     "7f77b31b2a8d81ccdd4a",
     "2412aa887f8d1d4fbfed",
     "6bc18da5f2499bd209a6",
@@ -13403,7 +13412,9 @@
     "2e3b37e0ed98ee97d6fe",
     "88ce8fe6e5af48edfe5d",
     "07daec05317e278f144e",
-    "5ca5bf7515e2ac791af4"
+    "5ca5bf7515e2ac791af4",
+    "12b4b9dd1651d62aa7c2",
+    "a3c6ffff1953edf61aee"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
