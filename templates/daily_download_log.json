@@ -12005,11 +12005,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QC Globe (Vendor Dialer) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "4ab2120dc2442866e153",
+      "date_ist": "2027-01-01",
+      "time_ist": "10:54:26",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Mush Technologies (Vendor PRM A to Z Various new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "7d29ac4f37c5bc76691a",
-    "b5519da0ae58b1737ea8",
     "35ab3b11a388b61ebf4e",
     "a86c9df378e0ee85d4ef",
     "e4109099cc86860e97c6",
@@ -12507,7 +12514,9 @@
     "071e641f8fdc819ae878",
     "a7e2d9731246987db923",
     "adc4997d06a076a5eef1",
-    "96db54d18699d6aa7124"
+    "96db54d18699d6aa7124",
+    "4ab2120dc2442866e153",
+    "7d29ac4f37c5bc76691a"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
