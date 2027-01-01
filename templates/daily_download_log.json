@@ -12692,11 +12692,20 @@
       "filename": "EasyVoip Call Rozpar NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "8ca95d8935b19dbe3663",
+      "date_ist": "2027-01-01",
+      "time_ist": "13:55:23",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Quickcom Telecom Rozper NFS (Vendor NCLI) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "213d8db4051a39556583",
-    "32f0b1d93e1026c65c54",
     "a0af9d3cd9d0ce0034f8",
     "fede10b5fb6b49bf99fa",
     "ccbba61a557686fff423",
@@ -13194,7 +13203,9 @@
     "d81c458555d0c053304f",
     "36f49025420f0a7c76bd",
     "05a90083a18c29b5578f",
-    "e388e8f710e3da1a4079"
+    "e388e8f710e3da1a4079",
+    "8ca95d8935b19dbe3663",
+    "213d8db4051a39556583"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
