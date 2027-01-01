@@ -12571,13 +12571,20 @@
       "filename": "Quickcom Telecom Letsdial (Vendor Dialar) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "c7164f67c5087f1a743b",
+      "date_ist": "2027-01-01",
+      "time_ist": "13:06:16",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "9Eons - Meratalk NFS (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "68e173e96af09d402f80",
-    "8898ac1a667b2e75f7a7",
-    "6ba651a31f90a9e20943",
-    "dfbaa43c6f4096957a49",
     "d16e601c4ecc70089afb",
     "dbe3edd1cfbe26bf1d3f",
     "780f64cd4251824e420b",
@@ -13073,7 +13080,11 @@
     "4c40222f533bb1b663bc",
     "95cb748a0730ac5afe4c",
     "9bdfd08aa15e8d674d5c",
-    "801b382b7d3bbd42523a"
+    "801b382b7d3bbd42523a",
+    "c7164f67c5087f1a743b",
+    "b0e4d68edb89c165d35a",
+    "a9be1355ee1bb495f30e",
+    "68e173e96af09d402f80"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
