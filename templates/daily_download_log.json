@@ -12483,11 +12483,20 @@
       "filename": "Nobel Globe - Ajoxi NFS (Vendor CLI) A to Z Various inc, same Arhama.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "0ecb4fa8729f0a232e07",
+      "date_ist": "2027-01-01",
+      "time_ist": "12:43:33",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "IVW - SOFTTOP (VENDOR CC) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "f9633338384a0afbf866",
-    "ec1d6e9d9b6952b31eea",
     "e24e1e291538a1d2c4f4",
     "683406e131df9130d515",
     "88346400cad3ba687c4e",
@@ -12985,7 +12994,9 @@
     "0a6fae314f2965c99a94",
     "3afaefb9e439cfdad176",
     "989f8e16b6efaddb5a08",
-    "1224cd68088065edd900"
+    "1224cd68088065edd900",
+    "0ecb4fa8729f0a232e07",
+    "f9633338384a0afbf866"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
