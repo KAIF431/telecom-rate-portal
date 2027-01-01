@@ -12266,12 +12266,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM TELECOM - TECHOPEN (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "ca24568c3192b04bf433",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:47:01",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall - Techopen Vendor CC NFS A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "ba7c1c53f8794140da27",
-    "9e5bcb48cfb3f69e0b19",
-    "b2c0d1d75b2df669d910",
     "302a2ab4e2a77a89d002",
     "081ab167620e19ceffa7",
     "d547615e3193c2e0cee0",
@@ -12768,7 +12774,10 @@
     "28718188be2fdc52db71",
     "1eed5c93615039c7d930",
     "723be4bde71199c086b1",
-    "07498f91521eab570a0d"
+    "07498f91521eab570a0d",
+    "ca24568c3192b04bf433",
+    "a4bdb01c19dea1ac9bdc",
+    "ba7c1c53f8794140da27"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
