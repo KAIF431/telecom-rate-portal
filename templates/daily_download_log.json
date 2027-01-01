@@ -12230,14 +12230,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Twiching Quickcom (Vendor Premium) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "b32d458f7fe543111e44",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:33:11",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Twiching Quickcom (Vendor Standard) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "8663881f31f4cd5ee8aa",
-    "0c1b9cca7c6bd3dbd2a5",
-    "d5f5a1c73f4dc300cd1d",
-    "f4b128ba7f96e0e1e545",
-    "10336f00e78920358308",
     "55be2e5cc4125f6619db",
     "28718188be2fdc52db71",
     "1eed5c93615039c7d930",
@@ -12732,7 +12736,12 @@
     "c924eb08997e0fc9f1c8",
     "87b411b29cd58edc6691",
     "2566a6d59889f062d22c",
-    "f7ab9d66e1e22f650d0d"
+    "f7ab9d66e1e22f650d0d",
+    "b32d458f7fe543111e44",
+    "52e1369ae93a97471beb",
+    "191ffd017868f5fc0b0c",
+    "3cf8d2c8fe5ece5f5ac5",
+    "8663881f31f4cd5ee8aa"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
