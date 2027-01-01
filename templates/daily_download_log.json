@@ -12384,11 +12384,20 @@
       "filename": "Easyvoipcall - Softtop (Vendor NCLI) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "0a599480206062cba677",
+      "date_ist": "2027-01-01",
+      "time_ist": "12:22:56",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "IVW - SOFTTOP (VENDOR STD) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "4df4d1260c8ee4579ae4",
-    "a469e73d071707f4d23a",
     "0f370a58a973fe40090d",
     "a5f0457ee5b9b2f15de6",
     "1116fa5a81573ecdee21",
@@ -12886,7 +12895,9 @@
     "eb6b24bf71fc7ce0dec5",
     "82de625b8ac9865c5d9a",
     "cb480bb2c0357704d172",
-    "a176e508d5f2e4290453"
+    "a176e508d5f2e4290453",
+    "0a599480206062cba677",
+    "4df4d1260c8ee4579ae4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
