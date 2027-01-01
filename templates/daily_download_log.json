@@ -12439,11 +12439,20 @@
       "filename": "Telecall Ajoxi (vendor CC) A to Z Various inc, dec, same, new Arhama.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "e323fd12c47ce13afbb4",
+      "date_ist": "2027-01-01",
+      "time_ist": "12:32:57",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall Ajoxi (vendor CC) A to Z Various inc, dec, same, new Arhama.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "90bdfe452e1b3a9eba8d",
-    "9c366147f96641f59822",
     "aa0add6ef2804ff5446a",
     "d3b38db7d996e8d423ac",
     "0a6fae314f2965c99a94",
@@ -12941,7 +12950,9 @@
     "f4583534db1b9745f03a",
     "2bdbfb21f62ab10e856e",
     "4d86a49ed845571ab580",
-    "aa36ffa24779b5736e4e"
+    "aa36ffa24779b5736e4e",
+    "e323fd12c47ce13afbb4",
+    "90bdfe452e1b3a9eba8d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
