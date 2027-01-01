@@ -12516,12 +12516,20 @@
       "filename": "IVW - SOFTTOP (VENDOR DIALER) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "1e12ad901fd4bc765b57",
+      "date_ist": "2027-01-01",
+      "time_ist": "12:50:37",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Letsdial (Vendor Ncli) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "b657d9b1494567bb40f1",
-    "521ecef16b22d7607534",
-    "35d4b18c3ce8adaa917c",
     "d4c250eae0f343f0d77e",
     "ce0c5f0ec8f58db5e5ac",
     "e366502a08cc2138582b",
@@ -13018,7 +13026,10 @@
     "ec1d6e9d9b6952b31eea",
     "e24e1e291538a1d2c4f4",
     "c44ea0202cb1bf95615e",
-    "7b10782c954121b36e49"
+    "7b10782c954121b36e49",
+    "1e12ad901fd4bc765b57",
+    "d9040eb9b43d4080960a",
+    "b657d9b1494567bb40f1"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
