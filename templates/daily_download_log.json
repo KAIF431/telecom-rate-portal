@@ -12104,12 +12104,18 @@
       "display_name": "Arhama",
       "portal": "vendor",
       "filename": "Name - Network Creative (Vendor CLI) A to Z Various same, new Arhama.xlsx"
+    },
+    {
+      "deck_id": "6f0fbbdccd42f238f453",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:10:51",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - Quick - Vendor CC A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "917bdd6a9ca6c58e6b54",
-    "42705b3ed001921716f5",
-    "65289da7d59485d93e57",
     "79bb76cd19dc6d0be163",
     "50bc8bb985809d2e08de",
     "b5d3feb28dfdb24ba8a7",
@@ -12606,7 +12612,10 @@
     "7fbd5741b8777bedef31",
     "a352b71a3464635ba378",
     "4886c861736b009e158d",
-    "9be8eb434f6953d1f8b0"
+    "9be8eb434f6953d1f8b0",
+    "6f0fbbdccd42f238f453",
+    "3cdc894e68ec3c1ecb41",
+    "917bdd6a9ca6c58e6b54"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
