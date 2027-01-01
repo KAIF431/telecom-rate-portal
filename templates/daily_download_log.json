@@ -12257,11 +12257,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QUICKCOM - TECHOPEN (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "723be4bde71199c086b1",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:43:42",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM TELECOM - TECHOPEN (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "07498f91521eab570a0d",
-    "a4bdb01c19dea1ac9bdc",
     "ba7c1c53f8794140da27",
     "9e5bcb48cfb3f69e0b19",
     "b2c0d1d75b2df669d910",
@@ -12759,7 +12766,9 @@
     "55be2e5cc4125f6619db",
     "00c1b206460324319fcb",
     "28718188be2fdc52db71",
-    "1eed5c93615039c7d930"
+    "1eed5c93615039c7d930",
+    "723be4bde71199c086b1",
+    "07498f91521eab570a0d"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
