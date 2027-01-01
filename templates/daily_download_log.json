@@ -12857,11 +12857,20 @@
       "filename": "Name- Assab Telecoms (Customer CC) Hong Kong inc China inc aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "297fa6fe4dc32ceb10e5",
+      "date_ist": "2027-01-01",
+      "time_ist": "15:50:39",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "EasyVoipCall Inc. - TechOpen (Customer CC) Venezuela inc Argentina dec aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "12f8124818d5489e0cc8",
-    "626f8fc8155b57606b63",
     "1d27c865ceb9a078a542",
     "aa7a58799388b135ef14",
     "88ce8fe6e5af48edfe5d",
@@ -13359,7 +13368,9 @@
     "5941a6c517d8ae051c1a",
     "2fda264c9c338ae599e3",
     "83012708fc3a988499b0",
-    "aeade6690e31a34306a5"
+    "aeade6690e31a34306a5",
+    "297fa6fe4dc32ceb10e5",
+    "12f8124818d5489e0cc8"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
