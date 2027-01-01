@@ -12725,11 +12725,20 @@
       "filename": "QUICKCOM TELECOM - ROZPER (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "105fc0f338693d79ae2d",
+      "date_ist": "2027-01-01",
+      "time_ist": "14:08:16",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "EasyVoipCall Teloz NFS (Vendor CLI) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "01eb010d05ec709a18fa",
-    "7ff1684ff378d2f999e0",
     "16fa551ff456a6ebad6e",
     "7b9cacc96dff0effba3d",
     "76d6bced5d21f8527a82",
@@ -13227,7 +13236,9 @@
     "eecd665b70d449cfe681",
     "a0af9d3cd9d0ce0034f8",
     "0e033472f7e0bdff0b00",
-    "ccbba61a557686fff423"
+    "ccbba61a557686fff423",
+    "105fc0f338693d79ae2d",
+    "01eb010d05ec709a18fa"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
