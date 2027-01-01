@@ -1712,6 +1712,33 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     assert "quick-switch-modal" in tc_src and "search-filter-pills" in tc_src and "unread-divider" in tc_src and "el.classList.toggle('zoomed')" in tc_src, "TH Connect Ctrl+K / search filters / unread divider / zoom lightbox missing"
     assert "th-kpi-strip" in wa_src and "get_email_health_summary" in wa_src and "get_recent_audit_events" in wa_src, "KPI strip or Auto-Email Audit Log missing"
     assert "_RECONCILED_STAT_KEY" in open(os.path.join(root_dir, "billing_manager.py"), encoding="utf-8").read(), "Billing reconcile fast stat guard missing"
+
+    # 2c) Audit Log rolling 7-day + floor date ('2027-01-01') check
+    import email_manager as _em_chk, tempfile as _tf_chk, datetime as _dt_chk
+    _orig_dl = _em_chk.DAILY_LOG_JSON
+    _tmp_dl = os.path.join(_tf_chk.gettempdir(), "th_audit_7day_chk.json")
+    try:
+        _em_chk.DAILY_LOG_JSON = _tmp_dl
+        _em_chk._JSON_READ_CACHE.clear()
+        _em_chk._atomic_write_json(_tmp_dl, {
+            "events": [
+                {"deck_id": "d_old", "date_ist": "2026-12-31", "time_ist": "23:59:00", "username": "aliba", "portal": "vendor", "filename": "old.xlsx"},
+                {"deck_id": "d_01", "date_ist": "2027-01-01", "time_ist": "11:00:00", "username": "kaif", "portal": "vendor", "filename": "today01.xlsx"},
+                {"deck_id": "d_12", "date_ist": "2027-01-12", "time_ist": "12:00:00", "username": "kaif", "portal": "vendor", "filename": "jan12.xlsx"},
+                {"deck_id": "d_13", "date_ist": "2027-01-13", "time_ist": "12:00:00", "username": "kaif", "portal": "customer", "filename": "jan13.xlsx"},
+                {"deck_id": "d_20", "date_ist": "2027-01-20", "time_ist": "12:00:00", "username": "arhama", "portal": "billing", "filename": "jan20.xlsx"},
+            ],
+            "sent_deck_ids": ["d_01", "d_13", "d_20"],
+        })
+        r_jan01 = [x["Date"] for x in _em_chk.get_recent_audit_events(today_ist=_dt_chk.date(2027, 1, 1))]
+        assert r_jan01 == ["2027-01-01"], f"Jan 1 must show only 2027-01-01, got {r_jan01}"
+        r_jan20 = [x["Date"] for x in _em_chk.get_recent_audit_events(today_ist=_dt_chk.date(2027, 1, 20))]
+        assert r_jan20 == ["2027-01-20", "2027-01-13"], f"Jan 20 must show 13..20 Jan only, got {r_jan20}"
+    finally:
+        _em_chk.DAILY_LOG_JSON = _orig_dl
+        _em_chk._JSON_READ_CACHE.clear()
+        if os.path.exists(_tmp_dl):
+            os.remove(_tmp_dl)
     _r_u, _h_u = _tc._load_team_roster_and_hidden_handles(exclude_username="testuser", viewer_role="user")
     _r_a, _h_a = _tc._load_team_roster_and_hidden_handles(exclude_username="kaif", viewer_role="super_admin")
     assert "th_kaif" in _h_u and _h_a == [], f"Hidden admin handles mismatch: user={_h_u}, super_admin={_h_a}"

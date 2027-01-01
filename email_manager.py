@@ -571,15 +571,21 @@ def _set_last_email_attempt(status: str, detail: str, deck: str = "", portal: st
         })
 
 
-def get_recent_audit_events(limit: int = 120) -> list:
-    """Returns newest download + email audit events enriched with sent/failed status."""
+def get_recent_audit_events(limit: int = 1000, days: int = 7, today_ist: datetime.date = None, min_date_ist: str = "2027-01-01") -> list:
+    """Returns newest download + email audit events from the rolling 7-day window (floored at min_date_ist)."""
+    today_d = today_ist or ist_now().date()
+    rolling_start = (today_d - datetime.timedelta(days=max(0, int(days)))).strftime("%Y-%m-%d")
+    start_str = max(rolling_start, str(min_date_ist or "").strip())
+    end_str = today_d.strftime("%Y-%m-%d")
+
     log = _read_json(DAILY_LOG_JSON, {"events": [], "sent_deck_ids": []})
-    events = list(log.get("events") or [])
+    events = [
+        ev for ev in (log.get("events") or [])
+        if isinstance(ev, dict) and start_str <= str(ev.get("date_ist") or "")[:10] <= end_str
+    ]
     sent_set = set(log.get("sent_deck_ids") or []) | set(_SENT_MEMORY_IDS)
     out = []
     for ev in reversed(events[-max(1, int(limit)):]):
-        if not isinstance(ev, dict):
-            continue
         did = ev.get("deck_id", "")
         raw_st = str(ev.get("email_status") or "").strip().lower()
         if did in sent_set or raw_st == "sent":

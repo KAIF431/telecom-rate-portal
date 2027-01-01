@@ -3010,7 +3010,7 @@ def render_super_admin_accounts_tabs():
             with c_al3:
                 _al_status = st.selectbox("Status Filter:", ["All", "Sent", "Failed", "Skipped"], key="sa_audit_status_flt", label_visibility="collapsed")
 
-            _audit_rows = em.get_recent_audit_events(120) if hasattr(em, "get_recent_audit_events") else []
+            _audit_rows = em.get_recent_audit_events(limit=1000, days=7) if hasattr(em, "get_recent_audit_events") else []
             if _al_portal != "All":
                 _audit_rows = [r for r in _audit_rows if r.get("Portal") == _al_portal]
             if _al_status == "Sent":
