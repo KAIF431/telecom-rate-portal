@@ -12637,12 +12637,20 @@
       "filename": "QUICKCOM - AJOXI (Vendor Prm) A to Z Various inc, dec, same Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "724b5ee8d03d3ac2bf82",
+      "date_ist": "2027-01-01",
+      "time_ist": "13:30:56",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM - AJOXI (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "f82dd29efeee3b2a0eb9",
-    "751f0a17f2c1b0f80920",
-    "aa73d0b43856f6e38a86",
     "b9c8e23029bd88fbc504",
     "e1bd0adda6cea28f10e0",
     "53ef26479912be6aaf83",
@@ -13139,7 +13147,10 @@
     "15608f7f53cdfca5c7f4",
     "a89c9b32b511705af28a",
     "c0e522dc7be363b5a08f",
-    "14aaa34bd0d1e6e2deb6"
+    "14aaa34bd0d1e6e2deb6",
+    "724b5ee8d03d3ac2bf82",
+    "95e9bf96f1629c1bef6c",
+    "f82dd29efeee3b2a0eb9"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
