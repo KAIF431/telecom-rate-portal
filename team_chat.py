@@ -104,16 +104,17 @@ def build_team_chat_html(current_user=None, dark_mode=False):
 :root, [data-theme="light"] {{
   --primary: #0E7490;
   --primary-hover: #0891B2;
+  --primary-dark: #0C4A6E;
   --accent: #0E7490;
-  --bg-outer: #F8FAFC;
-  --bg-main: #F8FAFC;
+  --bg-outer: #F0F9FF;
+  --bg-main: #F0F9FF;
   --bg-card: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F1F5F9;
+  --bg-elevated: #E0F2FE;
   --bg-glass: rgba(255, 255, 255, 0.96);
   --text-main: #0F172A;
-  --text-muted: #64748B;
-  --border-color: #E2E8F0;
+  --text-muted: #475569;
+  --border-color: #BAE6FD;
   --msg-sent-bg: linear-gradient(135deg, #0E7490 0%, #0891B2 100%);
   --msg-received-bg: #FFFFFF;
   --shadow: 0 1px 4px rgba(12, 74, 110, 0.04);
@@ -125,17 +126,18 @@ def build_team_chat_html(current_user=None, dark_mode=False):
 [data-theme="dark"] {{
   --primary: #0EA5E9;
   --primary-hover: #0284C7;
+  --primary-dark: #7DD3FC;
   --accent: #38BDF8;
-  --bg-outer: #0B1220;
-  --bg-main: #0B1220;
-  --bg-card: #111827;
-  --bg-surface: #111827;
-  --bg-elevated: #1E293B;
-  --bg-glass: rgba(17, 24, 39, 0.96);
-  --text-main: #F1F5F9;
+  --bg-outer: #0F172A;
+  --bg-main: #0F172A;
+  --bg-card: #1E293B;
+  --bg-surface: #1E293B;
+  --bg-elevated: #0B1120;
+  --bg-glass: rgba(30, 41, 59, 0.96);
+  --text-main: #F8FAFC;
   --text-muted: #94A3B8;
-  --border-color: #1E293B;
-  --msg-sent-bg: linear-gradient(135deg, #0284C7 0%, #0E7490 100%);
+  --border-color: #334155;
+  --msg-sent-bg: linear-gradient(135deg, #0EA5E9 0%, #0E7490 100%);
   --msg-received-bg: #1E293B;
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   --bubble-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
@@ -224,6 +226,7 @@ html, body {{
   background: var(--bg-card); border-right: 1px solid var(--border-color);
   display: flex; flex-direction: column;
 }}
+[data-theme="dark"] .chat-sidebar {{ background: #0B1120; border-right-color: #1E293B; }}
 .sidebar-resizer {{ width: 5px; cursor: col-resize; background: transparent; transition: background-color 0.15s; flex-shrink: 0; }}
 .sidebar-resizer:hover, .sidebar-resizer.dragging {{ background: var(--accent); }}
 @media (max-width: 380px) {{
@@ -246,9 +249,8 @@ html, body {{
 }}
 .chat-welcome {{
   flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px;
-  background: #F8FAFC;
+  background: var(--bg-main);
 }}
-[data-theme="dark"] .chat-welcome {{ background: #0B1220; }}
 .welcome-card {{
   max-width: 380px; width: 100%; padding: 24px 22px; border-radius: 16px;
   background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--shadow);
@@ -302,10 +304,10 @@ html, body {{
 .sidebar-search-bar {{ padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; }}
 .sidebar-search-bar input {{
   width: 100%; padding: 7px 11px; border-radius: 8px;
-  border: 1px solid #CBD5E1; background: var(--bg-main);
+  border: 1px solid var(--border-color); background: #FFFFFF;
   color: var(--text-main); font-size: 0.84rem; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
 }}
-[data-theme="dark"] .sidebar-search-bar input {{ border-color: #334155; }}
+[data-theme="dark"] .sidebar-search-bar input {{ background: #0F172A; border-color: #334155; }}
 .sidebar-search-bar input:focus {{ border-color: var(--primary); box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.12); }}
 .sidebar-section-lbl {{
   font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
@@ -317,14 +319,16 @@ html, body {{
 }}
 .sidebar-tabs {{
   display: flex; gap: 3px; margin: 2px 10px 8px; padding: 3px;
-  background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 8px;
+  background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px;
 }}
+[data-theme="dark"] .sidebar-tabs {{ background: #0F172A; border-color: #334155; }}
 .sidebar-tab {{
   flex: 1; border: none; background: transparent; color: var(--text-muted);
   border-radius: 6px; padding: 5px 4px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
   transition: all 0.14s ease;
 }}
-.sidebar-tab.active {{ background: var(--bg-card); color: var(--primary); box-shadow: 0 1px 3px rgba(12, 74, 110, 0.14); }}
+.sidebar-tab.active {{ background: #FFFFFF; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(14, 116, 144, 0.16); }}
+[data-theme="dark"] .sidebar-tab.active {{ background: #1E293B; color: #38BDF8; }}
 .unread-badge {{
   background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 700;
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
@@ -359,7 +363,7 @@ html, body {{
 }}
 .chat-header-info {{ flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }}
 .avatar-sm, .avatar-md {{
-  border-radius: 50%; background: linear-gradient(135deg, #0E7490, #0D9488);
+  border-radius: 50%; background: linear-gradient(135deg, #0E7490, #0891B2);
   color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
   flex-shrink: 0; text-transform: uppercase; overflow: hidden;
 }}
@@ -385,8 +389,7 @@ html, body {{
 .pinned-badge {{ background: var(--primary); color: #fff; font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; flex-shrink: 0; }}
 .pinned-banner-text {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }}
 
-.messages-container {{ flex: 1; overflow-y: auto; padding: 14px 16px; position: relative; background: #F8FAFC; }}
-[data-theme="dark"] .messages-container {{ background: #0B1220; }}
+.messages-container {{ flex: 1; overflow-y: auto; padding: 14px 16px; position: relative; background: var(--bg-main); }}
 .messages-list {{ display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 0 8px; }}
 .date-divider {{
   align-self: center; background: var(--bg-card); border: 1px solid var(--border-color);
@@ -538,11 +541,12 @@ html, body {{
   background: rgba(255, 255, 255, 0.22); display: inline-flex; align-items: center; justify-content: center;
 }}
 .msg-doc-name {{ flex: 1; min-width: 0; word-break: break-word; line-height: 1.3; }}
-.msg-row.received .msg-doc-card {{ background: #F8FAFC; border-color: #E2E8F0; color: #0F172A; }}
-.msg-row.received .msg-doc-card:hover {{ background: #F1F5F9; }}
+.msg-row.received .msg-doc-card {{ background: #F0F9FF; border-color: #BAE6FD; color: #0F172A; }}
+.msg-row.received .msg-doc-card:hover {{ background: #E0F2FE; }}
 .msg-row.received .msg-doc-icon {{ background: #E0F2FE; color: #0E7490; }}
-[data-theme="dark"] .msg-row.received .msg-doc-card {{ background: #1E293B; border-color: #334155; color: #F1F5F9; }}
-[data-theme="dark"] .msg-row.received .msg-doc-icon {{ background: #0F172A; color: #38BDF8; }}
+[data-theme="dark"] .msg-row.received .msg-doc-card {{ background: #0F172A; border-color: #334155; color: #F8FAFC; }}
+[data-theme="dark"] .msg-row.received .msg-doc-card:hover {{ background: #1E293B; }}
+[data-theme="dark"] .msg-row.received .msg-doc-icon {{ background: #1E293B; color: #38BDF8; }}
 .view-once-btn {{
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
   border: 1px dashed var(--accent); background: rgba(14, 116, 144, 0.14); color: var(--text-main);
@@ -2420,7 +2424,7 @@ const chatEngine = {{
         if (st.sel && st.sel.w > 4 && st.sel.h > 4) {{
           c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(0, 0, canvas.width, canvas.height);
           c.drawImage(st.workCanvas, st.sel.x, st.sel.y, st.sel.w, st.sel.h, st.sel.x, st.sel.y, st.sel.w, st.sel.h);
-          c.strokeStyle = '#2dd4bf'; c.lineWidth = Math.max(2, canvas.width / 250); c.strokeRect(st.sel.x, st.sel.y, st.sel.w, st.sel.h);
+          c.strokeStyle = '#0891B2'; c.lineWidth = Math.max(2, canvas.width / 250); c.strokeRect(st.sel.x, st.sel.y, st.sel.w, st.sel.h);
         }}
       }};
       st.redraw = redraw; redraw();
@@ -2688,7 +2692,7 @@ const chatEngine = {{
       else if (dVal || rc.online) delivRows.push({{ ...rc, timeLabel: fmtTs(dVal, 'Delivered') }});
       else pendingRows.push({{ ...rc, timeLabel: 'Pending' }});
     }});
-    const renderRow = (r, badgeColor) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border-color);"><div style="display:flex;align-items:center;gap:9px;min-width:0;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0E7490,#0D9488);color:#fff;font-weight:700;font-size:0.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${{escapeHtml((r.name || 'U').charAt(0).toUpperCase())}}</div><span style="font-weight:600;font-size:0.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${{escapeHtml(r.name)}}</span></div><span style="font-size:0.75rem;color:${{badgeColor}};white-space:nowrap;">${{escapeHtml(r.timeLabel)}}</span></div>`;
+    const renderRow = (r, badgeColor) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border-color);"><div style="display:flex;align-items:center;gap:9px;min-width:0;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0E7490,#0891B2);color:#fff;font-weight:700;font-size:0.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${{escapeHtml((r.name || 'U').charAt(0).toUpperCase())}}</div><span style="font-weight:600;font-size:0.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${{escapeHtml(r.name)}}</span></div><span style="font-size:0.75rem;color:${{badgeColor}};white-space:nowrap;">${{escapeHtml(r.timeLabel)}}</span></div>`;
     const bodyHtml = `
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:12px;padding:10px 12px;">
