@@ -5786,21 +5786,6 @@ def render_customer_standardizer_view():
             </style>
             """, unsafe_allow_html=True)
 
-        # Compact 4-Pill KPI Strip
-        _k_total = int(stats.get("clean_rows", 0) or 0)
-        _k_upd = int(stats.get("total_rows_updated", 0) or 0) + int(stats.get("total_new_rows_added", 0) or 0)
-        _k_same = max(0, _k_total - _k_upd)
-        _k_mm = len(mismatches)
-        st.markdown(
-            f'<div class="th-kpi-strip">'
-            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Total Clean</span><span class="th-kpi-pill-val">{_k_total:,}</span></div>'
-            f'<div class="th-kpi-pill is-ok"><span class="th-kpi-pill-lbl">Updated / New</span><span class="th-kpi-pill-val">{_k_upd:,}</span></div>'
-            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Unchanged</span><span class="th-kpi-pill-val">{_k_same:,}</span></div>'
-            f'<div class="th-kpi-pill {"is-warn" if _k_mm > 0 else "is-ok"}"><span class="th-kpi-pill-lbl">Billing Mismatch</span><span class="th-kpi-pill-val">{_k_mm:,}</span></div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-
         # Top Action Row: Banner + 1-Click Undo + Clear / Reset
         _has_undo = isinstance(st.session_state.get("cust_prev_result"), dict)
         if _has_undo:
@@ -6765,20 +6750,6 @@ def render_billing_portal_view():
                 st.session_state["bp_uploader_key"] += 1
                 st.rerun()
 
-        _bp_tot_rows = sum(int(x.get("total_rows", 0) or 0) for x in results_bp)
-        _bp_tot_chg = sum(int(x.get("changed_count", 0) or 0) for x in results_bp)
-        _bp_tot_prot = sum(int(x.get("protected_count", 0) or 0) for x in results_bp)
-        _bp_tot_same = max(0, _bp_tot_rows - _bp_tot_chg)
-        st.markdown(
-            f'<div class="th-kpi-strip">'
-            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Total Rows</span><span class="th-kpi-pill-val">{_bp_tot_rows:,}</span></div>'
-            f'<div class="th-kpi-pill {"is-warn" if _bp_tot_chg > 0 else "is-ok"}"><span class="th-kpi-pill-lbl">Billing Changed</span><span class="th-kpi-pill-val">{_bp_tot_chg:,}</span></div>'
-            f'<div class="th-kpi-pill is-ok"><span class="th-kpi-pill-lbl">Unchanged</span><span class="th-kpi-pill-val">{_bp_tot_same:,}</span></div>'
-            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Protected</span><span class="th-kpi-pill-val">{_bp_tot_prot:,}</span></div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-
         _st_bp_frag = getattr(st, "fragment", None) or getattr(st, "experimental_fragment", None) or (lambda fn: fn)
 
         @_st_bp_frag
@@ -7308,20 +7279,6 @@ def render_executive_deck_card(idx, item, is_single=False):
 if st.session_state.processed_results:
     results = st.session_state.processed_results
     elapsed_sec = st.session_state.get("elapsed_time")
-
-    _v_clean = sum(int((r.get("stats") or {}).get("final_clean_rows", r.get("rows_count", 0)) or 0) for r in results)
-    _v_filtered = sum(int((r.get("stats") or {}).get("qc_excluded", 0) or 0) + int((r.get("stats") or {}).get("nanp_excluded", 0) or 0) for r in results)
-    _v_minus1 = sum(int((r.get("stats") or {}).get("rates_minus1_count", 0) or 0) for r in results)
-    _v_mm = sum(len(r.get("mismatches") or []) for r in results)
-    st.markdown(
-        f'<div class="th-kpi-strip">'
-        f'<div class="th-kpi-pill is-ok"><span class="th-kpi-pill-lbl">Clean Output</span><span class="th-kpi-pill-val">{_v_clean:,}</span></div>'
-        f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">QC + NANP Removed</span><span class="th-kpi-pill-val">{_v_filtered:,}</span></div>'
-        f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Rates Set -1</span><span class="th-kpi-pill-val">{_v_minus1:,}</span></div>'
-        f'<div class="th-kpi-pill {"is-warn" if _v_mm > 0 else "is-ok"}"><span class="th-kpi-pill-lbl">Billing Mismatch</span><span class="th-kpi-pill-val">{_v_mm:,}</span></div>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
 
     st.markdown("---")
     col_hdr, col_clr = st.columns([3.8, 1.2])
