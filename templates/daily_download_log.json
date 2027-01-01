@@ -12041,11 +12041,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "QC Globe (Vendor CC) A to Z Various inc, dec, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "8e8a6482b8c0f50cbac1",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:01:03",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Name - GO MOBIT(Vendor Prm) A to Z Various dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "3ea665f103d68c82996e",
-    "6f14b935052f7d0c8651",
     "9227dc36db5ea2d805c0",
     "d6a974b1a45ffdd70746",
     "8e25161bd4f1a6306126",
@@ -12543,7 +12550,9 @@
     "b5519da0ae58b1737ea8",
     "9257db634ddf7ec220b8",
     "de8e5bab9357b3259302",
-    "7eec2c442c8cad3d164b"
+    "7eec2c442c8cad3d164b",
+    "8e8a6482b8c0f50cbac1",
+    "3ea665f103d68c82996e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
