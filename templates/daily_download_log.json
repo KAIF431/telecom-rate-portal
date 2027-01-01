@@ -12659,12 +12659,20 @@
       "filename": "CHINA SKYLINE - VELVOZ NFS (CUSTOMER CC) India inc arhama.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "6f554de5d9a939f084f5",
+      "date_ist": "2027-01-01",
+      "time_ist": "13:34:01",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "QUICKCOM - AJOXI (Vendor DIALER ) A to Z Various inc, dec, same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "53ef26479912be6aaf83",
-    "2bac92bbfaf490915638",
-    "f62fc3f84e112c94285b",
     "d81c458555d0c053304f",
     "05a90083a18c29b5578f",
     "e388e8f710e3da1a4079",
@@ -13161,7 +13169,10 @@
     "95e9bf96f1629c1bef6c",
     "f82dd29efeee3b2a0eb9",
     "f7c23632be4741ae0ce9",
-    "b9c8e23029bd88fbc504"
+    "b9c8e23029bd88fbc504",
+    "6f554de5d9a939f084f5",
+    "e1bd0adda6cea28f10e0",
+    "53ef26479912be6aaf83"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
