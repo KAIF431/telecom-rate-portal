@@ -290,7 +290,7 @@ def _load_brand_logo_uri(filename: str, fallback_uri: str) -> str:
 
 
 _STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
-_PAGE_ICON_PATH = os.path.join(_STATIC_DIR, "th-icon-192-v5.png")
+_PAGE_ICON_PATH = os.path.join(_STATIC_DIR, "th-icon-192-v6.png")
 _FALLBACK_LOGO_SVG = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
     "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E"
@@ -311,15 +311,15 @@ st.set_page_config(
 )
 
 _BRAND_MARKER = "<!-- telecom-hub-branding-v2 -->"
-_BRAND_PWA_TAG = "<!-- th-pwa-logo-v5 -->"
+_BRAND_PWA_TAG = "<!-- th-pwa-logo-v6 -->"
 _BRAND_HEAD = (
     f"{_BRAND_PWA_TAG}"
     '<meta name="theme-color" content="#0E7490" />'
     '<meta name="apple-mobile-web-app-capable" content="yes" />'
     '<meta name="apple-mobile-web-app-status-bar-style" content="default" />'
     '<meta name="apple-mobile-web-app-title" content="Telecom Hub" />'
-    '<link rel="manifest" href="./app/static/manifest.json?v=5" />'
-    '<link rel="apple-touch-icon" href="./app/static/th-apple-icon-v5.png" />'
+    '<link rel="manifest" href="./app/static/manifest.json?v=6" />'
+    '<link rel="apple-touch-icon" href="./app/static/th-apple-icon-v6.png" />'
     "<style>"
     "html,body{background:#F0F9FF;margin:0;}"
     "@keyframes thSpin{to{transform:rotate(360deg);}}"
@@ -434,8 +434,8 @@ def _inject_runtime_pwa_head():
               if (!m) {{ m = d.createElement('meta'); m.name = name; d.head.appendChild(m); }}
               m.setAttribute('content', content);
             }};
-            setLink('manifest', './app/static/manifest.json?v=5');
-            setLink('apple-touch-icon', './app/static/th-apple-icon-v5.png');
+            setLink('manifest', './app/static/manifest.json?v=6');
+            setLink('apple-touch-icon', './app/static/th-apple-icon-v6.png');
             addMeta('theme-color', '#0E7490');
             addMeta('apple-mobile-web-app-capable', 'yes');
             addMeta('apple-mobile-web-app-title', 'Telecom Hub');

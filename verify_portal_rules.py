@@ -1707,8 +1707,8 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     assert "tickSvg(" in tc_src and "is-visual" in tc_src and "rtUserPrefs/${{me.uid}}/thChatThemes" in tc_src and "height=760" in tc_src, "TH Connect SVG ticks, transparent file card, RTDB-safe themes, or full-bleed iframe missing"
     assert "menu-close-chat-btn" in tc_src and "st-sb-collapsed" in tc_src and "#close-chat-btn {{ display: none" not in tc_src, "TH Connect Close Chat button (desktop+mobile) or sidebar collapse clearance missing"
     assert "group-delete-btn" in tc_src and "group-add-member-btn" in tc_src and "clear-chat-btn" in tc_src and "Read by (" in tc_src, "TH Connect Add Member / Delete Group / Clear Chat / WhatsApp Message Info missing"
-    assert all(os.path.exists(os.path.join(root_dir, "static", fn)) for fn in ("icon-192.png", "icon-512.png", "apple-touch-icon.png", "th-icon-192-v5.png", "th-icon-512-v5.png", "th-apple-icon-v5.png", "favicon.svg", "manifest.json")), "PWA static assets missing"
-    assert "_inject_runtime_pwa_head" in wa_src and "th-pwa-logo-v5" in wa_src and "100dvh" in wa_src and 'header[data-testid="stHeader"]::after' in wa_src, "TH logo favicon / PWA manifest / mobile app layout missing"
+    assert all(os.path.exists(os.path.join(root_dir, "static", fn)) for fn in ("icon-192.png", "icon-512.png", "apple-touch-icon.png", "th-icon-192-v6.png", "th-icon-512-v6.png", "th-maskable-192-v6.png", "th-maskable-512-v6.png", "th-apple-icon-v6.png", "favicon.svg", "manifest.json")), "PWA static assets missing"
+    assert "_inject_runtime_pwa_head" in wa_src and "th-pwa-logo-v6" in wa_src and "100dvh" in wa_src and 'header[data-testid="stHeader"]::after' in wa_src, "TH logo favicon / PWA manifest / mobile app layout missing"
     assert "_load_brand_logo_uri" in wa_src and "logo-96.png" in wa_src and "logo-96.png" in tc_src and "syncParentLayout" in tc_src, "Canva Logo 1 uniform integration or composer viewport fit missing"
     _r_u, _h_u = _tc._load_team_roster_and_hidden_handles(exclude_username="testuser", viewer_role="user")
     _r_a, _h_a = _tc._load_team_roster_and_hidden_handles(exclude_username="kaif", viewer_role="super_admin")
