@@ -42,6 +42,8 @@ FORBIDDEN_CONFIG_KEYS = frozenset({"password", "app_password", "smtp_password", 
 _LOCK = threading.RLock()
 _SENT_MEMORY_IDS = set()
 _IN_FLIGHT_DECK_IDS = set()  # decks whose email is being sent right now (claimed under _LOCK)
+_JSON_READ_CACHE = {}         # path -> (mtime_ns, size, parsed_dict)
+_LAST_EMAIL_ATTEMPT = {}      # {"status", "detail", "at_ist", "deck", "portal", "recipients"}
 
 
 def resolve_deck_xl_name(item: dict, default: str = "Rate_Sheet.xlsx") -> str:
@@ -88,6 +90,7 @@ def _atomic_write_json(path: str, data: dict) -> None:
             except OSError:
                 pass
         os.replace(tmp, path)
+        _JSON_READ_CACHE.pop(os.path.abspath(path), None)
     except Exception:
         if os.path.exists(tmp):
             try:
@@ -99,11 +102,21 @@ def _atomic_write_json(path: str, data: dict) -> None:
 
 def _read_json(path: str, default: dict) -> dict:
     try:
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as f:
-                obj = json.load(f)
-            if isinstance(obj, dict):
-                return obj
+        ap = os.path.abspath(path)
+        st_res = os.stat(ap)
+        sig = (st_res.st_mtime_ns, st_res.st_size)
+        with _LOCK:
+            cached = _JSON_READ_CACHE.get(ap)
+            if cached and cached[0] == sig:
+                return dict(cached[1])
+        with open(ap, "r", encoding="utf-8") as f:
+            obj = json.load(f)
+        if isinstance(obj, dict):
+            with _LOCK:
+                if len(_JSON_READ_CACHE) > 16:
+                    _JSON_READ_CACHE.clear()
+                _JSON_READ_CACHE[ap] = (sig, obj)
+            return dict(obj)
     except Exception:
         pass
     return dict(default)
@@ -397,9 +410,9 @@ def build_deck_email_html(portal: str, item: dict, actor_name: str, ts_ist: date
     )
 
 
-def send_html_email(subject: str, html_body: str, attachments: list = None, cfg: dict = None) -> tuple:
+def send_html_email(subject: str, html_body: str, attachments: list = None, cfg: dict = None, smtp_password: str = "") -> tuple:
     cfg = cfg or load_email_config()
-    pw = _get_smtp_password()
+    pw = str(smtp_password or "").strip() or _get_smtp_password()
     if not pw:
         return False, "SMTP_PASSWORD missing in Streamlit Secrets / Environment."
     sender = cfg.get("sender_email") or DEFAULT_SENDER_EMAIL
@@ -473,26 +486,46 @@ def send_html_email(subject: str, html_body: str, attachments: list = None, cfg:
     return False, f"SMTP send failed: {last_err}"
 
 
-def record_download_event(portal: str, filename: str, actor_username: str, actor_name: str, deck_id: str, ts_ist: datetime.datetime = None, mark_sent: bool = True) -> bool:
+def record_download_event(
+    portal: str,
+    filename: str,
+    actor_username: str,
+    actor_name: str,
+    deck_id: str,
+    ts_ist: datetime.datetime = None,
+    mark_sent: bool = True,
+    email_status: str = "",
+    email_error: str = "",
+    email_recipients: str = "",
+) -> bool:
     """
     Logs one download per deck for the daily summary (even when Auto-Email is off or SMTP fails).
     mark_sent=True also records the deck as emailed. Returns True when the log file changed.
     """
     ts = ts_ist or ist_now()
+    eff_status = str(email_status or ("sent" if mark_sent else "")).strip().lower()
+    eff_err = str(email_error or "").strip()[:240]
+    eff_rcpt = str(email_recipients or "").strip()[:160]
     with _LOCK:
         log = _read_json(DAILY_LOG_JSON, {"events": [], "sent_deck_ids": [], "last_summary_sent_date": ""})
         sent_ids = list(log.get("sent_deck_ids") or [])
-        events = list(log.get("events") or [])
-        has_event = any(ev.get("deck_id") == deck_id for ev in events)
+        events = [dict(e) for e in (log.get("events") or []) if isinstance(e, dict)]
+        existing_ev = next((ev for ev in events if ev.get("deck_id") == deck_id), None)
         need_sent = bool(mark_sent and deck_id and deck_id not in sent_ids)
-        if has_event and not need_sent:
+        status_changed = bool(
+            existing_ev is not None and eff_status and (
+                existing_ev.get("email_status") != eff_status
+                or (eff_err and existing_ev.get("email_error") != eff_err)
+            )
+        )
+        if existing_ev is not None and not need_sent and not status_changed:
             return False
         if need_sent:
             sent_ids.append(deck_id)
         if len(sent_ids) > 500:
             sent_ids = sent_ids[-500:]
-        if not has_event:
-            events.append({
+        if existing_ev is None:
+            new_ev = {
                 "deck_id": deck_id,
                 "date_ist": ts.strftime("%Y-%m-%d"),
                 "time_ist": ts.strftime("%H:%M:%S"),
@@ -500,7 +533,22 @@ def record_download_event(portal: str, filename: str, actor_username: str, actor
                 "display_name": str(actor_name or actor_username or "").strip(),
                 "portal": str(portal or "vendor").strip().lower(),
                 "filename": str(filename or "").strip(),
-            })
+            }
+            if eff_status:
+                new_ev["email_status"] = eff_status
+            if eff_err:
+                new_ev["email_error"] = eff_err
+            if eff_rcpt:
+                new_ev["email_recipients"] = eff_rcpt
+            events.append(new_ev)
+        elif status_changed:
+            existing_ev["email_status"] = eff_status
+            if eff_err:
+                existing_ev["email_error"] = eff_err
+            else:
+                existing_ev.pop("email_error", None)
+            if eff_rcpt:
+                existing_ev["email_recipients"] = eff_rcpt
         # Retain last 45 days cleanly
         cutoff = (ts - datetime.timedelta(days=45)).strftime("%Y-%m-%d")
         events = [ev for ev in events if str(ev.get("date_ist", "")) >= cutoff]
@@ -510,7 +558,80 @@ def record_download_event(portal: str, filename: str, actor_username: str, actor
         return True
 
 
-def dispatch_download_email_once(portal: str, item: dict, actor_username: str, actor_name: str, xl_bytes: bytes = None, csv_bytes: bytes = None) -> dict:
+def _set_last_email_attempt(status: str, detail: str, deck: str = "", portal: str = "", recipients: str = "") -> None:
+    with _LOCK:
+        _LAST_EMAIL_ATTEMPT.clear()
+        _LAST_EMAIL_ATTEMPT.update({
+            "status": str(status or ""),
+            "detail": str(detail or "")[:240],
+            "at_ist": ist_now().strftime("%Y-%m-%d %I:%M:%S %p IST"),
+            "deck": str(deck or ""),
+            "portal": str(portal or ""),
+            "recipients": str(recipients or ""),
+        })
+
+
+def get_recent_audit_events(limit: int = 120) -> list:
+    """Returns newest download + email audit events enriched with sent/failed status."""
+    log = _read_json(DAILY_LOG_JSON, {"events": [], "sent_deck_ids": []})
+    events = list(log.get("events") or [])
+    sent_set = set(log.get("sent_deck_ids") or []) | set(_SENT_MEMORY_IDS)
+    out = []
+    for ev in reversed(events[-max(1, int(limit)):]):
+        if not isinstance(ev, dict):
+            continue
+        did = ev.get("deck_id", "")
+        raw_st = str(ev.get("email_status") or "").strip().lower()
+        if did in sent_set or raw_st == "sent":
+            st_lbl = "Sent"
+        elif raw_st == "missing_password":
+            st_lbl = "Failed (No SMTP Secret)"
+        elif raw_st == "disabled":
+            st_lbl = "Skipped (Disabled)"
+        elif raw_st == "error":
+            st_lbl = "Failed (SMTP Error)"
+        else:
+            st_lbl = "Not Sent"
+        out.append({
+            "Date": ev.get("date_ist", ""),
+            "Time (IST)": ev.get("time_ist", ""),
+            "User": ev.get("display_name") or ev.get("username") or "",
+            "Portal": str(ev.get("portal") or "").title(),
+            "Deck File": ev.get("filename", ""),
+            "Email Status": st_lbl,
+            "Recipients": ev.get("email_recipients", ""),
+            "Note / Error": ev.get("email_error", ""),
+            "deck_id": did,
+        })
+    return out
+
+
+def get_email_health_summary() -> dict:
+    """Compact live Auto-Email + Daily Summary diagnostic snapshot for Super Admin."""
+    cfg = load_email_config()
+    log = _read_json(DAILY_LOG_JSON, {"events": [], "sent_deck_ids": [], "last_summary_sent_date": ""})
+    today = ist_now().strftime("%Y-%m-%d")
+    sent_set = set(log.get("sent_deck_ids") or []) | set(_SENT_MEMORY_IDS)
+    today_evs = [ev for ev in (log.get("events") or []) if isinstance(ev, dict) and ev.get("date_ist") == today]
+    sent_today = sum(1 for ev in today_evs if ev.get("deck_id") in sent_set or ev.get("email_status") == "sent")
+    failed_today = len(today_evs) - sent_today
+    with _LOCK:
+        last_att = dict(_LAST_EMAIL_ATTEMPT)
+    return {
+        "smtp_configured": smtp_password_configured(),
+        "recipients": cfg.get("recipients") or [],
+        "auto_email_on_download": bool(cfg.get("auto_email_on_download", True)),
+        "daily_summary_enabled": bool(cfg.get("daily_summary_enabled", True)),
+        "daily_summary_time_ist": cfg.get("daily_summary_time_ist", DEFAULT_DAILY_SUMMARY_TIME_IST),
+        "last_summary_sent_date": str(log.get("last_summary_sent_date") or ""),
+        "total_today": len(today_evs),
+        "sent_today": sent_today,
+        "failed_today": failed_today,
+        "last_attempt": last_att,
+    }
+
+
+def dispatch_download_email_once(portal: str, item: dict, actor_username: str, actor_name: str, xl_bytes: bytes = None, csv_bytes: bytes = None, smtp_password: str = "") -> dict:
     """
     Sends 1 email per processed deck on download (attaching both .xlsx and .csv), deduplicated by deck_id.
     The deck is claimed under _LOCK before sending, so two clicks at once can never send two emails,
@@ -532,8 +653,9 @@ def dispatch_download_email_once(portal: str, item: dict, actor_username: str, a
     try:
         ts = ist_now()
         cfg = load_email_config()
+        rcpt_str = ", ".join(cfg.get("recipients") or [])
         if not cfg.get("auto_email_on_download", True):
-            changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=False)
+            changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=False, email_status="disabled", email_recipients=rcpt_str)
             return {"status": "disabled", "deck_id": deck_id, "detail": "Auto-email on download is disabled.", "log_changed": changed}
 
         subject = build_deck_email_subject(xl_name, ts_ist=ts)
@@ -544,16 +666,21 @@ def dispatch_download_email_once(portal: str, item: dict, actor_username: str, a
         if csv_bytes and csv_name:
             atts.append((csv_name, csv_bytes))
 
-        ok, detail = send_html_email(subject, body_html, attachments=atts, cfg=cfg)
+        if smtp_password:
+            ok, detail = send_html_email(subject, body_html, attachments=atts, cfg=cfg, smtp_password=smtp_password)
+        else:
+            ok, detail = send_html_email(subject, body_html, attachments=atts, cfg=cfg)
         if ok:
             with _LOCK:
                 _SENT_MEMORY_IDS.add(deck_id)
-            changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=True)
+            _set_last_email_attempt("sent", detail, deck=xl_name, portal=portal, recipients=rcpt_str)
+            changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=True, email_status="sent", email_recipients=rcpt_str)
             return {"status": "sent", "deck_id": deck_id, "detail": detail, "log_changed": changed}
-        changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=False)
-        if not smtp_password_configured():
-            return {"status": "missing_password", "deck_id": deck_id, "detail": detail, "log_changed": changed}
-        return {"status": "error", "deck_id": deck_id, "detail": detail, "log_changed": changed}
+        has_pw = bool(str(smtp_password or "").strip()) or smtp_password_configured()
+        err_status = "missing_password" if not has_pw else "error"
+        _set_last_email_attempt(err_status, detail, deck=xl_name, portal=portal, recipients=rcpt_str)
+        changed = record_download_event(portal, xl_name, actor_username, actor_name, deck_id, ts_ist=ts, mark_sent=False, email_status=err_status, email_error=detail, email_recipients=rcpt_str)
+        return {"status": err_status, "deck_id": deck_id, "detail": detail, "log_changed": changed}
     finally:
         with _LOCK:
             _IN_FLIGHT_DECK_IDS.discard(deck_id)

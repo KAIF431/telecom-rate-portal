@@ -44,6 +44,7 @@ _MASTER_CACHE_SIG = None  # sha256 token of Country Billing.xlsx matching _MASTE
 _MASTER_CACHE = None
 _BYTES_CACHE = {}         # path -> (sha256, bytes)
 _EXTRA_CLEARERS = []      # external module cache clear callbacks
+_RECONCILED_STAT_KEY = None  # (mtime_ns, size) tuple of sheets + derived JSONs for <0.1ms rerun guard
 
 
 class BillingParseError(ValueError):
@@ -137,11 +138,12 @@ def register_cache_clearer(fn):
 
 def clear_all_module_caches():
     """Clears all in-memory billing, file-bytes, SHA, and registered external caches."""
-    global _MASTER_CACHE, _MASTER_CACHE_SIG, _cached_master_excel_bytes
+    global _MASTER_CACHE, _MASTER_CACHE_SIG, _cached_master_excel_bytes, _RECONCILED_STAT_KEY
     with _LOCK:
         _MASTER_CACHE = None
         _MASTER_CACHE_SIG = None
         _cached_master_excel_bytes = None
+        _RECONCILED_STAT_KEY = None
         _BYTES_CACHE.clear()
         _SHA_CACHE.clear()
     for fn in list(_EXTRA_CLEARERS):
@@ -1018,12 +1020,37 @@ def display_filename(key, manifest=None):
     return fixed
 
 
+def _current_reconcile_stat_key():
+    """Fast stat-only fingerprint across official sheets & derived JSONs to skip heavy JSON parsing on unchanged reruns."""
+    paths = [path_for(k) for k in SHEET_REGISTRY] + [
+        MASTER_JSON_PATH, MASTER_DEST_JSON, MASTER_CODE_MAP_JSON, MANIFEST_PATH
+    ]
+    out = []
+    for p in paths:
+        try:
+            st = os.stat(p)
+            out.append((p, st.st_mtime_ns, st.st_size))
+        except OSError:
+            out.append((p, 0, 0))
+    return tuple(out)
+
+
 def reconcile_if_needed():
     """
     Lightweight per-rerun check: if any template file changed on disk outside the app
     (e.g., GitHub deploy or manual edit), rebuilds derived JSONs and bumps manifest.
     """
+    global _RECONCILED_STAT_KEY
     with _LOCK:
+        stat_key = _current_reconcile_stat_key()
+        if (
+            _RECONCILED_STAT_KEY == stat_key
+            and os.path.exists(MASTER_JSON_PATH)
+            and os.path.exists(MASTER_DEST_JSON)
+            and os.path.exists(MASTER_CODE_MAP_JSON)
+        ):
+            return False
+
         live = live_fingerprints()
         changed = False
         changed_key = None
@@ -1066,6 +1093,7 @@ def reconcile_if_needed():
 
         if changed:
             clear_all_module_caches()
+        _RECONCILED_STAT_KEY = _current_reconcile_stat_key()
         return changed
 
 

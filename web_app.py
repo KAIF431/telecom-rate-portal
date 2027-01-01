@@ -7,6 +7,7 @@ import gc
 import time
 import json
 import base64
+import tempfile
 import html as _html
 import zipfile
 import pandas as pd
@@ -954,6 +955,48 @@ st.markdown("""
     .kpi-danger .kpi-label { color: #991B1B !important; }
     .kpi-danger .kpi-val { color: #DC2626 !important; }
 
+    /* Compact 4-Pill KPI Strip & Semantic Surface Helpers */
+    .th-kpi-strip {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        margin: 6px 0 10px 0 !important;
+    }
+    .th-kpi-pill {
+        background: var(--th-surface) !important;
+        border: 1px solid var(--th-border) !important;
+        border-radius: 10px !important;
+        padding: 7px 11px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        min-width: 0 !important;
+    }
+    .th-kpi-pill-lbl {
+        font-size: 0.72rem !important;
+        font-weight: 700 !important;
+        color: var(--th-text-muted) !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    .th-kpi-pill-val {
+        font-size: 0.94rem !important;
+        font-weight: 800 !important;
+        color: var(--th-primary-dark) !important;
+        white-space: nowrap !important;
+    }
+    .th-kpi-pill.is-ok .th-kpi-pill-val { color: #16A34A !important; }
+    .th-kpi-pill.is-warn .th-kpi-pill-val { color: #D97706 !important; }
+    .th-kpi-pill.is-bad .th-kpi-pill-val { color: #DC2626 !important; }
+    @media (max-width: 768px) {
+        .th-kpi-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+        }
+    }
+
     /* Subtle professional micro-animations (pure animations, preserving exact site colors) */
     @keyframes fadeInUp {
         from {
@@ -1741,6 +1784,13 @@ def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=Non
         cu = st.session_state.get("user") or {}
         u_login = (cu.get("username") or "kaif").strip().lower()
         u_disp = (cu.get("name") or u_login).strip()
+        # Pre-read SMTP secret on the main Streamlit thread because worker threads lack ScriptRunContext
+        smtp_pw_snap = (
+            _get_secret("SMTP_PASSWORD")
+            or _get_secret("EMAIL_APP_PASSWORD")
+            or _get_secret("GMAIL_APP_PASSWORD")
+            or ""
+        )
         # Optimistically lock this deck in session so double-clicks never double-send while SMTP runs async
         sent_set.add(deck_id)
         item["_email_sent_for_id"] = deck_id
@@ -1748,15 +1798,22 @@ def _on_portal_download_click(portal, item, xl_disk_path=None, csv_disk_path=Non
 
         def _bg_dispatch():
             try:
-                res = em.dispatch_download_email_once(portal, item_copy, u_login, u_disp, xl_bytes=xl_b, csv_bytes=csv_b)
+                res = em.dispatch_download_email_once(
+                    portal, item_copy, u_login, u_disp, xl_bytes=xl_b, csv_bytes=csv_b, smtp_password=smtp_pw_snap
+                )
+                if res.get("status") in ("error", "missing_password"):
+                    logging.getLogger("telecom_portal").warning(
+                        "Auto-Email failed (%s) for %s [%s]: %s",
+                        res.get("status"), xl_name, portal, res.get("detail", ""),
+                    )
                 if res.get("log_changed"):
                     try:
                         em.pull_shared_email_state()
                     except Exception:
                         pass
                     sync_to_github([em.DAILY_LOG_JSON], f"Log {portal} download by {u_login}", branch="data")
-            except Exception:
-                pass
+            except Exception as _bg_ex:
+                logging.getLogger("telecom_portal").warning("Auto-Email hook error for %s: %s", xl_name, _bg_ex)
 
         threading.Thread(target=_bg_dispatch, daemon=True).start()
     except Exception as ex:
@@ -2203,36 +2260,79 @@ if st.session_state.get("th_dark_mode"):
     }
     .stApp [data-testid="stMarkdownContainer"] div[style*="background: #FFFFFF"],
     .stApp [data-testid="stMarkdownContainer"] div[style*="background:#FFFFFF"],
-    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #F8FAFC"] {
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #F8FAFC"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background:#F8FAFC"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #F1F5F9"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background:#F1F5F9"],
+    .th-kpi-pill {
         background-color: #1E293B !important;
         border-color: #334155 !important;
         color: #F1F5F9 !important;
     }
     .stApp [data-testid="stMarkdownContainer"] div[style*="background: #F0FDF4"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #DCFCE7"],
     .stApp [data-testid="stMarkdownContainer"] div[style*="background: #ECFDF5"],
     .stApp [data-testid="stMarkdownContainer"] div[style*="background: #F0FDFA"] {
-        background-color: rgba(6, 78, 59, 0.45) !important;
-        border-color: rgba(16, 185, 129, 0.4) !important;
+        background-color: rgba(6, 78, 59, 0.55) !important;
+        border-color: rgba(16, 185, 129, 0.45) !important;
         color: #A7F3D0 !important;
     }
-    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #FFFBEB"] {
-        background-color: rgba(120, 53, 15, 0.45) !important;
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #FFFBEB"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #FFF7ED"] {
+        background-color: rgba(120, 53, 15, 0.5) !important;
         border-color: rgba(245, 158, 11, 0.45) !important;
         color: #FDE68A !important;
     }
-    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #EFF6FF"] {
-        background-color: rgba(12, 74, 110, 0.45) !important;
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #EFF6FF"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="background: #FAF5FF"] {
+        background-color: rgba(12, 74, 110, 0.5) !important;
         border-color: rgba(56, 189, 248, 0.4) !important;
         color: #BAE6FD !important;
     }
     .stApp [data-testid="stMarkdownContainer"] div[style*="color: #0F172A"],
     .stApp [data-testid="stMarkdownContainer"] span[style*="color: #0F172A"],
-    .stApp [data-testid="stMarkdownContainer"] div[style*="color: #0C4A6E"] {
+    .stApp [data-testid="stMarkdownContainer"] h5[style*="color: #0F172A"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="color: #0C4A6E"],
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #0C4A6E"],
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #166534"],
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #15803D"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="color: #B45309"],
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #1E3A8A"],
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #1D4ED8"],
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #0369A1"] {
         color: #F1F5F9 !important;
     }
     .stApp [data-testid="stMarkdownContainer"] div[style*="color: #64748B"],
-    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #64748B"] {
-        color: #94A3B8 !important;
+    .stApp [data-testid="stMarkdownContainer"] span[style*="color: #64748B"],
+    .stApp [data-testid="stMarkdownContainer"] div[style*="color: #92400E"] {
+        color: #CBD5E1 !important;
+    }
+    .stApp [data-testid="stMarkdownContainer"] code {
+        background-color: #0F172A !important;
+        color: #38BDF8 !important;
+        border: 1px solid #334155 !important;
+    }
+    .stApp [data-testid="stMarkdownContainer"] hr {
+        border-top-color: #334155 !important;
+    }
+    .stApp [data-testid="stExpander"] {
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
+        color: #F1F5F9 !important;
+    }
+    .stApp [data-testid="stExpander"] summary,
+    .stApp [data-testid="stExpander"] summary span,
+    .stApp [data-testid="stCheckbox"] label,
+    .stApp [data-testid="stCheckbox"] p {
+        color: #F1F5F9 !important;
+    }
+    .stApp [data-testid="stAlert"] {
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
+        color: #F1F5F9 !important;
+    }
+    .stApp [data-testid="stAlert"] p {
+        color: #F1F5F9 !important;
     }
     .stApp input, .stApp textarea,
     .stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"],
@@ -2243,6 +2343,7 @@ if st.session_state.get("th_dark_mode"):
         color: #F8FAFC !important;
     }
     .stApp [data-testid="stFileUploaderDropzone"] span,
+    .stApp [data-testid="stFileUploaderDropzone"] small,
     .stApp [data-testid="stFileUploaderDropzone"] svg {
         color: #CBD5E1 !important;
     }
@@ -2263,6 +2364,9 @@ if st.session_state.get("th_dark_mode"):
         border-color: #334155 !important;
         color: #F1F5F9 !important;
     }
+    [data-testid="stPopoverBody"] * {
+        color: #E2E8F0;
+    }
     section[data-testid="stMain"] div[role="radiogroup"] {
         background: #0B1120 !important;
         border-color: #334155 !important;
@@ -2281,10 +2385,14 @@ if st.session_state.get("th_dark_mode"):
         color: #38BDF8 !important;
         border-bottom-color: #38BDF8 !important;
     }
-    [data-testid="stDataFrame"] {
+    [data-testid="stDataFrame"],
+    [data-testid="stTable"] {
         border: 1px solid #334155 !important;
         border-radius: 8px !important;
     }
+    .th-kpi-pill.is-ok .th-kpi-pill-val { color: #4ADE80 !important; }
+    .th-kpi-pill.is-warn .th-kpi-pill-val { color: #FBBF24 !important; }
+    .th-kpi-pill.is-bad .th-kpi-pill-val { color: #F87171 !important; }
     @media (max-width: 768px) {
         header, header[data-testid="stHeader"] {
             background: rgba(15, 23, 42, 0.92) !important;
@@ -2667,8 +2775,7 @@ def render_super_admin_accounts_tabs():
                                 current_user["role"] = new_role_val
                                 if "user" in st.session_state and isinstance(st.session_state.user, dict):
                                     st.session_state.user.update({"name": new_name_val.strip(), "role": new_role_val})
-                            st.success(f"Updated '{selected_edit_u}' ({new_role_val}) successfully!")
-                            time.sleep(0.7)
+                            st.toast(f"Updated '{selected_edit_u}' ({new_role_val}) successfully!")
                             st.rerun()
                         else:
                             st.error(msg_n)
@@ -2695,8 +2802,7 @@ def render_super_admin_accounts_tabs():
                                 cosmetic_path = _write_sanitized_cosmetics_file()
                                 sync_to_github([cosmetic_path], f"Sync cosmetic profile '{clean_u}'", branch="data")
                                 st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Create user '{clean_u}' by {active_member}", branch="main")
-                                st.success(f"✅ User '{clean_u}' created ({nu_role})!")
-                                time.sleep(0.7)
+                                st.toast(f"✅ User '{clean_u}' created ({nu_role})!")
                                 st.rerun()
                             else:
                                 st.error(msg_cu)
@@ -2714,8 +2820,7 @@ def render_super_admin_accounts_tabs():
                         ok_up, msg_up = am.update_password(sel_u, new_pw_main)
                         if ok_up:
                             st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Reset password for '{sel_u}' by {active_member}", branch="main")
-                            st.success(msg_up)
-                            time.sleep(0.7)
+                            st.toast(msg_up)
                             st.rerun()
                         else:
                             st.error(msg_up)
@@ -2739,8 +2844,7 @@ def render_super_admin_accounts_tabs():
                                 cosmetic_path = _write_sanitized_cosmetics_file()
                                 sync_to_github([cosmetic_path], f"Remove cosmetic profile '{sel_del_u}'", branch="data")
                                 st.session_state["_sa_gh_status"] = sync_to_github([am.DB_FILE], f"Delete user '{sel_del_u}' by {active_member}", branch="main")
-                                st.success(msg_del)
-                                time.sleep(0.7)
+                                st.toast(msg_del)
                                 st.rerun()
                             else:
                                 st.error(msg_del)
@@ -2751,11 +2855,31 @@ def render_super_admin_accounts_tabs():
     with sa_tab_email:
         em_cfg = em.load_email_config()
         has_pw = em.smtp_password_configured()
+        em_health = em.get_email_health_summary() if hasattr(em, "get_email_health_summary") else {}
         cur_sum_hhmm = em_cfg.get("daily_summary_time_ist", em.DEFAULT_DAILY_SUMMARY_TIME_IST)
         cur_sum_lbl = em.format_time_12h_ist(cur_sum_hhmm)
         time_slots = [f"{h:02d}:{m:02d}" for h in range(24) for m in (0, 15, 30, 45)]
         if cur_sum_hhmm not in time_slots:
             time_slots = sorted(set(time_slots + [cur_sum_hhmm]))
+
+        _smtp_pill_cls = "is-ok" if has_pw else "is-bad"
+        _smtp_pill_val = "SMTP Ready" if has_pw else "Secret Missing"
+        _fail_today = int(em_health.get("failed_today", 0) or 0)
+        _fail_cls = "is-ok" if _fail_today == 0 else "is-bad"
+        _last_sum = em_health.get("last_summary_sent_date") or "Never"
+        st.markdown(
+            f'<div class="th-kpi-strip">'
+            f'<div class="th-kpi-pill {_smtp_pill_cls}"><span class="th-kpi-pill-lbl">SMTP Status</span><span class="th-kpi-pill-val">{_smtp_pill_val}</span></div>'
+            f'<div class="th-kpi-pill is-ok"><span class="th-kpi-pill-lbl">Sent Today</span><span class="th-kpi-pill-val">{int(em_health.get("sent_today", 0) or 0)}</span></div>'
+            f'<div class="th-kpi-pill {_fail_cls}"><span class="th-kpi-pill-lbl">Failed Today</span><span class="th-kpi-pill-val">{_fail_today}</span></div>'
+            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">8 PM Summary</span><span class="th-kpi-pill-val">{_html.escape(str(_last_sum))}</span></div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+        _last_att = em_health.get("last_attempt") or {}
+        if _last_att.get("status") in ("error", "missing_password"):
+            st.error(f"⚠️ Last Auto-Email Error ({_last_att.get('at_ist', '')} — {_last_att.get('deck', '')}): {_last_att.get('detail', '')}")
+
         with st.container(border=True):
             c_eh1, c_eh2 = st.columns([2.6, 1.4], vertical_alignment="center")
             with c_eh1:
@@ -2876,6 +3000,33 @@ def render_super_admin_accounts_tabs():
                         st.success(f"✅ Summary sent: {msg_d}")
                     else:
                         st.error(msg_d)
+
+        with st.container(border=True):
+            c_al1, c_al2, c_al3 = st.columns([2.0, 1.0, 1.0], vertical_alignment="center")
+            with c_al1:
+                st.markdown("**📋 Deck Activity & Auto-Email Audit Log**")
+            with c_al2:
+                _al_portal = st.selectbox("Portal Filter:", ["All", "Vendor", "Customer", "Billing"], key="sa_audit_portal_flt", label_visibility="collapsed")
+            with c_al3:
+                _al_status = st.selectbox("Status Filter:", ["All", "Sent", "Failed", "Skipped"], key="sa_audit_status_flt", label_visibility="collapsed")
+
+            _audit_rows = em.get_recent_audit_events(120) if hasattr(em, "get_recent_audit_events") else []
+            if _al_portal != "All":
+                _audit_rows = [r for r in _audit_rows if r.get("Portal") == _al_portal]
+            if _al_status == "Sent":
+                _audit_rows = [r for r in _audit_rows if r.get("Email Status") == "Sent"]
+            elif _al_status == "Failed":
+                _audit_rows = [r for r in _audit_rows if "Failed" in str(r.get("Email Status", "")) or r.get("Email Status") == "Not Sent"]
+            elif _al_status == "Skipped":
+                _audit_rows = [r for r in _audit_rows if "Skipped" in str(r.get("Email Status", ""))]
+            if _audit_rows:
+                _disp_cols = [
+                    {k: r[k] for k in ("Date", "Time (IST)", "User", "Portal", "Deck File", "Email Status", "Recipients", "Note / Error")}
+                    for r in _audit_rows
+                ]
+                st.dataframe(pd.DataFrame(_disp_cols), use_container_width=True, hide_index=True, height=280)
+            else:
+                st.info("No matching deck activity recorded yet.")
 
 
 PIPELINE_STEPS = [
@@ -3189,6 +3340,42 @@ def _word_prefix_mask(sum_lower, word):
     return sum_lower.str.contains(_WORD_PREFIX_CACHE[w], regex=True, na=False)
 
 
+_BINARY_SHEET_CACHE_DIR = os.path.join(tempfile.gettempdir(), "th_sheet_cache_v1")
+
+
+def _load_master_excel_with_binary_cache(src_key: str, path: str, sig_sha: str):
+    """Loads Master Excel using a sha256-keyed pickle binary cache (~30x faster cold loads)."""
+    import pickle as _pkl
+    if sig_sha:
+        try:
+            cache_p = os.path.join(_BINARY_SHEET_CACHE_DIR, f"{src_key}_{sig_sha[:16]}.pkl")
+            if os.path.exists(cache_p):
+                with open(cache_p, "rb") as _fp:
+                    df_c = _pkl.load(_fp)
+                if isinstance(df_c, pd.DataFrame) and len(df_c) > 0:
+                    return df_c
+        except Exception:
+            pass
+    df = _read_excel_fast(path, dtype=str)
+    if sig_sha and isinstance(df, pd.DataFrame) and len(df) > 0:
+        try:
+            os.makedirs(_BINARY_SHEET_CACHE_DIR, exist_ok=True)
+            cache_p = os.path.join(_BINARY_SHEET_CACHE_DIR, f"{src_key}_{sig_sha[:16]}.pkl")
+            for old_f in os.listdir(_BINARY_SHEET_CACHE_DIR):
+                if old_f.startswith(f"{src_key}_") and old_f.endswith(".pkl") and not old_f.endswith(f"_{sig_sha[:16]}.pkl"):
+                    try:
+                        os.remove(os.path.join(_BINARY_SHEET_CACHE_DIR, old_f))
+                    except OSError:
+                        pass
+            tmp_p = cache_p + ".tmp"
+            with open(tmp_p, "wb") as _fp:
+                _pkl.dump(df, _fp, protocol=_pkl.HIGHEST_PROTOCOL)
+            os.replace(tmp_p, cache_p)
+        except Exception:
+            pass
+    return df
+
+
 def get_master_reference_df(source="CC"):
     """Loads CC or CLI master Excel keyed by live disk sha256 so replacements apply instantly."""
     global _MASTER_SHEETS_CACHE
@@ -3205,7 +3392,8 @@ def get_master_reference_df(source="CC"):
 
     if os.path.exists(p):
         try:
-            df = _read_excel_fast(p, dtype=str)
+            _cache_loader = globals().get("_load_master_excel_with_binary_cache")
+            df = _cache_loader(src_key, p, sig) if callable(_cache_loader) else _read_excel_fast(p, dtype=str)
             _MASTER_SHEETS_CACHE[src_key] = (sig, df)
             return df
         except Exception:
@@ -4435,7 +4623,11 @@ def generate_new_customer_deck_from_master(service_type, trunk_code, customer_na
         return False, f"Master {service_type} rate sheet not found on server ({p_master}).", None
 
     try:
-        df_master = _read_excel_fast(p_master, dtype=str)
+        df_master = get_master_reference_df(service_type)
+        if df_master is None or len(df_master) == 0:
+            df_master = _read_excel_fast(p_master, dtype=str)
+        else:
+            df_master = df_master.copy()
         df_master.columns = [str(c).strip() for c in df_master.columns]
     except Exception as e:
         return False, f"Could not load Master {service_type} sheet: {e}", None
@@ -5049,8 +5241,7 @@ def _render_mismatch_popover_and_fix_all(item, mismatches, c_mm, c_fix, key_pref
                 ):
                     chosen_mm = [m for l in picked for m in lbl_map.get(l, [])]
                     _commit_portal_billing_fix(item, df_curr, chosen_mm, mismatches, is_customer=is_customer)
-                    st.success(f"✅ Applied Country Billing to {len(picked)} selected destination(s)!")
-                    time.sleep(0.5)
+                    st.toast(f"✅ Applied Country Billing to {len(picked)} selected destination(s)!")
                     st.rerun()
             mm_table = []
             for mm in mismatches[:100]:
@@ -5069,8 +5260,7 @@ def _render_mismatch_popover_and_fix_all(item, mismatches, c_mm, c_fix, key_pref
         if st.button("⚡ Fix All Standard", key=fix_k, type="primary", use_container_width=True):
             if df_curr is not None:
                 _commit_portal_billing_fix(item, df_curr, mismatches, mismatches, is_customer=is_customer)
-                st.success("✅ All billing mismatches fixed from Country Billing!")
-                time.sleep(0.6)
+                st.toast("✅ All billing mismatches fixed from Country Billing!")
                 st.rerun()
 
 
@@ -5261,60 +5451,96 @@ def _handle_add_missing_from_master(item, m_idx, m_item, source):
     return 0, None
 
 
-def _render_customer_base_rate_popover(dest_items, key_prefix="cust_t1"):
-    """Compact Base Rate viewer/editor showing ONLY active entered destination(s) + live summary label."""
-    can_edit = brm.can_edit_base_rates(current_user)
-    sess_prefix = "cust_new" if "t2" in key_prefix else "cust"
-    disp_rows, active_dests, missing_dests = get_filtered_base_rate_rows_for_dests(
-        dest_items, session_prefix=sess_prefix, session_state=st.session_state
-    )
-    if len(disp_rows) == 1:
-        btn_lbl = f"💰 Base Rate ({disp_rows[0]['Country']}: {disp_rows[0]['Base Rate']})"
-    elif disp_rows:
-        btn_lbl = f"💰 Base Rate ({len(disp_rows)} match)"
-    elif active_dests:
-        btn_lbl = "💰 No Base Rate Set"
-    else:
-        btn_lbl = "💰 Base Rate"
+def _detect_customer_conflicts_and_diff(items_list, paste_key="", prefix="cust", lookup_df=None, full_df=None):
+    """Detects duplicate destination/dial-code rate conflicts and computes pre-apply Old -> New (% diff) preview."""
+    combined = [dict(it) for it in (items_list or []) if isinstance(it, dict) and str(it.get("dest", "")).strip()]
+    raw_txt = str(st.session_state.get(paste_key, "") or "").strip() if paste_key else ""
+    if raw_txt:
+        combined.extend(parse_bulk_rate_text(raw_txt, f"{prefix}_dest_items") or [])
 
-    with st.popover(btn_lbl, use_container_width=True):
-        st.markdown("**💰 Base Rate (Floor Reference)**")
-        st.caption("Minimum reference cost rate (CC/Base) — do not price below this floor.")
+    conflicts = []
+    seen_dest_scope = {}
+    code_owners = {}
+    diff_rows = []
+    src_df = full_df if (isinstance(full_df, pd.DataFrame) and len(full_df) > 0) else lookup_df
+    rate_col = None
+    if isinstance(src_df, pd.DataFrame) and len(src_df) > 0:
+        for cand in ("New Rate", "Inter. Rate", "Rate", "Inter Rate", "Price"):
+            if cand in src_df.columns:
+                rate_col = cand
+                break
+        if rate_col is None:
+            for c in src_df.columns:
+                if "rate" in str(c).lower() and "summary" not in str(c).lower():
+                    rate_col = c
+                    break
 
-        if not active_dests:
-            st.info("Enter a Destination above — only that country's Base Rate will appear here.")
+    for it in combined:
+        d_s = str(it.get("dest") or "").strip()
+        r_s = str(it.get("rate") or "").strip()
+        sc_s = str(it.get("scope") or "All").strip()
+        sc_norm = "fixed" if "fix" in sc_s.lower() else ("mobile" if "mob" in sc_s.lower() else "all")
+        if not d_s or not r_s:
+            continue
+        k_ds = (d_s.lower(), sc_norm)
+        prev_r = seen_dest_scope.get(k_ds)
+        if prev_r is not None and prev_r != r_s:
+            conflicts.append(f"Duplicate entry for **{d_s}** ({sc_s}): `{prev_r}` vs `{r_s}`")
         else:
-            if disp_rows:
-                tbl_h = min(220, 42 + 35 * len(disp_rows))
-                st.dataframe(pd.DataFrame(disp_rows), use_container_width=True, hide_index=True, height=tbl_h)
-            if missing_dests:
-                st.caption(f"Base Rate not set for: {', '.join(missing_dests)}")
+            seen_dest_scope[k_ds] = r_s
 
-        if can_edit:
-            with st.expander("✏️ Edit / Add Base Rate (Admin Only)", expanded=False):
-                def_dest = active_dests[0] if len(active_dests) == 1 else ""
-                e_dest = st.text_input("Country Name:", value=def_dest, placeholder="e.g. Australia Fix or Ghana Mobile", key=f"{key_prefix}_br_edit_dest")
-                e_rate = st.text_input("Base Rate:", placeholder="e.g. 0.015", key=f"{key_prefix}_br_edit_rate")
-                if st.button("💾 Save Base Rate", type="primary", use_container_width=True, key=f"{key_prefix}_br_save_btn"):
-                    try:
-                        saved_k, saved_r = brm.upsert_base_rate(
-                            e_dest,
-                            e_rate,
-                            current_user,
-                            updated_by=current_user.get("username", "admin"),
-                        )
-                        gh_br = sync_to_github(
-                            [brm.BASE_RATES_JSON],
-                            f"Update Base Rate '{saved_k}'={saved_r} by {active_member}",
-                        )
-                        clear_all_caches()
-                        st.success(f"✅ Base Rate saved: **{saved_k}** = `{saved_r}`" + (" (GitHub synced)" if gh_br.get("status") == "ok" else ""))
-                        time.sleep(0.5)
-                        st.rerun()
-                    except Exception as ex:
-                        st.error(str(ex))
+        if isinstance(src_df, pd.DataFrame) and len(src_df) > 0 and "Summary" in src_df.columns:
+            try:
+                m_mask, _, _ = match_destination_rows(src_df, d_s, sc_s)
+                if int(m_mask.sum()) > 0:
+                    if "Dial Code" in src_df.columns:
+                        for dc in src_df.loc[m_mask, "Dial Code"].dropna().astype(str).head(250):
+                            dc_c = dc.strip()
+                            if not dc_c:
+                                continue
+                            prev_owner = code_owners.get(dc_c)
+                            if prev_owner and prev_owner[0].lower() != d_s.lower() and prev_owner[1] != r_s:
+                                msg_c = f"Dial code `{dc_c}` matched by both **{prev_owner[0]}** (`{prev_owner[1]}`) and **{d_s}** (`{r_s}`)"
+                                if msg_c not in conflicts:
+                                    conflicts.append(msg_c)
+                            else:
+                                code_owners[dc_c] = (d_s, r_s)
+
+                    if rate_col:
+                        old_nums = pd.to_numeric(src_df.loc[m_mask, rate_col], errors="coerce")
+                        old_nums = old_nums[old_nums > 0].dropna()
+                        new_f = float(re.search(r"-?\d+(?:\.\d+)?", r_s.replace(",", ".")).group(0))
+                        old_avg = float(old_nums.mean()) if len(old_nums) > 0 else 0.0
+                        pct_txt = f"{((new_f - old_avg) / old_avg * 100.0):+.1f}%" if old_avg > 0 else "New"
+                        diff_rows.append({
+                            "Destination": d_s,
+                            "Scope": sc_s.split(" ", 1)[-1] if " " in sc_s else sc_s,
+                            "Old Rate": format_telecom_rate(old_avg) if old_avg > 0 else "-",
+                            "New Rate": format_telecom_rate(new_f),
+                            "Diff %": pct_txt,
+                            "Codes": int(m_mask.sum()),
+                        })
+            except Exception:
+                pass
+    return conflicts[:8], diff_rows
+
+
+def _save_cust_undo_snapshot():
+    """Saves a lightweight restore point before mutating the active Customer Portal result."""
+    cur = st.session_state.get("cust_processed_result")
+    if not isinstance(cur, dict):
+        return
+    snap = {}
+    for k, v in cur.items():
+        if isinstance(v, pd.DataFrame):
+            snap[k] = v.copy()
+        elif isinstance(v, list):
+            snap[k] = [dict(x) if isinstance(x, dict) else x for x in v]
+        elif isinstance(v, dict):
+            snap[k] = dict(v)
         else:
-            st.caption("🔒 Read-only: Only Admin or Super Admin can edit Base Rates.")
+            snap[k] = v
+    st.session_state["cust_prev_result"] = snap
 
 
 def _render_progressive_dest_rows(items_list, lookup_df, is_new=False):
@@ -5542,8 +5768,46 @@ def render_customer_standardizer_view():
         mismatches = item.get("mismatches", [])
         has_mm = len(mismatches) > 0
         
-        st.markdown("---")
-        col_hdr, col_clr = st.columns([3.8, 1.2])
+        if has_mm:
+            st.markdown("""
+            <style>
+            div.st-key-cust_popover_mm button {
+                background-color: #FFFBEB !important;
+                border: 1.5px solid #FCD34D !important;
+                color: #B45309 !important;
+                font-weight: 700 !important;
+                font-size: 0.78rem !important;
+            }
+            div.st-key-cust_popover_mm button:hover {
+                background-color: var(--th-warning-bg) !important;
+                border-color: #F59E0B !important;
+                color: #78350F !important;
+            }
+            </style>
+            """, unsafe_allow_html=True)
+
+        # Compact 4-Pill KPI Strip
+        _k_total = int(stats.get("clean_rows", 0) or 0)
+        _k_upd = int(stats.get("total_rows_updated", 0) or 0) + int(stats.get("total_new_rows_added", 0) or 0)
+        _k_same = max(0, _k_total - _k_upd)
+        _k_mm = len(mismatches)
+        st.markdown(
+            f'<div class="th-kpi-strip">'
+            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Total Clean</span><span class="th-kpi-pill-val">{_k_total:,}</span></div>'
+            f'<div class="th-kpi-pill is-ok"><span class="th-kpi-pill-lbl">Updated / New</span><span class="th-kpi-pill-val">{_k_upd:,}</span></div>'
+            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Unchanged</span><span class="th-kpi-pill-val">{_k_same:,}</span></div>'
+            f'<div class="th-kpi-pill {"is-warn" if _k_mm > 0 else "is-ok"}"><span class="th-kpi-pill-lbl">Billing Mismatch</span><span class="th-kpi-pill-val">{_k_mm:,}</span></div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+        # Top Action Row: Banner + 1-Click Undo + Clear / Reset
+        _has_undo = isinstance(st.session_state.get("cust_prev_result"), dict)
+        if _has_undo:
+            col_hdr, col_undo, col_clr = st.columns([3.0, 1.0, 1.0])
+        else:
+            col_hdr, col_clr = st.columns([3.8, 1.2])
+            col_undo = None
         with col_hdr:
             elapsed_badge = f'<span style="background: #DCFCE7; color: #166534; font-weight: 700; font-size: 0.78rem; padding: 2px 10px; border-radius: 12px; border: 1px solid #86EFAC;">⏱️ {elapsed_sec:.2f}s</span>' if elapsed_sec is not None else ""
             st.markdown(
@@ -5553,9 +5817,18 @@ def render_customer_standardizer_view():
                 f'</div>',
                 unsafe_allow_html=True
             )
+        if col_undo is not None:
+            with col_undo:
+                if st.button("↩️ Undo Last Change", type="secondary", use_container_width=True, key="cust_undo_last_btn"):
+                    prev_res = st.session_state.pop("cust_prev_result", None)
+                    if isinstance(prev_res, dict):
+                        st.session_state.cust_processed_result = prev_res
+                        st.toast("↩️ Reverted to previous rate deck state.")
+                        st.rerun()
         with col_clr:
             if st.button("🗑️ Clear / Reset", type="secondary", use_container_width=True, key="cust_clear_results_btn"):
                 st.session_state.cust_uploader_key = st.session_state.get("cust_uploader_key", 0) + 1
+                st.session_state.pop("cust_prev_result", None)
                 _reset_customer_dest_state("cust", clear_result=True)
                 _reset_customer_dest_state("cust_new", clear_result=True)
                 st.rerun()
@@ -5564,283 +5837,278 @@ def render_customer_standardizer_view():
         if _blank_rates:
             st.warning(f"⚠️ {_blank_rates:,} rows had no rate (blank or not a number). They are left blank in the Excel and CSV files; please check them before sending.")
 
-        # Executive Card Container (Identical in style to Vendor Deck Card!)
-        with st.container(border=True):
-            if has_mm:
-                st.markdown("""
-                <style>
-                div.st-key-cust_popover_mm button {
-                    background-color: #FFFBEB !important;
-                    border: 1.5px solid #FCD34D !important;
-                    color: #B45309 !important;
-                    font-weight: 700 !important;
-                    font-size: 0.78rem !important;
-                }
-                div.st-key-cust_popover_mm button:hover {
-                    background-color: var(--th-warning-bg) !important;
-                    border-color: #F59E0B !important;
-                    color: #78350F !important;
-                }
-                </style>
-                """, unsafe_allow_html=True)
-                
-                c_name, c_mm, c_fix, c_stats, c_date = st.columns([2.3, 1.2, 1.2, 0.8, 1.1])
-                with c_name:
-                    st.markdown(
-                        f'<div style="display: flex; align-items: center; gap: 6px; min-height: 38px; font-weight: 700; color: #0C4A6E; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">'
-                        f'📁 {_html.escape(str(item["filename"]))}'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
-                _render_mismatch_popover_and_fix_all(
-                    item,
-                    mismatches,
-                    c_mm,
-                    c_fix,
-                    key_prefix="cust",
-                    is_customer=True,
-                    pop_key="cust_popover_mm",
-                    fix_key="cust_btn_fix_std"
-                )
-                with c_stats:
-                    with st.popover("📊 Stats ▾", use_container_width=True, key="cust_popover_stats"):
-                        st.markdown(
-                            f'<div style="min-width: 250px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">'
-                            f'<div style="font-weight: 700; color: #0C4A6E; font-size: 0.88rem; margin-bottom: 8px; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px;">'
-                            f'📊 Row Breakdown & Stats'
-                            f'</div>'
-                            f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--th-bg); border: 1px solid var(--th-border); border-radius: 6px;">'
-                            f'<span style="color: #0369A1; font-weight: 700;">📥 INPUT ROWS</span>'
-                            f'<span style="color: #0C4A6E; font-weight: 800; font-size: 0.95rem;">{stats.get("initial_rows", 0):,}</span>'
-                            f'</div>'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
-                            f'<span style="color: #15803D; font-weight: 700;">✅ CLEAN OUTPUT</span>'
-                            f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{stats.get("clean_rows", 0):,}</span>'
-                            f'</div>'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px;">'
-                            f'<span style="color: #92400E; font-weight: 700;">🚫 DELETED COMMENTS</span>'
-                            f'<span style="color: #B45309; font-weight: 800; font-size: 0.95rem;">{stats.get("deleted_comments_count", 0):,}</span>'
-                            f'</div>'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
-                            f'<span style="color: var(--th-text-muted); font-weight: 700;">🚫 USA/CANADA/PR</span>'
-                            f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{stats.get("nanp_excluded_count", 0):,}</span>'
-                            f'</div>'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
-                            f'<span style="color: #15803D; font-weight: 700;">⚡ ROWS UPDATED</span>'
-                            f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{stats.get("total_rows_updated", 0):,}</span>'
-                            f'</div>'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #FAF5FF; border: 1px solid #E9D5FF; border-radius: 6px;">'
-                            f'<span style="color: #7E22CE; font-weight: 700;">➕ NEW FROM MASTER</span>'
-                            f'<span style="color: #6B21A8; font-weight: 800; font-size: 0.95rem;">{stats.get("total_new_rows_added", 0):,}</span>'
-                            f'</div>'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
-                            f'<span style="color: #15803D; font-weight: 700;">🛡️ ZERO DUPLICATES</span>'
-                            f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">100% Unique</span>'
-                            f'</div>'
-                            f'</div>'
-                            f'</div>',
-                            unsafe_allow_html=True
-                        )
-                with c_date:
-                    _eff_str = str(item.get("effective_date") or "").strip()
-                    _ist_now_d = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                    _is_fut_eff = False
-                    try:
-                        if _eff_str and datetime.date.fromisoformat(_eff_str[:10]) > _ist_now_d:
-                            _is_fut_eff = True
-                    except Exception:
-                        pass
-                    _pill_bg = "#FFFBEB" if _is_fut_eff else "#F0FDF4"
-                    _pill_fg = "#B45309" if _is_fut_eff else "#16A34A"
-                    _pill_bd = "#F59E0B" if _is_fut_eff else "#4ADE80"
-                    _pill_ico = "🗓️ Future:" if _is_fut_eff else "🟢"
-                    st.markdown(
-                        f'<div style="display: flex; align-items: center; justify-content: flex-end; min-height: 38px;">'
-                        f'<span style="background: {_pill_bg}; color: {_pill_fg}; border: 1.5px solid {_pill_bd}; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap;">{_pill_ico} {_eff_str}</span>'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
-            else:
-                c_name, c_stats, c_date = st.columns([3.5, 0.9, 1.2])
-                with c_name:
-                    st.markdown(
-                        f'<div style="display: flex; align-items: center; gap: 6px; min-height: 38px; font-weight: 700; color: #0C4A6E; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">'
-                        f'📁 {_html.escape(str(item["filename"]))}'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
-                with c_stats:
-                    with st.popover("📊 Stats ▾", use_container_width=True, key="cust_popover_stats_clean"):
-                        st.markdown(
-                            f'<div style="min-width: 250px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">'
-                            f'<div style="font-weight: 700; color: #0C4A6E; font-size: 0.88rem; margin-bottom: 8px; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px;">'
-                            f'📊 Row Breakdown & Stats'
-                            f'</div>'
-                            f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
-                            f'<span style="color: #15803D; font-weight: 700;">✅ CLEAN OUTPUT</span>'
-                            f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{stats.get("clean_rows", 0):,}</span>'
-                            f'</div>'
-                            f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
-                            f'<span style="color: #15803D; font-weight: 700;">⚡ ROWS UPDATED</span>'
-                            f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{stats.get("total_rows_updated", 0):,}</span>'
-                            f'</div>'
-                            f'</div>'
-                            f'</div>',
-                            unsafe_allow_html=True
-                        )
-                with c_date:
-                    _eff_str2 = str(item.get("effective_date") or "").strip()
-                    _ist_now_d2 = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
-                    _is_fut_eff2 = False
-                    try:
-                        if _eff_str2 and datetime.date.fromisoformat(_eff_str2[:10]) > _ist_now_d2:
-                            _is_fut_eff2 = True
-                    except Exception:
-                        pass
-                    _pill_bg2 = "#FFFBEB" if _is_fut_eff2 else "#F0FDF4"
-                    _pill_fg2 = "#B45309" if _is_fut_eff2 else "#16A34A"
-                    _pill_bd2 = "#F59E0B" if _is_fut_eff2 else "#4ADE80"
-                    _pill_ico2 = "🗓️ Future:" if _is_fut_eff2 else "🟢"
-                    st.markdown(
-                        f'<div style="display: flex; align-items: center; justify-content: flex-end; min-height: 38px;">'
-                        f'<span style="background: {_pill_bg2}; color: {_pill_fg2}; border: 1.5px solid {_pill_bd2}; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap;">{_pill_ico2} {_eff_str2}</span>'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
+        # Executive Card Container (fragment-isolated for zero full-page flicker on Fix/Rename/Download)
+        _st_card_frag = getattr(st, "fragment", None) or getattr(st, "experimental_fragment", None) or (lambda fn: fn)
 
-            # Executive Summary of Rate Changes Table
-            if change_summary:
-                st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-                is_any_new = any(cs.get("is_new_deck") for cs in change_summary)
-                if is_any_new:
-                    st.markdown("**🎯 Configured Target Rates & Billing Pulses:**")
-                    c_rows_display = []
-                    for cs in change_summary:
-                        sc_lbl = f" ({cs.get('scope')})" if cs.get('scope') and cs.get('scope') != 'All' else ""
-                        c_rows_display.append({
-                            "Destination": f"{cs['destination']}{sc_lbl}",
-                            "Target Rate": cs["new_rate"],
-                            "Billing Pulse": cs.get("pulse", "Standard"),
-                            "Codes Impacted": cs["rows_updated"],
-                            "Status": "✅ Configured"
-                        })
+        @_st_card_frag
+        def _render_customer_card_body(item):
+            with st.container(border=True):
+                mismatches_cur = item.get("mismatches", [])
+                has_mm_cur = len(mismatches_cur) > 0
+                if has_mm_cur:
+                    c_name, c_mm, c_fix, c_stats, c_date = st.columns([2.3, 1.2, 1.2, 0.8, 1.1])
+                    with c_name:
+                        st.markdown(
+                            f'<div style="display: flex; align-items: center; gap: 6px; min-height: 38px; font-weight: 700; color: #0C4A6E; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">'
+                            f'📁 {_html.escape(str(item["filename"]))}'
+                            f'</div>',
+                            unsafe_allow_html=True
+                        )
+                    _render_mismatch_popover_and_fix_all(
+                        item,
+                        mismatches_cur,
+                        c_mm,
+                        c_fix,
+                        key_prefix="cust",
+                        is_customer=True,
+                        pop_key="cust_popover_mm",
+                        fix_key="cust_btn_fix_std"
+                    )
+                    with c_stats:
+                        with st.popover("📊 Stats ▾", use_container_width=True, key="cust_popover_stats"):
+                            st.markdown(
+                                f'<div style="min-width: 250px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">'
+                                f'<div style="font-weight: 700; color: #0C4A6E; font-size: 0.88rem; margin-bottom: 8px; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px;">'
+                                f'📊 Row Breakdown & Stats'
+                                f'</div>'
+                                f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--th-bg); border: 1px solid var(--th-border); border-radius: 6px;">'
+                                f'<span style="color: #0369A1; font-weight: 700;">📥 INPUT ROWS</span>'
+                                f'<span style="color: #0C4A6E; font-weight: 800; font-size: 0.95rem;">{stats.get("initial_rows", 0):,}</span>'
+                                f'</div>'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
+                                f'<span style="color: #15803D; font-weight: 700;">✅ CLEAN OUTPUT</span>'
+                                f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{stats.get("clean_rows", 0):,}</span>'
+                                f'</div>'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px;">'
+                                f'<span style="color: #92400E; font-weight: 700;">🚫 DELETED COMMENTS</span>'
+                                f'<span style="color: #B45309; font-weight: 800; font-size: 0.95rem;">{stats.get("deleted_comments_count", 0):,}</span>'
+                                f'</div>'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">'
+                                f'<span style="color: var(--th-text-muted); font-weight: 700;">🚫 USA/CANADA/PR</span>'
+                                f'<span style="color: #0F172A; font-weight: 800; font-size: 0.95rem;">{stats.get("nanp_excluded_count", 0):,}</span>'
+                                f'</div>'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
+                                f'<span style="color: #15803D; font-weight: 700;">⚡ ROWS UPDATED</span>'
+                                f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{stats.get("total_rows_updated", 0):,}</span>'
+                                f'</div>'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #FAF5FF; border: 1px solid #E9D5FF; border-radius: 6px;">'
+                                f'<span style="color: #7E22CE; font-weight: 700;">➕ NEW FROM MASTER</span>'
+                                f'<span style="color: #6B21A8; font-weight: 800; font-size: 0.95rem;">{stats.get("total_new_rows_added", 0):,}</span>'
+                                f'</div>'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
+                                f'<span style="color: #15803D; font-weight: 700;">🛡️ ZERO DUPLICATES</span>'
+                                f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">100% Unique</span>'
+                                f'</div>'
+                                f'</div>'
+                                f'</div>',
+                                unsafe_allow_html=True
+                            )
+                    with c_date:
+                        _eff_str = str(item.get("effective_date") or "").strip()
+                        _ist_now_d = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                        _is_fut_eff = False
+                        try:
+                            if _eff_str and datetime.date.fromisoformat(_eff_str[:10]) > _ist_now_d:
+                                _is_fut_eff = True
+                        except Exception:
+                            pass
+                        _pill_bg = "#FFFBEB" if _is_fut_eff else "#F0FDF4"
+                        _pill_fg = "#B45309" if _is_fut_eff else "#16A34A"
+                        _pill_bd = "#F59E0B" if _is_fut_eff else "#4ADE80"
+                        _pill_ico = "🗓️ Future:" if _is_fut_eff else "🟢"
+                        st.markdown(
+                            f'<div style="display: flex; align-items: center; justify-content: flex-end; min-height: 38px;">'
+                            f'<span style="background: {_pill_bg}; color: {_pill_fg}; border: 1.5px solid {_pill_bd}; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap;">{_pill_ico} {_eff_str}</span>'
+                            f'</div>',
+                            unsafe_allow_html=True
+                        )
                 else:
-                    st.markdown("**📋 Rate Updates & Billing Pulse Breakdown:**")
-                    c_rows_display = []
-                    for cs in change_summary:
-                        sc_lbl = f" ({cs.get('scope')})" if cs.get('scope') and cs.get('scope') != 'All' else ""
-                        c_rows_display.append({
-                            "Destination": f"{cs['destination']}{sc_lbl}",
-                            "Old Rate": cs.get("old_rate", "-"),
-                            "New Rate": cs["new_rate"],
-                            "Billing Pulse": cs.get("pulse", "Standard"),
-                            "Action / Trend": f"📈 +{cs.get('diff', 0):.4f} (INC)" if cs.get("trend") == "INC" else f"📉 {cs.get('diff', 0):.4f} (DEC)",
-                            "Rows Impacted": cs["rows_updated"]
+                    c_name, c_stats, c_date = st.columns([3.5, 0.9, 1.2])
+                    with c_name:
+                        st.markdown(
+                            f'<div style="display: flex; align-items: center; gap: 6px; min-height: 38px; font-weight: 700; color: #0C4A6E; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">'
+                            f'📁 {_html.escape(str(item["filename"]))}'
+                            f'</div>',
+                            unsafe_allow_html=True
+                        )
+                    with c_stats:
+                        with st.popover("📊 Stats ▾", use_container_width=True, key="cust_popover_stats_clean"):
+                            st.markdown(
+                                f'<div style="min-width: 250px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">'
+                                f'<div style="font-weight: 700; color: #0C4A6E; font-size: 0.88rem; margin-bottom: 8px; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 6px;">'
+                                f'📊 Row Breakdown & Stats'
+                                f'</div>'
+                                f'<div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem;">'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
+                                f'<span style="color: #15803D; font-weight: 700;">✅ CLEAN OUTPUT</span>'
+                                f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{stats.get("clean_rows", 0):,}</span>'
+                                f'</div>'
+                                f'<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px;">'
+                                f'<span style="color: #15803D; font-weight: 700;">⚡ ROWS UPDATED</span>'
+                                f'<span style="color: #166534; font-weight: 800; font-size: 0.95rem;">{stats.get("total_rows_updated", 0):,}</span>'
+                                f'</div>'
+                                f'</div>'
+                                f'</div>',
+                                unsafe_allow_html=True
+                            )
+                    with c_date:
+                        _eff_str2 = str(item.get("effective_date") or "").strip()
+                        _ist_now_d2 = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+                        _is_fut_eff2 = False
+                        try:
+                            if _eff_str2 and datetime.date.fromisoformat(_eff_str2[:10]) > _ist_now_d2:
+                                _is_fut_eff2 = True
+                        except Exception:
+                            pass
+                        _pill_bg2 = "#FFFBEB" if _is_fut_eff2 else "#F0FDF4"
+                        _pill_fg2 = "#B45309" if _is_fut_eff2 else "#16A34A"
+                        _pill_bd2 = "#F59E0B" if _is_fut_eff2 else "#4ADE80"
+                        _pill_ico2 = "🗓️ Future:" if _is_fut_eff2 else "🟢"
+                        st.markdown(
+                            f'<div style="display: flex; align-items: center; justify-content: flex-end; min-height: 38px;">'
+                            f'<span style="background: {_pill_bg2}; color: {_pill_fg2}; border: 1.5px solid {_pill_bd2}; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; white-space: nowrap;">{_pill_ico2} {_eff_str2}</span>'
+                            f'</div>',
+                            unsafe_allow_html=True
+                        )
+
+                # Executive Summary of Rate Changes Table (with % Diff)
+                if change_summary:
+                    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+                    is_any_new = any(cs.get("is_new_deck") for cs in change_summary)
+                    if is_any_new:
+                        st.markdown("**🎯 Configured Target Rates & Billing Pulses:**")
+                        c_rows_display = []
+                        for cs in change_summary:
+                            sc_lbl = f" ({cs.get('scope')})" if cs.get('scope') and cs.get('scope') != 'All' else ""
+                            c_rows_display.append({
+                                "Destination": f"{cs['destination']}{sc_lbl}",
+                                "Target Rate": cs["new_rate"],
+                                "Billing Pulse": cs.get("pulse", "Standard"),
+                                "Codes Impacted": cs["rows_updated"],
+                                "Status": "✅ Configured"
+                            })
+                    else:
+                        st.markdown("**📋 Rate Updates & Billing Pulse Breakdown:**")
+                        c_rows_display = []
+                        for cs in change_summary:
+                            sc_lbl = f" ({cs.get('scope')})" if cs.get('scope') and cs.get('scope') != 'All' else ""
+                            try:
+                                _old_f = float(str(cs.get("old_rate") or 0).strip())
+                                _diff_f = float(cs.get("diff", 0) or 0)
+                                _pct_s = f" ({(_diff_f / _old_f * 100.0):+.1f}%)" if _old_f > 0 else ""
+                            except Exception:
+                                _pct_s = ""
+                            c_rows_display.append({
+                                "Destination": f"{cs['destination']}{sc_lbl}",
+                                "Old Rate": cs.get("old_rate", "-"),
+                                "New Rate": cs["new_rate"],
+                                "Billing Pulse": cs.get("pulse", "Standard"),
+                                "Action / Trend": (
+                                    f"📈 +{cs.get('diff', 0):.4f}{_pct_s} (INC)"
+                                    if cs.get("trend") == "INC"
+                                    else f"📉 {cs.get('diff', 0):.4f}{_pct_s} (DEC)"
+                                ),
+                                "Rows Impacted": cs["rows_updated"]
+                            })
+                    st.dataframe(pd.DataFrame(c_rows_display), use_container_width=True, hide_index=True)
+
+                # Added from Master Summary Table
+                if item.get("added_from_master_summary"):
+                    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+                    st.markdown("**➕ Fresh Destinations Imported from Master Reference (Zero Duplicates):**")
+                    m_rows_disp = []
+                    for ms in item["added_from_master_summary"]:
+                        m_rows_disp.append({
+                            "Destination": ms["destination"],
+                            "Scope": ms.get("scope", "All"),
+                            "Source Master": ms.get("source", "Master"),
+                            "New Rate": ms["new_rate"],
+                            "Rows Added": ms["rows_added"],
+                            "Status": "✅ Added (Unique)"
                         })
-                st.dataframe(pd.DataFrame(c_rows_display), use_container_width=True, hide_index=True)
+                    st.dataframe(pd.DataFrame(m_rows_disp), use_container_width=True, hide_index=True)
 
-            # Added from Master Summary Table
-            if item.get("added_from_master_summary"):
-                st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-                st.markdown("**➕ Fresh Destinations Imported from Master Reference (Zero Duplicates):**")
-                m_rows_disp = []
-                for ms in item["added_from_master_summary"]:
-                    m_rows_disp.append({
-                        "Destination": ms["destination"],
-                        "Scope": ms.get("scope", "All"),
-                        "Source Master": ms.get("source", "Master"),
-                        "New Rate": ms["new_rate"],
-                        "Rows Added": ms["rows_added"],
-                        "Status": "✅ Added (Unique)"
-                    })
-                st.dataframe(pd.DataFrame(m_rows_disp), use_container_width=True, hide_index=True)
+                # Interactive Missing Destinations Action Box
+                if item.get("missing_destinations"):
+                    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+                    st.markdown(
+                        f'<div style="background: #FFFBEB; border: 1.5px solid #F59E0B; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;">'
+                        f'<div style="font-weight: 700; color: #B45309; font-size: 0.95rem; margin-bottom: 4px;">'
+                        f'⚠️ {len(item["missing_destinations"])} Destination(s) Not Found in Customer Deck'
+                        f'</div>'
+                        f'<div style="color: #92400E; font-size: 0.84rem; margin-bottom: 10px;">'
+                        f'You can import these missing destinations directly from Master CC or Master CLI with 1 click (Zero-Duplicate Verified):'
+                        f'</div>'
+                        f'</div>',
+                        unsafe_allow_html=True
+                    )
+                    for m_idx, m_item in enumerate(list(item["missing_destinations"])):
+                        c_m_info, c_m_cc, c_m_cli = st.columns([2.2, 1.2, 1.2])
+                        with c_m_info:
+                            sc_txt = f"[{m_item.get('scope', 'All')}]"
+                            st.markdown(f"📍 **{m_item['destination']}** {sc_txt} &rarr; Target Rate: `{m_item['rate']}`")
+                        for src_key, btn_col, btn_prefix in [
+                            ("CC", c_m_cc, "btn_add_missing_cc_"),
+                            ("CLI", c_m_cli, "btn_add_missing_cli_"),
+                        ]:
+                            with btn_col:
+                                if st.button(f"➕ Add from Master {src_key}", key=f"{btn_prefix}{m_idx}", type="secondary", use_container_width=True):
+                                    _save_cust_undo_snapshot()
+                                    added_cnt, new_fname = _handle_add_missing_from_master(item, m_idx, m_item, src_key)
+                                    if added_cnt > 0:
+                                        st.toast(f"✅ {added_cnt} rows added for {m_item['destination']} from Master {src_key} → {new_fname}")
+                                        st.rerun()
+                                    else:
+                                        st.error(f"'{m_item['destination']}' was not found in Master {src_key} either.")
 
-            # Interactive Missing Destinations Action Box
-            if item.get("missing_destinations"):
+                # Editable Filename text box
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-                st.markdown(
-                    f'<div style="background: #FFFBEB; border: 1.5px solid #F59E0B; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;">'
-                    f'<div style="font-weight: 700; color: #B45309; font-size: 0.95rem; margin-bottom: 4px;">'
-                    f'⚠️ {len(item["missing_destinations"])} Destination(s) Not Found in Customer Deck'
-                    f'</div>'
-                    f'<div style="color: #92400E; font-size: 0.84rem; margin-bottom: 10px;">'
-                    f'You can import these missing destinations directly from Master CC or Master CLI with 1 click (Zero-Duplicate Verified):'
-                    f'</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
-                for m_idx, m_item in enumerate(list(item["missing_destinations"])):
-                    c_m_info, c_m_cc, c_m_cli = st.columns([2.2, 1.2, 1.2])
-                    with c_m_info:
-                        sc_txt = f"[{m_item.get('scope', 'All')}]"
-                        st.markdown(f"📍 **{m_item['destination']}** {sc_txt} &rarr; Target Rate: `{m_item['rate']}`")
-                    for src_key, btn_col, btn_prefix in [
-                        ("CC", c_m_cc, "btn_add_missing_cc_"),
-                        ("CLI", c_m_cli, "btn_add_missing_cli_"),
-                    ]:
-                        with btn_col:
-                            if st.button(f"➕ Add from Master {src_key}", key=f"{btn_prefix}{m_idx}", type="secondary", use_container_width=True):
-                                added_cnt, new_fname = _handle_add_missing_from_master(item, m_idx, m_item, src_key)
-                                if added_cnt > 0:
-                                    st.success(f"✅ {added_cnt} rows added for {m_item['destination']} from Master {src_key} → File: `{new_fname}`")
-                                    time.sleep(0.6)
-                                    st.rerun()
-                                else:
-                                    st.error(f"'{m_item['destination']}' was not found in Master {src_key} either.")
+                ed_fname_col, ed_btn_col = st.columns([3.6, 1.2])
+                with ed_fname_col:
+                    new_name_input = st.text_input("Review / Edit Output Filename:", value=item["filename"].replace(".xlsx", ""), key="cust_fname_edit_input")
+                with ed_btn_col:
+                    st.write("")
+                    st.write("")
+                    if st.button("✏️ Rename Deck", type="secondary", use_container_width=True, key="cust_btn_apply_rename"):
+                        clean_nn = new_name_input.strip()
+                        if clean_nn:
+                            _save_cust_undo_snapshot()
+                            item["filename"] = f"{clean_nn}.xlsx"
+                            csv_base = re.sub(r'\s+(?:various\s+(?:inc|dec|inc\s+dec|same)|standardized|a\s+to\s+z\s+new|new\s+with\s+a-z|a\s+to\s+z(?:\s+updated)?)\b.*$', '', clean_nn, flags=re.I).strip() or clean_nn
+                            item["csv_filename"] = core_engine.build_csv_output_filename(csv_base)
+                            st.toast("✅ Filename updated!")
+                            st.rerun()
 
-            # Editable Filename text box
-            st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-            ed_fname_col, ed_btn_col = st.columns([3.6, 1.2])
-            with ed_fname_col:
-                new_name_input = st.text_input("Review / Edit Output Filename:", value=item["filename"].replace(".xlsx", ""), key="cust_fname_edit_input")
-            with ed_btn_col:
-                st.write("")
-                st.write("")
-                if st.button("✏️ Rename Deck", type="secondary", use_container_width=True, key="cust_btn_apply_rename"):
-                    clean_nn = new_name_input.strip()
-                    if clean_nn:
-                        item["filename"] = f"{clean_nn}.xlsx"
-                        csv_base = re.sub(r'\s+(?:various\s+(?:inc|dec|inc\s+dec|same)|standardized|a\s+to\s+z\s+new|new\s+with\s+a-z|a\s+to\s+z(?:\s+updated)?)\b.*$', '', clean_nn, flags=re.I).strip() or clean_nn
-                        item["csv_filename"] = core_engine.build_csv_output_filename(csv_base)
-                        st.toast("✅ Filename updated!")
-                        st.rerun()
-
-            # Download Buttons Row (Excel + CSV) - wrapped in fragment to prevent screen blur/rerun
-            _st_frag = getattr(st, "fragment", None) or getattr(st, "experimental_fragment", None) or (lambda fn: fn)
-
-            @_st_frag
-            def _cust_download_buttons(item_local):
-                _is_deck_email_locked("customer", item_local)
+                # Download Buttons Row (Excel + CSV)
+                _is_deck_email_locked("customer", item)
                 c_dl1, c_dl2 = st.columns([3.2, 1.8])
                 with c_dl1:
                     st.download_button(
-                        label=f"📊 Download: {item_local['filename']}",
-                        data=item_local["xl_bytes"],
-                        file_name=item_local["filename"],
+                        label=f"📊 Download: {item['filename']}",
+                        data=item["xl_bytes"],
+                        file_name=item["filename"],
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         key="cust_exec_dl_excel",
                         type="primary",
                         use_container_width=True,
                         on_click=_on_portal_download_click,
-                        args=("customer", item_local),
+                        args=("customer", item),
                     )
                 with c_dl2:
                     st.download_button(
                         label="📄 Download CSV",
-                        data=item_local["csv_bytes"],
-                        file_name=item_local["csv_filename"],
+                        data=item["csv_bytes"],
+                        file_name=item["csv_filename"],
                         mime="text/csv",
                         key="cust_exec_dl_csv",
                         type="secondary",
                         use_container_width=True,
                         on_click=_on_portal_download_click,
-                        args=("customer", item_local),
+                        args=("customer", item),
                     )
 
-            _cust_download_buttons(item)
-
+        _render_customer_card_body(item)
         return
 
     # 2. TWO-TAB WORKFLOW CONTAINER
@@ -5994,9 +6262,9 @@ def render_customer_standardizer_view():
                     st.session_state.cust_dest_items,
                 )
                 if show_missing_fb:
-                    col_add_dest, col_br, col_fb = st.columns([1.2, 1.4, 1.8], vertical_alignment="bottom")
+                    col_add_dest, col_fb = st.columns([1.2, 1.8], vertical_alignment="bottom")
                 else:
-                    col_add_dest, col_br = st.columns([1.2, 1.4], vertical_alignment="bottom")
+                    col_add_dest, _col_spacer = st.columns([1.2, 1.8], vertical_alignment="bottom")
                     col_fb = None
 
                 with col_add_dest:
@@ -6010,8 +6278,6 @@ def render_customer_standardizer_view():
                         st.session_state.cust_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
                         st.rerun()
 
-                with col_br:
-                    _render_customer_base_rate_popover(st.session_state.cust_dest_items, key_prefix="cust_t1")
                 if col_fb is not None:
                     with col_fb:
                         sel_missing_fallback = st.selectbox(
@@ -6022,7 +6288,20 @@ def render_customer_standardizer_view():
                         )
                 else:
                     sel_missing_fallback = "❓ Ask me (Show Options)"
-                    
+
+                _c_conflicts, _c_diffs = _detect_customer_conflicts_and_diff(
+                    st.session_state.cust_dest_items,
+                    paste_key=_cust_paste_key,
+                    prefix="cust",
+                    lookup_df=st.session_state.get("cust_raw_df"),
+                    full_df=st.session_state.get("cust_full_parsed_df"),
+                )
+                if _c_conflicts:
+                    st.warning("⚠️ Duplicate / Overlapping Dial Code Conflict:\n- " + "\n- ".join(_c_conflicts))
+                if _c_diffs:
+                    with st.expander(f"📊 Rate Diff Preview ({len(_c_diffs)} destination match)", expanded=False):
+                        st.dataframe(pd.DataFrame(_c_diffs), use_container_width=True, hide_index=True)
+
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
                 if st.button("⚡ Standardize & Update Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_process"):
                     _merge_pasted_into_customer_items("cust_dest_items", "cust", _cust_paste_key, clear_widget=True)
@@ -6087,11 +6366,11 @@ def render_customer_standardizer_view():
                         ok, msg, res = False, f"Could not process this customer sheet: {_cust_err}", None
 
                     if ok:
+                        _save_cust_undo_snapshot()
                         _render_pipeline_progress(pipeline_placeholder, 5, round(time.time() - t_start, 1))
                         st.session_state.cust_processed_result = res
                         st.session_state.cust_just_processed = True
-                        st.success("✅ Customer rate deck standardized successfully!")
-                        time.sleep(0.15)
+                        st.toast("✅ Customer rate deck standardized successfully!")
                         st.rerun()
                     else:
                         pipeline_placeholder.empty()
@@ -6175,20 +6454,24 @@ def render_customer_standardizer_view():
                 is_new=True
             )
 
-            col_add_n_dest, col_n_br = st.columns([1.2, 1.4], vertical_alignment="bottom")
-            with col_add_n_dest:
-                if st.button(
-                    "➕ Add Manual Row",
-                    type="secondary",
-                    key="cust_new_btn_add_dest_row",
-                    disabled=not all_new_ready,
-                    use_container_width=True,
-                ):
-                    st.session_state.cust_new_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
-                    st.rerun()
+            if st.button(
+                "➕ Add Manual Row",
+                type="secondary",
+                key="cust_new_btn_add_dest_row",
+                disabled=not all_new_ready,
+                use_container_width=True,
+            ):
+                st.session_state.cust_new_dest_items.append({"dest": "", "scope": "🌐 All", "rate": "", "pulse": "⚙️ Keep Standard"})
+                st.rerun()
 
-            with col_n_br:
-                _render_customer_base_rate_popover(st.session_state.cust_new_dest_items, key_prefix="cust_t2")
+            _nc_conflicts, _ = _detect_customer_conflicts_and_diff(
+                st.session_state.cust_new_dest_items,
+                paste_key=_new_cust_paste_key,
+                prefix="cust_new",
+                lookup_df=master_ref_df,
+            )
+            if _nc_conflicts:
+                st.warning("⚠️ Duplicate Destination Conflict:\n- " + "\n- ".join(_nc_conflicts))
 
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             if st.button("⚡ Generate Customer Rate Deck", type="primary", use_container_width=True, key="cust_btn_generate_new"):
@@ -6237,11 +6520,11 @@ def render_customer_standardizer_view():
                         logging.getLogger("telecom_portal").exception("New customer deck generation failed")
                         ok, msg, res = False, f"Could not generate the rate deck: {_new_err}", None
                     if ok:
+                        _save_cust_undo_snapshot()
                         _render_pipeline_progress(pipeline_new_ph, 5, round(time.time() - t_new_0, 1))
                         st.session_state.cust_processed_result = res
                         st.session_state.cust_just_processed = True
-                        st.success(f"✅ Rate deck for '{clean_cname}' generated successfully!")
-                        time.sleep(0.15)
+                        st.toast(f"✅ Rate deck for '{clean_cname}' generated successfully!")
                         st.rerun()
                     else:
                         pipeline_new_ph.empty()
@@ -6482,10 +6765,26 @@ def render_billing_portal_view():
                 st.session_state["bp_uploader_key"] += 1
                 st.rerun()
 
-        for idx, item in enumerate(results_bp):
+        _bp_tot_rows = sum(int(x.get("total_rows", 0) or 0) for x in results_bp)
+        _bp_tot_chg = sum(int(x.get("changed_count", 0) or 0) for x in results_bp)
+        _bp_tot_prot = sum(int(x.get("protected_count", 0) or 0) for x in results_bp)
+        _bp_tot_same = max(0, _bp_tot_rows - _bp_tot_chg)
+        st.markdown(
+            f'<div class="th-kpi-strip">'
+            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Total Rows</span><span class="th-kpi-pill-val">{_bp_tot_rows:,}</span></div>'
+            f'<div class="th-kpi-pill {"is-warn" if _bp_tot_chg > 0 else "is-ok"}"><span class="th-kpi-pill-lbl">Billing Changed</span><span class="th-kpi-pill-val">{_bp_tot_chg:,}</span></div>'
+            f'<div class="th-kpi-pill is-ok"><span class="th-kpi-pill-lbl">Unchanged</span><span class="th-kpi-pill-val">{_bp_tot_same:,}</span></div>'
+            f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Protected</span><span class="th-kpi-pill-val">{_bp_tot_prot:,}</span></div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+        _st_bp_frag = getattr(st, "fragment", None) or getattr(st, "experimental_fragment", None) or (lambda fn: fn)
+
+        @_st_bp_frag
+        def _render_bp_card_frag(idx, item):
             n_changed = item.get("changed_count", 0)
             n_total = item.get("total_rows", 0)
-            n_prot = item.get("protected_count", 0)
             rev_n = item.get("rev", 0)
             xl_name = item.get("xl_filename", "Billing change Kaif.xlsx")
             csv_name = item.get("csv_filename", "rate_deck.csv")
@@ -6596,6 +6895,9 @@ def render_billing_portal_view():
                             st.caption(f"Showing first 200 of {n_changed:,} changed rows (all {n_changed:,} in Excel & CSV).")
                     elif not country_opts:
                         st.info("All rows already matched Country Billing standard — original billing kept.")
+
+        for idx, item in enumerate(results_bp):
+            _render_bp_card_frag(idx, item)
 
 
 # Sidebar already mounted at top
@@ -6748,6 +7050,10 @@ def _apply_vendor_missing_date(item, picked_date):
     gc.collect()
 
 
+_st_vendor_frag = getattr(st, "fragment", None) or getattr(st, "experimental_fragment", None) or (lambda fn: fn)
+
+
+@_st_vendor_frag
 def render_executive_deck_card(idx, item, is_single=False):
     out_name = re.sub(r'\bupdated\b', 'Updated', str(item["filename"]), flags=re.IGNORECASE)
     cached_p = item.get("cached_path") or os.path.join(OUTPUT_DIR, out_name)
@@ -7002,7 +7308,21 @@ def render_executive_deck_card(idx, item, is_single=False):
 if st.session_state.processed_results:
     results = st.session_state.processed_results
     elapsed_sec = st.session_state.get("elapsed_time")
-    
+
+    _v_clean = sum(int((r.get("stats") or {}).get("final_clean_rows", r.get("rows_count", 0)) or 0) for r in results)
+    _v_filtered = sum(int((r.get("stats") or {}).get("qc_excluded", 0) or 0) + int((r.get("stats") or {}).get("nanp_excluded", 0) or 0) for r in results)
+    _v_minus1 = sum(int((r.get("stats") or {}).get("rates_minus1_count", 0) or 0) for r in results)
+    _v_mm = sum(len(r.get("mismatches") or []) for r in results)
+    st.markdown(
+        f'<div class="th-kpi-strip">'
+        f'<div class="th-kpi-pill is-ok"><span class="th-kpi-pill-lbl">Clean Output</span><span class="th-kpi-pill-val">{_v_clean:,}</span></div>'
+        f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">QC + NANP Removed</span><span class="th-kpi-pill-val">{_v_filtered:,}</span></div>'
+        f'<div class="th-kpi-pill"><span class="th-kpi-pill-lbl">Rates Set -1</span><span class="th-kpi-pill-val">{_v_minus1:,}</span></div>'
+        f'<div class="th-kpi-pill {"is-warn" if _v_mm > 0 else "is-ok"}"><span class="th-kpi-pill-lbl">Billing Mismatch</span><span class="th-kpi-pill-val">{_v_mm:,}</span></div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
     st.markdown("---")
     col_hdr, col_clr = st.columns([3.8, 1.2])
     with col_hdr:

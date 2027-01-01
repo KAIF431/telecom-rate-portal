@@ -232,11 +232,14 @@ def test_all_6_sheet_replacements_propagate():
             cmap = json.load(f_cm)
         assert cmap.get("999771") == "ZzzProofTestCC", "master_code_map.json did not rebuild on CC replacement"
         # Extract get_master_reference_df & get_master_code_map from web_app AST and verify live reload
+        import tempfile as _tf
         src = open("web_app.py", encoding="utf-8").read()
         mod = ast.parse(src)
-        ns = {"__file__": os.path.abspath("web_app.py"), "os": os, "pd": pd, "bm": bm, "_MASTER_SHEETS_CACHE": {}, "_master_code_map_cache": None, "_master_code_map_sig": None}
+        ns = {"__file__": os.path.abspath("web_app.py"), "os": os, "pd": pd, "bm": bm,
+              "_BINARY_SHEET_CACHE_DIR": os.path.join(_tf.gettempdir(), "th_sheet_cache_test_v1"),
+              "_MASTER_SHEETS_CACHE": {}, "_master_code_map_cache": None, "_master_code_map_sig": None}
         for n in mod.body:
-            if isinstance(n, ast.FunctionDef) and n.name in ("_read_excel_fast", "get_master_reference_df", "get_master_code_map"):
+            if isinstance(n, ast.FunctionDef) and n.name in ("_read_excel_fast", "_load_master_excel_with_binary_cache", "get_master_reference_df", "get_master_code_map"):
                 exec(compile(ast.Module(body=[n], type_ignores=[]), "web_app.py", "exec"), ns)
         assert "ZzzProofTestCC" in ns["get_master_reference_df"]("CC")["Summary"].values
         assert ns["get_master_code_map"]().get("999771") == "ZzzProofTestCC"
@@ -1027,11 +1030,11 @@ def test_audit_fix_regressions():
     print("[PASS] 16. Audit fixes (whole-word matching, blank rates, safe names, Billing email name, vendor dates, Auto-Email) verified.")
 
 
-def test_customer_deck_no_name_prefix_and_custom_only_base_rate():
+def test_customer_deck_no_name_prefix_and_base_rate_removed():
     import logging as _logging, time as _time
     src = open("web_app.py", encoding="utf-8").read()
     mod = ast.parse(src)
-    assert '"💰 No Base Rate Set"' in src, "Missing 'No Base Rate Set' button label when country has no custom base rate!"
+    assert "_render_customer_base_rate_popover" not in src, "Customer Portal Base Rate UI option should be removed!"
 
     _MOBILE_RE = re.compile(r'\b(?:mobile|cell|mob|cellular|wireless)\b')
     _TIERED_REGEX_CACHE = {}
@@ -1075,17 +1078,10 @@ def test_customer_deck_no_name_prefix_and_custom_only_base_rate():
     assert res["filename"] == "quickcom - Teloz(Customer cc) Various dec kaif.xlsx", f"Unexpected Customer filename: {res}"
     assert not res["filename"].lower().startswith("name"), f"Name- prefix leaked: {res['filename']}"
 
-    # 2. Custom-only Base Rate lookup: returns ONLY matching custom base rate (no CC/CLI 10-row dump!)
-    rows_gh, act_gh, miss_gh = ns["get_filtered_base_rate_rows_for_dests"]([{"dest": "Ghana", "scope": "🌐 All"}])
-    assert rows_gh == [] and act_gh == ["Ghana"] and miss_gh == ["Ghana"], f"Non-custom country should show No Base Rate Set, got {rows_gh}"
-
-    rows_af, _, miss_af = ns["get_filtered_base_rate_rows_for_dests"]([{"dest": "Afghanistan", "scope": "🌐 All"}])
-    assert len(rows_af) == 1 and rows_af[0]["Country"] == "Afghanistan" and miss_af == [], f"Expected single Afghanistan row, got {rows_af}"
-
-    rows_au_fix, _, _ = ns["get_filtered_base_rate_rows_for_dests"]([{"dest": "Australia", "scope": "🔒 Fixed"}])
-    assert len(rows_au_fix) == 1 and rows_au_fix[0]["Country"] == "Australia Fix", f"Expected single Australia Fix row, got {rows_au_fix}"
-
-    print("[PASS] 17. Customer no-'Name-' filename preservation & custom-only Base Rate ('No Base Rate Set') verified.")
+    # 2. Check Customer conflict & diff helper + Undo snapshot + removal of Base Rate button
+    assert "_detect_customer_conflicts_and_diff" in src and "_save_cust_undo_snapshot" in src and "cust_undo_last_btn" in src
+    assert "_load_master_excel_with_binary_cache" in src and "smtp_password=smtp_pw_snap" in src
+    print("[PASS] 17. Customer no-'Name-' filename, Undo/Conflict/Diff, Binary Cache, & Base Rate removal verified.")
 
 
 def test_billing_portal_keeps_vendor_dates():
@@ -1710,6 +1706,12 @@ def test_team_chat_noise_stripping_and_declutter_v25():
     assert all(os.path.exists(os.path.join(root_dir, "static", fn)) for fn in ("icon-192.png", "icon-512.png", "apple-touch-icon.png", "th-icon-192-v6.png", "th-icon-512-v6.png", "th-maskable-192-v6.png", "th-maskable-512-v6.png", "th-apple-icon-v6.png", "favicon.svg", "manifest.json")), "PWA static assets missing"
     assert "_inject_runtime_pwa_head" in wa_src and "th-pwa-logo-v6" in wa_src and "100dvh" in wa_src and 'header[data-testid="stHeader"]::after' in wa_src, "TH logo favicon / PWA manifest / mobile app layout missing"
     assert "_load_brand_logo_uri" in wa_src and "logo-96.png" in wa_src and "logo-96.png" in tc_src and "syncParentLayout" in tc_src, "Canva Logo 1 uniform integration or composer viewport fit missing"
+    # 2b) Pro upgrades assertions (TH Connect + Auto-Email Audit + KPIs + Speed)
+    assert "updateUnreadBadges" in tc_src and "peer-online-dot" in tc_src and "msg-doc-badge" in tc_src, "TH Connect live badges, online dot, or rich file cards missing"
+    assert "msg-mention" in tc_src and "looksLikeRateTable" in tc_src and "saveDraft" in tc_src and "dnd-toggle-btn" in tc_src, "TH Connect mention/rate-table/draft/DND missing"
+    assert "quick-switch-modal" in tc_src and "search-filter-pills" in tc_src and "unread-divider" in tc_src and "el.classList.toggle('zoomed')" in tc_src, "TH Connect Ctrl+K / search filters / unread divider / zoom lightbox missing"
+    assert "th-kpi-strip" in wa_src and "get_email_health_summary" in wa_src and "get_recent_audit_events" in wa_src, "KPI strip or Auto-Email Audit Log missing"
+    assert "_RECONCILED_STAT_KEY" in open(os.path.join(root_dir, "billing_manager.py"), encoding="utf-8").read(), "Billing reconcile fast stat guard missing"
     _r_u, _h_u = _tc._load_team_roster_and_hidden_handles(exclude_username="testuser", viewer_role="user")
     _r_a, _h_a = _tc._load_team_roster_and_hidden_handles(exclude_username="kaif", viewer_role="super_admin")
     assert "th_kaif" in _h_u and _h_a == [], f"Hidden admin handles mismatch: user={_h_u}, super_admin={_h_a}"
@@ -1788,7 +1790,7 @@ if __name__ == "__main__":
     test_header_detection_by_content()
     test_receiver_email_survives_deploy_and_scheduler()
     test_audit_fix_regressions()
-    test_customer_deck_no_name_prefix_and_custom_only_base_rate()
+    test_customer_deck_no_name_prefix_and_base_rate_removed()
     test_billing_portal_keeps_vendor_dates()
     test_sheet_sync_keeps_links_identical()
     test_sheet_card_last_updated_line()

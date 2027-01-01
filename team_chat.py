@@ -250,8 +250,8 @@ html, body {{
 }}
 [data-theme="dark"] .chat-welcome {{ background: #0B1220; }}
 .welcome-card {{
-  max-width: 340px; width: 100%; padding: 12px; border-radius: 0;
-  background: transparent; border: none; box-shadow: none;
+  max-width: 380px; width: 100%; padding: 24px 22px; border-radius: 16px;
+  background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--shadow);
   text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
 }}
 .welcome-emblem {{
@@ -329,6 +329,11 @@ html, body {{
   background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 700;
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}}
+.avatar-wrap {{ position: relative; display: inline-flex; flex-shrink: 0; }}
+.peer-online-dot {{
+  position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%;
+  background: #10B981; border: 2px solid var(--bg-card); box-shadow: 0 0 0 1px rgba(16,185,129,0.25);
 }}
 .sidebar-chat-item {{
   width: 100%; display: flex; align-items: center; gap: 11px; padding: 9px 11px;
@@ -434,6 +439,61 @@ html, body {{
   width: 0; overflow: hidden; padding: 0; opacity: 0; transition: width 0.14s, opacity 0.14s;
 }}
 .msg-bubble:hover .msg-actions-trigger, .msg-actions-trigger:focus {{ width: 16px; opacity: 0.95; padding: 0 2px; }}
+@media (hover: none), (pointer: coarse) {{
+  .msg-actions-trigger {{ width: 18px; opacity: 0.72; padding: 0 2px; }}
+}}
+.unread-divider {{
+  align-self: stretch; display: flex; align-items: center; gap: 10px; margin: 10px 0 6px;
+  color: var(--accent); font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}}
+.unread-divider::before, .unread-divider::after {{
+  content: ""; flex: 1; height: 1px; background: rgba(14, 116, 144, 0.35);
+}}
+.msg-mention {{
+  background: rgba(14, 116, 144, 0.16); color: var(--accent); font-weight: 700;
+  padding: 0 5px; border-radius: 5px;
+}}
+.msg-row.sent .msg-mention {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
+.msg-mention.mine {{ outline: 1px solid rgba(56, 189, 248, 0.65); }}
+.msg-rate-wrap {{
+  position: relative; margin: 4px 0; border-radius: 10px; overflow: hidden;
+  background: rgba(15, 23, 42, 0.08); border: 1px solid rgba(148, 163, 184, 0.28);
+}}
+.msg-row.sent .msg-rate-wrap {{ background: rgba(0, 0, 0, 0.22); border-color: rgba(255, 255, 255, 0.22); }}
+.msg-rate-block {{
+  margin: 0; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem; line-height: 1.45; overflow-x: auto; white-space: pre; color: inherit;
+}}
+.msg-rate-copy-btn {{
+  position: absolute; top: 5px; right: 5px; font-size: 0.68rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border-color);
+  background: var(--bg-card); color: var(--text-main); cursor: pointer; opacity: 0.9;
+}}
+.msg-rate-copy-btn:hover {{ opacity: 1; border-color: var(--accent); }}
+.msg-doc-badge {{
+  font-size: 0.63rem; font-weight: 800; padding: 1px 6px; border-radius: 5px;
+  text-transform: uppercase; letter-spacing: 0.04em; background: rgba(14, 116, 144, 0.2); color: inherit; flex-shrink: 0;
+}}
+.msg-doc-meta {{ font-size: 0.69rem; opacity: 0.78; font-weight: 500; display: block; margin-top: 1px; }}
+.msg-doc-dl {{
+  width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.18); opacity: 0.88;
+}}
+.msg-row.received .msg-doc-dl {{ background: #E2E8F0; color: #0E7490; }}
+[data-theme="dark"] .msg-row.received .msg-doc-dl {{ background: #0F172A; color: #38BDF8; }}
+.search-filter-pills {{ display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }}
+.search-filter-pill {{
+  border: 1px solid var(--border-color); background: var(--bg-elevated); color: var(--text-muted);
+  font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}}
+.search-filter-pill.active {{ background: var(--primary); color: #fff; border-color: var(--primary); }}
+.media-container img {{ transition: transform 0.18s ease; cursor: zoom-in; }}
+.media-container img.zoomed {{ transform: scale(1.85); cursor: zoom-out; }}
+.quick-switch-hint {{
+  font-size: 0.68rem; font-weight: 600; color: var(--text-muted); padding: 1px 6px;
+  border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-elevated);
+}}
 .msg-tick {{ display: inline-flex; align-items: center; vertical-align: middle; margin-left: 3px; color: #94A3B8; flex-shrink: 0; overflow: visible; }}
 .msg-tick.read {{ color: #0284C7; }}
 .msg-row.sent .msg-tick {{ color: rgba(255, 255, 255, 0.78); }}
@@ -782,6 +842,7 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
             <h2>Select a conversation</h2>
             <p class="welcome-hint">Choose a teammate from Chats or start a new chat below</p>
             <div class="welcome-online-chips hidden" id="welcome-online-chips"></div>
+            <div class="welcome-unread-list hidden" id="welcome-unread-list"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
               <button type="button" class="btn btn-primary btn-sm" id="welcome-new-chat-btn">+ New Chat</button>
               <button type="button" class="btn btn-secondary btn-sm" id="welcome-saved-btn">★ Saved Notes</button>
@@ -807,6 +868,12 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
               </div>
             </div>
             <div class="chat-header-actions">
+              <button type="button" class="btn-icon" id="quick-switch-btn" title="Quick Jump (Ctrl+K)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </button>
+              <button type="button" class="btn-icon" id="dnd-toggle-btn" title="Sound / DND Toggle">
+                <svg id="dnd-bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              </button>
               <button type="button" class="btn-icon" id="privacy-btn" title="Office Privacy Shield (Alt+P)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
               </button>
@@ -986,7 +1053,8 @@ dialog.modal.modal-full {{ width: 96vw; max-width: 900px; background: #000; }}
 
   <dialog class="modal" id="starred-modal"><div class="modal-card"><header class="modal-header"><h2>Starred Messages</h2><button type="button" class="btn-icon modal-close-btn" data-close="starred-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><ul class="pinned-list" id="starred-list"></ul><p class="empty-state hidden" id="starred-empty">No starred messages</p></div></div></dialog>
   <dialog class="modal" id="pinned-modal"><div class="modal-card"><header class="modal-header"><h2>Pinned Messages</h2><button type="button" class="btn-icon modal-close-btn" data-close="pinned-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><ul class="pinned-list" id="pinned-list"></ul><p class="empty-state hidden" id="pinned-empty">No pinned messages</p></div></div></dialog>
-  <dialog class="modal" id="search-modal"><div class="modal-card"><header class="modal-header"><h2>Search Messages</h2><button type="button" class="btn-icon modal-close-btn" data-close="search-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><div class="search-input-wrapper"><input type="search" id="search-input" placeholder="Search messages..." autocomplete="off"></div><label class="view-once-toggle" style="margin:6px 0;"><input type="checkbox" id="search-scope-global"><span>Search across all chats (Global Search)</span></label><ul class="search-results" id="search-results"></ul><p class="empty-state hidden" id="search-empty">No results found</p></div></div></dialog>
+  <dialog class="modal" id="search-modal"><div class="modal-card"><header class="modal-header"><h2>Search Messages</h2><button type="button" class="btn-icon modal-close-btn" data-close="search-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><div class="search-input-wrapper"><input type="search" id="search-input" placeholder="Search messages or filenames..." autocomplete="off"></div><div class="search-filter-pills" id="search-filter-pills"><button type="button" class="search-filter-pill active" data-filter="all">All</button><button type="button" class="search-filter-pill" data-filter="docs">Docs / Sheets</button><button type="button" class="search-filter-pill" data-filter="images">Images</button><button type="button" class="search-filter-pill" data-filter="text">Text</button></div><label class="view-once-toggle" style="margin:6px 0;"><input type="checkbox" id="search-scope-global"><span>Search across all chats (Global Search)</span></label><ul class="search-results" id="search-results"></ul><p class="empty-state hidden" id="search-empty">No results found</p></div></div></dialog>
+  <dialog class="modal" id="quick-switch-modal"><div class="modal-card"><header class="modal-header"><h2>Quick Switch Chat <span class="quick-switch-hint">Ctrl+K</span></h2><button type="button" class="btn-icon modal-close-btn" data-close="quick-switch-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><div class="search-input-wrapper"><input type="search" id="quick-switch-input" placeholder="Type teammate or group name..." autocomplete="off"></div><ul class="modal-list" id="quick-switch-list"></ul></div></div></dialog>
   <dialog class="modal modal-full" id="media-modal"><div class="media-modal-actions"><button type="button" class="btn-icon media-modal-btn" id="media-copy-btn" title="Copy Image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><button type="button" class="btn-icon media-modal-btn" id="media-download-btn" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></button><button type="button" class="btn-icon modal-close-btn media-modal-btn" data-close="media-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div><div class="media-container" id="media-container"></div></dialog>
   <dialog class="modal" id="media-send-modal"><div class="modal-card"><header class="modal-header"><h2>Send Media</h2><button type="button" class="btn-icon" id="media-send-cancel-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body"><div class="media-send-preview" id="media-send-preview"></div><div class="media-edit-toolbar hidden" id="media-edit-toolbar"><button type="button" class="btn btn-secondary btn-sm" id="media-rotate-btn">Rotate 90°</button><button type="button" class="btn btn-secondary btn-sm" id="media-blur-btn">Blur Pen</button><button type="button" class="btn btn-secondary btn-sm" id="media-crop-apply-btn">Crop</button><button type="button" class="btn btn-secondary btn-sm" id="media-crop-reset-btn">Reset</button><label class="view-once-toggle"><input type="checkbox" id="media-view-once-chk"><span>View Once (1)</span></label></div><div class="form-group" style="margin-top:12px;margin-bottom:12px;"><input type="text" id="media-caption-input" placeholder="Add a caption (optional)..." maxlength="1000" autocomplete="off"></div><div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary btn-sm" id="media-send-cancel">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="media-send-confirm">Send</button></div></div></div></dialog>
   <dialog class="modal" id="msg-info-modal"><div class="modal-card"><header class="modal-header"><h2>Message Info</h2><button type="button" class="btn-icon modal-close-btn" data-close="msg-info-modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="modal-body" id="msg-info-body"></div></div></dialog>
@@ -1284,6 +1352,26 @@ function toMillis(ts) {{
   return Number.isFinite(n) ? n : 0;
 }}
 function escapeHtml(str) {{ const div = document.createElement('div'); div.textContent = str == null ? '' : String(str); return div.innerHTML; }}
+function formatFileSize(bytes) {{
+  const b = Number(bytes || 0);
+  if (!Number.isFinite(b) || b <= 0) return '';
+  if (b < 1024) return `${{b}} B`;
+  if (b < 1048576) return `${{(b / 1024).toFixed(b < 10240 ? 1 : 0)}} KB`;
+  return `${{(b / 1048576).toFixed(2)}} MB`;
+}}
+function getFileExtLabel(name, url) {{
+  const src = String(name || url || '').split('?')[0];
+  const m = src.match(/\\.([a-z0-9]{{1,6}})$/i);
+  return m ? m[1].toUpperCase() : 'FILE';
+}}
+function looksLikeRateTable(text) {{
+  const lines = String(text || '').trim().split(/\\r?\\n/).filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return false;
+  const delimLines = lines.filter((l) => l.includes('|') || l.includes('\\t')).length;
+  if (delimLines >= 2) return true;
+  const rateLines = lines.filter((l) => /^[a-z0-9+\\s()._-]{{2,}}\\s+[-–:|]?\\s*\\$?\\d+\\.\\d{{2,6}}/i.test(l.trim())).length;
+  return rateLines >= 2;
+}}
 function tickSvg(isDelivered, isPending = false) {{
   if (isPending) {{
     return '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6"></circle><polyline points="8 4.8 8 8 10.2 9.4"></polyline></svg>';
@@ -1309,9 +1397,77 @@ const chatEngine = {{
   replyTo: null, editingMsgId: null, activeContextMsgId: null,
   peerUnsubs: {{}}, groupUnsubs: {{}},
   chatUnreadMap: {{}}, knownLastMsgMap: {{}},
-  sidebarSearch: '', sidebarTab: 'all',
+  sidebarSearch: '', sidebarTab: 'all', searchFilter: 'all',
   userPrefs: {{ pinnedChats: {{}}, starredMessages: {{}}, manualUnread: {{}}, autoClearClipboard: false, mutedChats: {{}}, chatThemes: {{}}, scheduledMessages: {{}}, clearedChats: {{}} }},
   myProfile: {{ dpUrl: '', dpPrivacy: 'all', bio: '' }},
+
+  saveDraft(cid, val) {{
+    if (!cid || !this.currentUser?.uid) return;
+    try {{
+      const k = `th_draft_${{this.currentUser.uid}}_${{cid}}`;
+      if (val && val.trim()) localStorage.setItem(k, val);
+      else localStorage.removeItem(k);
+    }} catch {{}}
+  }},
+  loadDraft(cid) {{
+    if (!cid || !this.currentUser?.uid) return '';
+    try {{ return localStorage.getItem(`th_draft_${{this.currentUser.uid}}_${{cid}}`) || ''; }} catch {{ return ''; }}
+  }},
+  syncDndButtonUi() {{
+    const isDnd = localStorage.getItem('th-chat-dnd') === '1';
+    const btn = document.getElementById('dnd-toggle-btn');
+    const ic = document.getElementById('dnd-bell-icon');
+    if (btn) {{
+      btn.title = isDnd ? 'Sound Muted (DND) — click to unmute' : 'Sound ON — click to mute (DND)';
+      btn.classList.toggle('privacy-active', isDnd);
+    }}
+    if (ic) {{
+      ic.innerHTML = isDnd
+        ? '<path d="M13.73 21a2 2 0 0 1-3.46 0"></path><path d="M18.63 13A17.89 17.89 0 0 1 18 8"></path><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"></path><path d="M18 8a6 6 0 0 0-9.33-5"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+        : '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path>';
+    }}
+  }},
+  updateUnreadBadges() {{
+    try {{
+      const myUid = this.currentUser?.uid;
+      if (!myUid) return;
+      const all = [...(this.peers || []), ...(this.groups || [])];
+      let totalUnread = 0;
+      all.forEach((p) => {{
+        const cid = p.chatId || getChatId(myUid, p.uid);
+        const clearedAt = Number(this.userPrefs?.clearedChats?.[cid] || 0);
+        const effLastMsg = (clearedAt > 0 && toMillis(p.lastMessageTime) <= clearedAt) ? '' : (p.lastMessage || '');
+        const isSent = p.lastMessageSender === myUid;
+        const hasUnread = Boolean(this.userPrefs?.manualUnread?.[cid]) || (Number(this.chatUnreadMap[cid] || 0) > 0) || (!isSent && Boolean(effLastMsg) && !hasUid(p.lastMessageReadBy, myUid));
+        if (hasUnread) totalUnread += Math.max(1, Number(this.chatUnreadMap[cid] || 0));
+      }});
+      const pDoc = window.parent?.document;
+      if (!pDoc) return;
+      const baseTitle = 'Telecom Hub';
+      pDoc.title = totalUnread > 0 ? `(${{totalUnread}}) ${{baseTitle}}` : baseTitle;
+      const radios = pDoc.querySelectorAll('section[data-testid="stSidebar"] div[role="radiogroup"] label');
+      radios.forEach((lbl) => {{
+        const pEl = lbl.querySelector('p') || lbl;
+        const rawTxt = (pEl.textContent || '').trim();
+        if (!rawTxt.startsWith('TH Connect')) return;
+        let b = lbl.querySelector('.th-sb-unread-pill');
+        if (totalUnread > 0) {{
+          if (!b) {{
+            b = pDoc.createElement('span');
+            b.className = 'th-sb-unread-pill';
+            b.style.cssText = 'margin-left:auto;background:#0E7490;color:#fff;font-size:0.7rem;font-weight:800;min-width:20px;height:18px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;';
+            pEl.style.display = 'flex';
+            pEl.style.alignItems = 'center';
+            pEl.style.width = '100%';
+            pEl.appendChild(b);
+          }}
+          b.textContent = String(totalUnread);
+        }} else if (b) {{
+          b.remove();
+        }}
+      }});
+    }} catch {{}}
+  }},
 
   setAvatarContent(el, name, dpUrl, dpPrivacy) {{
     if (!el) return;
@@ -1326,7 +1482,7 @@ const chatEngine = {{
       el.appendChild(img);
     }} else {{ el.textContent = initial; }}
   }},
-  init() {{ this.bindUIEvents(); this.renderEmojiGrid('smileys'); }},
+  init() {{ this.bindUIEvents(); this.renderEmojiGrid('smileys'); this.syncDndButtonUi(); }},
   showScreen(screenId) {{
     document.getElementById('boot-splash')?.classList.add('hidden');
     ['auth-screen', 'register-screen', 'chat-screen'].forEach((id) => {{ document.getElementById(id)?.classList.toggle('hidden', id !== screenId); }});
@@ -1738,8 +1894,16 @@ const chatEngine = {{
         const pinBadge = pinnedMap[p.uid] ? '<span class="sidebar-pin-badge">📌</span>' : '';
         const previewTxt = p.isTyping ? '<span style="color:var(--accent);font-weight:600;">typing...</span>' : escapeHtml(effLastMsg || (p.isGroup ? 'Group chat' : 'Say hello'));
         const tickHtml = isSent && effLastMsg ? `<span class="msg-tick ${{isRead ? 'read' : ''}}">${{tickSvg(isDelivered, false)}}</span> ` : '';
-        meta.innerHTML = `<div class="sidebar-chat-row"><span class="sidebar-chat-name">${{pinBadge}}${{escapeHtml(this.getPeerName(p))}}</span><span class="sidebar-chat-time">${{this.formatSidebarTime(p.lastMessageTime)}}</span></div><div class="sidebar-chat-row"><span class="sidebar-chat-preview">${{tickHtml}}${{previewTxt}}</span>${{unread ? '<span class="unread-badge">1</span>' : ''}}</div>`;
-        btn.appendChild(av); btn.appendChild(meta);
+        meta.innerHTML = `<div class="sidebar-chat-row"><span class="sidebar-chat-name">${{pinBadge}}${{escapeHtml(this.getPeerName(p))}}</span><span class="sidebar-chat-time">${{this.formatSidebarTime(p.lastMessageTime)}}</span></div><div class="sidebar-chat-row"><span class="sidebar-chat-preview">${{tickHtml}}${{previewTxt}}</span>${{unread ? `<span class="unread-badge">${{Math.max(1, Number(this.chatUnreadMap[cid] || 0))}}</span>` : ''}}</div>`;
+        const avWrap = document.createElement('div');
+        avWrap.className = 'avatar-wrap';
+        avWrap.appendChild(av);
+        if (!p.isGroup && !p.isSelf && !isPresenceHiddenForPeer(p) && isPeerCurrentlyOnline(p)) {{
+          const dot = document.createElement('span');
+          dot.className = 'peer-online-dot';
+          avWrap.appendChild(dot);
+        }}
+        btn.appendChild(avWrap); btn.appendChild(meta);
         btn.onclick = () => this.openChatWith(p);
         list.appendChild(btn);
       }});
@@ -1788,10 +1952,11 @@ const chatEngine = {{
       if (targetPeer) setTimeout(() => {{ if (!this.currentChatId) this.openChatWith(targetPeer); }}, 0);
     }}
     this.renderWelcomeDashboard();
+    this.updateUnreadBadges();
   }},
   renderWelcomeDashboard() {{
     const box = document.getElementById('welcome-online-chips');
-    const onlinePeers = (this.peers || []).filter((p) => isPeerCurrentlyOnline(p));
+    const onlinePeers = (this.peers || []).filter((p) => !isPresenceHiddenForPeer(p) && isPeerCurrentlyOnline(p));
     if (box) {{
       box.innerHTML = '';
       box.classList.toggle('hidden', onlinePeers.length === 0);
@@ -1803,20 +1968,19 @@ const chatEngine = {{
     const myUid = this.currentUser?.uid, allPeers = [...(this.peers || []), ...(this.groups || [])];
     const unreadPeers = allPeers.filter((p) => {{
       const cid = p.chatId || getChatId(myUid, p.uid), isSent = p.lastMessageSender === myUid;
-      return Boolean(this.userPrefs?.manualUnread?.[cid]) || (this.chatUnreadMap[cid] > 0) || (!isSent && p.lastMessage && !hasUid(p.lastMessageReadBy, myUid));
+      const clearedAt = Number(this.userPrefs?.clearedChats?.[cid] || 0);
+      const effLastMsg = (clearedAt > 0 && toMillis(p.lastMessageTime) <= clearedAt) ? '' : (p.lastMessage || '');
+      return Boolean(this.userPrefs?.manualUnread?.[cid]) || (Number(this.chatUnreadMap[cid] || 0) > 0) || (!isSent && Boolean(effLastMsg) && !hasUid(p.lastMessageReadBy, myUid));
     }});
-    const setStat = (id, v) => {{ const el = document.getElementById(id); if (el) el.textContent = String(v); }};
-    setStat('stat-chats-count', allPeers.length);
-    setStat('stat-unread-count', unreadPeers.length);
-    setStat('stat-online-count', onlinePeers.length);
-    setStat('stat-starred-count', Object.keys(this.userPrefs?.starredMessages || {{}}).length);
     const unreadBox = document.getElementById('welcome-unread-list');
     if (unreadBox) {{
       unreadBox.innerHTML = '';
       unreadBox.classList.toggle('hidden', unreadPeers.length === 0);
       unreadPeers.slice(0, 3).forEach((p) => {{
+        const cid = p.chatId || getChatId(myUid, p.uid);
+        const cnt = Math.max(1, Number(this.chatUnreadMap[cid] || 0));
         const r = document.createElement('button'); r.type = 'button'; r.className = 'welcome-unread-chip';
-        r.innerHTML = `<span><strong>${{escapeHtml(this.getPeerName(p))}}</strong> · ${{escapeHtml((p.lastMessage || 'New message').slice(0, 32))}}</span><span class="unread-badge">1</span>`;
+        r.innerHTML = `<span><strong>${{escapeHtml(this.getPeerName(p))}}</strong> · ${{escapeHtml((p.lastMessage || 'New message').slice(0, 32))}}</span><span class="unread-badge">${{cnt}}</span>`;
         r.onclick = () => this.openChatWith(p); unreadBox.appendChild(r);
       }});
     }}
@@ -1828,7 +1992,18 @@ const chatEngine = {{
     if (avatarEl) {{ if (peer.isSelf) avatarEl.textContent = '★'; else this.setAvatarContent(avatarEl, dName, peer.dpUrl, peer.dpPrivacy); }}
     if (statusEl) {{
       if (peer.isSelf) {{ statusEl.textContent = 'Personal Saved Notes'; statusEl.classList.remove('online'); return; }}
-      if (peer.isGroup) {{ statusEl.textContent = `Private Group · ${{Object.keys(peer.members || {{}}).filter((k) => peer.members[k]).length}} members`; statusEl.classList.remove('online'); return; }}
+      if (peer.isGroup) {{
+        const activeUids = Object.keys(peer.members || {{}}).filter((k) => peer.members[k]);
+        const sampleNames = activeUids.slice(0, 3).map((uid) => {{
+          if (uid === this.currentUser?.uid) return 'You';
+          const f = (this.peers || []).find((x) => x.uid === uid);
+          return f ? this.getPeerName(f) : '';
+        }}).filter(Boolean);
+        const tail = sampleNames.length ? ` · ${{sampleNames.join(', ')}}${{activeUids.length > 3 ? ` +${{activeUids.length - 3}}` : ''}}` : '';
+        statusEl.textContent = `${{activeUids.length}} members${{tail}}`;
+        statusEl.classList.remove('online');
+        return;
+      }}
       if (isPresenceHiddenForPeer(peer)) {{
         statusEl.textContent = 'Team Member';
         statusEl.classList.remove('online');
@@ -1842,6 +2017,8 @@ const chatEngine = {{
     }}
   }},
   closeChat() {{
+    const _mi = document.getElementById('message-input');
+    if (this.currentChatId && _mi) this.saveDraft(this.currentChatId, _mi.value);
     this.sendPresence(false);
     clearInterval(this.presenceTimer); this.presenceTimer = null;
     if (this.unsubChat) {{ this.unsubChat(); this.unsubChat = null; }}
@@ -1849,7 +2026,9 @@ const chatEngine = {{
     this.clearReplyOrEdit();
     this._autoOpenedOnce = true;
     try {{ if (this.currentUser?.uid) localStorage.removeItem(`th_connect_last_chat_${{this.currentUser.uid}}`); }} catch {{}}
-    this.currentPeer = null; this.currentChatId = null; this.messages = [];
+    this.currentPeer = null; this.currentChatId = null; this.messages = []; this._firstUnreadMsgId = null;
+    if (_mi) {{ _mi.value = ''; _mi.style.height = 'auto'; }}
+    document.getElementById('send-btn') && (document.getElementById('send-btn').disabled = true);
     this.renderSidebarPeers();
     document.querySelector('.chat-shell')?.classList.add('no-chat-open');
     document.getElementById('chat-welcome')?.classList.remove('hidden');
@@ -1857,14 +2036,25 @@ const chatEngine = {{
   }},
   async openChatWith(peer) {{
     const me = this.currentUser; if (!me || !peer) return;
+    const _miPrev = document.getElementById('message-input');
+    if (this.currentChatId && _miPrev) this.saveDraft(this.currentChatId, _miPrev.value);
     document.querySelector('.chat-shell')?.classList.remove('no-chat-open');
     document.getElementById('chat-welcome')?.classList.add('hidden');
     document.getElementById('chat-active-view')?.classList.remove('hidden');
     this.currentPeer = peer; this.updatePeerHeader(peer);
     const chatId = peer.chatId || getChatId(me.uid, peer.uid);
     this.currentChatId = chatId;
+    this._firstUnreadMsgId = null;
     this._autoOpenedOnce = true;
     try {{ if (!peer.isSelf) localStorage.setItem(`th_connect_last_chat_${{me.uid}}`, chatId); }} catch {{}}
+    const _draftTxt = this.loadDraft(chatId);
+    if (_miPrev) {{
+      _miPrev.value = _draftTxt;
+      _miPrev.style.height = 'auto';
+      if (_draftTxt) _miPrev.style.height = `${{Math.min(_miPrev.scrollHeight, 110)}}px`;
+      const _sBtn = document.getElementById('send-btn');
+      if (_sBtn) _sBtn.disabled = !_draftTxt.trim();
+    }}
     delete this.chatUnreadMap[chatId];
     if (this.userPrefs?.manualUnread?.[chatId]) rtdbRemove(rtdbRef(rtdb, `rtUserPrefs/${{me.uid}}/manualUnread/${{chatId}}`)).catch(() => {{}});
     this.updatePinChatButton();
@@ -1905,6 +2095,10 @@ const chatEngine = {{
       this._rtLoaded = true;
       const _clAt = Number(this.userPrefs?.clearedChats?.[chatId] || 0);
       this.messages = _clAt > 0 ? this._rtMessages.filter((m) => toMillis(m.timestamp || m.clientTime) > _clAt) : this._rtMessages;
+      if (this.firstRenderForChat && this._firstUnreadMsgId == null) {{
+        const firstUn = this.messages.find((m) => !m.deleted && m.senderId !== me.uid && !hasUid(m.readBy, me.uid));
+        this._firstUnreadMsgId = firstUn ? firstUn.id : '';
+      }}
       if (this.messages.length > 0 && this.currentPeer && !this.currentPeer.isSelf && !this.currentPeer.isGroup) {{
         const last = this.messages[this.messages.length - 1];
         const metaObj = this._rtMetaByChatId?.[chatId] || {{}};
@@ -1940,6 +2134,12 @@ const chatEngine = {{
     listEl.innerHTML = '';
     let lastDate = '', prevSender = '';
     this.messages.forEach((msg) => {{
+      if (this._firstUnreadMsgId && msg.id === this._firstUnreadMsgId) {{
+        const uDiv = document.createElement('div');
+        uDiv.className = 'unread-divider';
+        uDiv.textContent = 'Unread Messages';
+        listEl.appendChild(uDiv);
+      }}
       const dLbl = this.formatDateLabel(msg.timestamp || msg.clientTime);
       if (dLbl && dLbl !== lastDate) {{
         lastDate = dLbl; prevSender = '';
@@ -1973,8 +2173,11 @@ const chatEngine = {{
         }} else if (msg.mediaType === 'video') {{
           const v = document.createElement('video'); v.src = msg.mediaUrl; v.controls = true; v.preload = 'metadata'; mw.appendChild(v);
         }} else if (msg.mediaType === 'file') {{
+          const extLbl = getFileExtLabel(msg.fileName, msg.mediaUrl);
+          const szLbl = formatFileSize(msg.fileSize);
           const a = document.createElement('a'); a.className = 'msg-doc-card'; a.href = msg.mediaUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
-          a.innerHTML = `<span class="msg-doc-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg></span><span class="msg-doc-name">${{escapeHtml(msg.fileName || 'Document')}}</span>`;
+          if (msg.fileName) a.setAttribute('download', msg.fileName);
+          a.innerHTML = `<span class="msg-doc-icon"><span class="msg-doc-badge">${{escapeHtml(extLbl)}}</span></span><span class="msg-doc-name">${{escapeHtml(msg.fileName || 'Document')}}${{szLbl ? `<span class="msg-doc-meta">${{escapeHtml(szLbl)}}</span>` : ''}}</span><span class="msg-doc-dl" title="Download"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span>`;
           mw.appendChild(a);
         }} else {{
           const im = document.createElement('img'); im.src = msg.mediaUrl; im.alt = 'Shared photo'; im.loading = 'lazy';
@@ -2022,6 +2225,13 @@ const chatEngine = {{
         trig.onclick = (e) => {{ e.stopPropagation(); this.openContextMenu(msg.id, e.clientX, e.clientY); }};
         meta.appendChild(trig);
         bubble.addEventListener('contextmenu', (e) => {{ e.preventDefault(); this.openContextMenu(msg.id, e.clientX, e.clientY); }});
+        let lpTimer = null;
+        bubble.addEventListener('touchstart', (e) => {{
+          if (e.touches.length !== 1) return;
+          const t = e.touches[0];
+          lpTimer = setTimeout(() => {{ this.openContextMenu(msg.id, t.clientX, t.clientY); }}, 420);
+        }}, {{ passive: true }});
+        ['touchmove', 'touchend', 'touchcancel'].forEach((ev) => bubble.addEventListener(ev, () => {{ if (lpTimer) {{ clearTimeout(lpTimer); lpTimer = null; }} }}, {{ passive: true }}));
       }}
       ir.appendChild(meta); bubble.appendChild(ir); row.appendChild(bubble);
       if (!msg.deleted && msg.reactions) {{
@@ -2040,12 +2250,20 @@ const chatEngine = {{
     if (wasNearBottom) {{ container.scrollTop = container.scrollHeight; }}
   }},
   appendFormattedSegment(parent, segment) {{
-    const tokenRe = /(\\|\\|[^|]+\\|\\||`[^`\\n]+`|(?<![\\w*])\\*[^*\\n]+\\*(?![\\w*])|(?<![\\w])_[^_\\n]+_(?![\\w])|(?<![\\w~])~[^~\\n]+~(?![\\w~]))/g;
+    const myHandle = toFbHandle(this.currentUser?.displayName || PORTAL_USER || '');
+    const tokenRe = /(\\|\\|[^|]+\\|\\||`[^`\\n]+`|(?<![\\w])@[a-zA-Z0-9_.-]{{2,24}}(?![\\w])|(?<![\\w*])\\*[^*\\n]+\\*(?![\\w*])|(?<![\\w])_[^_\\n]+_(?![\\w])|(?<![\\w~])~[^~\\n]+~(?![\\w~]))/g;
     let last = 0, m;
     while ((m = tokenRe.exec(segment)) !== null) {{
       if (m.index > last) parent.appendChild(document.createTextNode(segment.slice(last, m.index)));
       const tok = m[0]; let el;
       if (tok.startsWith('||') && tok.endsWith('||')) {{ el = document.createElement('span'); el.className = 'msg-spoiler'; el.textContent = tok.slice(2, -2); el.onclick = (e) => {{ e.stopPropagation(); el.classList.toggle('revealed'); }}; }}
+      else if (tok.startsWith('@')) {{
+        el = document.createElement('span');
+        const tagU = tok.slice(1).toLowerCase();
+        const isMe = Boolean(myHandle && (tagU === myHandle || tagU === String(PORTAL_USER || '').toLowerCase()));
+        el.className = `msg-mention ${{isMe ? 'mine' : ''}}`;
+        el.textContent = tok;
+      }}
       else if (tok.startsWith('*')) {{ el = document.createElement('strong'); el.textContent = tok.slice(1, -1); }}
       else if (tok.startsWith('_')) {{ el = document.createElement('em'); el.textContent = tok.slice(1, -1); }}
       else if (tok.startsWith('~')) {{ el = document.createElement('del'); el.textContent = tok.slice(1, -1); }}
@@ -2056,6 +2274,17 @@ const chatEngine = {{
     if (last < segment.length) parent.appendChild(document.createTextNode(segment.slice(last)));
   }},
   renderMessageTextWithLinks(containerEl, rawText) {{
+    if (looksLikeRateTable(rawText)) {{
+      const wrap = document.createElement('div'); wrap.className = 'msg-rate-wrap';
+      const pre = document.createElement('pre'); pre.className = 'msg-rate-block';
+      pre.textContent = rawText;
+      const cpBtn = document.createElement('button'); cpBtn.type = 'button'; cpBtn.className = 'msg-rate-copy-btn';
+      cpBtn.textContent = 'Copy';
+      cpBtn.onclick = (e) => {{ e.stopPropagation(); navigator.clipboard?.writeText(rawText).then(() => showToast('Rate table copied!')); }};
+      wrap.appendChild(cpBtn); wrap.appendChild(pre);
+      containerEl.appendChild(wrap);
+      return;
+    }}
     const urlRe = /(https?:\\/\\/[^\\s<>"']+)/gi;
     let last = 0, m; const urls = [];
     while ((m = urlRe.exec(rawText)) !== null) {{
@@ -2075,6 +2304,7 @@ const chatEngine = {{
   }},
   playNotifSound(overrideTone = '') {{
     try {{
+      if (!overrideTone && localStorage.getItem('th-chat-dnd') === '1') return;
       const tone = overrideTone || localStorage.getItem('th-chat-notif-sound') || 'chime';
       if (tone === 'mute') return;
       const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
@@ -2139,6 +2369,7 @@ const chatEngine = {{
     if (!text || !this.currentChatId || !this.currentUser) return;
     const myUid = this.currentUser.uid, cid = this.currentChatId;
     input.value = ''; input.style.height = 'auto'; document.getElementById('send-btn').disabled = true;
+    this.saveDraft(cid, '');
     if (this.editingMsgId) {{
       const mid = this.editingMsgId; this.clearReplyOrEdit();
       await rtdbUpdate(rtdbRef(rtdb, `rtMessages/${{cid}}/${{mid}}`), {{ text, edited: true }}).catch((e) => showToast(e.message));
@@ -2220,31 +2451,42 @@ const chatEngine = {{
     xhr.upload.onprogress = (e) => {{ if (e.lengthComputable) {{ const pct = Math.round((e.loaded / e.total) * 100); pl.textContent = `Uploading... ${{pct}}%`; pf.style.width = `${{pct}}%`; }} }};
     xhr.onload = async () => {{
       pw.classList.add('hidden'); pf.style.width = '0%';
-      if (xhr.status < 200 || xhr.status >= 300) {{ showToast('Upload failed.'); return; }}
-      const d = JSON.parse(xhr.responseText), mt = file.type.startsWith('video/') ? 'video' : (file.type.startsWith('image/') ? 'image' : 'file');
-      const cap = String(captionText || '').trim();
-      await Promise.all([
-        rtdbPush(rtdbRef(rtdb, `rtMessages/${{cid}}`), {{ senderId: myUid, senderName: myName, text: cap, mediaUrl: d.secure_url, mediaType: mt, fileName: mt === 'file' ? file.name : '', type: mt, viewOnce: mt === 'image' && viewOnce, timestamp: rtdbServerTimestamp(), clientTime: Date.now(), readBy: {{ [myUid]: true }}, reactions: {{}}, pinned: false, deleted: false, edited: false }}),
-        rtdbSet(rtdbRef(rtdb, `rtChatMeta/${{cid}}`), {{ lastMessage: viewOnce ? '1️⃣ View-once photo' : (cap || (mt === 'file' ? `📄 ${{file.name}}` : 'Sent media')), lastMessageSender: myUid, lastMessageReadBy: {{ [myUid]: true }}, lastMessageDeliveredTo: {{}}, lastMessageTime: rtdbServerTimestamp() }})
-      ]);
+      if (xhr.status < 200 || xhr.status >= 300) {{ showToast(`Upload failed (${{xhr.status}}). Please try again.`); return; }}
+      try {{
+        const d = JSON.parse(xhr.responseText);
+        if (!d.secure_url) {{ showToast('Upload failed: missing file URL.'); return; }}
+        const mt = file.type.startsWith('video/') ? 'video' : (file.type.startsWith('image/') ? 'image' : 'file');
+        const cap = String(captionText || '').trim();
+        await Promise.all([
+          rtdbPush(rtdbRef(rtdb, `rtMessages/${{cid}}`), {{ senderId: myUid, senderName: myName, text: cap, mediaUrl: d.secure_url, mediaType: mt, fileName: mt === 'file' ? file.name : '', fileSize: file.size || 0, type: mt, viewOnce: mt === 'image' && viewOnce, timestamp: rtdbServerTimestamp(), clientTime: Date.now(), readBy: {{ [myUid]: true }}, reactions: {{}}, pinned: false, deleted: false, edited: false }}),
+          rtdbSet(rtdbRef(rtdb, `rtChatMeta/${{cid}}`), {{ lastMessage: viewOnce ? '1️⃣ View-once photo' : (cap || (mt === 'file' ? `📄 ${{file.name}}` : 'Sent media')), lastMessageSender: myUid, lastMessageReadBy: {{ [myUid]: true }}, lastMessageDeliveredTo: {{}}, lastMessageTime: rtdbServerTimestamp() }})
+        ]);
+      }} catch (uErr) {{ showToast(`Upload error: ${{uErr?.message || 'failed'}}`); }}
     }};
-    xhr.onerror = () => {{ pw.classList.add('hidden'); showToast('Upload error'); }};
+    xhr.onerror = () => {{ pw.classList.add('hidden'); showToast('Upload error — check connection.'); }};
     xhr.send(fd);
   }},
   async uploadMultipleFiles(files) {{
     const cid = this.currentChatId, me = this.currentUser; if (!cid || !me) return;
+    let sentCnt = 0, failCnt = 0;
     for (const file of files) {{
-      if (file.size > MAX_MEDIA_BYTES) continue;
-      const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', cloudinaryConfig.uploadPreset); fd.append('folder', `telecomhub/${{cid}}`);
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${{cloudinaryConfig.cloudName}}/auto/upload`, {{ method: 'POST', body: fd }});
-      const d = await res.json(); if (!d.secure_url) continue;
-      const mt = file.type.startsWith('video/') ? 'video' : (file.type.startsWith('image/') ? 'image' : 'file');
-      await Promise.all([
-        rtdbPush(rtdbRef(rtdb, `rtMessages/${{cid}}`), {{ senderId: me.uid, senderName: stripThPrefix(me.displayName || 'User'), text: '', mediaUrl: d.secure_url, mediaType: mt, fileName: mt === 'file' ? file.name : '', type: mt, timestamp: rtdbServerTimestamp(), clientTime: Date.now(), readBy: {{ [me.uid]: true }}, reactions: {{}}, pinned: false, deleted: false, edited: false }}),
-        rtdbSet(rtdbRef(rtdb, `rtChatMeta/${{cid}}`), {{ lastMessage: mt === 'file' ? `📄 ${{file.name}}` : 'Sent media', lastMessageSender: me.uid, lastMessageReadBy: {{ [me.uid]: true }}, lastMessageDeliveredTo: {{}}, lastMessageTime: rtdbServerTimestamp() }})
-      ]);
+      if (file.size > MAX_MEDIA_BYTES) {{ failCnt++; continue; }}
+      try {{
+        const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', cloudinaryConfig.uploadPreset); fd.append('folder', `telecomhub/${{cid}}`);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${{cloudinaryConfig.cloudName}}/auto/upload`, {{ method: 'POST', body: fd }});
+        const d = await res.json();
+        if (!res.ok || !d.secure_url) {{ failCnt++; continue; }}
+        const mt = file.type.startsWith('video/') ? 'video' : (file.type.startsWith('image/') ? 'image' : 'file');
+        await Promise.all([
+          rtdbPush(rtdbRef(rtdb, `rtMessages/${{cid}}`), {{ senderId: me.uid, senderName: stripThPrefix(me.displayName || 'User'), text: '', mediaUrl: d.secure_url, mediaType: mt, fileName: mt === 'file' ? file.name : '', fileSize: file.size || 0, type: mt, timestamp: rtdbServerTimestamp(), clientTime: Date.now(), readBy: {{ [me.uid]: true }}, reactions: {{}}, pinned: false, deleted: false, edited: false }}),
+          rtdbSet(rtdbRef(rtdb, `rtChatMeta/${{cid}}`), {{ lastMessage: mt === 'file' ? `📄 ${{file.name}}` : 'Sent media', lastMessageSender: me.uid, lastMessageReadBy: {{ [me.uid]: true }}, lastMessageDeliveredTo: {{}}, lastMessageTime: rtdbServerTimestamp() }})
+        ]);
+        sentCnt++;
+      }} catch {{ failCnt++; }}
     }}
-    showToast('Files sent!');
+    if (failCnt > 0 && sentCnt === 0) showToast('File upload failed. Check size (<50MB) & connection.');
+    else if (failCnt > 0) showToast(`${{sentCnt}} sent, ${{failCnt}} failed.`);
+    else showToast('Files sent!');
   }},
   async toggleReaction(msgId, emoji) {{
     const msg = this.messages.find((m) => m.id === msgId); if (!msg || !this.currentUser || !this.currentChatId) return;
@@ -2305,8 +2547,14 @@ const chatEngine = {{
     document.getElementById('media-download-btn')?.classList.toggle('hidden', isVO);
     box.innerHTML = '';
     const el = document.createElement(type === 'video' ? 'video' : 'img'); el.src = url;
-    if (type === 'video') {{ el.controls = true; el.autoplay = true; }} else el.crossOrigin = 'anonymous';
-    box.appendChild(el); modal.showModal();
+    if (type === 'video') {{ el.controls = true; el.autoplay = true; }}
+    else {{
+      el.crossOrigin = 'anonymous';
+      el.onclick = (e) => {{ e.stopPropagation(); el.classList.toggle('zoomed'); }};
+    }}
+    box.appendChild(el);
+    modal.onclick = (e) => {{ if (e.target === modal || e.target === box) modal.close(); }};
+    modal.showModal();
     if (isVO && !meta?.isSent && meta?.msgId && this.currentChatId && this.currentUser) {{
       rtdbUpdate(rtdbRef(rtdb, `rtMessages/${{this.currentChatId}}/${{meta.msgId}}/viewedBy`), {{ [this.currentUser.uid]: true }}).catch(() => {{}});
     }}
@@ -2593,11 +2841,59 @@ const chatEngine = {{
   }},
   renderSearchResults(term) {{
     const l = document.getElementById('search-results'), e = document.getElementById('search-empty'), g = Boolean(document.getElementById('search-scope-global')?.checked), q = term.trim().toLowerCase();
-    l.innerHTML = ''; if (!q) {{ e.classList.add('hidden'); return; }}
-    const matches = this.messages.filter((m) => !m.deleted && (m.text || '').toLowerCase().includes(q)).map((m) => ({{ text: m.text, meta: `${{stripThPrefix(m.senderName || '')}} · ${{this.formatTime(m.timestamp)}}`, fn: () => {{ document.getElementById('search-modal').close(); this.scrollToMessage(m.id); }} }}));
-    if (g) (this.peers || []).forEach((p) => {{ if ((p.lastMessage || '').toLowerCase().includes(q) || this.getPeerName(p).toLowerCase().includes(q)) matches.push({{ text: `${{this.getPeerName(p)}}: ${{p.lastMessage || ''}}`, meta: 'Chat Preview', fn: () => {{ document.getElementById('search-modal').close(); this.openChatWith(p); }} }}); }});
+    const flt = this.searchFilter || 'all';
+    l.innerHTML = ''; if (!q && flt === 'all') {{ e.classList.add('hidden'); return; }}
+    const matches = this.messages.filter((m) => {{
+      if (m.deleted) return false;
+      if (flt === 'docs' && m.mediaType !== 'file') return false;
+      if (flt === 'images' && m.mediaType !== 'image') return false;
+      if (flt === 'text' && (m.mediaType === 'file' || m.mediaType === 'image' || m.mediaType === 'video' || !m.text)) return false;
+      if (!q) return true;
+      return (m.text || '').toLowerCase().includes(q) || (m.fileName || '').toLowerCase().includes(q);
+    }}).map((m) => ({{ text: m.text || (m.fileName ? `📄 ${{m.fileName}}` : (m.mediaType === 'image' ? '🖼️ Photo' : 'Media')), meta: `${{stripThPrefix(m.senderName || '')}} · ${{this.formatTime(m.timestamp)}}`, fn: () => {{ document.getElementById('search-modal').close(); this.scrollToMessage(m.id); }} }}));
+    if (g && flt === 'all') (this.peers || []).forEach((p) => {{ if ((p.lastMessage || '').toLowerCase().includes(q) || this.getPeerName(p).toLowerCase().includes(q)) matches.push({{ text: `${{this.getPeerName(p)}}: ${{p.lastMessage || ''}}`, meta: 'Chat Preview', fn: () => {{ document.getElementById('search-modal').close(); this.openChatWith(p); }} }}); }});
     e.classList.toggle('hidden', matches.length > 0);
     matches.forEach((m) => {{ const li = document.createElement('li'); li.className = 'list-item-card'; li.innerHTML = `<div>${{escapeHtml(m.text)}}</div><div class="list-item-meta">${{escapeHtml(m.meta)}}</div>`; li.onclick = m.fn; l.appendChild(li); }});
+  }},
+  openQuickSwitchModal() {{
+    const modal = document.getElementById('quick-switch-modal'), inp = document.getElementById('quick-switch-input');
+    if (!modal || !inp) return;
+    inp.value = '';
+    this.renderQuickSwitchList('');
+    modal.showModal();
+    setTimeout(() => inp.focus(), 20);
+  }},
+  renderQuickSwitchList(term) {{
+    const ul = document.getElementById('quick-switch-list'); if (!ul) return;
+    const q = String(term || '').trim().toLowerCase();
+    ul.innerHTML = '';
+    const targets = [];
+    [...(this.peers || []), ...(this.groups || [])].forEach((p) => {{
+      const nm = this.getPeerName(p);
+      if (!q || nm.toLowerCase().includes(q) || (p.username || '').toLowerCase().includes(q)) {{
+        targets.push({{ label: nm, sub: p.isGroup ? 'Group' : (p.lastMessage || 'Open chat'), run: () => this.openChatWith(p) }});
+      }}
+    }});
+    const existingHandles = new Set((this.peers || []).map((p) => toFbHandle(p.username || p.usernameLower || '')));
+    (TEAM_ROSTER || []).forEach((tm) => {{
+      if (existingHandles.has(toFbHandle(tm.username))) return;
+      if (!q || tm.name.toLowerCase().includes(q) || tm.username.toLowerCase().includes(q)) {{
+        targets.push({{ label: tm.name, sub: `@${{tm.username}} · Start chat`, run: () => this.startChatByUsername(tm.username) }});
+      }}
+    }});
+    if (!targets.length) {{
+      ul.innerHTML = '<p class="empty-state">No matching teammate or group</p>';
+      return;
+    }}
+    targets.slice(0, 14).forEach((t, idx) => {{
+      const li = document.createElement('li');
+      li.tabIndex = 0;
+      if (idx === 0) li.style.borderColor = 'var(--accent)';
+      li.innerHTML = `<strong>${{escapeHtml(t.label)}}</strong><div class="list-item-meta">${{escapeHtml(t.sub)}}</div>`;
+      li.onclick = () => {{ document.getElementById('quick-switch-modal')?.close(); t.run(); }};
+      li.onkeydown = (e) => {{ if (e.key === 'Enter') li.click(); }};
+      ul.appendChild(li);
+    }});
   }},
   exportChat() {{
     if (!this.messages.length) {{ showToast('Nothing to export.'); return; }}
@@ -2648,7 +2944,7 @@ const chatEngine = {{
       catch (ex) {{ err.textContent = ex.message; }} finally {{ b.disabled = false; b.textContent = 'Create Account'; }}
     }});
     const mi = document.getElementById('message-input'), sb = document.getElementById('send-btn');
-    mi?.addEventListener('input', () => {{ sb.disabled = !mi.value.trim(); mi.style.height = 'auto'; mi.style.height = `${{Math.min(mi.scrollHeight, 110)}}px`; this.sendTyping(true); clearTimeout(this.typingTimer); this.typingTimer = setTimeout(() => this.sendTyping(false), 2500); }});
+    mi?.addEventListener('input', () => {{ sb.disabled = !mi.value.trim(); mi.style.height = 'auto'; mi.style.height = `${{Math.min(mi.scrollHeight, 110)}}px`; if (this.currentChatId) this.saveDraft(this.currentChatId, mi.value); this.sendTyping(true); clearTimeout(this.typingTimer); this.typingTimer = setTimeout(() => this.sendTyping(false), 2500); }});
     mi?.addEventListener('keydown', (e) => {{ if (e.key === 'Enter' && !e.shiftKey) {{ e.preventDefault(); this.sendMessage(); }} }});
     sb?.addEventListener('click', () => this.sendMessage());
     const mediaIn = document.getElementById('media-input');
@@ -2702,7 +2998,36 @@ const chatEngine = {{
     }} catch {{}}
     document.getElementById('logout-btn')?.addEventListener('click', () => {{ this.toggleDrawer(false); customAuth.signOut(); }});
     document.getElementById('privacy-btn')?.addEventListener('click', () => this.togglePrivacyShield());
-    document.addEventListener('keydown', (e) => {{ if (e.altKey && e.key.toLowerCase() === 'p') {{ e.preventDefault(); this.togglePrivacyShield(); }} }});
+    document.getElementById('dnd-toggle-btn')?.addEventListener('click', () => {{
+      const next = localStorage.getItem('th-chat-dnd') !== '1';
+      localStorage.setItem('th-chat-dnd', next ? '1' : '0');
+      this.syncDndButtonUi();
+      showToast(next ? 'Sound muted (DND ON)' : 'Notification sound ON');
+    }});
+    document.getElementById('quick-switch-btn')?.addEventListener('click', () => this.openQuickSwitchModal());
+    document.getElementById('quick-switch-input')?.addEventListener('input', (e) => this.renderQuickSwitchList(e.target.value));
+    document.getElementById('quick-switch-input')?.addEventListener('keydown', (e) => {{
+      if (e.key === 'Enter') {{ e.preventDefault(); document.querySelector('#quick-switch-list li')?.click(); }}
+    }});
+    document.querySelectorAll('#search-filter-pills .search-filter-pill').forEach((pill) => pill.addEventListener('click', () => {{
+      document.querySelectorAll('#search-filter-pills .search-filter-pill').forEach((x) => x.classList.remove('active'));
+      pill.classList.add('active');
+      this.searchFilter = pill.dataset.filter || 'all';
+      this.renderSearchResults(document.getElementById('search-input')?.value || '');
+    }}));
+    document.addEventListener('keydown', (e) => {{
+      if (e.altKey && e.key.toLowerCase() === 'p') {{ e.preventDefault(); this.togglePrivacyShield(); return; }}
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {{ e.preventDefault(); this.openQuickSwitchModal(); return; }}
+      if (e.key === 'Escape') {{
+        const openDlg = document.querySelector('dialog[open]');
+        if (openDlg) return;
+        const cMenu = document.getElementById('context-menu'), mMenu = document.getElementById('chat-more-menu'), ePick = document.getElementById('emoji-picker');
+        if (cMenu && !cMenu.classList.contains('hidden')) {{ cMenu.classList.add('hidden'); return; }}
+        if (mMenu && !mMenu.classList.contains('hidden')) {{ mMenu.classList.add('hidden'); return; }}
+        if (ePick && !ePick.classList.contains('hidden')) {{ ePick.classList.add('hidden'); return; }}
+        if (this.currentChatId) this.closeChat();
+      }}
+    }});
     document.querySelectorAll('.drawer-item[data-screen]').forEach((b) => b.addEventListener('click', () => {{ this.toggleDrawer(false); const t = b.dataset.screen; if (t === 'starred') this.openStarredModal(); if (t === 'pinned') this.openPinnedModal(); if (t === 'search') document.getElementById('search-modal').showModal(); if (t === 'settings') document.getElementById('settings-modal').showModal(); }}));
     document.getElementById('saved-messages-btn')?.addEventListener('click', () => this.openSavedMessages());
     document.getElementById('drawer-saved-btn')?.addEventListener('click', () => {{ this.toggleDrawer(false); this.openSavedMessages(); }});
@@ -2805,6 +3130,12 @@ const chatEngine = {{
 
 document.addEventListener('DOMContentLoaded', () => {{
   document.documentElement.setAttribute('data-theme', '{theme_attr}');
+  try {{
+    const cachedSess = JSON.parse(localStorage.getItem(SESSION_META_KEY) || 'null');
+    if (cachedSess && cachedSess.uid) {{
+      chatEngine.showScreen('chat-screen');
+    }}
+  }} catch {{}}
   chatEngine.init();
   rtdbOnValue(rtdbRef(rtdb, '.info/serverTimeOffset'), (s) => {{ const v = Number(s.val() || 0); if (Number.isFinite(v)) SERVER_TIME_OFFSET_MS = v; }});
   const ssoHandle = toFbHandle(PORTAL_USER);
