@@ -12320,15 +12320,18 @@
       "display_name": "Aliba",
       "portal": "vendor",
       "filename": "Easyvoipcall - Softtop (Vendor CC) A to Z Various inc, same Aliba.xlsx"
+    },
+    {
+      "deck_id": "6963a4431a5776b92253",
+      "date_ist": "2027-01-01",
+      "time_ist": "11:57:44",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "Telecall - Softop (Vendor CC) A to Z Various inc, dec, same, new Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "31e1e9e1768ba967aa47",
-    "5b605b22080ae7475499",
-    "629a34ddedf9a0dbfafa",
-    "bc501b38df05cb829ec7",
-    "ceda90f6f7f87973dbb5",
-    "81dfafda4173b4d483b6",
     "fabee760b18a35327a87",
     "dd81936274353b960371",
     "0ac5cac8dabcb49e9383",
@@ -12822,7 +12825,13 @@
     "479d0f98d6672b58e6a6",
     "e5cc475e1049b2665f1a",
     "091be2b68e20fdc5d0cf",
-    "c01d28a08b4920473bdb"
+    "c01d28a08b4920473bdb",
+    "6963a4431a5776b92253",
+    "b716e12b6a4fc8e353b8",
+    "3837dd3de5f1595b2831",
+    "a89bd3bbb7836d5b5da8",
+    "859516e8c7125f2eaed7",
+    "31e1e9e1768ba967aa47"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
