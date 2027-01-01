@@ -11951,11 +11951,18 @@
       "display_name": "Arhama",
       "portal": "customer",
       "filename": "Nanotalk Solutions - Teloz NFS (Customer CC) Various inc dec arhama.xlsx"
+    },
+    {
+      "deck_id": "fe3f725dc2249236533d",
+      "date_ist": "2027-01-01",
+      "time_ist": "10:39:56",
+      "username": "arhama",
+      "display_name": "Arhama",
+      "portal": "vendor",
+      "filename": "9Eons Limited (Vendor CC) A to Z Various inc, dec, same Arhama.xlsx"
     }
   ],
   "sent_deck_ids": [
-    "c3f7a3b500b9d5808d44",
-    "95600ba13d77f3c4d1f3",
     "acac87f2e9ddc041784d",
     "0dab7f00043c2878d5c9",
     "28b29f574154d83e7345",
@@ -12453,7 +12460,9 @@
     "fba789d3e579e55b1cae",
     "b7dcf2e84f0c590f5205",
     "bb5b872398a72ed52347",
-    "fc4629f760c90ca2d3fc"
+    "fc4629f760c90ca2d3fc",
+    "fe3f725dc2249236533d",
+    "c3f7a3b500b9d5808d44"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
