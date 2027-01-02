@@ -12978,11 +12978,20 @@
       "filename": "Name - EARTHCOMM PTE. LTD(Vendor CC) A to Z Various new Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "fba177b41db90b52db8b",
+      "date_ist": "2027-01-02",
+      "time_ist": "12:26:45",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - Excila Telecom NFS (Vendor CLI) A to Z Various same Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "e8d6b86a6b7bcaa97d7e",
-    "24995289a80986f0f635",
     "9114b66c7b399a234a34",
     "0dbc5932aefce06f3784",
     "ea89c9540b3d4e63151b",
@@ -13480,7 +13489,9 @@
     "77a8a508e4e81e3ef9a5",
     "80d7eeb267642c3015cb",
     "d080a956a352d9a7b300",
-    "3ec7b41d39afb96f4e87"
+    "3ec7b41d39afb96f4e87",
+    "fba177b41db90b52db8b",
+    "e8d6b86a6b7bcaa97d7e"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
