@@ -13044,11 +13044,20 @@
       "filename": "80 CALL - ROZPER NFS CUSTOMER CC Egypt new with A-Z aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "442cbccf917b6fee5f69",
+      "date_ist": "2027-01-02",
+      "time_ist": "15:28:11",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Enigma - Rozpar NFS Customer CC Ghana inc aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "bcbfcaa307396d01fb36",
-    "c0e53fc181cde07fe67b",
     "8dcd03a9d4674fc437b6",
     "b92102d97d3ca307d3a8",
     "87ab211e5479e39be448",
@@ -13546,7 +13555,9 @@
     "8036a4e82530b4825ad4",
     "704aae6a385b7eb1638f",
     "d2ae250bc5f321e6a400",
-    "b47d0e7b8cf54ad8a626"
+    "b47d0e7b8cf54ad8a626",
+    "442cbccf917b6fee5f69",
+    "bcbfcaa307396d01fb36"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
