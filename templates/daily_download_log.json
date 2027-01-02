@@ -13000,11 +13000,20 @@
       "filename": "Earthcomm- Ajoxi (Vendor Prm) A to Z Various new Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "aa74b1802bf255c5110c",
+      "date_ist": "2027-01-02",
+      "time_ist": "12:51:00",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Earthcomm- Ajoxi (Vendor CC) A to Z Various new Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "ea89c9540b3d4e63151b",
-    "afde1085d5fb33daae94",
     "213058d64ef49715fd77",
     "2038cdf1466cf28f3779",
     "fc4589202336ba1a9c26",
@@ -13502,7 +13511,9 @@
     "fba177b41db90b52db8b",
     "e8d6b86a6b7bcaa97d7e",
     "47c010c29202c390632b",
-    "9114b66c7b399a234a34"
+    "9114b66c7b399a234a34",
+    "aa74b1802bf255c5110c",
+    "ea89c9540b3d4e63151b"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
