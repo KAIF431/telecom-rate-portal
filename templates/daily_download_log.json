@@ -12945,11 +12945,20 @@
       "filename": "ANTOTECH GADGET NFS CUSTOMER CC Ukrain new with A-Z aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "59aa8509b85bd6890b5b",
+      "date_ist": "2027-01-02",
+      "time_ist": "11:57:27",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - EARTHCOMM PTE. LTD(vendor Prm) A to Z Various new Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "d7e679e4d42ab6d383c4",
-    "2bffdc27b440407b08cd",
     "80d7eeb267642c3015cb",
     "5c8a6a4833be27ade782",
     "3ec7b41d39afb96f4e87",
@@ -13447,7 +13456,9 @@
     "a6b39027c6248e0cfd11",
     "6bc18da5f2499bd209a6",
     "260a6abe6f96f52f90f4",
-    "41e2f5e411c0b590ba5f"
+    "41e2f5e411c0b590ba5f",
+    "59aa8509b85bd6890b5b",
+    "d7e679e4d42ab6d383c4"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
