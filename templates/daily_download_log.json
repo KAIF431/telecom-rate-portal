@@ -13022,11 +13022,20 @@
       "filename": "Earthcomm- Ajoxi (Vendor STD) A to Z Various same, new Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "8036a4e82530b4825ad4",
+      "date_ist": "2027-01-02",
+      "time_ist": "13:12:51",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "Nalia Rozper NFS (Customer CC) Hong Kong dec aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "704aae6a385b7eb1638f",
-    "e0b0306cbeb7f4b36f88",
     "b47d0e7b8cf54ad8a626",
     "054d78b3cff9d1c769e2",
     "bcbfcaa307396d01fb36",
@@ -13524,7 +13533,9 @@
     "ea89c9540b3d4e63151b",
     "c42549dda45cdfbafa13",
     "afde1085d5fb33daae94",
-    "213058d64ef49715fd77"
+    "213058d64ef49715fd77",
+    "8036a4e82530b4825ad4",
+    "704aae6a385b7eb1638f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
