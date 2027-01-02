@@ -12967,11 +12967,20 @@
       "filename": "Name - EARTHCOMM PTE. LTD(vendor Std) A to Z Various same, new Aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "d080a956a352d9a7b300",
+      "date_ist": "2027-01-02",
+      "time_ist": "12:22:19",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "vendor",
+      "filename": "Name - EARTHCOMM PTE. LTD(Vendor CC) A to Z Various new Aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "3ec7b41d39afb96f4e87",
-    "757cec7bcd9760b44851",
     "e8d6b86a6b7bcaa97d7e",
     "24995289a80986f0f635",
     "9114b66c7b399a234a34",
@@ -13469,7 +13478,9 @@
     "59aa8509b85bd6890b5b",
     "d7e679e4d42ab6d383c4",
     "77a8a508e4e81e3ef9a5",
-    "80d7eeb267642c3015cb"
+    "80d7eeb267642c3015cb",
+    "d080a956a352d9a7b300",
+    "3ec7b41d39afb96f4e87"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
