@@ -12923,11 +12923,20 @@
       "filename": "Shori Telecom Teloz NFS (Vendor CC) A to Z Updated Kaif.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "a6b39027c6248e0cfd11",
+      "date_ist": "2027-01-02",
+      "time_ist": "11:08:09",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "AIZENLINE - TECHOPEN NFS CUSTOMER CC A to Z new aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "6bc18da5f2499bd209a6",
-    "cad9d4a8b17a7ebaf847",
     "41e2f5e411c0b590ba5f",
     "44eb050370f886690110",
     "d7e679e4d42ab6d383c4",
@@ -13425,7 +13434,9 @@
     "12b4b9dd1651d62aa7c2",
     "a3c6ffff1953edf61aee",
     "2e8c04b2c8abdc346a66",
-    "7f77b31b2a8d81ccdd4a"
+    "7f77b31b2a8d81ccdd4a",
+    "a6b39027c6248e0cfd11",
+    "6bc18da5f2499bd209a6"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
