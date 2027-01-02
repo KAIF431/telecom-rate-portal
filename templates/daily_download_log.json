@@ -12934,11 +12934,20 @@
       "filename": "AIZENLINE - TECHOPEN NFS CUSTOMER CC A to Z new aliba.xlsx",
       "email_status": "sent",
       "email_recipients": "rates@softtop.tech"
+    },
+    {
+      "deck_id": "260a6abe6f96f52f90f4",
+      "date_ist": "2027-01-02",
+      "time_ist": "11:34:14",
+      "username": "aliba",
+      "display_name": "Aliba",
+      "portal": "customer",
+      "filename": "ANTOTECH GADGET NFS CUSTOMER CC Ukrain new with A-Z aliba.xlsx",
+      "email_status": "sent",
+      "email_recipients": "rates@softtop.tech"
     }
   ],
   "sent_deck_ids": [
-    "41e2f5e411c0b590ba5f",
-    "44eb050370f886690110",
     "d7e679e4d42ab6d383c4",
     "2bffdc27b440407b08cd",
     "80d7eeb267642c3015cb",
@@ -13436,7 +13445,9 @@
     "2e8c04b2c8abdc346a66",
     "7f77b31b2a8d81ccdd4a",
     "a6b39027c6248e0cfd11",
-    "6bc18da5f2499bd209a6"
+    "6bc18da5f2499bd209a6",
+    "260a6abe6f96f52f90f4",
+    "41e2f5e411c0b590ba5f"
   ],
   "last_summary_sent_date": "2026-12-05"
 }
